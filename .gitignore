@@ -1,0 +1,40 @@
+# Dependências e ambientes virtuais
+node_modules/
+.venv/
+venv/
+
+# Artefatos de build e cobertura
+dist/
+build/
+coverage/
+.coverage
+htmlcov/
+playwright-report/
+test-results/
+
+# Caches de ferramentas Python e TypeScript
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# Motor Python sincronizado para o navegador (gerado por sync-engine.mjs)
+frontend/public/engine/
+
+# Estado temporário da Supabase CLI
+supabase/.temp/
+supabase/.branches/
+
+# Variáveis de ambiente e segredos (nunca versionar)
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+
+# Pacotes de entrega e arquivos temporários do sistema operacional
+*.zip
+.DS_Store
+Thumbs.db
