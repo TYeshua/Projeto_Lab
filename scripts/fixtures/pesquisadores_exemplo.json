@@ -1,0 +1,41 @@
+{
+  "hoje": "2026-12-01",
+  "pesquisadores": [
+    {
+      "nome": "Ana Clara Ribeiro",
+      "inicio": "2026-09-01",
+      "total_meses": 12,
+      "silencio": 0,
+      "pct_fora": 0,
+      "atividades": [
+        { "start_month": 1, "end_month": 4, "progresso_validado": 100 },
+        { "start_month": 5, "end_month": 8, "progresso_validado": 0 },
+        { "start_month": 9, "end_month": 12, "progresso_validado": 0 }
+      ]
+    },
+    {
+      "nome": "Bruno Costa Lima",
+      "inicio": "2026-09-01",
+      "total_meses": 12,
+      "silencio": 0,
+      "pct_fora": 0,
+      "atividades": [
+        { "start_month": 1, "end_month": 4, "progresso_validado": 30 },
+        { "start_month": 5, "end_month": 8, "progresso_validado": 0 },
+        { "start_month": 9, "end_month": 12, "progresso_validado": 0 }
+      ]
+    },
+    {
+      "nome": "Camila Souza Martins",
+      "inicio": "2026-09-01",
+      "total_meses": 12,
+      "silencio": 2,
+      "pct_fora": 0,
+      "atividades": [
+        { "start_month": 1, "end_month": 4, "progresso_validado": 80 },
+        { "start_month": 5, "end_month": 8, "progresso_validado": 0 },
+        { "start_month": 9, "end_month": 12, "progresso_validado": 0 }
+      ]
+    }
+  ]
+}
