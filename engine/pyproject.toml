@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=70.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lab-manager-engine"
+version = "0.1.0"
+description = "Motor Python puro de prazos e aderência do lab-manager (biblioteca padrão apenas)."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "coverage==7.18.0",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "ruff==0.17.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["engine*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["engine"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "."
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "--cov=engine --cov-report=term-missing --cov-fail-under=90"
+
+[tool.coverage.run]
+source = ["engine"]
+omit = ["*/tests/*"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
