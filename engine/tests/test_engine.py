@@ -23,16 +23,124 @@ FIXTURE_EXEMPLO = RAIZ_REPO / "scripts" / "fixtures" / "pesquisadores_exemplo.js
 
 
 def test_t_eng_01_slots_weekly_setembro_2026() -> None:
-    """T-ENG-01: WEEKLY de 2026-09-01 a 2026-09-30 com dia_corte=4 (sexta) gera 5 slots."""
+    """T-ENG-01: WEEKLY de 2026-09-01 a 2026-09-30 (sexta) gera 4 slots com fusão no fim."""
     resultado = gerar_slots(date(2026, 9, 1), date(2026, 9, 30), "WEEKLY", 4)
     esperado = [
         Slot(date(2026, 9, 1), date(2026, 9, 6), date(2026, 9, 4)),
         Slot(date(2026, 9, 7), date(2026, 9, 13), date(2026, 9, 11)),
         Slot(date(2026, 9, 14), date(2026, 9, 20), date(2026, 9, 18)),
-        Slot(date(2026, 9, 21), date(2026, 9, 27), date(2026, 9, 25)),
-        Slot(date(2026, 9, 28), date(2026, 9, 30), date(2026, 9, 30)),
+        Slot(date(2026, 9, 21), date(2026, 9, 30), date(2026, 9, 25)),
     ]
     assert resultado == esperado
+
+
+def test_t_eng_1b_01_fusao_no_inicio_tres_frequencias() -> None:
+    """T-ENG-1B-01: fusão do primeiro período curto em WEEKLY, BIWEEKLY e MONTHLY."""
+    # WEEKLY: início na sexta 2026-09-04 (3 dias < 4) -> funde com semana 09-07..09-13 (vence 09-11)
+    semanal = gerar_slots(date(2026, 9, 4), date(2026, 9, 20), "WEEKLY", 4)
+    assert semanal == [
+        Slot(date(2026, 9, 4), date(2026, 9, 13), date(2026, 9, 11)),
+        Slot(date(2026, 9, 14), date(2026, 9, 20), date(2026, 9, 18)),
+    ]
+
+    # BIWEEKLY ancora na segunda de inicio: primeiro bloco tem sempre >= 8 dias (não funde)
+    quinzenal = gerar_slots(date(2026, 9, 13), date(2026, 9, 27), "BIWEEKLY", 4)
+    assert quinzenal == [
+        Slot(date(2026, 9, 13), date(2026, 9, 20), date(2026, 9, 18)),
+        Slot(date(2026, 9, 21), date(2026, 9, 27), date(2026, 9, 27)),
+    ]
+
+    # MONTHLY: setembro tem 30d (limite < 15); início 09-20 (11d < 15) -> funde com outubro
+    mensal = gerar_slots(date(2026, 9, 20), date(2026, 11, 30), "MONTHLY", 10)
+    assert mensal == [
+        Slot(date(2026, 9, 20), date(2026, 10, 31), date(2026, 10, 10)),
+        Slot(date(2026, 11, 1), date(2026, 11, 30), date(2026, 11, 10)),
+    ]
+
+
+def test_t_eng_1b_02_fusao_no_fim_tres_frequencias() -> None:
+    """T-ENG-1B-02: fusão do último período curto em WEEKLY, BIWEEKLY e MONTHLY."""
+    # WEEKLY: termina na quarta 2026-09-16 (3 dias < 4) -> funde no anterior
+    semanal = gerar_slots(date(2026, 9, 7), date(2026, 9, 16), "WEEKLY", 4)
+    assert semanal == [
+        Slot(date(2026, 9, 7), date(2026, 9, 16), date(2026, 9, 11)),
+    ]
+
+    # BIWEEKLY: bloco 1 (09-07..09-20, 14d), bloco 2 (09-21..09-25, 5d < 7) -> funde no anterior
+    quinzenal = gerar_slots(date(2026, 9, 7), date(2026, 9, 25), "BIWEEKLY", 4)
+    assert quinzenal == [
+        Slot(date(2026, 9, 7), date(2026, 9, 25), date(2026, 9, 18)),
+    ]
+
+    # MONTHLY: outubro tem 31 dias (limite 31 // 2 = 15); fim em 2026-10-14 (14 dias < 15) -> funde
+    mensal = gerar_slots(date(2026, 9, 1), date(2026, 10, 14), "MONTHLY", 10)
+    assert mensal == [
+        Slot(date(2026, 9, 1), date(2026, 10, 14), date(2026, 9, 10)),
+    ]
+    # Com 15 dias em outubro (31 // 2 = 15), NÃO funde
+    mensal_fronteira = gerar_slots(date(2026, 9, 1), date(2026, 10, 15), "MONTHLY", 10)
+    assert len(mensal_fronteira) == 2
+
+
+def test_t_eng_1b_03_fusao_nas_duas_pontas() -> None:
+    """T-ENG-1B-03: fusão simultânea no início e no fim em todas as frequências."""
+    # WEEKLY: 09-05..09-06 (2d) + 09-07..09-13 (7d, vence 09-11) + 09-14..09-15 (2d) -> 1 slot
+    semanal = gerar_slots(date(2026, 9, 5), date(2026, 9, 15), "WEEKLY", 4)
+    assert semanal == [Slot(date(2026, 9, 5), date(2026, 9, 15), date(2026, 9, 11))]
+
+    # BIWEEKLY começando no domingo (8d >= 7) e terminando com sobra curta (5d < 7 -> funde no fim)
+    quinzenal = gerar_slots(date(2026, 9, 13), date(2026, 9, 25), "BIWEEKLY", 4)
+    assert quinzenal == [Slot(date(2026, 9, 13), date(2026, 9, 25), date(2026, 9, 18))]
+
+    # MONTHLY: set (10d < 15) + out (31d, vence 10-10) + nov (10d < 15) -> 1 slot vencendo em 10-10
+    mensal = gerar_slots(date(2026, 9, 21), date(2026, 11, 10), "MONTHLY", 10)
+    assert mensal == [Slot(date(2026, 9, 21), date(2026, 11, 10), date(2026, 10, 10))]
+
+
+def test_t_eng_1b_04_periodo_unico_nunca_funde() -> None:
+    """T-ENG-1B-04: quando existe apenas um período curto, ele é preservado sem fusão."""
+    assert gerar_slots(date(2026, 9, 1), date(2026, 9, 2), "WEEKLY", 4) == [
+        Slot(date(2026, 9, 1), date(2026, 9, 2), date(2026, 9, 2))
+    ]
+    assert gerar_slots(date(2026, 9, 1), date(2026, 9, 3), "BIWEEKLY", 4) == [
+        Slot(date(2026, 9, 1), date(2026, 9, 3), date(2026, 9, 3))
+    ]
+    assert gerar_slots(date(2026, 9, 1), date(2026, 9, 5), "MONTHLY", 10) == [
+        Slot(date(2026, 9, 1), date(2026, 9, 5), date(2026, 9, 5))
+    ]
+
+
+def test_t_eng_1b_05_mensal_fevereiro_28_dias() -> None:
+    """T-ENG-1B-05: MONTHLY em mês de 28 dias usa limite 14 (13 dias funde, 14 dias não funde)."""
+    # Fevereiro de 2027 tem 28 dias (28 // 2 = 14)
+    com_13_dias = gerar_slots(date(2027, 1, 1), date(2027, 2, 13), "MONTHLY", 10)
+    assert com_13_dias == [Slot(date(2027, 1, 1), date(2027, 2, 13), date(2027, 1, 10))]
+
+    com_14_dias = gerar_slots(date(2027, 1, 1), date(2027, 2, 14), "MONTHLY", 10)
+    assert com_14_dias == [
+        Slot(date(2027, 1, 1), date(2027, 1, 31), date(2027, 1, 10)),
+        Slot(date(2027, 2, 1), date(2027, 2, 14), date(2027, 2, 10)),
+    ]
+
+
+def test_t_eng_1b_06_propriedade_cobertura_com_fusao() -> None:
+    """T-ENG-1B-06: propriedade aleatória (stdlib) garante cobertura exata e due_date interno."""
+    gerador = random.Random(20261202)
+    for frequencia in ("WEEKLY", "BIWEEKLY", "MONTHLY"):
+        for _ in range(80):
+            inicio = date(2026, 1, 1) + timedelta(days=gerador.randint(0, 500))
+            fim = inicio + timedelta(days=gerador.randint(0, 420))
+            dia_corte = (
+                gerador.randint(1, 28) if frequencia == "MONTHLY" else gerador.randint(0, 6)
+            )
+            resultado = gerar_slots(inicio, fim, frequencia, dia_corte)
+            assert len(resultado) >= 1
+            assert resultado[0].period_start == inicio
+            assert resultado[-1].period_end == fim
+            for indice, slot in enumerate(resultado):
+                assert slot.period_start <= slot.due_date <= slot.period_end
+                if indice > 0:
+                    assert slot.period_start == resultado[indice - 1].period_end + timedelta(days=1)
 
 
 def test_t_eng_02_slots_monthly_doze_meses() -> None:
