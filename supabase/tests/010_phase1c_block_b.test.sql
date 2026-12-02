@@ -165,8 +165,10 @@ select is(
 
 -- Coordenação pede ajuste e pesquisador reenvia: compose_seconds não muda
 select pg_temp.entrar('1b000000-0000-0000-0000-000000000001');
-select public.review_report(
+insert into public.report_reviews (report_id, reviewer_id, action, comment)
+values (
   '1b500000-0000-0000-0000-000000000001',
+  '1b000000-0000-0000-0000-000000000001',
   'REQUEST_ADJUSTMENT',
   'SENTINELA_COMENTARIO_SECRETO ajustar detalhe'
 );

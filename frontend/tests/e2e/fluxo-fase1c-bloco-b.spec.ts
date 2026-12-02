@@ -94,20 +94,28 @@ async function preencherPlanoMinimo(page: Page) {
   await page.getByLabel('Objetivo geral').fill('Avaliar o acompanhamento periódico do piloto.');
   await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
   await page
-    .getByPlaceholder('Descreva um objetivo específico mensurável.')
+    .getByLabel('Objetivo 1', { exact: true })
     .fill('Registrar entregas no prazo e medir o tempo de preenchimento.');
   await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
   await page
-    .getByPlaceholder('Descreva um resultado ou entrega esperada.')
+    .getByLabel('Resultado 1', { exact: true })
     .fill('Relatórios validados e métricas calculadas.');
 
   await abrirAba(page, /4\. Metodologia/);
   await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
-  await page.getByPlaceholder('Ex.: Coleta de dados em campo').fill('Execução piloto');
+  await page.getByLabel('Título da etapa').fill('Execução piloto');
+  await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
 
   await abrirAba(page, /5\. Cronograma/);
   await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
-  await page.getByPlaceholder('Ex.: Levantar literatura').fill('Atividade piloto 1');
+  await page.getByLabel('Título', { exact: true }).fill('Atividade piloto 1');
+  await page.getByLabel('Mês de fim').selectOption('3');
+
+  await abrirAba(page, /6\. Referências/);
+  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page
+    .getByLabel('Referência 1', { exact: true })
+    .fill('REFERENCIA, P. Guia do piloto. 2026.');
 }
 
 test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessibilidade)', () => {
