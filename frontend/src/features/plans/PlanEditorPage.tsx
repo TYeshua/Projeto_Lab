@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, LinkButton, Loading, PlanStatusBadge } from '../../components/ui';
+import { Alert, Button, Loading, PlanStatusBadge } from '../../components/ui';
 import { useAuth } from '../auth/AuthContext';
 import { CommentsList } from './CommentsList';
 import { backupKey, clearBackup, readBackup } from './localBackup';
@@ -78,8 +78,11 @@ function Editor({ loaded }: { loaded: LoadedPlan }) {
       const diff = computePlanDiff(salvo.current, valor);
       await savePlanDiff(meta.id, diff);
       salvo.current = valor;
+      // Marca as listas como desatualizadas sem buscar de novo agora (evita uma requisição por gravação).
+      void qc.invalidateQueries({ queryKey: ['plano', meta.id], refetchType: 'none' });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'], refetchType: 'none' });
     },
-    [meta.id],
+    [meta.id, qc],
   );
   const autosave = useAutosave({ value: draft, save, backupKey: chave });
   const { estado } = useEngineValidation(draft);
@@ -148,9 +151,17 @@ function Editor({ loaded }: { loaded: LoadedPlan }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <LinkButton variant="secondary" to={`/planos/${meta.id}`}>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              void autosave
+                .flush()
+                .then(() => qc.invalidateQueries({ queryKey: ['plano', meta.id] }))
+                .then(() => navigate(`/planos/${meta.id}`));
+            }}
+          >
             Pré-visualizar
-          </LinkButton>
+          </Button>
           <Button onClick={() => void enviar()} disabled={enviando}>
             {enviando ? 'Enviando…' : 'Enviar para homologação'}
           </Button>
