@@ -141,14 +141,16 @@ select throws_ok(
   'T-DB-1A-03b: pesquisador não pede ajustes'
 );
 
-select pg_temp.entrar('00000000-0000-0000-0000-000000000003');
+select pg_temp.entrar('00000000-0000-0000-0000-000000000005');
 
 select throws_ok(
   $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
                                 (select s from slots_ok)) $$,
   '42501', null,
-  'T-DB-1A-03c: revisor não homologa'
+  'T-DB-1A-03c: colega pesquisador (sem orientação designada) não homologa'
 );
+
+select pg_temp.entrar('00000000-0000-0000-0000-000000000003');
 
 -- ============================================================================
 -- T-DB-1A-09: comentários por campo
