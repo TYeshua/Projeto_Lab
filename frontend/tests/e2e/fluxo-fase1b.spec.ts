@@ -65,7 +65,7 @@ async function prepararPlanoAprovadoComPrazoAberto(page: Page) {
   // 3. Coordenadora aprova membro
   await entrar(page, coord.email);
   await page.goto(projetoUrl);
-  await page.getByRole('button', { name: 'Aprovar' }).click();
+  await page.getByRole('button', { name: 'Aprovar', exact: true }).click();
   await expect(page.getByText('Membros ativos (1)')).toBeVisible();
   await sair(page);
 
@@ -116,7 +116,7 @@ async function prepararPlanoAprovadoComPrazoAberto(page: Page) {
   // 5. Coordenadora homologa o plano (semanal, sexta-feira)
   await entrar(page, coord.email);
   await page.goto(`${estado.planoUrl}/revisar`);
-  await page.getByRole('button', { name: 'Aprovar' }).click();
+  await page.getByRole('button', { name: 'Aprovar', exact: true }).click();
   await expect(page.getByText(/Serão cobrados/)).toBeVisible({ timeout: 120_000 });
   await page.getByRole('button', { name: 'Confirmar homologação' }).click();
   await expect(page.getByText('Plano homologado (versão 1).')).toBeVisible({ timeout: 20_000 });

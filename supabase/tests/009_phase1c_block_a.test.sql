@@ -128,7 +128,7 @@ update tmp_inv
        proj2_code = (public.create_invite('2c000000-0000-0000-0000-000000000002', 'RESEARCHER', 7, 20, false)).code;
 
 with r as (
-  select (public.create_invite('20000000-0000-0000-0000-000000000001', 'RESEARCHER', 7, 10, true)).*
+  select id, code from public.create_invite('20000000-0000-0000-0000-000000000001', 'RESEARCHER', 7, 10, true)
 )
 update tmp_inv set rev_id = r.id, rev_code = r.code from r;
 
@@ -489,7 +489,7 @@ begin
     values (v_proj_id, v_mentor, v_res_ic, v_coord);
 
     insert into public.invites (id, project_id, code, role, expires_at, max_uses, created_by)
-    values (v_inv_id, v_proj_id, format('IsoLab%sAbc234', v_lab), 'RESEARCHER', now() + interval '7 days', 10, v_coord);
+    values (v_inv_id, v_proj_id, format('LabTst%sAbc234', v_lab + 1), 'RESEARCHER', now() + interval '7 days', 10, v_coord);
 
     insert into public.work_plans (
       id, project_id, researcher_id, title, status, start_date, end_date,
