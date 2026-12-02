@@ -93,9 +93,9 @@ insert into public.work_plans (
     current_date, current_date + 90, null, null, false, 1
   );
 
-insert into public.schedule_activities (id, plan_id, title, start_month, end_month, position) values
-  ('1b310000-0000-0000-0000-000000000001', '1b300000-0000-0000-0000-000000000001', 'Atividade IC', 1, 2, 1),
-  ('1b310000-0000-0000-0000-000000000002', '1b300000-0000-0000-0000-000000000002', 'Atividade Mestrado', 1, 2, 1);
+insert into public.schedule_activities (id, plan_id, title, category, start_month, end_month, position) values
+  ('1b310000-0000-0000-0000-000000000001', '1b300000-0000-0000-0000-000000000001', 'Atividade IC', 'METHODOLOGY', 1, 2, 1),
+  ('1b310000-0000-0000-0000-000000000002', '1b300000-0000-0000-0000-000000000002', 'Atividade Mestrado', 'METHODOLOGY', 1, 2, 1);
 
 insert into public.report_slots (id, plan_id, period_start, period_end, due_date) values
   ('1b400000-0000-0000-0000-000000000001', '1b300000-0000-0000-0000-000000000001', current_date - 14, current_date - 8, current_date - 9),

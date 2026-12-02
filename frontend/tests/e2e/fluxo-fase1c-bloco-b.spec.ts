@@ -182,9 +182,11 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await page.getByLabel('Título do projeto').fill('Projeto Piloto B');
     await page.getByRole('button', { name: 'Adicionar projeto' }).click();
     await page.getByRole('link', { name: 'Membros e convites' }).click();
-    await page.getByLabel(/Aprovar automaticamente/).check();
-    await page.getByRole('button', { name: 'Gerar convite' }).click();
-    const codigo = (await page.locator('code').first().innerText()).trim();
+    await page.getByRole('tab', { name: 'Convites' }).click();
+    await page.getByLabel(/Aprovação automática/).check();
+    await page.getByRole('button', { name: 'Gerar link' }).click();
+    const codigo =
+      (await page.locator('code.font-mono, span.font-mono').first().textContent())?.trim() ?? '';
     await sair(page);
 
     // 3. IC entra, cria plano e envia
@@ -212,7 +214,7 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
 
     // 5. IC envia relatório, testa diálogo de opinião, tenta acessar /lab/:id/piloto e /admin
     await entrar(page, ic.email);
-    await page.goto(`${planoUrl}/relatorios`);
+    await expect(page.getByText('Relatório da vez')).toBeVisible({ timeout: 20_000 });
     await page.getByRole('link', { name: 'Escrever relatório' }).first().click();
     await page
       .getByLabel(/O que fiz/)
@@ -251,7 +253,9 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
 
     await page.goto(`/lab/${labId}/piloto`);
     await expect(page.getByRole('heading', { name: 'Métricas do piloto' })).toBeVisible();
-    await expect(page.getByText('Entregues no prazo')).toBeVisible({ timeout: 120_000 });
+    await expect(page.getByRole('heading', { name: 'Entregues no prazo' })).toBeVisible({
+      timeout: 120_000,
+    });
     await expect(page.getByText(ic.nome)).toBeVisible({ timeout: 30_000 });
     await page.getByLabel('Nível acadêmico').selectOption('IC');
     await expect(page.getByText(ic.nome)).toBeVisible({ timeout: 20_000 });
