@@ -280,7 +280,7 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await expect(page.getByRole('heading', { name: 'Painel da plataforma' })).toBeVisible({
       timeout: 20_000,
     });
-    await expect(page.getByText(`Lab Piloto ${id}`)).toBeVisible();
+    await expect(page.getByText(`Lab Piloto ${id}`).first()).toBeVisible();
     await expect(page.getByText('Tudo funcionou bem no envio do relatório.')).toBeVisible();
     await semViolacoesGraves(page, '/admin');
 
