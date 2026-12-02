@@ -84,5 +84,25 @@ jobs:
         run: npm ci
       - name: Instalar navegador Chromium do Playwright
         run: npx playwright install --with-deps chromium
-      - name: Build, vite preview e testes de fumaça Playwright
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "3.5.0"
+      - name: Iniciar Supabase local para o fluxo completo (T-FE-1A-05 a 08)
+        working-directory: .
+        run: |
+          supabase start
+          supabase status -o env > /tmp/supabase.env
+          URL=$(grep -E '^API_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          KEY=$(grep -E '^(ANON_KEY|PUBLISHABLE_KEY)=' /tmp/supabase.env | head -1 | cut -d= -f2- | tr -d '"')
+          test -n "$URL" && test -n "$KEY"
+          echo "VITE_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+      - name: Build, vite preview e testes Playwright (fumaça, acessibilidade e fluxo completo)
         run: npx playwright test
+      - name: Guardar relatório do Playwright em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report
+          retention-days: 7

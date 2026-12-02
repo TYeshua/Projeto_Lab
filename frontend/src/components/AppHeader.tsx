@@ -16,11 +16,7 @@ export function AppHeader() {
   return (
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <NavLink
-          to="/"
-          className="flex items-center gap-2"
-          aria-label="lab-manager, ir para o início"
-        >
+        <NavLink to="/" className="flex items-center gap-2">
           <span
             aria-hidden="true"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-ink font-display text-sm font-bold text-white"
