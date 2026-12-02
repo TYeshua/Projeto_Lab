@@ -577,8 +577,10 @@ begin
       insert into tmp_falhas_isolamento values (c.rotulo || '->L' || c.alvo_lab, 'leu memberships');
     end if;
 
-    v_ok := public.can_read_evidence_object(c.image_path);
-    if v_ok then
+    select count(*)::int into v_cnt
+    from storage.objects
+    where bucket_id = 'evidencias' and name = c.image_path;
+    if v_cnt <> 0 then
       insert into tmp_falhas_isolamento values (c.rotulo || '->L' || c.alvo_lab, 'leu imagem do bucket');
     end if;
 
