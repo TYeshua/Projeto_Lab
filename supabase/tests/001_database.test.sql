@@ -272,30 +272,38 @@ select results_eq(
   'T-DB-04: coordenador A vê os planos do Lab A e não vê o plano do Lab B'
 );
 
-select lives_ok(
-  $$
-    update public.work_plans
-       set status = 'SUBMITTED'
-     where id = '40000000-0000-0000-0000-000000000002'
-  $$,
-  'T-DB-07a: coordenador A consegue alterar o status do plano'
+-- Fase 1A (C8): o status do plano só muda por RPC. A atualização direta do coordenador
+-- é filtrada pela RLS (0 linhas) e o status não muda.
+update public.work_plans
+   set status = 'SUBMITTED'
+ where id = '40000000-0000-0000-0000-000000000002';
+
+select is(
+  (select status::text from public.work_plans where id = '40000000-0000-0000-0000-000000000002'),
+  'DRAFT',
+  'T-DB-07a: coordenador A não altera o status do plano diretamente (só por RPC)'
 );
+
+update public.work_plans
+   set title = 'Título alterado indevidamente pelo coordenador'
+ where id = '40000000-0000-0000-0000-000000000002';
+
+select is(
+  (select title from public.work_plans where id = '40000000-0000-0000-0000-000000000002'),
+  'Plano de Trabalho Mestrado — Otimização Combinatória',
+  'T-DB-07b: coordenador A não altera o title do plano'
+);
+
+-- Preparação para T-DB-06: o plano de A2 vai para SUBMITTED pelo caminho administrativo.
+reset role;
+select set_config('request.jwt.claims', '', true);
+select set_config('request.jwt.claim.sub', '', true);
+update public.work_plans set status = 'SUBMITTED' where id = '40000000-0000-0000-0000-000000000002';
 
 select is(
   (select status::text from public.work_plans where id = '40000000-0000-0000-0000-000000000002'),
   'SUBMITTED',
-  'T-DB-07b: status do plano de A2 foi efetivamente atualizado para SUBMITTED'
-);
-
-select throws_ok(
-  $$
-    update public.work_plans
-       set title = 'Título alterado indevidamente pelo coordenador'
-     where id = '40000000-0000-0000-0000-000000000002'
-  $$,
-  'P0001',
-  'O coordenador do projeto só pode alterar o status do plano de trabalho.',
-  'T-DB-07c: coordenador A não consegue alterar o title do plano'
+  'T-DB-07c: preparação — plano de A2 em SUBMITTED'
 );
 
 -- ============================================================================
