@@ -1,0 +1,41 @@
+name: robo-diario
+
+on:
+  schedule:
+    - cron: "17 10 * * *"   # todo dia, 07:17 em Belém (UTC-3) -> keep-alive
+    - cron: "37 10 * * 0"   # domingo, 07:37 em Belém          -> backup semanal
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Registrar batimento no banco
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.registrar_heartbeat('github-actions');"
+
+  backup:
+    if: github.event.schedule == '37 10 * * 0' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Gerar dump
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          supabase db dump --db-url "$DB_URL" -f roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f schema.sql
+          supabase db dump --db-url "$DB_URL" -f data.sql --use-copy --data-only
+          tar czf backup.tar.gz roles.sql schema.sql data.sql
+      - name: Criptografar
+        env:
+          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" -c backup.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_number }}
+          path: backup.tar.gz.gpg
+          retention-days: 90
