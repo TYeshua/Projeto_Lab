@@ -174,7 +174,7 @@ begin
           ) values (
             v_rep_id, v_slot_id, v_plan_id, v_user_id,
             format('Relatório semanal %s do pesquisador %s.', v_w + 1, v_res_global),
-            v_status,
+            'SUBMITTED'::public.report_status,
             v_submitted,
             90 + ((v_res_global + v_w * 7) % 150)
           ) on conflict (id) do nothing;

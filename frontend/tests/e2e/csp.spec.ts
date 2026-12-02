@@ -10,7 +10,7 @@ import {
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SERVICE_ROLE_KEY = process.env.E2E_SERVICE_ROLE_KEY ?? '';
-const FIXTURE_FOTO = resolve(process.cwd(), 'tests/e2e/fixtures/evidencia-amostra.png');
+const FIXTURE_FOTO = resolve(process.cwd(), 'tests/e2e/fixtures/foto.jpg');
 
 function isoDiasOffset(dias: number): string {
   const d = new Date();
