@@ -165,9 +165,15 @@ describe('Fase 0 — Testes de unidade do Frontend (T-FE-01 a T-FE-04)', () => {
         outputDir: tempOutput,
       });
 
-      expect(manifest.version).toBe('0.1.0');
+      expect(manifest.version).toBe('0.2.0');
       const nomesArquivos = manifest.files.map((item) => item.path);
-      expect(nomesArquivos).toEqual(['__init__.py', 'aderencia.py', 'api.py', 'prazos.py']);
+      expect(nomesArquivos).toEqual([
+        '__init__.py',
+        'aderencia.py',
+        'api.py',
+        'prazos.py',
+        'validacao.py',
+      ]);
 
       const manifestFromDisk = JSON.parse(
         readFileSync(join(tempOutput, 'manifest.json'), 'utf8'),

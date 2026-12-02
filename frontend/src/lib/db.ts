@@ -1,0 +1,47 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabase } from './supabase';
+
+/** Cliente Supabase garantido; lança um erro em português quando o .env não está configurado. */
+export function db(): SupabaseClient {
+  if (!supabase) {
+    throw new Error(
+      'O Supabase não está configurado. Defina VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY no arquivo .env.',
+    );
+  }
+  return supabase;
+}
+
+interface PostgrestLikeError {
+  message: string;
+  code?: string;
+}
+
+/** Devolve `data` ou lança um Error com a mensagem do banco (já em português nas RPCs). */
+export function unwrap<T>(result: { data: T | null; error: PostgrestLikeError | null }): T {
+  if (result.error) {
+    throw new Error(traduzirErro(result.error));
+  }
+  return result.data as T;
+}
+
+/** Traduz erros técnicos comuns; mensagens das RPCs já chegam em português e passam direto. */
+export function traduzirErro(error: PostgrestLikeError): string {
+  if (error.code === '42501') {
+    return error.message.includes('row-level security')
+      ? 'Você não tem permissão para fazer isso.'
+      : error.message;
+  }
+  if (error.code === '23505') {
+    return 'Já existe um registro com esses dados.';
+  }
+  if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+    return 'Sem conexão com o servidor. Verifique a internet e tente de novo.';
+  }
+  return error.message;
+}
+
+/** Indica se o erro parece ser falta de rede (para cair no modo "salvo neste aparelho"). */
+export function isNetworkError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  return /Failed to fetch|NetworkError|Sem conexão|Load failed|network/i.test(message);
+}

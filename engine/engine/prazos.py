@@ -35,6 +35,51 @@ def _recortar_vencimento(candidato: date, period_start: date, period_end: date) 
     return candidato
 
 
+def _duracao_dias(slot: Slot) -> int:
+    """Retorna a quantidade inclusiva de dias de um slot."""
+    return (slot.period_end - slot.period_start).days + 1
+
+
+def _limite_fusao(frequencia: str, slot: Slot) -> int:
+    """Retorna o limite estrito (em dias) abaixo do qual um período de ponta é fundido."""
+    if frequencia == "WEEKLY":
+        return 4
+    if frequencia == "BIWEEKLY":
+        return 7
+    dias_mes = calendar.monthrange(slot.period_start.year, slot.period_start.month)[1]
+    return dias_mes // 2
+
+
+def _fundir_periodos_curtos(slots: list[Slot], frequencia: str) -> list[Slot]:
+    """Funde primeiro/último períodos com menos da metade da duração normal ao vizinho."""
+    if len(slots) <= 1:
+        return slots
+
+    resultado = list(slots)
+
+    if len(resultado) > 1 and _duracao_dias(resultado[0]) < _limite_fusao(frequencia, resultado[0]):
+        primeiro = resultado.pop(0)
+        vizinho = resultado[0]
+        resultado[0] = Slot(
+            period_start=primeiro.period_start,
+            period_end=vizinho.period_end,
+            due_date=vizinho.due_date,
+        )
+
+    if len(resultado) > 1 and _duracao_dias(resultado[-1]) < _limite_fusao(
+        frequencia, resultado[-1]
+    ):
+        ultimo = resultado.pop()
+        vizinho = resultado[-1]
+        resultado[-1] = Slot(
+            period_start=vizinho.period_start,
+            period_end=ultimo.period_end,
+            due_date=vizinho.due_date,
+        )
+
+    return resultado
+
+
 def gerar_slots(inicio: date, fim: date, frequencia: str, dia_corte: int) -> list[Slot]:
     """Gera a lista cronológica de slots cobrindo exatamente o intervalo [inicio, fim].
 
@@ -72,7 +117,7 @@ def gerar_slots(inicio: date, fim: date, frequencia: str, dia_corte: int) -> lis
             vencimento = _recortar_vencimento(candidato, p_start, p_end)
             resultado.append(Slot(period_start=p_start, period_end=p_end, due_date=vencimento))
             segunda += timedelta(days=7)
-        return resultado
+        return _fundir_periodos_curtos(resultado, frequencia)
 
     if frequencia == "BIWEEKLY":
         bloco_inicio = inicio - timedelta(days=inicio.weekday())
@@ -84,7 +129,7 @@ def gerar_slots(inicio: date, fim: date, frequencia: str, dia_corte: int) -> lis
             vencimento = _recortar_vencimento(candidato, p_start, p_end)
             resultado.append(Slot(period_start=p_start, period_end=p_end, due_date=vencimento))
             bloco_inicio += timedelta(days=14)
-        return resultado
+        return _fundir_periodos_curtos(resultado, frequencia)
 
     ano, mes = inicio.year, inicio.month
     while (ano, mes) <= (fim.year, fim.month):
@@ -101,7 +146,7 @@ def gerar_slots(inicio: date, fim: date, frequencia: str, dia_corte: int) -> lis
         else:
             mes += 1
 
-    return resultado
+    return _fundir_periodos_curtos(resultado, frequencia)
 
 
 def contar_silencio(slots: list[Slot], entregues: set[date], hoje: date) -> int:

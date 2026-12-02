@@ -1,0 +1,178 @@
+// Tipos das linhas do banco usados pelo frontend (espelham as migrações em supabase/migrations).
+// Quando houver Docker, prefira regenerar com: supabase gen types typescript --local
+
+export type AcademicLevel = 'IC' | 'MESTRADO' | 'DOUTORADO' | 'POSDOC' | 'OUTRO';
+export type MemberRole = 'REVIEWER' | 'RESEARCHER';
+export type MembershipStatus = 'PENDING' | 'ACTIVE' | 'REMOVED';
+export type PlanStatus =
+  'DRAFT' | 'SUBMITTED' | 'NEEDS_REVISION' | 'APPROVED' | 'COMPLETED' | 'SUSPENDED' | 'CANCELLED';
+export type ReportFrequency = 'WEEKLY' | 'BIWEEKLY' | 'MONTHLY';
+export type ObjectiveType = 'SPECIFIC_OBJECTIVE' | 'EXPECTED_RESULT';
+export type ActivityCategory = 'METHODOLOGY' | 'PUBLICATION' | 'IP_SOFTWARE' | 'INSTITUTIONAL';
+export type ReportStatus = 'SUBMITTED' | 'VALIDATED' | 'NEEDS_ADJUSTMENT' | 'SCOPE_ALERT';
+export type ReviewAction = 'VALIDATE' | 'REQUEST_ADJUSTMENT' | 'FLAG_SCOPE';
+export type EvidenceType = 'IMAGE' | 'EXTERNAL_LINK' | 'COMMIT';
+
+export interface Laboratory {
+  id: string;
+  name: string;
+  institution: string | null;
+  coordinator_id: string;
+  vice_coordinator_id: string | null;
+}
+
+export interface UmbrellaProject {
+  id: string;
+  lab_id: string;
+  code: string;
+  title: string;
+  active: boolean;
+}
+
+export interface MyMembership {
+  membership_id: string;
+  project_id: string;
+  project_code: string;
+  project_title: string;
+  lab_id: string;
+  lab_name: string;
+  role: MemberRole;
+  status: MembershipStatus;
+}
+
+export interface MemberRow {
+  id: string;
+  role: MemberRole;
+  status: MembershipStatus;
+  created_at: string;
+  user_id: string;
+  user: { full_name: string } | null;
+}
+
+export interface InviteRow {
+  id: string;
+  code: string;
+  role: MemberRole;
+  expires_at: string;
+  max_uses: number;
+  uses: number;
+  created_at: string;
+}
+
+export interface FieldComment {
+  id: string;
+  plan_id: string;
+  tab: number;
+  field: string | null;
+  author_id: string;
+  body: string;
+  resolved: boolean;
+  resolved_at: string | null;
+  created_at: string;
+  author?: { full_name: string } | null;
+}
+
+export interface MentorshipRow {
+  id: string;
+  mentor_id: string;
+  mentee_id: string;
+  mentor: { full_name: string } | null;
+  mentee: { full_name: string } | null;
+}
+
+export interface PlanPermissions {
+  can_view: boolean;
+  can_edit: boolean;
+  can_supervise: boolean;
+  is_owner: boolean;
+  is_lab_admin: boolean;
+}
+
+export interface ReportSlotRow {
+  slot_id: string;
+  period_start: string;
+  period_end: string;
+  due_date: string;
+  report_id: string | null;
+  report_status: ReportStatus | null;
+  submitted_at: string | null;
+}
+
+export interface ActivityProgressRow {
+  activity_id: string;
+  plan_id: string;
+  validated_progress: number;
+  last_validated_at: string | null;
+}
+
+export interface ReportActivityRow {
+  id: string;
+  report_id: string;
+  activity_id: string | null;
+  is_out_of_scope: boolean;
+  out_of_scope_title: string | null;
+  reported_progress: number | null;
+  activity?: { title: string } | null;
+}
+
+export interface ReportEvidenceRow {
+  id: string;
+  report_id: string;
+  type: EvidenceType;
+  storage_path: string | null;
+  url: string | null;
+  caption: string | null;
+  mime_type: string | null;
+  created_at: string;
+}
+
+export interface ReportReviewRow {
+  id: string;
+  report_id: string;
+  reviewer_id: string;
+  action: ReviewAction;
+  comment: string | null;
+  created_at: string;
+  reviewer?: { full_name: string } | null;
+}
+
+export interface PeriodicReportDetail {
+  id: string;
+  slot_id: string;
+  plan_id: string;
+  researcher_id: string;
+  did_text: string;
+  blocked_text: string | null;
+  next_text: string | null;
+  status: ReportStatus;
+  submitted_at: string;
+  resubmitted_at: string | null;
+  updated_at: string;
+  slot: { id: string; period_start: string; period_end: string; due_date: string } | null;
+  plan: {
+    id: string;
+    title: string;
+    start_date: string | null;
+    end_date: string | null;
+    require_image: boolean;
+    project_id: string;
+    project: { code: string; title: string } | null;
+  } | null;
+  researcher: { full_name: string } | null;
+  activities: ReportActivityRow[];
+  evidences: ReportEvidenceRow[];
+  reviews: ReportReviewRow[];
+}
+
+export interface ReviewQueueItem {
+  id: string;
+  slot_id: string;
+  plan_id: string;
+  researcher_id: string;
+  status: ReportStatus;
+  submitted_at: string;
+  resubmitted_at: string | null;
+  slot: { period_start: string; period_end: string; due_date: string } | null;
+  plan: { id: string; title: string } | null;
+  researcher: { full_name: string } | null;
+}

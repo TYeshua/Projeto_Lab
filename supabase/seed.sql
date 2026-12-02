@@ -1,4 +1,5 @@
--- Seed determinístico da Fase 0 (4.2.6)
+-- Seed determinístico — SOMENTE PARA O SUPABASE LOCAL (supabase db reset).
+-- NUNCA aplique este arquivo na nuvem. Senha de todos os usuários: lab-local-123 (apenas local).
 -- UUIDs fixos documentados:
 -- Usuários (auth.users / public.profiles):
 --   00000000-0000-0000-0000-000000000001 -> Coordenador A (Profa. Helena Albuquerque)
@@ -39,7 +40,7 @@ insert into auth.users (
     'authenticated',
     'authenticated',
     'coord.a@lab.local',
-    '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ4P8x6H5B0v2s2fK6v8Q5w1y1z2aG',
+    extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     '{"full_name":"Profa. Helena Albuquerque"}'::jsonb,
@@ -56,7 +57,7 @@ insert into auth.users (
     'authenticated',
     'authenticated',
     'coord.b@lab.local',
-    '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ4P8x6H5B0v2s2fK6v8Q5w1y1z2aG',
+    extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     '{"full_name":"Prof. Ricardo Tavares"}'::jsonb,
@@ -73,7 +74,7 @@ insert into auth.users (
     'authenticated',
     'authenticated',
     'revisor.a@lab.local',
-    '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ4P8x6H5B0v2s2fK6v8Q5w1y1z2aG',
+    extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     '{"full_name":"Dr. Marcos Vieira"}'::jsonb,
@@ -90,7 +91,7 @@ insert into auth.users (
     'authenticated',
     'authenticated',
     'pesq.a1@lab.local',
-    '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ4P8x6H5B0v2s2fK6v8Q5w1y1z2aG',
+    extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     '{"full_name":"Ana Clara Ribeiro"}'::jsonb,
@@ -107,7 +108,7 @@ insert into auth.users (
     'authenticated',
     'authenticated',
     'pesq.a2@lab.local',
-    '$2a$10$7EqJtq98hPqEX7fNZaFWoOHiZ4P8x6H5B0v2s2fK6v8Q5w1y1z2aG',
+    extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
     now(),
     '{"provider":"email","providers":["email"]}'::jsonb,
     '{"full_name":"Bruno Costa Lima"}'::jsonb,
@@ -151,7 +152,8 @@ insert into public.work_plans (
   start_date,
   end_date,
   report_frequency,
-  due_weekday
+  due_weekday,
+  due_day_of_month
 ) values
   (
     '40000000-0000-0000-0000-000000000001',
@@ -163,7 +165,8 @@ insert into public.work_plans (
     '2026-09-01',
     '2027-08-31',
     'BIWEEKLY',
-    4
+    4,
+    null
   ),
   (
     '40000000-0000-0000-0000-000000000002',
@@ -175,5 +178,6 @@ insert into public.work_plans (
     '2026-09-01',
     '2028-08-31',
     'MONTHLY',
-    null
+    null,
+    10
   );

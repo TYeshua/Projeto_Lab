@@ -1,0 +1,168 @@
+import type {
+  ActivityCategory,
+  ObjectiveType,
+  PlanStatus,
+  ReportFrequency,
+} from '../../types/domain';
+
+export interface ObjectiveDraft {
+  id: string;
+  type: ObjectiveType;
+  description: string;
+  position: number;
+}
+
+export interface StepDraft {
+  id: string;
+  objective_id: string | null;
+  title: string;
+  description: string;
+  position: number;
+}
+
+export interface ActivityDraft {
+  id: string;
+  step_id: string | null;
+  title: string;
+  category: ActivityCategory;
+  start_month: number;
+  end_month: number;
+  position: number;
+}
+
+export interface ReferenceDraft {
+  id: string;
+  citation: string;
+  position: number;
+}
+
+/** Campos simples do plano editados no formulário (datas em ISO YYYY-MM-DD ou ''). */
+export interface PlanFields {
+  title: string;
+  call_notice: string;
+  grant_type: string;
+  knowledge_area: string;
+  start_date: string;
+  end_date: string;
+  summary: string;
+  introduction: string;
+  justification: string;
+  general_objective: string;
+}
+
+export const PLAN_FIELD_KEYS: (keyof PlanFields)[] = [
+  'title',
+  'call_notice',
+  'grant_type',
+  'knowledge_area',
+  'start_date',
+  'end_date',
+  'summary',
+  'introduction',
+  'justification',
+  'general_objective',
+];
+
+/** Plano completo no mesmo formato do snapshot do banco e da entrada do engine. */
+export interface PlanDraft extends PlanFields {
+  objectives: ObjectiveDraft[];
+  steps: StepDraft[];
+  activities: ActivityDraft[];
+  references: ReferenceDraft[];
+}
+
+export interface PlanMeta {
+  id: string;
+  project_id: string;
+  researcher_id: string;
+  status: PlanStatus;
+  updated_at: string;
+  report_frequency: ReportFrequency | null;
+  due_weekday: number | null;
+  due_day_of_month: number | null;
+  require_image: boolean;
+  project: { id: string; code: string; title: string; lab_id: string } | null;
+  researcher: { full_name: string } | null;
+}
+
+export const TABS = [
+  { n: 1, titulo: 'Dados institucionais' },
+  { n: 2, titulo: 'Fundamentação' },
+  { n: 3, titulo: 'Escopo e metas' },
+  { n: 4, titulo: 'Metodologia' },
+  { n: 5, titulo: 'Cronograma' },
+  { n: 6, titulo: 'Referências' },
+] as const;
+
+/** Campos que podem receber comentário e o rótulo mostrado ao usuário, por aba. */
+export const CAMPOS_POR_ABA: Record<number, { campo: string; rotulo: string }[]> = {
+  1: [
+    { campo: 'call_notice', rotulo: 'Edital' },
+    { campo: 'grant_type', rotulo: 'Tipo de bolsa' },
+    { campo: 'knowledge_area', rotulo: 'Grande área' },
+    { campo: 'start_date', rotulo: 'Início da vigência' },
+    { campo: 'end_date', rotulo: 'Fim da vigência' },
+  ],
+  2: [
+    { campo: 'title', rotulo: 'Título' },
+    { campo: 'summary', rotulo: 'Resumo' },
+    { campo: 'introduction', rotulo: 'Introdução' },
+    { campo: 'justification', rotulo: 'Justificativa' },
+  ],
+  3: [
+    { campo: 'general_objective', rotulo: 'Objetivo geral' },
+    { campo: 'objectives', rotulo: 'Objetivos específicos' },
+    { campo: 'expected_results', rotulo: 'Resultados esperados' },
+  ],
+  4: [{ campo: 'steps', rotulo: 'Etapas da metodologia' }],
+  5: [{ campo: 'activities', rotulo: 'Atividades do cronograma' }],
+  6: [{ campo: 'references', rotulo: 'Referências' }],
+};
+
+export function rotuloDoCampo(campo: string | null): string {
+  if (!campo) return 'Comentário geral';
+  for (const lista of Object.values(CAMPOS_POR_ABA)) {
+    const achado = lista.find((c) => c.campo === campo);
+    if (achado) return achado.rotulo;
+  }
+  return campo;
+}
+
+export const CATEGORIA_LABEL: Record<ActivityCategory, string> = {
+  METHODOLOGY: 'Metodologia',
+  PUBLICATION: 'Publicação',
+  IP_SOFTWARE: 'Propriedade intelectual',
+  INSTITUTIONAL: 'Institucional',
+};
+
+export function emptyDraft(): PlanDraft {
+  return {
+    title: '',
+    call_notice: '',
+    grant_type: '',
+    knowledge_area: '',
+    start_date: '',
+    end_date: '',
+    summary: '',
+    introduction: '',
+    justification: '',
+    general_objective: '',
+    objectives: [],
+    steps: [],
+    activities: [],
+    references: [],
+  };
+}
+
+export interface ValidationItem {
+  aba: number;
+  campo: string;
+  mensagem: string;
+}
+
+export interface ValidationResult {
+  erros: ValidationItem[];
+  avisos: ValidationItem[];
+  total_meses: number | null;
+  completude: number;
+}

@@ -1,0 +1,51 @@
+{
+  "nome": "02_vazio",
+  "plano": {},
+  "erros_esperados": [
+    {
+      "aba": 1,
+      "campo": "start_date",
+      "mensagem": "Informe a data de início."
+    },
+    {
+      "aba": 1,
+      "campo": "end_date",
+      "mensagem": "Informe a data de término."
+    },
+    {
+      "aba": 2,
+      "campo": "title",
+      "mensagem": "O título deve ter pelo menos 10 caracteres."
+    },
+    {
+      "aba": 2,
+      "campo": "summary",
+      "mensagem": "Escreva o resumo."
+    },
+    {
+      "aba": 3,
+      "campo": "general_objective",
+      "mensagem": "Escreva o objetivo geral."
+    },
+    {
+      "aba": 3,
+      "campo": "objectives",
+      "mensagem": "Cadastre ao menos um objetivo específico."
+    },
+    {
+      "aba": 3,
+      "campo": "expected_results",
+      "mensagem": "Cadastre ao menos um resultado esperado."
+    },
+    {
+      "aba": 4,
+      "campo": "steps",
+      "mensagem": "Cadastre ao menos uma etapa da metodologia."
+    },
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "Cadastre ao menos uma atividade no cronograma."
+    }
+  ]
+}

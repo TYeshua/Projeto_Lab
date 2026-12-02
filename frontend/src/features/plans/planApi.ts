@@ -1,0 +1,328 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { db, unwrap } from '../../lib/db';
+import type { FieldComment, PlanStatus, ReportFrequency } from '../../types/domain';
+import type { EngineSlotItem } from '../../types/engine';
+import { useAuth } from '../auth/AuthContext';
+import { CHILD_KEYS, isEmptyDiff, type PlanDiff } from './planDiff';
+import {
+  PLAN_FIELD_KEYS,
+  type ActivityDraft,
+  type ObjectiveDraft,
+  type PlanDraft,
+  type PlanFields,
+  type PlanMeta,
+  type ReferenceDraft,
+  type StepDraft,
+  type ValidationItem,
+} from './planTypes';
+
+const PLAN_SELECT = `
+  id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image,
+  title, call_notice, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
+  project:umbrella_projects(id, code, title, lab_id),
+  researcher:profiles(full_name),
+  objectives:plan_objectives(id, type, description, position),
+  steps:methodology_steps(id, objective_id, title, description, position),
+  activities:schedule_activities(id, step_id, title, category, start_month, end_month, position),
+  references:plan_references(id, citation, position)
+`;
+
+type PlanRow = PlanMeta &
+  Record<keyof PlanFields, string | null> & {
+    objectives: ObjectiveDraft[];
+    steps: (Omit<StepDraft, 'description'> & { description: string | null })[];
+    activities: ActivityDraft[];
+    references: ReferenceDraft[];
+  };
+
+export interface LoadedPlan {
+  meta: PlanMeta;
+  draft: PlanDraft;
+}
+
+const porPosicao = <T extends { position: number; id: string }>(a: T, b: T) =>
+  a.position - b.position || a.id.localeCompare(b.id);
+
+export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
+  const fields = Object.fromEntries(
+    PLAN_FIELD_KEYS.map((k) => [k, row[k] ?? '']),
+  ) as unknown as PlanFields;
+  return {
+    meta: {
+      id: row.id,
+      project_id: row.project_id,
+      researcher_id: row.researcher_id,
+      status: row.status,
+      updated_at: row.updated_at,
+      report_frequency: row.report_frequency,
+      due_weekday: row.due_weekday,
+      due_day_of_month: row.due_day_of_month,
+      require_image: row.require_image,
+      project: row.project,
+      researcher: row.researcher,
+    },
+    draft: {
+      ...fields,
+      objectives: [...row.objectives].sort(porPosicao),
+      steps: [...row.steps]
+        .sort(porPosicao)
+        .map((s) => ({ ...s, description: s.description ?? '' })),
+      activities: [...row.activities].sort(porPosicao),
+      references: [...row.references].sort(porPosicao),
+    },
+  };
+}
+
+export async function fetchPlan(id: string): Promise<LoadedPlan> {
+  const row = unwrap(
+    await db().from('work_plans').select(PLAN_SELECT).eq('id', id).single(),
+  ) as unknown as PlanRow;
+  return rowToLoadedPlan(row);
+}
+
+export function usePlan(id: string | undefined) {
+  return useQuery({
+    queryKey: ['plano', id],
+    enabled: Boolean(id),
+    queryFn: () => fetchPlan(id as string),
+  });
+}
+
+/** Planos visíveis ao usuário (os próprios e os dos projetos que coordena ou revisa). */
+export function useVisiblePlans() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['planos-visiveis', user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => {
+      const rows = unwrap(
+        await db().from('work_plans').select(PLAN_SELECT).order('updated_at', { ascending: false }),
+      ) as unknown as PlanRow[];
+      return rows.map(rowToLoadedPlan);
+    },
+  });
+}
+
+const vazioParaNulo = (valor: string) => (valor.trim() === '' ? null : valor);
+
+function patchDosCampos(fields: Partial<PlanFields>): Record<string, string | null> {
+  const patch: Record<string, string | null> = {};
+  for (const [key, valor] of Object.entries(fields) as [keyof PlanFields, string][]) {
+    patch[key] = key === 'title' ? valor : vazioParaNulo(valor);
+  }
+  return patch;
+}
+
+const TABELA: Record<(typeof CHILD_KEYS)[number], string> = {
+  objectives: 'plan_objectives',
+  steps: 'methodology_steps',
+  activities: 'schedule_activities',
+  references: 'plan_references',
+};
+
+/** Grava o diff: campos, depois filhos em ordem de dependência (objetivos → etapas → atividades). */
+export async function savePlanDiff(planId: string, diff: PlanDiff): Promise<void> {
+  if (isEmptyDiff(diff)) return;
+  const client = db();
+  if (Object.keys(diff.fields).length > 0) {
+    unwrap(await client.from('work_plans').update(patchDosCampos(diff.fields)).eq('id', planId));
+  }
+  for (const key of CHILD_KEYS) {
+    const linhas = diff.upserts[key];
+    if (linhas.length > 0) {
+      const comPlano = (linhas as { id: string }[]).map((l) => {
+        const linha: Record<string, unknown> = { ...l, plan_id: planId };
+        if (key === 'steps') linha.description = vazioParaNulo(String(linha.description ?? ''));
+        return linha;
+      });
+      unwrap(await client.from(TABELA[key]).upsert(comPlano));
+    }
+  }
+  for (const key of [...CHILD_KEYS].reverse()) {
+    const ids = diff.deletes[key];
+    if (ids.length > 0) {
+      unwrap(await client.from(TABELA[key]).delete().in('id', ids));
+    }
+  }
+}
+
+export interface SubmitResult {
+  ok: boolean;
+  erros: ValidationItem[];
+}
+
+export async function submitPlan(planId: string): Promise<SubmitResult> {
+  return unwrap(await db().rpc('submit_plan', { p_plan: planId })) as SubmitResult;
+}
+
+export function useComments(planId: string | undefined) {
+  return useQuery({
+    queryKey: ['comentarios', planId],
+    enabled: Boolean(planId),
+    queryFn: async () =>
+      unwrap(
+        await db()
+          .from('field_comments')
+          .select(
+            'id, plan_id, tab, field, author_id, body, resolved, resolved_at, created_at, author:profiles!field_comments_author_id_fkey(full_name)',
+          )
+          .eq('plan_id', planId as string)
+          .order('created_at'),
+      ) as unknown as FieldComment[],
+  });
+}
+
+export function useAddComment(planId: string) {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (input: { tab: number; field: string | null; body: string }) =>
+      unwrap(
+        await db().from('field_comments').insert({
+          plan_id: planId,
+          tab: input.tab,
+          field: input.field,
+          body: input.body.trim(),
+          author_id: user?.id,
+        }),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['comentarios', planId] }),
+  });
+}
+
+export function useResolveComment(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { id: string; resolved: boolean }) =>
+      unwrap(
+        await db().from('field_comments').update({ resolved: input.resolved }).eq('id', input.id),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['comentarios', planId] }),
+  });
+}
+
+export function useRequestRevision(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (comment: string) =>
+      unwrap(await db().rpc('request_plan_revision', { p_plan: planId, p_comment: comment })),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['plano', planId] });
+      void qc.invalidateQueries({ queryKey: ['comentarios', planId] });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
+    },
+  });
+}
+
+export interface ApproveInput {
+  frequency: ReportFrequency;
+  dueWeekday: number | null;
+  dueDay: number | null;
+  requireImage: boolean;
+  slots: EngineSlotItem[];
+}
+
+export function useApprovePlan(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: ApproveInput) =>
+      unwrap(
+        await db().rpc('approve_plan', {
+          p_plan: planId,
+          p_frequency: input.frequency,
+          p_due_weekday: input.dueWeekday,
+          p_due_day: input.dueDay,
+          p_require_image: input.requireImage,
+          p_slots: input.slots,
+        }),
+      ) as { version_number: number; slots: number },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['plano', planId] });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
+      void qc.invalidateQueries({ queryKey: ['prazos', planId] });
+    },
+  });
+}
+
+export function useUpcomingSlots(planId: string, status: PlanStatus | undefined) {
+  return useQuery({
+    queryKey: ['prazos', planId],
+    enabled: status === 'APPROVED' || status === 'SUSPENDED' || status === 'COMPLETED',
+    queryFn: async () => {
+      const hoje = new Date().toISOString().slice(0, 10);
+      const [proximos, total] = await Promise.all([
+        db()
+          .from('report_slots')
+          .select('id, period_start, period_end, due_date')
+          .eq('plan_id', planId)
+          .gte('due_date', hoje)
+          .order('due_date')
+          .limit(3),
+        db()
+          .from('report_slots')
+          .select('id', { count: 'exact', head: true })
+          .eq('plan_id', planId),
+      ]);
+      return {
+        proximos: unwrap(proximos) as EngineSlotItem[],
+        total: total.count ?? 0,
+      };
+    },
+  });
+}
+
+export function useCreatePlan() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (input: { projectId: string; title: string; copyFrom: string | null }) => {
+      if (input.copyFrom) {
+        return unwrap(
+          await db().rpc('duplicate_plan', {
+            p_source: input.copyFrom,
+            p_target_project: input.projectId,
+          }),
+        ) as string;
+      }
+      const id = crypto.randomUUID();
+      unwrap(
+        await db().from('work_plans').insert({
+          id,
+          project_id: input.projectId,
+          researcher_id: user?.id,
+          title: input.title.trim(),
+        }),
+      );
+      return id;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['planos-visiveis'] }),
+  });
+}
+
+export function useSetPlanStatus(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { status: PlanStatus; reason: string }) =>
+      unwrap(
+        await db().rpc('set_plan_status', {
+          p_plan: planId,
+          p_status: input.status,
+          p_reason: input.reason,
+        }),
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['plano', planId] });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
+    },
+  });
+}
+
+/** Ids dos planos que o usuário supervisiona (coordenação, vice, revisor do projeto ou orientação). */
+export function useSupervisedPlanIds() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['planos-supervisionados', user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => unwrap(await db().rpc('supervised_plan_ids')) as string[],
+  });
+}

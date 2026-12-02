@@ -3,6 +3,7 @@ export const ALLOWED_ENGINE_FUNCTIONS = [
   'slots',
   'status_pesquisador',
   'exemplo_diagnostico',
+  'validar_plano',
 ] as const;
 
 export type AllowedEngineFunction = (typeof ALLOWED_ENGINE_FUNCTIONS)[number];
@@ -89,6 +90,30 @@ export interface EngineFunctionMap {
     args: undefined;
     result: ResearcherStatusResult;
   };
+  validar_plano: {
+    args: PlanValidationInput;
+    result: PlanValidationResult | EngineErrorEnvelope;
+  };
+}
+
+/** Plano no formato do snapshot (ver build_plan_snapshot no banco). */
+export type PlanValidationInput = Record<string, unknown>;
+
+export interface PlanValidationItem {
+  aba: number;
+  campo: string;
+  mensagem: string;
+}
+
+export interface PlanValidationResult {
+  erros: PlanValidationItem[];
+  avisos: PlanValidationItem[];
+  total_meses: number | null;
+  completude: number;
+}
+
+export function isEngineError(value: unknown): value is EngineErrorEnvelope {
+  return typeof value === 'object' && value !== null && 'erro' in value;
 }
 
 export interface WorkerRequestMessage<K extends AllowedEngineFunction = AllowedEngineFunction> {
