@@ -111,8 +111,7 @@ select lives_ok(
      values ('40000000-0000-0000-0000-000000000001', 3, 'objectives', '00000000-0000-0000-0000-000000000005', 'Revise os objetivos.') $$,
   'M-08: o orientador comenta');
 select is(
-  (public.approve_plan('40000000-0000-0000-0000-000000000001', 'MONTHLY', null, 10::smallint, false,
-                       (select s from slots_2m)))->>'version_number',
+  (public.approve_plan('40000000-0000-0000-0000-000000000001', 'MONTHLY', null, 10::smallint, false))->>'version_number',
   '1', 'M-09: o orientador homologa o plano do orientando');
 select is(array(select public.supervised_plan_ids()), array['40000000-0000-0000-0000-000000000001'::uuid],
   'M-10: supervised_plan_ids lista só o plano do orientando');
@@ -135,8 +134,7 @@ select pg_temp.sair();
 update public.work_plans set status = 'SUBMITTED' where id = '40000000-0000-0000-0000-000000000002';
 select pg_temp.entrar('00000000-0000-0000-0000-000000000003');
 select is(
-  (public.approve_plan('40000000-0000-0000-0000-000000000002', 'MONTHLY', null, 10::smallint, true,
-                       (select s from slots_2m)))->>'version_number',
+  (public.approve_plan('40000000-0000-0000-0000-000000000002', 'MONTHLY', null, 10::smallint, true))->>'version_number',
   '1', 'R-01: o revisor homologa');
 select lives_ok(
   $$ select public.set_plan_status('40000000-0000-0000-0000-000000000002', 'SUSPENDED', 'Pedido do revisor') $$,

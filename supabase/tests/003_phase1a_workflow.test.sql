@@ -144,8 +144,7 @@ select throws_ok(
 select pg_temp.entrar('00000000-0000-0000-0000-000000000005');
 
 select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
-                                (select s from slots_ok)) $$,
+  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false) $$,
   '42501', null,
   'T-DB-1A-03c: colega pesquisador (sem orientação designada) não homologa'
 );
@@ -173,8 +172,7 @@ select throws_ok(
 select pg_temp.entrar('00000000-0000-0000-0000-000000000002');
 
 select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
-                                (select s from slots_ok)) $$,
+  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false) $$,
   '42501', null,
   'T-DB-1A-03d: coordenador de outro laboratório não homologa'
 );
@@ -227,39 +225,12 @@ select is(
 );
 
 -- ============================================================================
--- T-DB-1A-07 e 08: homologação valida os prazos e é atômica
+-- T-DB-1A-07 e 08: homologação gera os prazos no servidor e é atômica
 -- ============================================================================
 select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
 
 select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
-                                (select s - 1 from slots_ok)) $$,
-  'P0001', null, 'T-DB-1A-07a: prazos com buraco são recusados'
-);
-
-select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
-                                (select jsonb_set(s, '{1,period_start}', '"2026-09-05"') from slots_ok)) $$,
-  'P0001', null, 'T-DB-1A-07b: prazos sobrepostos são recusados'
-);
-
-select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
-                                (select jsonb_set(s, '{0,period_start}', '"2026-08-31"') from slots_ok)) $$,
-  'P0001', 'O primeiro prazo deve começar na data de início do plano.',
-  'T-DB-1A-07c: prazos fora da vigência são recusados'
-);
-
-select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
-                                (select jsonb_set(s, '{0,due_date}', '"2026-09-20"') from slots_ok)) $$,
-  'P0001', 'Prazo 1 vence fora do próprio período.',
-  'T-DB-1A-07d: prazo vencendo fora do período é recusado'
-);
-
-select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'MONTHLY', 4::smallint, null, false,
-                                (select s from slots_ok)) $$,
+  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'MONTHLY', 4::smallint, null, false) $$,
   'P0001', 'Para relatórios mensais, informe apenas o dia do mês (1 a 28).',
   'T-DB-1A-07e: dia de corte incoerente com a frequência é recusado'
 );
@@ -271,8 +242,7 @@ values ('40000000-0000-0000-0000-000000000001', '2026-09-01', '2026-09-06', '202
 select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
 
 select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false,
-                                (select s from slots_ok)) $$,
+  $$ select public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, false) $$,
   '23505', null, 'T-DB-1A-08a: falha na gravação dos prazos aborta a homologação'
 );
 
@@ -289,16 +259,15 @@ delete from public.report_slots where plan_id = '40000000-0000-0000-0000-0000000
 select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
 
 select is(
-  (public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, true,
-                       (select s from slots_ok)))->>'version_number',
+  (public.approve_plan('40000000-0000-0000-0000-000000000001', 'WEEKLY', 4::smallint, null, true))->>'version_number',
   '1',
   'T-DB-1A-07f: homologação válida cria a versão 1'
 );
 
 select is(
   (select count(*)::int from public.report_slots where plan_id = '40000000-0000-0000-0000-000000000001'),
-  (select jsonb_array_length(s) from slots_ok),
-  'T-DB-1A-07g: todos os prazos foram gravados'
+  (select count(*)::int from public.generate_plan_slots('2026-09-01', '2027-08-31', 'WEEKLY', 4::smallint)),
+  'T-DB-1A-07g: todos os prazos gerados no servidor foram gravados'
 );
 
 select is(
@@ -338,8 +307,7 @@ select lives_ok(
 );
 
 select throws_ok(
-  $$ select public.approve_plan('40000000-0000-0000-0000-000000000002', 'MONTHLY', null, 10::smallint, false,
-                                (select s from slots_ok)) $$,
+  $$ select public.approve_plan('40000000-0000-0000-0000-000000000002', 'MONTHLY', null, 10::smallint, false) $$,
   'P0001', 'Só é possível homologar um plano enviado para homologação.',
   'T-DB-1A-02j: DRAFT → APPROVED é recusado'
 );
@@ -417,8 +385,7 @@ select throws_ok(
 );
 
 select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
-update public.memberships set status = 'ACTIVE'
- where project_id = '20000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-000000000007';
+select public.approve_pending_members('20000000-0000-0000-0000-000000000001');
 
 select pg_temp.entrar('00000000-0000-0000-0000-000000000007');
 select lives_ok(
