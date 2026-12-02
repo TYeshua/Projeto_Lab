@@ -54,10 +54,10 @@ begin
   on conflict (user_id) do nothing;
 
   for v_lab in 1..10 loop
-    v_coord_id := format('99000000-0000-0000-0000-%012s', v_lab)::uuid;
-    v_rev_id   := format('99000000-0000-0000-0001-%012s', v_lab)::uuid;
-    v_mentor_id := format('99000000-0000-0000-0002-%012s', v_lab)::uuid;
-    v_lab_id   := format('99100000-0000-0000-0000-%012s', v_lab)::uuid;
+    v_coord_id  := ('99000000-0000-0000-0000-' || lpad(v_lab::text, 12, '0'))::uuid;
+    v_rev_id    := ('99000000-0000-0000-0001-' || lpad(v_lab::text, 12, '0'))::uuid;
+    v_mentor_id := ('99000000-0000-0000-0002-' || lpad(v_lab::text, 12, '0'))::uuid;
+    v_lab_id    := ('99100000-0000-0000-0000-' || lpad(v_lab::text, 12, '0'))::uuid;
 
     insert into auth.users (id, email, raw_user_meta_data, aud, role) values
       (v_coord_id, format('coord.carga.%s@lab.local', v_lab),
@@ -77,7 +77,7 @@ begin
 
     v_proj_ids := array[]::uuid[];
     for v_proj in 1..3 loop
-      v_proj_id := format('99200000-0000-0000-%04s-%012s', v_lab, v_proj)::uuid;
+      v_proj_id := ('99200000-0000-0000-' || lpad(v_lab::text, 4, '0') || '-' || lpad(v_proj::text, 12, '0'))::uuid;
       v_proj_ids := array_append(v_proj_ids, v_proj_id);
 
       insert into public.umbrella_projects (id, lab_id, code, title)
@@ -99,8 +99,8 @@ begin
 
     for v_res_in_lab in 1..v_res_count loop
       v_res_global := v_res_global + 1;
-      v_user_id := format('99000000-0000-0000-0003-%012s', v_res_global)::uuid;
-      v_plan_id := format('99300000-0000-0000-0000-%012s', v_res_global)::uuid;
+      v_user_id := ('99000000-0000-0000-0003-' || lpad(v_res_global::text, 12, '0'))::uuid;
+      v_plan_id := ('99300000-0000-0000-0000-' || lpad(v_res_global::text, 12, '0'))::uuid;
       v_proj_id := v_proj_ids[((v_res_in_lab - 1) % 3) + 1];
       v_level := v_levels[((v_res_global - 1) % 5) + 1];
 
@@ -133,10 +133,10 @@ begin
 
       -- 4 atividades no cronograma por plano
       v_act_ids := array[
-        format('99400000-0000-0001-%04s-%012s', 1, v_res_global)::uuid,
-        format('99400000-0000-0001-%04s-%012s', 2, v_res_global)::uuid,
-        format('99400000-0000-0001-%04s-%012s', 3, v_res_global)::uuid,
-        format('99400000-0000-0001-%04s-%012s', 4, v_res_global)::uuid
+        ('99400000-0000-0001-0001-' || lpad(v_res_global::text, 12, '0'))::uuid,
+        ('99400000-0000-0001-0002-' || lpad(v_res_global::text, 12, '0'))::uuid,
+        ('99400000-0000-0001-0003-' || lpad(v_res_global::text, 12, '0'))::uuid,
+        ('99400000-0000-0001-0004-' || lpad(v_res_global::text, 12, '0'))::uuid
       ];
 
       insert into public.schedule_activities (id, plan_id, title, category, start_month, end_month, position) values
@@ -148,7 +148,7 @@ begin
 
       -- 26 prazos semanais por plano (semanas 1..20 no passado têm relatório; 21..26 futuras)
       for v_w in 0..25 loop
-        v_slot_id := format('99500000-%04s-0000-0000-%012s', v_w + 1, v_res_global)::uuid;
+        v_slot_id := ('99500000-' || lpad((v_w + 1)::text, 4, '0') || '-0000-0000-' || lpad(v_res_global::text, 12, '0'))::uuid;
         insert into public.report_slots (id, plan_id, period_start, period_end, due_date)
         values (
           v_slot_id,
@@ -159,7 +159,7 @@ begin
         ) on conflict (id) do nothing;
 
         if v_w < 20 then
-          v_rep_id := format('99600000-%04s-0000-0000-%012s', v_w + 1, v_res_global)::uuid;
+          v_rep_id := ('99600000-' || lpad((v_w + 1)::text, 4, '0') || '-0000-0000-' || lpad(v_res_global::text, 12, '0'))::uuid;
           v_mod := (v_res_global + v_w) % 10;
           -- 80% VALIDATED (0..7), 10% NEEDS_ADJUSTMENT (8), 10% SUBMITTED (9)
           v_status := case
