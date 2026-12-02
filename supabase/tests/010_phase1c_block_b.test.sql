@@ -222,24 +222,23 @@ select ok(
 -- ============================================================================
 -- T-DB-1C-B2: pilot_facts permissões, filtros e fuso (01:30 UTC -> dia anterior em Belém)
 -- ============================================================================
--- Relatório do mestrando com submitted_at às 01:30 UTC no dia seguinte ao vencimento
-select pg_temp.entrar('1b000000-0000-0000-0000-000000000006');
-select public.submit_report(
-  '1b400000-0000-0000-0000-000000000003',
-  '1b500000-0000-0000-0000-000000000003',
-  'Relatório mestrado enviado às 22h30 de Belém (01:30 UTC).',
-  null, null,
-  '[{"activity_id":"1b310000-0000-0000-0000-000000000002","reported_progress":20}]'::jsonb,
-  '[]'::jsonb,
-  95
-);
+-- Relatório do mestrando com submitted_at às 01:30 UTC (22h30 de Belém no dia 2026-11-10)
 select pg_temp.sair();
-update public.periodic_reports
-   set submitted_at = '2026-11-11 01:30:00+00'::timestamptz
- where id = '1b500000-0000-0000-0000-000000000003';
 update public.report_slots
    set due_date = '2026-11-10'
  where id = '1b400000-0000-0000-0000-000000000003';
+insert into public.periodic_reports (
+  id, slot_id, plan_id, researcher_id, did_text, status, submitted_at, compose_seconds
+) values (
+  '1b500000-0000-0000-0000-000000000003',
+  '1b400000-0000-0000-0000-000000000003',
+  '1b300000-0000-0000-0000-000000000002',
+  '1b000000-0000-0000-0000-000000000006',
+  'Relatório mestrado enviado às 22h30 de Belém (01:30 UTC).',
+  'SUBMITTED',
+  '2026-11-11 01:30:00+00'::timestamptz,
+  95
+);
 
 -- Coordenadora recebe
 select pg_temp.entrar('1b000000-0000-0000-0000-000000000001');

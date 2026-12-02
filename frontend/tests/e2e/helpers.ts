@@ -36,7 +36,9 @@ export async function cadastrar(
   await page.getByLabel('Repita a senha').fill(SENHA);
   await page.getByLabel(/Li e aceito os/).check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 export async function entrar(page: Page, email: string, senha: string = SENHA) {
@@ -44,11 +46,13 @@ export async function entrar(page: Page, email: string, senha: string = SENHA) {
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 export async function sair(page: Page) {
-  await page.getByRole('button', { name: 'Sair' }).click();
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page).toHaveURL(/\/entrar/);
 }
 
