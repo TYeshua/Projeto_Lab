@@ -32,6 +32,8 @@ export function ProfilePage() {
   const perfil = useMyProfile();
   const vinculos = useMyMemberships();
 
+  const [perfilSalvo, setPerfilSalvo] = useState(false);
+
   if (perfil.isLoading || vinculos.isLoading) return <Loading />;
   if (perfil.error || !perfil.data) {
     return (
@@ -50,10 +52,12 @@ export function ProfilePage() {
 
       <div className="flex flex-col gap-6">
         <ProfileDataCard
-          key={`${perfil.data.full_name}|${perfil.data.academic_level ?? ''}|${perfil.data.lattes_url ?? ''}`}
+          key={perfil.data.id}
           initialName={perfil.data.full_name}
           initialLevel={perfil.data.academic_level ?? 'IC'}
           initialLattes={perfil.data.lattes_url ?? ''}
+          salvo={perfilSalvo}
+          onSalvoChange={setPerfilSalvo}
         />
         <PasswordChangeCard />
         <MyMembershipsCard />
@@ -67,17 +71,20 @@ function ProfileDataCard({
   initialName,
   initialLevel,
   initialLattes,
+  salvo,
+  onSalvoChange,
 }: {
   initialName: string;
   initialLevel: AcademicLevel;
   initialLattes: string;
+  salvo: boolean;
+  onSalvoChange: (v: boolean) => void;
 }) {
   const atualizar = useUpdateMyProfile();
   const [nome, setNome] = useState(initialName);
   const [nivel, setNivel] = useState<AcademicLevel>(initialLevel);
   const [lattes, setLattes] = useState(initialLattes);
   const [erroLocal, setErroLocal] = useState<string | null>(null);
-  const [salvo, setSalvo] = useState(false);
 
   return (
     <Card>
@@ -90,7 +97,7 @@ function ProfileDataCard({
         onSubmit={(e) => {
           e.preventDefault();
           setErroLocal(null);
-          setSalvo(false);
+          onSalvoChange(false);
           if (nome.trim().length < 2) {
             setErroLocal('Informe seu nome completo (pelo menos 2 caracteres).');
             return;
@@ -103,7 +110,7 @@ function ProfileDataCard({
           }
           atualizar.mutate(
             { full_name: nome, academic_level: nivel, lattes_url: lattes },
-            { onSuccess: () => setSalvo(true) },
+            { onSuccess: () => onSalvoChange(true) },
           );
         }}
       >

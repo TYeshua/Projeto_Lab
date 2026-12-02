@@ -68,14 +68,14 @@ create or replace function public.submit_report(
 )
 returns uuid
 language plpgsql
+volatile
 security definer
 set search_path = ''
 as $$
 declare
-  v_actor uuid := (select auth.uid());
-  v_slot public.report_slots%rowtype;
-  v_plan public.work_plans%rowtype;
-  v_report_id uuid := coalesce(p_report_id, gen_random_uuid());
+  v_user uuid := (select auth.uid());
+  v_slot public.report_slots;
+  v_plan public.work_plans;
   v_did text := btrim(coalesce(p_did, ''));
   v_blocked text := nullif(btrim(coalesce(p_blocked, '')), '');
   v_next text := nullif(btrim(coalesce(p_next, '')), '');
@@ -83,239 +83,88 @@ declare
     when p_compose_seconds between 1 and 7200 then p_compose_seconds
     else null
   end;
-  v_has_plan_activity boolean := false;
-  v_has_out_of_scope boolean := false;
-  v_image_count int := 0;
-  v_link_count int := 0;
-  v_item jsonb;
-  v_act_id uuid;
-  v_oos_title text;
-  v_progress smallint;
-  v_ev_type text;
-  v_ev_path text;
-  v_ev_url text;
-  v_ev_caption text;
-  v_ev_mime text;
-  v_status public.report_status;
-  v_prev_max smallint;
-  v_today date;
 begin
-  if v_actor is null then
-    raise exception 'Entre na sua conta para enviar o relatório.' using errcode = '42501';
+  if v_user is null then
+    raise exception 'Entre na sua conta para enviar relatórios.' using errcode = '42501';
   end if;
 
-  if p_activities is null or jsonb_typeof(p_activities) <> 'array' then
-    raise exception 'Lista de atividades inválida.';
-  end if;
-  if p_evidences is null or jsonb_typeof(p_evidences) <> 'array' then
-    raise exception 'Lista de evidências inválida.';
-  end if;
+  select * into v_slot
+  from public.report_slots
+  where id = p_slot
+  for update;
 
-  if char_length(v_did) < 10 then
-    raise exception 'Descreva o que foi feito no período (mínimo de 10 caracteres).';
-  end if;
-  if char_length(v_did) > 8000 then
-    raise exception 'O relato do que foi feito ultrapassa o limite de 8.000 caracteres.';
-  end if;
-  if v_blocked is not null and char_length(v_blocked) > 4000 then
-    raise exception 'O campo de dificuldades ultrapassa o limite de 4.000 caracteres.';
-  end if;
-  if v_next is not null and char_length(v_next) > 4000 then
-    raise exception 'O campo de próximos passos ultrapassa o limite de 4.000 caracteres.';
-  end if;
-
-  select * into v_slot from public.report_slots where id = p_slot for update;
   if not found then
     raise exception 'Prazo de relatório não encontrado.';
   end if;
 
-  select * into v_plan from public.work_plans where id = v_slot.plan_id;
-  if not found then
-    raise exception 'Plano de trabalho não encontrado.';
-  end if;
+  select * into v_plan
+  from public.work_plans
+  where id = v_slot.plan_id;
 
-  if v_plan.researcher_id <> v_actor then
-    raise exception 'Apenas o pesquisador dono do plano pode enviar este relatório.'
-      using errcode = '42501';
+  if not found or v_plan.researcher_id is distinct from v_user then
+    raise exception 'Somente o pesquisador dono do plano pode enviar este relatório.' using errcode = '42501';
   end if;
 
   if v_plan.status <> 'APPROVED'::public.plan_status then
-    raise exception 'Só é possível enviar relatórios de planos homologados.';
+    raise exception 'Só é possível enviar relatórios para um plano homologado.';
   end if;
 
-  v_today := public.plan_today(v_plan.id);
-  if v_today < v_slot.period_start then
-    raise exception 'Este período ainda não começou.';
+  if v_slot.period_start > public.plan_today(v_plan.id) then
+    raise exception 'Não é possível enviar relatório de um período que ainda não começou.';
   end if;
 
   if exists (select 1 from public.periodic_reports where slot_id = p_slot) then
-    raise exception 'Já existe um relatório enviado para este período.';
+    raise exception 'Já existe um relatório enviado para este prazo.';
   end if;
 
-  if exists (select 1 from public.periodic_reports where id = v_report_id) then
-    raise exception 'Já existe um relatório com este identificador.';
+  if p_report_id is null or exists (select 1 from public.periodic_reports where id = p_report_id) then
+    raise exception 'Identificador do relatório inválido ou já utilizado.';
   end if;
 
-  for v_item in select value from jsonb_array_elements(p_activities) loop
-    if jsonb_typeof(v_item) <> 'object' then
-      raise exception 'Atividade informada em formato inválido.';
-    end if;
-
-    v_act_id := nullif(btrim(coalesce(v_item->>'activity_id', '')), '')::uuid;
-    v_oos_title := nullif(btrim(coalesce(v_item->>'out_of_scope_title', '')), '');
-    v_progress := case
-      when v_item ? 'reported_progress' and v_item->>'reported_progress' is not null
-        then (v_item->>'reported_progress')::smallint
-      else null
-    end;
-
-    if (v_act_id is null and v_oos_title is null) or (v_act_id is not null and v_oos_title is not null) then
-      raise exception 'Informe a atividade do plano ou um título fora do plano.';
-    end if;
-
-    if v_progress is not null and (v_progress < 0 or v_progress > 100 or v_progress % 10 <> 0) then
-      raise exception 'O progresso informado deve ser um múltiplo de 10 entre 0 e 100.';
-    end if;
-
-    if v_act_id is not null then
-      if not exists (
-        select 1 from public.schedule_activities sa
-        where sa.id = v_act_id and sa.plan_id = v_plan.id
-      ) then
-        raise exception 'Atividade não pertence a este plano de trabalho.';
-      end if;
-      v_has_plan_activity := true;
-    else
-      if char_length(v_oos_title) < 3 or char_length(v_oos_title) > 200 then
-        raise exception 'O título da atividade fora do plano deve ter entre 3 e 200 caracteres.';
-      end if;
-      v_has_out_of_scope := true;
-    end if;
-  end loop;
-
-  if not v_has_plan_activity and not v_has_out_of_scope then
-    raise exception 'Marque pelo menos uma atividade do plano ou informe uma atividade fora do plano.';
+  if char_length(v_did) not between 1 and 4000 then
+    raise exception 'Preencha "O que fiz" com 1 a 4.000 caracteres.';
   end if;
 
-  for v_item in select value from jsonb_array_elements(p_evidences) loop
-    if jsonb_typeof(v_item) <> 'object' then
-      raise exception 'Evidência informada em formato inválido.';
-    end if;
-
-    v_ev_type := upper(btrim(coalesce(v_item->>'type', '')));
-    v_ev_path := nullif(btrim(coalesce(v_item->>'storage_path', '')), '');
-    v_ev_url := nullif(btrim(coalesce(v_item->>'url', '')), '');
-    v_ev_caption := nullif(btrim(coalesce(v_item->>'caption', '')), '');
-
-    if v_ev_caption is not null and char_length(v_ev_caption) > 300 then
-      raise exception 'A legenda da evidência ultrapassa o limite de 300 caracteres.';
-    end if;
-
-    if v_ev_type = 'IMAGE' then
-      v_image_count := v_image_count + 1;
-      if v_ev_path is null then
-        raise exception 'Caminho da imagem ausente.';
-      end if;
-      if not public.evidence_path_matches_slot(v_ev_path, v_plan.id, v_slot.id) then
-        raise exception 'Caminho da imagem inválido para este relatório.';
-      end if;
-      if not exists (
-        select 1
-        from storage.objects o
-        where o.bucket_id = 'evidencias'
-          and o.name = v_ev_path
-      ) then
-        raise exception 'Imagem não encontrada no armazenamento. Envie a imagem novamente.';
-      end if;
-    elsif v_ev_type = 'EXTERNAL_LINK' then
-      v_link_count := v_link_count + 1;
-      if v_ev_url is null or v_ev_url !~* '^https?://' or char_length(v_ev_url) > 1000 then
-        raise exception 'O link externo deve começar com http:// ou https://.';
-      end if;
-    else
-      raise exception 'Tipo de evidência inválido.';
-    end if;
-  end loop;
-
-  if v_image_count > 6 then
-    raise exception 'Cada relatório aceita no máximo 6 imagens.';
-  end if;
-  if v_link_count > 5 then
-    raise exception 'Cada relatório aceita no máximo 5 links externos.';
-  end if;
-  if v_plan.require_image and v_image_count < 1 then
-    raise exception 'Este plano exige pelo menos uma imagem como evidência.';
+  if v_blocked is not null and char_length(v_blocked) > 2000 then
+    raise exception 'O campo "O que travou" pode ter no máximo 2.000 caracteres.';
   end if;
 
-  v_status := case
-    when v_has_out_of_scope and not v_has_plan_activity
-      then 'SCOPE_ALERT'::public.report_status
-    else 'SUBMITTED'::public.report_status
-  end;
+  if v_next is not null and char_length(v_next) > 2000 then
+    raise exception 'O campo "Próximo passo" pode ter no máximo 2.000 caracteres.';
+  end if;
 
   insert into public.periodic_reports (
-    id, slot_id, plan_id, researcher_id, did_text, blocked_text, next_text,
-    status, submitted_at, compose_seconds
+    id,
+    slot_id,
+    plan_id,
+    researcher_id,
+    did_text,
+    blocked_text,
+    next_text,
+    status,
+    compose_seconds
   ) values (
-    v_report_id, p_slot, v_plan.id, v_actor, v_did, v_blocked, v_next,
-    v_status, pg_catalog.now(), v_compose
+    p_report_id,
+    v_slot.id,
+    v_plan.id,
+    v_user,
+    v_did,
+    v_blocked,
+    v_next,
+    'SUBMITTED'::public.report_status,
+    v_compose
   );
 
-  for v_item in select value from jsonb_array_elements(p_activities) loop
-    v_act_id := nullif(btrim(coalesce(v_item->>'activity_id', '')), '')::uuid;
-    v_oos_title := nullif(btrim(coalesce(v_item->>'out_of_scope_title', '')), '');
-    v_progress := case
-      when v_item ? 'reported_progress' and v_item->>'reported_progress' is not null
-        then (v_item->>'reported_progress')::smallint
-      else null
-    end;
+  perform public._replace_report_children(
+    p_report_id,
+    v_plan.id,
+    v_slot.id,
+    v_plan.require_image,
+    p_activities,
+    p_evidences
+  );
 
-    if v_act_id is not null then
-      select max(ra.reported_progress) into v_prev_max
-      from public.report_activities ra
-      join public.periodic_reports pr on pr.id = ra.report_id
-      where ra.activity_id = v_act_id
-        and pr.plan_id = v_plan.id
-        and pr.status = 'VALIDATED'::public.report_status;
-
-      if v_prev_max is not null and v_progress is not null and v_progress < v_prev_max then
-        v_progress := v_prev_max;
-      end if;
-
-      insert into public.report_activities (
-        report_id, activity_id, is_out_of_scope, reported_progress
-      ) values (
-        v_report_id, v_act_id, false, v_progress
-      );
-    else
-      insert into public.report_activities (
-        report_id, is_out_of_scope, out_of_scope_title, reported_progress
-      ) values (
-        v_report_id, true, v_oos_title, v_progress
-      );
-    end if;
-  end loop;
-
-  for v_item in select value from jsonb_array_elements(p_evidences) loop
-    v_ev_type := upper(btrim(coalesce(v_item->>'type', '')));
-    v_ev_path := nullif(btrim(coalesce(v_item->>'storage_path', '')), '');
-    v_ev_url := nullif(btrim(coalesce(v_item->>'url', '')), '');
-    v_ev_caption := nullif(btrim(coalesce(v_item->>'caption', '')), '');
-    v_ev_mime := nullif(btrim(coalesce(v_item->>'mime_type', '')), '');
-
-    insert into public.report_evidences (
-      report_id, type, storage_path, url, caption, mime_type
-    ) values (
-      v_report_id,
-      v_ev_type::public.evidence_type,
-      case when v_ev_type = 'IMAGE' then v_ev_path else null end,
-      case when v_ev_type = 'EXTERNAL_LINK' then v_ev_url else null end,
-      v_ev_caption,
-      case when v_ev_type = 'IMAGE' then coalesce(v_ev_mime, 'image/webp') else null end
-    );
-  end loop;
-
-  return v_report_id;
+  return p_report_id;
 end;
 $$;
 

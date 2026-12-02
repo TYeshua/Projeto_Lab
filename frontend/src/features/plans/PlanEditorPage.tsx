@@ -67,11 +67,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const chave = backupKey(meta.id);
   const [draft, setDraft] = useState<PlanDraft>(loaded.draft);
   const salvo = useRef<PlanDraft>(loaded.draft);
-  const [aba, setAba] = useState(() =>
-    meta.editor_last_tab && meta.editor_last_tab >= 1 && meta.editor_last_tab <= 6
-      ? meta.editor_last_tab
-      : 1,
-  );
+  const [aba, setAba] = useState(1);
   const mudarAba = useCallback(
     (proximaAba: number) => {
       setAba(proximaAba);

@@ -173,6 +173,8 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await cadastrar(page, coord.nome, coord.email, 'POSDOC');
     await page.getByLabel('Nome do laboratório').fill(`Lab Piloto ${id}`);
     await page.getByRole('button', { name: 'Criar laboratório' }).click();
+    await expect(page).toHaveURL(/\/lab$/);
+    await page.getByRole('link', { name: 'Gerenciar laboratório' }).click();
     await expect(page).toHaveURL(/\/lab\/[0-9a-f-]+$/);
     const labId = page.url().split('/').pop() as string;
 

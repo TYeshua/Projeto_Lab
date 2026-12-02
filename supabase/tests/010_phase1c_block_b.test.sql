@@ -39,14 +39,14 @@ end;
 $$;
 
 -- Atores do teste
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000001', 'coord.b@lab.local', 'Coord B', 'POSDOC');
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000002', 'vice.b@lab.local', 'Vice B', 'DOUTORADO');
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000003', 'rev.b@lab.local', 'Revisor B', 'DOUTORADO');
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000004', 'mentor.b@lab.local', 'Orientador B', 'POSDOC');
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000005', 'ic.b@lab.local', 'Bolsista IC B', 'IC');
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000006', 'mest.b@lab.local', 'Bolsista Mestrado B', 'MESTRADO');
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000007', 'admin.plat@lab.local', 'Admin Plataforma', 'OUTRO');
-select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000008', 'coord.outro@lab.local', 'Coord Outro Lab', 'POSDOC');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000001', 'coord.bloco.b@lab.local', 'Coord B', 'POSDOC');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000002', 'vice.bloco.b@lab.local', 'Vice B', 'DOUTORADO');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000003', 'rev.bloco.b@lab.local', 'Revisor B', 'DOUTORADO');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000004', 'mentor.bloco.b@lab.local', 'Orientador B', 'POSDOC');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000005', 'ic.bloco.b@lab.local', 'Bolsista IC B', 'IC');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000006', 'mest.bloco.b@lab.local', 'Bolsista Mestrado B', 'MESTRADO');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000007', 'admin.plat.b@lab.local', 'Admin Plataforma', 'OUTRO');
+select pg_temp.criar_usuario('1b000000-0000-0000-0000-000000000008', 'coord.outro.b@lab.local', 'Coord Outro Lab', 'POSDOC');
 
 insert into public.platform_admins (user_id) values ('1b000000-0000-0000-0000-000000000007');
 
