@@ -7,6 +7,8 @@ export interface AuthState {
   user: User | null;
   /** Verdadeiro quando o usuário chegou pelo link de "esqueci a senha". */
   recovering: boolean;
+  /** Verdadeiro logo após o usuário clicar em Sair (evita guardar a rota anterior em state.from). */
+  explicitSignOut?: boolean;
   signOut: () => Promise<void>;
 }
 

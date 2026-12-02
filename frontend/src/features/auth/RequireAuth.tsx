@@ -4,7 +4,7 @@ import { Loading } from '../../components/ui';
 import { useAuth } from './AuthContext';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { loading, user } = useAuth();
+  const { loading, user, explicitSignOut } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -12,7 +12,11 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   }
   if (!user) {
     return (
-      <Navigate to="/entrar" replace state={{ from: `${location.pathname}${location.search}` }} />
+      <Navigate
+        to="/entrar"
+        replace
+        state={explicitSignOut ? null : { from: `${location.pathname}${location.search}` }}
+      />
     );
   }
   return <>{children}</>;
