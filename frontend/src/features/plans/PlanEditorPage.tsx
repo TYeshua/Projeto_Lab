@@ -119,9 +119,12 @@ function Editor({ loaded }: { loaded: LoadedPlan }) {
         return;
       }
       clearBackup(chave);
-      await qc.invalidateQueries({ queryKey: ['plano', meta.id] });
-      await qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
-      navigate(`/planos/${meta.id}`, { state: { aviso: 'Plano enviado para homologação.' } });
+      navigate(`/planos/${meta.id}`, {
+        replace: true,
+        state: { aviso: 'Plano enviado para homologação.' },
+      });
+      void qc.invalidateQueries({ queryKey: ['plano', meta.id] });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
     } catch (e) {
       setEnvio({ erros: [], mensagem: e instanceof Error ? e.message : String(e) });
     } finally {
