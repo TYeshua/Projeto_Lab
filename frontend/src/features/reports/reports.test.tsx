@@ -93,7 +93,7 @@ describe('Fase 1B — Testes de unidade do Frontend (T-FE-1B-01 a T-FE-1B-05)', 
     ).toEqual(['a2', 'a3']);
   });
 
-  it('T-FE-1B-03: compressReportImage envia maxWidthOrHeight=1600 e image/webp, converte HEIC e recusa não-imagem', async () => {
+  it('T-FE-1B-03: compressReportImage envia maxWidthOrHeight=1280, quality=0.75 e image/webp, converte HEIC e recusa não-imagem', async () => {
     const mockCompress = vi.fn(async () => new Blob(['webp-bytes'], { type: 'image/webp' }));
     const mockHeic = vi.fn(async () => new Blob(['jpeg-bytes'], { type: 'image/jpeg' }));
 
@@ -104,19 +104,46 @@ describe('Fase 1B — Testes de unidade do Frontend (T-FE-1B-01 a T-FE-1B-05)', 
     });
 
     expect(mockHeic).not.toHaveBeenCalled();
+    expect(mockCompress).toHaveBeenCalledTimes(1);
     expect(mockCompress).toHaveBeenCalledWith(
       fotoJpg,
       expect.objectContaining({
-        maxWidthOrHeight: 1600,
+        maxWidthOrHeight: 1280,
         fileType: 'image/webp',
-        initialQuality: 0.8,
+        initialQuality: 0.75,
+        maxSizeMB: 0.15,
       }),
     );
     expect(resultadoJpg.type).toBe('image/webp');
     expect(resultadoJpg.name).toBe('bancada.webp');
 
+    // T-FE-1C-C1: quando a 1ª tentativa passa de 150 KB, refaz uma única vez com qualidade 0,6
+    mockCompress.mockReset();
+    mockCompress
+      .mockResolvedValueOnce(new Blob([new Uint8Array(180 * 1024)], { type: 'image/webp' }))
+      .mockResolvedValueOnce(new Blob([new Uint8Array(120 * 1024)], { type: 'image/webp' }));
+
+    const fotoGrande = new File(['raw-big'], 'microscopio.jpg', { type: 'image/jpeg' });
+    const resultadoRetry = await compressReportImage(fotoGrande, {
+      compress: mockCompress,
+      convertHeic: mockHeic,
+    });
+    expect(mockCompress).toHaveBeenCalledTimes(2);
+    expect(mockCompress).toHaveBeenNthCalledWith(
+      1,
+      fotoGrande,
+      expect.objectContaining({ maxWidthOrHeight: 1280, initialQuality: 0.75, maxSizeMB: 0.15 }),
+    );
+    expect(mockCompress).toHaveBeenNthCalledWith(
+      2,
+      fotoGrande,
+      expect.objectContaining({ maxWidthOrHeight: 1280, initialQuality: 0.6, maxSizeMB: 0.15 }),
+    );
+    expect(resultadoRetry.size).toBe(120 * 1024);
+
     // Arquivo HEIC passa por heic2any antes da compressão WebP
-    mockCompress.mockClear();
+    mockCompress.mockReset();
+    mockCompress.mockResolvedValue(new Blob(['webp-bytes'], { type: 'image/webp' }));
     const fotoHeic = new File(['raw-heic'], 'IMG_0042.HEIC', { type: 'image/heic' });
     const resultadoHeic = await compressReportImage(fotoHeic, {
       compress: mockCompress,

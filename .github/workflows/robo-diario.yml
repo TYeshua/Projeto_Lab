@@ -2,8 +2,8 @@ name: robo-diario
 
 on:
   schedule:
-    - cron: "17 10 * * *"   # todo dia, 07:17 em Belém (UTC-3) -> keep-alive
-    - cron: "37 10 * * 0"   # domingo, 07:37 em Belém          -> backup semanal
+    - cron: "17 10 * * *"   # todo dia, 07:17 em Belém (UTC-3) -> keep-alive e uso
+    - cron: "37 10 * * 0"   # domingo, 07:37 em Belém          -> backup semanal e limpeza
   workflow_dispatch:
 
 jobs:
@@ -15,22 +15,43 @@ jobs:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: psql "$DB_URL" -v ON_ERROR_STOP=1 -c "select public.registrar_heartbeat('github-actions');"
 
+  uso:
+    needs: keepalive
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verificar uso do banco e do bucket (alerta acima de 70%)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: python scripts/storage_robo.py uso
+
   backup:
     if: github.event.schedule == '37 10 * * 0' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
-      - name: Gerar dump
+          version: "3.5.0"
+      - name: Gerar dump do banco e backup incremental de imagens (últimos 8 dias)
         env:
           DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           supabase db dump --db-url "$DB_URL" -f roles.sql --role-only
           supabase db dump --db-url "$DB_URL" -f schema.sql
           supabase db dump --db-url "$DB_URL" -f data.sql --use-copy --data-only
-          tar czf backup.tar.gz roles.sql schema.sql data.sql
-      - name: Criptografar
+          DESDE=$(date -u -d '8 days ago' +%F)
+          python scripts/storage_robo.py backup-incremental --desde "$DESDE" --saida imagens
+          tar czf backup.tar.gz roles.sql schema.sql data.sql imagens/
+      - name: Criptografar backup
         env:
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: gpg --batch --yes --pinentry-mode loopback --passphrase "$PASS" -c backup.tar.gz
@@ -38,4 +59,20 @@ jobs:
         with:
           name: backup-${{ github.run_number }}
           path: backup.tar.gz.gpg
-          retention-days: 90
+          retention-days: 35
+
+  limpeza:
+    needs: backup
+    if: github.event.schedule == '37 10 * * 0' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Remover imagens órfãs (> 7 dias) e erros de cliente (> 90 dias)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python scripts/storage_robo.py limpar-orfas --apagar

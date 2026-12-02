@@ -267,7 +267,7 @@ Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` apontando para o Supabase **l
 
 - **Fusão de períodos curtos nas pontas (motor Python):** `engine/engine/prazos.py` funde automaticamente períodos curtos demais no início ou no fim da vigência (`WEEKLY` < 4 dias, `BIWEEKLY` < 7 dias, `MONTHLY` < metade dos dias do mês; planos de 1 período nunca são fundidos).
 - **Bucket privado `evidencias` (Supabase Storage):** configurado em `supabase/config.toml` e na migração `20261202000004_phase1b_reports_and_storage.sql`, com limite de **2 MiB** e MIME types restritos a `image/webp`, `image/jpeg` e `image/png`. As políticas de RLS em `storage.objects` usam `storage.foldername(name)` no padrão `<plan_id>/<slot_id>/<uuid>.<ext>` e nunca expõem URLs públicas — toda visualização usa `createSignedUrl` com validade de 1 hora.
-- **Compressão de imagens no navegador:** antes do upload, o frontend converte e comprime cada foto ou print para **WebP** (máximo de 1600 px no maior lado, qualidade 0,8, meta <= 300 KB) usando `browser-image-compression`. Arquivos `.heic`/`.heif` (iPhone) são convertidos sob demanda com `heic2any` (carregado dinamicamente). O envio aceita escolha de arquivo/câmera, arrastar e soltar, ou colar (`Ctrl+V`), com limite de 6 imagens e 5 links `https://`.
+- **Compressão de imagens no navegador:** antes do upload, o frontend converte e comprime sob demanda cada foto ou print para **WebP** (máximo de **1280 px** no maior lado, qualidade **0,75**, meta **≤ 150 KB**, com segunda passada automática em **0,6** quando passa de 150 KB) usando `browser-image-compression` (carregado dinamicamente). Arquivos `.heic`/`.heif` (iPhone) são convertidos sob demanda com `heic2any`. O envio aceita escolha de arquivo/câmera, arrastar e soltar, ou colar (`Ctrl+V`), com limite de 6 imagens e 5 links `https://`.
 - **Relatórios periódicos (`/planos/:id/relatorios` e `/planos/:id/relatorios/:slotId`):**
   - Na tela inicial (`/`), planos homologados (`APPROVED`) exibem o cartão **Relatório da vez** apontando para o prazo mais urgente (ajuste pedido → atrasado → em aberto → próximo futuro).
   - Rascunho local automático (`localStorage`, expira em 7 dias) para evitar perda em caso de fechamento acidental.
@@ -286,3 +286,28 @@ Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` apontando para o Supabase **l
 - **Banco e Storage (`T-DB-1B-01..11`):** `supabase start && supabase db reset && supabase test db` (`supabase/tests/006_phase1b_reports_and_storage.test.sql`).
 - **Unidade do frontend (`T-FE-1B-01..05`):** `cd frontend && npm test` (`frontend/src/features/reports/reports.test.tsx`).
 - **Fluxo E2E no navegador (`T-FE-1B-06..09`):** `cd frontend && npx playwright test tests/e2e/fluxo-fase1b.spec.ts` (requer Supabase local com `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`).
+
+---
+
+## Fase 1C — pronto para o piloto real (vários laboratórios, 150 bolsistas, todos os níveis)
+
+### O que foi adicionado na Fase 1C
+
+- **Níveis acadêmicos e vários laboratórios por pessoa:** nível obrigatório no cadastro (`IC`, `Mestrado`, `Doutorado`, `Pós-doc`, `Outro`), tela de bloqueio para contas sem nível, selos e filtros em toda a interface, rotas `/lab` (seletor) e `/lab/:labId`, página inicial agrupada por laboratório e aviso de nível na orientação.
+- **Convites em escala e gestão de membros por RPC:** convites com aprovação automática, limite até 500 usos, QR code SVG (sem rede externa), revogação sem apagar histórico, aprovação em lote e gestão completa de membros exclusivamente via RPCs `security definer`.
+- **Meu perfil (`/perfil`), prazos no servidor e fuso do laboratório:** edição de perfil/Lattes, troca de senha, saída voluntária de projeto (`leave_project`), pedido de exclusão de conta, `generate_plan_slots` com 400 casos de paridade Python×SQL, prévia por RPC quando o Pyodide está bloqueado/lento, listas paginadas/filtradas (`review_queue_page`) e `laboratories.timezone` (`plan_today`).
+- **Métricas do piloto, opinião, termos e painel `/admin`:** cronômetro ativo de preenchimento (`compose_seconds`), rastreio da última aba do plano (`editor_last_tab`), `pilot_facts` + `engine/piloto.py` (`metricas_piloto`) + `/lab/:labId/piloto` com exportação CSV (BOM UTF-8 + `;`), diálogo acessível `"Dar opinião"`, `ErrorBoundary` e `client_errors`, `/termos`, `/privacidade` e aceite obrigatório (`2026-12`), e painel administrativo agregado `/admin` (sem acesso a textos de relatórios/planos).
+- **Operação gratuita, segurança e desempenho:** compressão de imagens para **1280 px / WebP q=0,75 / ≤ 150 KB** (retry q=0,6) com carregamento sob demanda de `browser-image-compression`, `scripts/storage_robo.py` (backup incremental/completo, limpeza de órfãs > 7d e `client_errors` > 90d, alerta de uso > 70%), gerador de carga de 150 bolsistas (`scripts/carga/gerar_carga.sql`) com job `perf` (≤ 150 ms) no CI, cabeçalhos de segurança + CSP em `frontend/vercel.json`, workflow de migrações em dois ambientes (`.github/workflows/aplicar-migracoes.yml`) e guia operacional completo em [`docs/PILOTO.md`](docs/PILOTO.md).
+
+### Novos secrets no GitHub Actions (Fase 1C)
+
+Além de `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`, configure em **Settings → Secrets and variables → Actions**:
+
+| Secret | Workflow | Finalidade |
+|---|---|---|
+| `SUPABASE_URL` | `robo-diario.yml` | URL do projeto Supabase de produção (`https://<ref>.supabase.co`) para a API de Storage |
+| `SUPABASE_SERVICE_ROLE_KEY` | `robo-diario.yml` | Chave `service_role` do projeto de produção (**exclusiva** nos secrets do GitHub; nunca no frontend) |
+| `HOMOLOG_DB_URL` | `aplicar-migracoes.yml` | URI Session Pooler do banco de **homologação** |
+| `PROD_DB_URL` | `aplicar-migracoes.yml` | URI Session Pooler do banco de **produção** (só aceita commit de `main` já registrado em homologação) |
+
+Para implantar e operar o piloto do zero, siga o checklist numerado em [`docs/PILOTO.md`](docs/PILOTO.md).
