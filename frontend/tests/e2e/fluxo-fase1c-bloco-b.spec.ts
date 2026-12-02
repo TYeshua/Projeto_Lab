@@ -199,7 +199,10 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
 
     // 3. IC entra, cria plano e envia
     await page.goto(`/convite/${codigo}`);
+    await expect(page).toHaveURL(/\/cadastro/);
     await cadastrar(page, ic.nome, ic.email, 'IC');
+    await expect(page.getByText(/Você já faz parte de/)).toBeVisible({ timeout: 20_000 });
+    await page.goto('/');
     await expect(page.getByRole('button', { name: 'Novo plano' })).toBeVisible({ timeout: 20_000 });
     await page.getByRole('button', { name: 'Novo plano' }).click();
     await page.getByRole('button', { name: 'Criar plano' }).click();

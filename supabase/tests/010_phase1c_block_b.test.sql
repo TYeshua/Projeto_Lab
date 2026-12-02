@@ -5,7 +5,7 @@
 create extension if not exists pgtap;
 
 begin;
-select plan(38);
+select plan(42);
 
 create or replace function pg_temp.entrar(p_uid uuid) returns void language plpgsql as $$
 begin
