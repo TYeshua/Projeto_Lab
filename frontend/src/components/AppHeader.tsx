@@ -44,7 +44,7 @@ export function AppHeader() {
                 type="button"
                 className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper"
                 onClick={() => {
-                  void signOut().then(() => navigate('/entrar'));
+                  void signOut().finally(() => navigate('/entrar', { replace: true }));
                 }}
               >
                 Sair

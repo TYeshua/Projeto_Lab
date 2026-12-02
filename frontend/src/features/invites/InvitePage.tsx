@@ -23,7 +23,7 @@ export function InvitePage() {
   const chamado = useRef(false);
 
   useEffect(() => {
-    if (!loading && !user) savePendingInvite(codigo);
+    if (!loading && !user && !chamado.current) savePendingInvite(codigo);
   }, [loading, user, codigo]);
 
   useEffect(() => {
@@ -48,6 +48,9 @@ export function InvitePage() {
   if (loading) return <Loading label="Verificando sua sessão…" />;
 
   if (!user) {
+    if (estado.kind !== 'aceitando') {
+      return <Navigate to="/entrar" replace />;
+    }
     return <Navigate to="/cadastro" replace state={{ from: `/convite/${codigo}` }} />;
   }
 
