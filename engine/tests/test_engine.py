@@ -167,7 +167,7 @@ def test_t_eng_10_api_exemplo_diagnostico() -> None:
         "semaforo": "ATENCAO",
     }
     info_versao = api.versao()
-    assert info_versao["engine"] == __version__ == "0.1.0"
+    assert info_versao["engine"] == __version__ == "0.2.0"
     assert info_versao["python"].startswith("3.")
 
 

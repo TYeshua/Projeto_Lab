@@ -1,0 +1,64 @@
+{
+  "nome": "06_titulo_curto_sem_resultados",
+  "plano": {
+    "title": "Curto",
+    "start_date": "2026-09-01",
+    "end_date": "2027-08-31",
+    "summary": "   ",
+    "introduction": "Introdução.",
+    "justification": "Justificativa.",
+    "general_objective": "Desenvolver o simulador.",
+    "objectives": [
+      {
+        "id": "o1",
+        "type": "SPECIFIC_OBJECTIVE",
+        "description": "Revisar a literatura",
+        "position": 1
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "objective_id": "o1",
+        "title": "Levantamento",
+        "description": null,
+        "position": 1
+      }
+    ],
+    "activities": [
+      {
+        "id": "a1",
+        "step_id": "s1",
+        "title": "Leitura dirigida",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 12,
+        "position": 1
+      }
+    ],
+    "references": [
+      {
+        "id": "r1",
+        "citation": "AUTOR, A. Título. 2020.",
+        "position": 1
+      }
+    ]
+  },
+  "erros_esperados": [
+    {
+      "aba": 2,
+      "campo": "title",
+      "mensagem": "O título deve ter pelo menos 10 caracteres."
+    },
+    {
+      "aba": 2,
+      "campo": "summary",
+      "mensagem": "Escreva o resumo."
+    },
+    {
+      "aba": 3,
+      "campo": "expected_results",
+      "mensagem": "Cadastre ao menos um resultado esperado."
+    }
+  ]
+}

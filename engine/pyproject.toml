@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lab-manager-engine"
-version = "0.1.0"
+version = "0.2.0"
 description = "Motor Python puro de prazos e aderência do lab-manager (biblioteca padrão apenas)."
 requires-python = ">=3.12"
 dependencies = []

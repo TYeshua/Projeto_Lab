@@ -1,0 +1,54 @@
+{
+  "nome": "01_completo",
+  "plano": {
+    "title": "Simulador de perfuração offshore",
+    "start_date": "2026-09-01",
+    "end_date": "2027-08-31",
+    "summary": "Resumo do plano.",
+    "introduction": "Introdução.",
+    "justification": "Justificativa.",
+    "general_objective": "Desenvolver o simulador.",
+    "objectives": [
+      {
+        "id": "o1",
+        "type": "SPECIFIC_OBJECTIVE",
+        "description": "Revisar a literatura",
+        "position": 1
+      },
+      {
+        "id": "o2",
+        "type": "EXPECTED_RESULT",
+        "description": "Protótipo funcional",
+        "position": 2
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "objective_id": "o1",
+        "title": "Levantamento",
+        "description": null,
+        "position": 1
+      }
+    ],
+    "activities": [
+      {
+        "id": "a1",
+        "step_id": "s1",
+        "title": "Leitura dirigida",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 12,
+        "position": 1
+      }
+    ],
+    "references": [
+      {
+        "id": "r1",
+        "citation": "AUTOR, A. Título. 2020.",
+        "position": 1
+      }
+    ]
+  },
+  "erros_esperados": []
+}
