@@ -211,9 +211,9 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
-          <nav aria-label="Abas do plano" className="mb-4 overflow-x-auto">
+          <nav aria-label="Abas do plano" className="relative mb-4 overflow-x-auto">
             <div role="tablist" className="flex min-w-max gap-1 border-b border-line">
               {TABS.map((t) => {
                 const nErros = errosPorAba.get(t.n) ?? 0;
@@ -227,7 +227,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                     aria-selected={aba === t.n}
                     aria-controls="painel-aba"
                     onClick={() => setAba(t.n)}
-                    className={`min-h-11 rounded-t-lg px-3 text-sm font-semibold whitespace-nowrap ${
+                    className={`relative min-h-11 rounded-t-lg px-3 text-sm font-semibold whitespace-nowrap ${
                       aba === t.n
                         ? 'border-b-2 border-accent text-accent'
                         : 'text-muted hover:text-ink'

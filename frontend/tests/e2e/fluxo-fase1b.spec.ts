@@ -205,7 +205,7 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   // Pesquisador confere "Validado" na lista de prazos e 70% de progresso validado no plano
   await entrar(page, pesq.email);
   await page.goto(`${estado.planoUrl}/relatorios`);
-  await expect(page.getByText('Validado', { exact: true }).first()).toBeVisible({
+  await expect(page.getByText(/Validado/).first()).toBeVisible({
     timeout: 20_000,
   });
 

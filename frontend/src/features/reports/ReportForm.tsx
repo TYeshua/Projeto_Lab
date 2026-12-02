@@ -713,7 +713,7 @@ export function ReportForm({
           onDrop={handleDrop}
           tabIndex={0}
           aria-label="Área para soltar ou colar imagens de evidência"
-          className={`mt-4 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
+          className={`relative mt-4 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
             dragging ? 'border-accent bg-accent-soft/50' : 'border-slate-300 bg-paper'
           }`}
         >
