@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ProgressBar } from '../../components/ui';
 import { mesesDaVigencia } from './cronograma';
 import { CATEGORIA_LABEL, type PlanDraft } from './planTypes';
 import { ScheduleGrid } from './ScheduleGrid';
@@ -39,10 +40,12 @@ export function PlanView({
   draft,
   projectLabel,
   extraPorAba,
+  progressoPorAtividade,
 }: {
   draft: PlanDraft;
   projectLabel: string;
   extraPorAba?: (aba: number) => ReactNode;
+  progressoPorAtividade?: Record<string, number>;
 }) {
   const especificos = draft.objectives.filter((o) => o.type === 'SPECIFIC_OBJECTIVE');
   const resultados = draft.objectives.filter((o) => o.type === 'EXPECTED_RESULT');
@@ -129,20 +132,34 @@ export function PlanView({
                 <th className="py-1 pr-3">Atividade</th>
                 <th className="py-1 pr-3">Categoria</th>
                 <th className="py-1 pr-3">Meses</th>
+                {progressoPorAtividade ? <th className="py-1 pr-3">Progresso validado</th> : null}
               </tr>
             </thead>
             <tbody>
-              {draft.activities.map((a) => (
-                <tr key={a.id} className="border-t border-line">
-                  <td className="py-1 pr-3">{a.title}</td>
-                  <td className="py-1 pr-3">{CATEGORIA_LABEL[a.category]}</td>
-                  <td className="py-1 pr-3">
-                    {a.start_month === a.end_month
-                      ? `mês ${a.start_month}`
-                      : `meses ${a.start_month} a ${a.end_month}`}
-                  </td>
-                </tr>
-              ))}
+              {draft.activities.map((a) => {
+                const pct = progressoPorAtividade?.[a.id] ?? 0;
+                return (
+                  <tr key={a.id} className="border-t border-line">
+                    <td className="py-2 pr-3">{a.title}</td>
+                    <td className="py-2 pr-3">{CATEGORIA_LABEL[a.category]}</td>
+                    <td className="py-2 pr-3">
+                      {a.start_month === a.end_month
+                        ? `mês ${a.start_month}`
+                        : `meses ${a.start_month} a ${a.end_month}`}
+                    </td>
+                    {progressoPorAtividade ? (
+                      <td className="min-w-[140px] py-2 pr-3">
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1">
+                            <ProgressBar value={pct} label={`Progresso validado de ${a.title}`} />
+                          </div>
+                          <span className="font-mono text-xs font-semibold text-ink">{pct}%</span>
+                        </div>
+                      </td>
+                    ) : null}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

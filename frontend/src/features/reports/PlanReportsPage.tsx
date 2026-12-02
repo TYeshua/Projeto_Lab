@@ -1,0 +1,112 @@
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { Alert, Card, LinkButton, Loading, PageHeader } from '../../components/ui';
+import { usePlan } from '../plans/planApi';
+import { useReportSlots } from './reportApi';
+import { formatarDataBr, hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
+import { SlotStatusBadge } from './SlotStatusBadge';
+
+export function PlanReportsPage() {
+  const { id = '' } = useParams();
+  const location = useLocation();
+  const aviso = (location.state as { aviso?: string } | null)?.aviso;
+  const plano = usePlan(id);
+  const slots = useReportSlots(id, Boolean(id));
+
+  if (plano.isLoading || slots.isLoading) return <Loading />;
+  const erro = plano.error ?? slots.error;
+  if (erro || !plano.data) {
+    return (
+      <main className="mx-auto max-w-4xl p-6">
+        <Alert tone="error">{erro?.message ?? 'Plano não encontrado.'}</Alert>
+      </main>
+    );
+  }
+
+  const { meta, draft } = plano.data;
+  const lista = slots.data ?? [];
+  const hoje = hojeIsoLocal();
+
+  return (
+    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
+      {aviso ? (
+        <div className="mb-4">
+          <Alert tone="success">{aviso}</Alert>
+        </div>
+      ) : null}
+
+      <PageHeader
+        title="Prazos e relatórios"
+        subtitle={
+          <>
+            {draft.title.trim() || 'Plano sem título'}
+            {meta.researcher?.full_name ? ` · ${meta.researcher.full_name}` : ''}
+          </>
+        }
+        actions={
+          <LinkButton variant="secondary" to={`/planos/${id}`}>
+            Voltar ao plano
+          </LinkButton>
+        }
+      />
+
+      <Card>
+        <h2 className="text-lg font-bold">Calendário de entregas ({lista.length})</h2>
+        {lista.length === 0 ? (
+          <p className="mt-2 text-sm text-muted">
+            Nenhum prazo gerado para este plano ainda. Os prazos são criados na homologação.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-line">
+            {lista.map((slot) => {
+              const situacao = situacaoDoPrazo(slot, hoje);
+              const acao =
+                situacao === 'aberto' || situacao === 'atrasado'
+                  ? 'Escrever relatório'
+                  : situacao === 'ajuste'
+                    ? 'Corrigir e reenviar'
+                    : slot.report_id
+                      ? 'Ver relatório'
+                      : 'Ver prazo';
+              return (
+                <li
+                  key={slot.slot_id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      to={`/planos/${id}/relatorios/${slot.slot_id}`}
+                      className="text-sm font-semibold text-accent hover:underline"
+                    >
+                      Período {formatarDataBr(slot.period_start)} a{' '}
+                      {formatarDataBr(slot.period_end)}
+                    </Link>
+                    <p className="mt-0.5 text-xs text-muted">
+                      Prazo: {formatarDataBr(slot.due_date)}
+                      {slot.submitted_at
+                        ? ` · Enviado em ${formatarDataBr(slot.submitted_at)}`
+                        : ''}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SlotStatusBadge situacao={situacao} />
+                    <LinkButton
+                      variant={
+                        situacao === 'aberto' || situacao === 'atrasado' || situacao === 'ajuste'
+                          ? 'primary'
+                          : 'secondary'
+                      }
+                      to={`/planos/${id}/relatorios/${slot.slot_id}`}
+                    >
+                      {acao}
+                    </LinkButton>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+    </main>
+  );
+}

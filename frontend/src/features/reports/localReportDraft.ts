@@ -1,0 +1,85 @@
+export interface LocalDraftImage {
+  storage_path: string;
+  caption: string;
+  sizeBytes: number;
+}
+
+export interface LocalDraftLink {
+  id: string;
+  url: string;
+  caption: string;
+}
+
+export interface LocalDraftOutOfScope {
+  id: string;
+  title: string;
+  progress: number | null;
+}
+
+export interface LocalReportDraft {
+  savedAt: number;
+  didText: string;
+  blockedText: string;
+  nextText: string;
+  selectedActivities: Record<string, number | null>;
+  outOfScope: LocalDraftOutOfScope[];
+  images: LocalDraftImage[];
+  links: LocalDraftLink[];
+}
+
+function keyFor(planId: string, slotId: string): string {
+  return `lab-manager:report-draft:${planId}:${slotId}`;
+}
+
+export function readLocalReportDraft(
+  planId: string,
+  slotId: string,
+  storage: Storage = localStorage,
+): LocalReportDraft | null {
+  try {
+    const raw = storage.getItem(keyFor(planId, slotId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<LocalReportDraft>;
+    if (typeof parsed !== 'object' || parsed === null || typeof parsed.didText !== 'string') {
+      return null;
+    }
+    return {
+      savedAt: typeof parsed.savedAt === 'number' ? parsed.savedAt : Date.now(),
+      didText: parsed.didText,
+      blockedText: typeof parsed.blockedText === 'string' ? parsed.blockedText : '',
+      nextText: typeof parsed.nextText === 'string' ? parsed.nextText : '',
+      selectedActivities: parsed.selectedActivities ?? {},
+      outOfScope: Array.isArray(parsed.outOfScope) ? parsed.outOfScope : [],
+      images: Array.isArray(parsed.images) ? parsed.images : [],
+      links: Array.isArray(parsed.links) ? parsed.links : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocalReportDraft(
+  planId: string,
+  slotId: string,
+  draft: Omit<LocalReportDraft, 'savedAt'>,
+  storage: Storage = localStorage,
+): void {
+  try {
+    const payload: LocalReportDraft = { ...draft, savedAt: Date.now() };
+    storage.setItem(keyFor(planId, slotId), JSON.stringify(payload));
+  } catch {
+    // Armazenamento cheio ou indisponível no navegador privado: ignora sem quebrar o formulário.
+  }
+}
+
+export function clearLocalReportDraft(
+  planId: string,
+  slotId: string,
+  storage: Storage = localStorage,
+): void {
+  try {
+    storage.removeItem(keyFor(planId, slotId));
+  } catch {
+    // Sem efeito se bloqueado.
+  }
+}

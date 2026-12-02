@@ -15,6 +15,14 @@ import { isEngineError } from '../../types/engine';
 import { displayName, useAuth } from '../auth/AuthContext';
 import { useMyLabs, useMyMemberships } from '../lab/labApi';
 import { useSupervisedPlanIds, useVisiblePlans, type LoadedPlan } from '../plans/planApi';
+import { useReportSlots } from '../reports/reportApi';
+import {
+  escolherPrazoDaVez,
+  formatarDataBr,
+  hojeIsoLocal,
+  situacaoDoPrazo,
+} from '../reports/reportUtils';
+import { SlotStatusBadge } from '../reports/SlotStatusBadge';
 import { NewPlanForm } from './NewPlanForm';
 
 export function HomePage() {
@@ -211,6 +219,8 @@ function ResearcherSection({
 function MyPlanCard({ plano }: { plano: LoadedPlan }) {
   const { meta, draft } = plano;
   const editavel = meta.status === 'DRAFT' || meta.status === 'NEEDS_REVISION';
+  const aprovado = meta.status === 'APPROVED';
+  const slots = useReportSlots(meta.id, aprovado);
   const engineStatus = useSyncExternalStore(
     (cb) => engineClient.subscribe(cb),
     () => engineClient.status,
@@ -230,6 +240,10 @@ function MyPlanCard({ plano }: { plano: LoadedPlan }) {
       ativo = false;
     };
   }, [draft, editavel]);
+
+  const hoje = hojeIsoLocal();
+  const prazoDaVez = aprovado && slots.data ? escolherPrazoDaVez(slots.data, hoje) : null;
+  const situacaoDaVez = prazoDaVez ? situacaoDoPrazo(prazoDaVez, hoje) : null;
 
   return (
     <Card>
@@ -255,6 +269,38 @@ function MyPlanCard({ plano }: { plano: LoadedPlan }) {
             </span>
           </div>
           <ProgressBar value={completude ?? 0} label={`Completude do plano ${draft.title}`} />
+        </div>
+      ) : null}
+      {aprovado && prazoDaVez && situacaoDaVez ? (
+        <div className="mt-4 rounded-xl border border-line bg-paper p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-bold tracking-wide text-muted uppercase">Relatório da vez</p>
+            <SlotStatusBadge situacao={situacaoDaVez} />
+          </div>
+          <p className="mt-1.5 text-sm font-semibold text-ink">
+            Período {formatarDataBr(prazoDaVez.period_start)} a{' '}
+            {formatarDataBr(prazoDaVez.period_end)}
+          </p>
+          <p className="text-xs text-muted">Prazo: {formatarDataBr(prazoDaVez.due_date)}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {situacaoDaVez === 'aberto' ||
+            situacaoDaVez === 'atrasado' ||
+            situacaoDaVez === 'ajuste' ? (
+              <LinkButton to={`/planos/${meta.id}/relatorios/${prazoDaVez.slot_id}`}>
+                {situacaoDaVez === 'ajuste' ? 'Corrigir e reenviar' : 'Escrever relatório'}
+              </LinkButton>
+            ) : (
+              <LinkButton
+                variant="secondary"
+                to={`/planos/${meta.id}/relatorios/${prazoDaVez.slot_id}`}
+              >
+                Ver prazo
+              </LinkButton>
+            )}
+            <LinkButton variant="secondary" to={`/planos/${meta.id}/relatorios`}>
+              Todos os prazos
+            </LinkButton>
+          </div>
         </div>
       ) : null}
       <div className="mt-4 flex flex-wrap gap-2">

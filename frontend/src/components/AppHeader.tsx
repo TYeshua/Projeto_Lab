@@ -1,9 +1,11 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { displayName, useAuth } from '../features/auth/AuthContext';
 import { useMyLabs } from '../features/lab/labApi';
+import { useSupervisedPlanIds } from '../features/plans/planApi';
+import { useReviewQueue } from '../features/reports/reportApi';
 
 const linkClasses = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${
+  `inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${
     isActive ? 'bg-ink text-white' : 'text-ink hover:bg-paper'
   }`;
 
@@ -11,7 +13,11 @@ export function AppHeader() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const labs = useMyLabs();
+  const supervisionados = useSupervisedPlanIds();
+  const fila = useReviewQueue();
   const coordena = (labs.data ?? []).length > 0;
+  const supervisiona = (supervisionados.data ?? []).length > 0;
+  const pendentesRevisao = (fila.data ?? []).length;
 
   return (
     <header className="border-b border-line bg-white">
@@ -36,6 +42,14 @@ export function AppHeader() {
                   Laboratório
                 </NavLink>
               ) : null}
+              {supervisiona ? (
+                <NavLink to="/revisoes" className={linkClasses}>
+                  Fila de revisão
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-white">
+                    {pendentesRevisao}
+                  </span>
+                </NavLink>
+              ) : null}
               <NavLink to="/diagnostico" className={linkClasses}>
                 Diagnóstico
               </NavLink>
@@ -44,8 +58,9 @@ export function AppHeader() {
                 type="button"
                 className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper"
                 onClick={() => {
-                  navigate('/entrar', { replace: true, state: null });
-                  void signOut();
+                  void signOut().then(() => {
+                    navigate('/entrar', { replace: true, state: null });
+                  });
                 }}
               >
                 Sair

@@ -1,0 +1,226 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/ui';
+import type { ReportEvidenceRow } from '../../types/domain';
+import { createSignedEvidenceUrl } from './reportApi';
+
+interface LoadedGalleryImage {
+  id: string;
+  storagePath: string;
+  caption: string | null;
+  url: string | null;
+  error: string | null;
+}
+
+export interface ImageGalleryProps {
+  evidences: readonly ReportEvidenceRow[];
+  resolveUrl?: (storagePath: string) => Promise<string>;
+}
+
+/**
+ * Galeria de imagens de evidência carregadas exclusivamente via URL assinada (1 hora),
+ * com diálogo modal acessível (fecha com Esc, foco preso e devolvido ao botão de origem).
+ */
+export function ImageGallery({
+  evidences,
+  resolveUrl = createSignedEvidenceUrl,
+}: ImageGalleryProps) {
+  const imageEvidences = evidences.filter((e) => e.type === 'IMAGE' && Boolean(e.storage_path));
+  const [items, setItems] = useState<LoadedGalleryImage[]>([]);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
+  const keySignature = imageEvidences.map((e) => `${e.id}:${e.storage_path}`).join('|');
+
+  useEffect(() => {
+    if (imageEvidences.length === 0) {
+      return;
+    }
+
+    let active = true;
+
+    void Promise.all(
+      imageEvidences.map(async (ev): Promise<LoadedGalleryImage> => {
+        const path = ev.storage_path as string;
+        try {
+          const url = await resolveUrl(path);
+          return { id: ev.id, storagePath: path, caption: ev.caption, url, error: null };
+        } catch (err) {
+          return {
+            id: ev.id,
+            storagePath: path,
+            caption: ev.caption,
+            url: null,
+            error: err instanceof Error ? err.message : 'Falha ao carregar imagem.',
+          };
+        }
+      }),
+    ).then((loaded) => {
+      if (active) setItems(loaded);
+    });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keySignature, resolveUrl]);
+
+  useEffect(() => {
+    if (activeIndex === null) return;
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setActiveIndex(null);
+        return;
+      }
+
+      if (event.key === 'Tab' && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (!first || !last) return;
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      triggerRef.current?.focus();
+    };
+  }, [activeIndex]);
+
+  if (imageEvidences.length === 0) return null;
+
+  const displayItems: LoadedGalleryImage[] =
+    items.length === imageEvidences.length
+      ? items
+      : imageEvidences.map((ev) => ({
+          id: ev.id,
+          storagePath: ev.storage_path as string,
+          caption: ev.caption,
+          url: null,
+          error: null,
+        }));
+
+  const activeItem = activeIndex !== null ? (displayItems[activeIndex] ?? null) : null;
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {displayItems.map((item, index) => (
+          <figure
+            key={item.id}
+            className="flex flex-col overflow-hidden rounded-xl border border-line bg-paper"
+          >
+            {item.url ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  triggerRef.current = e.currentTarget;
+                  setActiveIndex(index);
+                }}
+                aria-label={
+                  item.caption ? `Ampliar imagem: ${item.caption}` : `Ampliar imagem ${index + 1}`
+                }
+                className="group relative block aspect-4/3 w-full overflow-hidden bg-slate-200 focus-visible:outline-3 focus-visible:outline-accent"
+              >
+                <img
+                  src={item.url}
+                  alt={item.caption || `Evidência ${index + 1}`}
+                  className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                />
+              </button>
+            ) : item.error ? (
+              <div className="flex aspect-4/3 items-center justify-center p-3 text-center text-xs text-late-ink">
+                {item.error}
+              </div>
+            ) : (
+              <div className="flex aspect-4/3 items-center justify-center p-3 text-xs text-muted">
+                Carregando imagem…
+              </div>
+            )}
+            {item.caption ? (
+              <figcaption className="p-2 text-xs text-ink break-words">{item.caption}</figcaption>
+            ) : null}
+          </figure>
+        ))}
+      </div>
+
+      {activeItem && activeItem.url ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setActiveIndex(null);
+          }}
+        >
+          <div
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="galeria-modal-titulo"
+            className="flex max-h-[90vh] w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-2xl bg-white p-4 shadow-xl sm:p-6"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+              <h2 id="galeria-modal-titulo" className="text-base font-bold text-ink">
+                {activeItem.caption ||
+                  `Evidência ${(activeIndex ?? 0) + 1} de ${displayItems.length}`}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                {displayItems.length > 1 ? (
+                  <>
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        setActiveIndex((prev) =>
+                          prev === null
+                            ? 0
+                            : (prev - 1 + displayItems.length) % displayItems.length,
+                        )
+                      }
+                    >
+                      Anterior
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() =>
+                        setActiveIndex((prev) =>
+                          prev === null ? 0 : (prev + 1) % displayItems.length,
+                        )
+                      }
+                    >
+                      Próxima
+                    </Button>
+                  </>
+                ) : null}
+                <Button ref={closeButtonRef} variant="primary" onClick={() => setActiveIndex(null)}>
+                  Fechar
+                </Button>
+              </div>
+            </div>
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-paper p-2">
+              <img
+                src={activeItem.url}
+                alt={activeItem.caption || `Evidência ${(activeIndex ?? 0) + 1}`}
+                className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

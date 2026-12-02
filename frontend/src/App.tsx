@@ -33,6 +33,18 @@ const PlanReviewPage = lazy(() =>
 const PlanViewPage = lazy(() =>
   import('./features/plans/PlanViewPage').then((m) => ({ default: m.PlanViewPage })),
 );
+const PlanReportsPage = lazy(() =>
+  import('./features/reports/PlanReportsPage').then((m) => ({ default: m.PlanReportsPage })),
+);
+const ReportSlotPage = lazy(() =>
+  import('./features/reports/ReportSlotPage').then((m) => ({ default: m.ReportSlotPage })),
+);
+const ReviewQueuePage = lazy(() =>
+  import('./features/reports/ReviewQueuePage').then((m) => ({ default: m.ReviewQueuePage })),
+);
+const ReportReviewPage = lazy(() =>
+  import('./features/reports/ReportReviewPage').then((m) => ({ default: m.ReportReviewPage })),
+);
 
 /** Começa a carregar o motor Python em segundo plano logo depois do login. */
 function EngineWarmup() {
@@ -77,6 +89,13 @@ export function App() {
                   <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
                   <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
                   <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
+                  <Route path="/planos/:id/relatorios" element={protegida(<PlanReportsPage />)} />
+                  <Route
+                    path="/planos/:id/relatorios/:slotId"
+                    element={protegida(<ReportSlotPage />)}
+                  />
+                  <Route path="/revisoes" element={protegida(<ReviewQueuePage />)} />
+                  <Route path="/revisoes/:reportId" element={protegida(<ReportReviewPage />)} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
               </Suspense>

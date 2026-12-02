@@ -1,8 +1,11 @@
-import { useLocation, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert, Card, LinkButton, Loading, PageHeader, PlanStatusBadge } from '../../components/ui';
+import { useActivityProgress, useReportSlots } from '../reports/reportApi';
+import { formatarDataBr, hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
+import { SlotStatusBadge } from '../reports/SlotStatusBadge';
 import { usePlan, useUpcomingSlots } from './planApi';
-import { StatusChangeCard } from './StatusChangeCard';
 import { PlanView } from './PlanView';
+import { StatusChangeCard } from './StatusChangeCard';
 import { usePlanRole } from './usePlanRole';
 
 const FREQUENCIA: Record<string, string> = {
@@ -12,11 +15,6 @@ const FREQUENCIA: Record<string, string> = {
 };
 const DIAS = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 
-function dataBr(iso: string) {
-  const [a, m, d] = iso.split('-');
-  return `${d}/${m}/${a}`;
-}
-
 export function PlanViewPage() {
   const { id = '' } = useParams();
   const location = useLocation();
@@ -24,6 +22,12 @@ export function PlanViewPage() {
   const plano = usePlan(id);
   const papel = usePlanRole(plano.data?.meta);
   const prazos = useUpcomingSlots(id, plano.data?.meta.status);
+  const temRelatorios =
+    plano.data?.meta.status === 'APPROVED' ||
+    plano.data?.meta.status === 'SUSPENDED' ||
+    plano.data?.meta.status === 'COMPLETED';
+  const slots = useReportSlots(id, temRelatorios);
+  const progresso = useActivityProgress(id, temRelatorios);
 
   if (plano.isLoading) return <Loading />;
   if (plano.error || !plano.data) {
@@ -40,6 +44,13 @@ export function PlanViewPage() {
     papel.supervisiona && (meta.status === 'SUBMITTED' || meta.status === 'NEEDS_REVISION');
   const podeMudarSituacao =
     papel.supervisiona && (meta.status === 'APPROVED' || meta.status === 'SUSPENDED');
+
+  const hoje = hojeIsoLocal();
+  const todosSlots = slots.data ?? [];
+  const enviados = todosSlots
+    .filter((s) => s.report_id !== null)
+    .sort((a, b) => b.period_start.localeCompare(a.period_start))
+    .slice(0, 5);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
@@ -69,7 +80,12 @@ export function PlanViewPage() {
       </div>
       {meta.report_frequency && prazos.data ? (
         <Card className="mb-6">
-          <h2 className="text-base font-bold">Relatórios</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold">Relatórios</h2>
+            <LinkButton variant="secondary" to={`/planos/${id}/relatorios`}>
+              Ver todos os prazos
+            </LinkButton>
+          </div>
           <p className="mt-1 text-sm">
             Frequência {FREQUENCIA[meta.report_frequency]}
             {meta.due_weekday !== null ? `, prazo na ${DIAS[meta.due_weekday]}` : ''}
@@ -79,14 +95,40 @@ export function PlanViewPage() {
           </p>
           {prazos.data.proximos.length > 0 ? (
             <p className="mt-1 text-sm text-muted">
-              Próximos prazos: {prazos.data.proximos.map((p) => dataBr(p.due_date)).join(', ')}
+              Próximos prazos:{' '}
+              {prazos.data.proximos.map((p) => formatarDataBr(p.due_date)).join(', ')}
             </p>
           ) : null}
+
+          {enviados.length > 0 ? (
+            <ul className="mt-4 divide-y divide-line border-t border-line">
+              {enviados.map((s) => (
+                <li
+                  key={s.slot_id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                >
+                  <Link
+                    to={`/planos/${id}/relatorios/${s.slot_id}`}
+                    className="font-semibold text-accent hover:underline"
+                  >
+                    {formatarDataBr(s.period_start)} a {formatarDataBr(s.period_end)}
+                  </Link>
+                  <SlotStatusBadge situacao={situacaoDoPrazo(s, hoje)} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-muted">Nenhum relatório enviado ainda.</p>
+          )}
         </Card>
       ) : null}
       {podeMudarSituacao ? <StatusChangeCard planId={id} status={meta.status} /> : null}
       <Card>
-        <PlanView draft={draft} projectLabel={projectLabel} />
+        <PlanView
+          draft={draft}
+          projectLabel={projectLabel}
+          progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
+        />
       </Card>
     </main>
   );
