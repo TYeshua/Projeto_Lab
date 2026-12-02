@@ -17,7 +17,7 @@ import {
 } from './planTypes';
 
 const PLAN_SELECT = `
-  id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image,
+  id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image, editor_last_tab,
   title, call_notice, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
   project:umbrella_projects(id, code, title, lab_id, lab:laboratories(id, name, timezone)),
   researcher:profiles(full_name, academic_level),
@@ -58,6 +58,7 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       due_weekday: row.due_weekday,
       due_day_of_month: row.due_day_of_month,
       require_image: row.require_image,
+      editor_last_tab: row.editor_last_tab ?? null,
       project: row.project,
       researcher: row.researcher,
     },
@@ -86,6 +87,12 @@ export function usePlan(id: string | undefined) {
     enabled: Boolean(id),
     queryFn: () => fetchPlan(id as string),
   });
+}
+
+/** B1: grava a última aba aberta no editor de plano para medir desistência por aba. */
+export async function savePlanEditorLastTab(planId: string, tab: number): Promise<void> {
+  if (tab < 1 || tab > 6) return;
+  await db().from('work_plans').update({ editor_last_tab: tab }).eq('id', planId);
 }
 
 /** Planos visíveis ao usuário (os próprios e os dos projetos que coordena ou revisa). */

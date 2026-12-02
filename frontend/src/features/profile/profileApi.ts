@@ -13,7 +13,7 @@ export function useMyProfile() {
       unwrap(
         await db()
           .from('profiles')
-          .select('id, full_name, academic_level, lattes_url')
+          .select('id, full_name, academic_level, lattes_url, terms_version, terms_accepted_at')
           .eq('id', uid)
           .single(),
       ) as ProfileRow,

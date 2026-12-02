@@ -78,6 +78,9 @@ function LabSection({
         subtitle={`${lab.institution ?? 'Instituição não informada'} · Fuso: ${lab.timezone}`}
         actions={
           <div className="flex flex-wrap gap-2">
+            <LinkButton variant="secondary" to={`/lab/${lab.id}/piloto`}>
+              Métricas do piloto
+            </LinkButton>
             <LinkButton variant="secondary" to="/lab">
               Todos os laboratórios
             </LinkButton>

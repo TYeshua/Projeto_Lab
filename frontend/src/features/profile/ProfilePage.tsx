@@ -13,6 +13,7 @@ import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL, isValidLattesUrl } from '../../l
 import { db } from '../../lib/db';
 import type { AcademicLevel, MemberRole, MembershipStatus } from '../../types/domain';
 import { traduzirErroAuth } from '../auth/authErrors';
+import { useSendFeedback } from '../feedback/feedbackApi';
 import { useMyMemberships } from '../lab/labApi';
 import { useLeaveProject, useMyProfile, useUpdateMyProfile } from './profileApi';
 
@@ -284,7 +285,9 @@ function MyMembershipsCard() {
 }
 
 function AccountDeletionCard() {
-  const [confirmado, setConfirmado] = useState(false);
+  const enviarPedido = useSendFeedback();
+  const [confirmando, setConfirmando] = useState(false);
+  const [enviado, setEnviado] = useState(false);
 
   return (
     <Card>
@@ -293,16 +296,48 @@ function AccountDeletionCard() {
         Durante o piloto, a exclusão da conta é atendida manualmente pela equipe responsável,
         respeitando as regras de retenção dos relatórios do laboratório.
       </p>
-      {confirmado ? (
+      {enviarPedido.error ? (
         <div className="mt-4">
-          <Alert tone="info">
-            Pedido registrado. A equipe responsável receberá sua solicitação e entrará em contato
+          <Alert tone="error">{enviarPedido.error.message}</Alert>
+        </div>
+      ) : null}
+      {enviado ? (
+        <div className="mt-4">
+          <Alert tone="success">
+            Pedido registrado. A equipe responsável recebeu sua solicitação e entrará em contato
             pelo e-mail cadastrado para confirmar o encerramento da conta.
           </Alert>
         </div>
+      ) : confirmando ? (
+        <div className="mt-4 flex flex-wrap gap-2">
+          <Button
+            variant="danger"
+            disabled={enviarPedido.isPending}
+            onClick={() => {
+              enviarPedido.mutate(
+                {
+                  kind: 'EXCLUSAO',
+                  page: '/perfil',
+                  message: 'Solicitação de exclusão da conta registrada pelo usuário em Meu perfil.',
+                },
+                {
+                  onSuccess: () => {
+                    setEnviado(true);
+                    setConfirmando(false);
+                  },
+                },
+              );
+            }}
+          >
+            {enviarPedido.isPending ? 'Registrando…' : 'Confirmar pedido de exclusão'}
+          </Button>
+          <Button variant="secondary" onClick={() => setConfirmando(false)}>
+            Cancelar
+          </Button>
+        </div>
       ) : (
         <div className="mt-4">
-          <Button variant="danger" onClick={() => setConfirmado(true)}>
+          <Button variant="danger" onClick={() => setConfirmando(true)}>
             Solicitar exclusão da conta
           </Button>
         </div>

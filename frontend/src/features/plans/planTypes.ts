@@ -82,6 +82,7 @@ export interface PlanMeta {
   due_weekday: number | null;
   due_day_of_month: number | null;
   require_image: boolean;
+  editor_last_tab?: number | null;
   project: {
     id: string;
     code: string;

@@ -4,6 +4,7 @@ export const ALLOWED_ENGINE_FUNCTIONS = [
   'status_pesquisador',
   'exemplo_diagnostico',
   'validar_plano',
+  'metricas_piloto',
 ] as const;
 
 export type AllowedEngineFunction = (typeof ALLOWED_ENGINE_FUNCTIONS)[number];
@@ -94,6 +95,90 @@ export interface EngineFunctionMap {
     args: PlanValidationInput;
     result: PlanValidationResult | EngineErrorEnvelope;
   };
+  metricas_piloto: {
+    args: PilotFactsPayload;
+    result: PilotMetricsResult | EngineErrorEnvelope;
+  };
+}
+
+export interface PilotFactSlot {
+  pesquisador_id: string;
+  pesquisador_nome: string;
+  nivel: string | null;
+  projeto_id: string;
+  projeto_codigo: string;
+  plano_id: string;
+  slot_id: string;
+  vencimento: string;
+  status: string | null;
+  enviado_em: string | null;
+  enviado_data_local: string | null;
+  primeira_revisao_em: string | null;
+  tempo_preenchimento_s: number | null;
+}
+
+export interface PilotFactPlan {
+  plano_id: string;
+  pesquisador_id: string;
+  nivel: string | null;
+  projeto_id: string;
+  status: string;
+  ultima_aba: number | null;
+  criado_em: string;
+  atualizado_em: string;
+}
+
+export interface PilotFactsPayload {
+  fuso: string;
+  hoje: string;
+  agora: string;
+  prazos: PilotFactSlot[];
+  planos: PilotFactPlan[];
+}
+
+export interface PilotMetricBase {
+  valor: number | null;
+  meta: number;
+  atingiu: boolean | null;
+  n: number;
+}
+
+export interface PilotLevelGroup {
+  nivel: string;
+  esperados: number;
+  no_prazo: number;
+  entregues_no_prazo_pct: number | null;
+  tempo_preenchimento_mediana_s: number | null;
+  tempo_preenchimento_n: number;
+  tempo_revisao_mediana_h: number | null;
+  pendentes_72h: number;
+  planos_criados: number;
+  planos_parados_7d: number;
+}
+
+export interface PilotResearcherGroup {
+  pesquisador_id: string;
+  pesquisador_nome: string;
+  nivel: string;
+  esperados: number;
+  no_prazo: number;
+  entregues_no_prazo_pct: number | null;
+  tempo_preenchimento_mediana_s: number | null;
+  tempo_preenchimento_n: number;
+  tempo_revisao_mediana_h: number | null;
+  pendentes_72h: number;
+}
+
+export interface PilotMetricsResult {
+  entregues_no_prazo: PilotMetricBase & { no_prazo: number };
+  tempo_preenchimento: PilotMetricBase & { p75: number | null };
+  tempo_revisao: PilotMetricBase & { pendentes_72h: number };
+  desistencia_cadastro: PilotMetricBase & {
+    parados_total: number;
+    por_aba: Array<{ aba: number; parados: number; pct: number | null }>;
+  };
+  por_nivel: PilotLevelGroup[];
+  por_pesquisador: PilotResearcherGroup[];
 }
 
 /** Plano no formato do snapshot (ver build_plan_snapshot no banco). */

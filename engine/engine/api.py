@@ -8,6 +8,7 @@ from typing import Any
 
 from engine import __version__
 from engine.aderencia import Atividade, Limites, mes_atual, planejado_ate, realizado, semaforo
+from engine.piloto import metricas_piloto as _metricas_piloto
 from engine.prazos import gerar_slots
 from engine.validacao import validar_plano as _validar_plano
 
@@ -171,6 +172,14 @@ def validar_plano(payload: dict[str, Any]) -> dict[str, Any]:
     """Valida o Plano de Trabalho (formato do snapshot) e devolve erros, avisos e completude."""
     try:
         return _validar_plano(_exigir_dict(payload, "O payload"))
+    except ValueError as exc:
+        return _resposta_erro(exc)
+
+
+def metricas_piloto(payload: dict[str, Any]) -> dict[str, Any]:
+    """Calcula as métricas agregadas do piloto a partir dos fatos retornados por pilot_facts."""
+    try:
+        return _metricas_piloto(_exigir_dict(payload, "O payload"))
     except ValueError as exc:
         return _resposta_erro(exc)
 

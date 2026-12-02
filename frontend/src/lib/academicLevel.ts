@@ -16,6 +16,11 @@ export const ACADEMIC_LEVEL_LABEL: Record<AcademicLevel, string> = {
   OUTRO: 'Outro',
 };
 
+export function academicLevelLabel(level: string | null | undefined): string {
+  if (!level) return 'Não informado';
+  return ACADEMIC_LEVEL_LABEL[level as AcademicLevel] ?? 'Não informado';
+}
+
 const LEVEL_RANK: Partial<Record<AcademicLevel, number>> = {
   IC: 1,
   MESTRADO: 2,

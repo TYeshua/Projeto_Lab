@@ -18,6 +18,8 @@ export interface ProfileRow {
   full_name: string;
   academic_level: AcademicLevel | null;
   lattes_url: string | null;
+  terms_version: string | null;
+  terms_accepted_at: string | null;
 }
 
 export interface Laboratory {

@@ -81,6 +81,7 @@ export function ReportSlotPage() {
       nextText: data.nextText,
       activities: data.activities,
       evidences: data.evidences,
+      composeSeconds: data.composeSeconds,
     });
     navigate(`/planos/${id}/relatorios`, {
       replace: true,

@@ -1,5 +1,8 @@
+import { useState } from 'react';
 import { matchPath, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useIsPlatformAdmin } from '../features/admin/adminApi';
 import { displayName, useAuth } from '../features/auth/AuthContext';
+import { FeedbackDialog } from '../features/feedback/FeedbackDialog';
 import { useLab, useMyLabs } from '../features/lab/labApi';
 import { useSupervisedPlanIds } from '../features/plans/planApi';
 import { useReviewQueuePage } from '../features/reports/reportApi';
@@ -16,11 +19,14 @@ export function AppHeader() {
   const labs = useMyLabs();
   const supervisionados = useSupervisedPlanIds();
   const fila = useReviewQueuePage({ limit: 1, offset: 0 });
+  const isAdmin = useIsPlatformAdmin();
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+
   const coordena = (labs.data ?? []).length > 0;
   const supervisiona = (supervisionados.data ?? []).length > 0;
   const pendentesRevisao = fila.data?.total ?? 0;
 
-  // A2: identifica o laboratório em foco quando a rota é /lab/:labId ou /lab/:labId/projetos/:id
+  // A2: identifica o laboratório em foco quando a rota é /lab/:labId...
   const matchLab =
     matchPath('/lab/:labId/*', location.pathname) ?? matchPath('/lab/:labId', location.pathname);
   const focusedLabId =
@@ -67,12 +73,24 @@ export function AppHeader() {
                   </span>
                 </NavLink>
               ) : null}
+              {isAdmin.data === true ? (
+                <NavLink to="/admin" className={linkClasses}>
+                  Admin
+                </NavLink>
+              ) : null}
               <NavLink to="/perfil" className={linkClasses}>
                 Meu perfil
               </NavLink>
               <NavLink to="/diagnostico" className={linkClasses}>
                 Diagnóstico
               </NavLink>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper"
+                onClick={() => setFeedbackOpen(true)}
+              >
+                Dar opinião
+              </button>
               <span className="hidden px-2 text-sm text-muted md:inline">{displayName(user)}</span>
               <button
                 type="button"
@@ -98,6 +116,14 @@ export function AppHeader() {
           )}
         </nav>
       </div>
+      {user ? (
+        <FeedbackDialog
+          open={feedbackOpen}
+          onClose={() => setFeedbackOpen(false)}
+          page={location.pathname}
+          labId={focusedLabId ?? null}
+        />
+      ) : null}
     </header>
   );
 }

@@ -176,6 +176,7 @@ export interface SubmitReportPayload {
   nextText: string;
   activities: ActivitySubmissionInput[];
   evidences: EvidenceSubmissionInput[];
+  composeSeconds?: number | null;
 }
 
 export function useSubmitReport(planId: string) {
@@ -191,6 +192,7 @@ export function useSubmitReport(planId: string) {
           p_next: input.nextText.trim() || null,
           p_activities: input.activities,
           p_evidences: input.evidences,
+          p_compose_seconds: input.composeSeconds ?? null,
         }),
       ) as string,
     onSuccess: (_id, vars) => {

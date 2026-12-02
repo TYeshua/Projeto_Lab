@@ -25,6 +25,7 @@ export interface LocalReportDraft {
   outOfScope: LocalDraftOutOfScope[];
   images: LocalDraftImage[];
   links: LocalDraftLink[];
+  composeSeconds?: number;
 }
 
 function keyFor(planId: string, slotId: string): string {
@@ -52,6 +53,10 @@ export function readLocalReportDraft(
       outOfScope: Array.isArray(parsed.outOfScope) ? parsed.outOfScope : [],
       images: Array.isArray(parsed.images) ? parsed.images : [],
       links: Array.isArray(parsed.links) ? parsed.links : [],
+      composeSeconds:
+        typeof parsed.composeSeconds === 'number' && Number.isFinite(parsed.composeSeconds)
+          ? Math.max(0, Math.min(7200, Math.round(parsed.composeSeconds)))
+          : 0,
     };
   } catch {
     return null;

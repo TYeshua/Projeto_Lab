@@ -34,6 +34,7 @@ export async function cadastrar(
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(SENHA);
   await page.getByLabel('Repita a senha').fill(SENHA);
+  await page.getByLabel(/Li e aceito os/).check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
   await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible({ timeout: 20_000 });
 }
