@@ -40,12 +40,11 @@ export function PlanReviewPage() {
     );
   }
   const { meta, draft } = plano.data;
-  if (!(papel.coordenador || papel.revisor) || papel.dono)
-    return <Navigate to={`/planos/${id}`} replace />;
+  if (!papel.supervisiona) return <Navigate to={`/planos/${id}`} replace />;
 
   const projectLabel = meta.project ? `${meta.project.code} · ${meta.project.title}` : '';
   const podeComentar = meta.status === 'SUBMITTED' || meta.status === 'NEEDS_REVISION';
-  const podeDecidir = papel.coordenador && meta.status === 'SUBMITTED';
+  const podeDecidir = papel.supervisiona && meta.status === 'SUBMITTED';
   const lista = comentarios.data ?? [];
 
   return (
@@ -76,7 +75,7 @@ export function PlanReviewPage() {
         <div className="flex flex-col gap-6 lg:sticky lg:top-4 lg:self-start">
           {podeDecidir ? (
             <Card>
-              <h2 className="text-base font-bold">Decisão do coordenador</h2>
+              <h2 className="text-base font-bold">Decisão sobre o plano</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   variant={acao === 'ajustes' ? 'primary' : 'secondary'}

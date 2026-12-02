@@ -1,6 +1,7 @@
 import { useLocation, useParams } from 'react-router-dom';
 import { Alert, Card, LinkButton, Loading, PageHeader, PlanStatusBadge } from '../../components/ui';
 import { usePlan, useUpcomingSlots } from './planApi';
+import { StatusChangeCard } from './StatusChangeCard';
 import { PlanView } from './PlanView';
 import { usePlanRole } from './usePlanRole';
 
@@ -36,9 +37,9 @@ export function PlanViewPage() {
   const projectLabel = meta.project ? `${meta.project.code} · ${meta.project.title}` : '';
   const podeEditar = papel.dono && (meta.status === 'DRAFT' || meta.status === 'NEEDS_REVISION');
   const podeRevisar =
-    (papel.coordenador || papel.revisor) &&
-    !papel.dono &&
-    (meta.status === 'SUBMITTED' || meta.status === 'NEEDS_REVISION');
+    papel.supervisiona && (meta.status === 'SUBMITTED' || meta.status === 'NEEDS_REVISION');
+  const podeMudarSituacao =
+    papel.supervisiona && (meta.status === 'APPROVED' || meta.status === 'SUSPENDED');
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
@@ -83,6 +84,7 @@ export function PlanViewPage() {
           ) : null}
         </Card>
       ) : null}
+      {podeMudarSituacao ? <StatusChangeCard planId={id} status={meta.status} /> : null}
       <Card>
         <PlanView draft={draft} projectLabel={projectLabel} />
       </Card>

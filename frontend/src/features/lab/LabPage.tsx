@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext';
 import {
   Alert,
   Button,
+  SelectField,
   Card,
   LinkButton,
   Loading,
@@ -10,7 +12,14 @@ import {
   TextField,
 } from '../../components/ui';
 import type { Laboratory, UmbrellaProject } from '../../types/domain';
-import { useLabProjects, useMyLabs, useSaveProject, useUpdateLab } from './labApi';
+import {
+  useLabPeople,
+  useLabProjects,
+  useMyLabs,
+  useSaveProject,
+  useSetViceCoordinator,
+  useUpdateLab,
+} from './labApi';
 
 export function LabPage() {
   const labs = useMyLabs();
@@ -101,6 +110,8 @@ function LabSection({ lab }: { lab: Laboratory }) {
           </form>
         </Card>
       ) : null}
+
+      <ViceCoordinatorCard lab={lab} projectIds={(projetos.data ?? []).map((p) => p.id)} />
 
       <Card>
         <h2 className="text-lg font-bold">Projetos guarda-chuva</h2>
@@ -203,5 +214,57 @@ function NewProjectForm({ labId }: { labId: string }) {
         </div>
       ) : null}
     </form>
+  );
+}
+
+function ViceCoordinatorCard({ lab, projectIds }: { lab: Laboratory; projectIds: string[] }) {
+  const { user } = useAuth();
+  const titular = user?.id === lab.coordinator_id;
+  const pessoas = useLabPeople(lab.id, projectIds);
+  const definir = useSetViceCoordinator();
+  const candidatos = (pessoas.data ?? []).filter((p) => p.id !== lab.coordinator_id);
+  const atual = candidatos.find((p) => p.id === lab.vice_coordinator_id);
+
+  return (
+    <Card className="mb-6">
+      <h2 className="text-lg font-bold">Vice-coordenação</h2>
+      <p className="mt-1 text-sm text-muted">
+        A vice-coordenação tem os mesmos poderes da coordenação: projetos, convites, membros e
+        planos.
+        {titular ? '' : ' Só a coordenação titular pode alterar.'}
+      </p>
+      {titular ? (
+        <div className="mt-4 max-w-md">
+          <SelectField
+            id={`vice-${lab.id}`}
+            label="Vice-coordenador(a)"
+            hint={
+              candidatos.length === 0
+                ? 'A pessoa precisa estar ativa em algum projeto do laboratório.'
+                : undefined
+            }
+            value={lab.vice_coordinator_id ?? ''}
+            disabled={definir.isPending}
+            onChange={(e) => definir.mutate({ labId: lab.id, viceId: e.target.value || null })}
+          >
+            <option value="">Sem vice</option>
+            {candidatos.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.nome}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      ) : (
+        <p className="mt-3 text-sm font-semibold">
+          {lab.vice_coordinator_id ? (atual?.nome ?? 'Você') : 'Sem vice'}
+        </p>
+      )}
+      {definir.error ? (
+        <div className="mt-3">
+          <Alert tone="error">{definir.error.message}</Alert>
+        </div>
+      ) : null}
+    </Card>
   );
 }

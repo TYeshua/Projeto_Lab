@@ -15,6 +15,7 @@ export interface Laboratory {
   name: string;
   institution: string | null;
   coordinator_id: string;
+  vice_coordinator_id: string | null;
 }
 
 export interface UmbrellaProject {
@@ -66,4 +67,20 @@ export interface FieldComment {
   resolved_at: string | null;
   created_at: string;
   author?: { full_name: string } | null;
+}
+
+export interface MentorshipRow {
+  id: string;
+  mentor_id: string;
+  mentee_id: string;
+  mentor: { full_name: string } | null;
+  mentee: { full_name: string } | null;
+}
+
+export interface PlanPermissions {
+  can_view: boolean;
+  can_edit: boolean;
+  can_supervise: boolean;
+  is_owner: boolean;
+  is_lab_admin: boolean;
 }

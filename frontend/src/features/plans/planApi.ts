@@ -298,3 +298,31 @@ export function useCreatePlan() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['planos-visiveis'] }),
   });
 }
+
+export function useSetPlanStatus(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { status: PlanStatus; reason: string }) =>
+      unwrap(
+        await db().rpc('set_plan_status', {
+          p_plan: planId,
+          p_status: input.status,
+          p_reason: input.reason,
+        }),
+      ),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['plano', planId] });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
+    },
+  });
+}
+
+/** Ids dos planos que o usuário supervisiona (coordenação, vice, revisor do projeto ou orientação). */
+export function useSupervisedPlanIds() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['planos-supervisionados', user?.id],
+    enabled: Boolean(user),
+    queryFn: async () => unwrap(await db().rpc('supervised_plan_ids')) as string[],
+  });
+}

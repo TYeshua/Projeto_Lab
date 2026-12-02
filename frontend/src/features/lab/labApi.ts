@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { db, unwrap } from '../../lib/db';
 import type {
   InviteRow,
+  MentorshipRow,
   Laboratory,
   MemberRole,
   MemberRow,
@@ -18,6 +19,8 @@ export const chaves = {
   projeto: (id: string) => ['projeto', id] as const,
   membros: (projectId: string) => ['membros', projectId] as const,
   convites: (projectId: string) => ['convites', projectId] as const,
+  orientacoes: (projectId: string) => ['orientacoes', projectId] as const,
+  membrosLab: (labId: string) => ['membros-lab', labId] as const,
 };
 
 export function useMyLabs() {
@@ -30,8 +33,8 @@ export function useMyLabs() {
       unwrap(
         await db()
           .from('laboratories')
-          .select('id,name,institution,coordinator_id')
-          .eq('coordinator_id', uid)
+          .select('id,name,institution,coordinator_id,vice_coordinator_id')
+          .or(`coordinator_id.eq.${uid},vice_coordinator_id.eq.${uid}`)
           .order('name'),
       ) as Laboratory[],
   });
@@ -217,4 +220,81 @@ export function useCreateInvite(projectId: string) {
 
 export function inviteLink(code: string, origin: string = window.location.origin): string {
   return `${origin}/convite/${encodeURIComponent(code)}`;
+}
+
+export function useMentorships(projectId: string) {
+  return useQuery({
+    queryKey: chaves.orientacoes(projectId),
+    queryFn: async () =>
+      unwrap(
+        await db()
+          .from('mentorships')
+          .select(
+            'id, mentor_id, mentee_id, mentor:profiles!mentorships_mentor_id_fkey(full_name), mentee:profiles!mentorships_mentee_id_fkey(full_name)',
+          )
+          .eq('project_id', projectId)
+          .order('created_at'),
+      ) as unknown as MentorshipRow[],
+  });
+}
+
+export function useAddMentorship(projectId: string) {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async (input: { mentorId: string; menteeId: string }) =>
+      unwrap(
+        await db().from('mentorships').insert({
+          project_id: projectId,
+          mentor_id: input.mentorId,
+          mentee_id: input.menteeId,
+          created_by: user?.id,
+        }),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: chaves.orientacoes(projectId) }),
+  });
+}
+
+export function useRemoveMentorship(projectId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => unwrap(await db().from('mentorships').delete().eq('id', id)),
+    onSuccess: () => qc.invalidateQueries({ queryKey: chaves.orientacoes(projectId) }),
+  });
+}
+
+/** Pessoas ativas em algum projeto do laboratório (candidatas a vice-coordenação). */
+export function useLabPeople(labId: string, projectIds: string[]) {
+  return useQuery({
+    queryKey: [...chaves.membrosLab(labId), projectIds],
+    enabled: projectIds.length > 0,
+    queryFn: async () => {
+      const linhas = unwrap(
+        await db()
+          .from('memberships')
+          .select('user_id, user:profiles(full_name)')
+          .in('project_id', projectIds)
+          .eq('status', 'ACTIVE'),
+      ) as unknown as { user_id: string; user: { full_name: string } | null }[];
+      const porId = new Map<string, string>();
+      for (const l of linhas) porId.set(l.user_id, l.user?.full_name ?? 'Usuário');
+      return [...porId.entries()]
+        .map(([id, nome]) => ({ id, nome }))
+        .sort((a, b) => a.nome.localeCompare(b.nome));
+    },
+  });
+}
+
+export function useSetViceCoordinator() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { labId: string; viceId: string | null }) =>
+      unwrap(
+        await db()
+          .from('laboratories')
+          .update({ vice_coordinator_id: input.viceId })
+          .eq('id', input.labId),
+      ),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['labs'] }),
+  });
 }

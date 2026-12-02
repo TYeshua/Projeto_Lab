@@ -12,10 +12,13 @@ import {
 import type { InviteRow, MemberRole, MemberRow } from '../../types/domain';
 import {
   inviteLink,
+  useAddMentorship,
   useCreateInvite,
+  useMentorships,
   useProject,
   useProjectInvites,
   useProjectMembers,
+  useRemoveMentorship,
   useUpdateMember,
 } from './labApi';
 
@@ -27,7 +30,7 @@ const ROLE_LABEL: Record<MemberRole, string> = {
 export function ProjectPage() {
   const { id = '' } = useParams();
   const projeto = useProject(id);
-  const [aba, setAba] = useState<'membros' | 'convites'>('membros');
+  const [aba, setAba] = useState<'membros' | 'orientacoes' | 'convites'>('membros');
 
   if (projeto.isLoading) return <Loading />;
   if (projeto.error || !projeto.data) {
@@ -44,8 +47,8 @@ export function ProjectPage() {
         title={projeto.data.code}
         subtitle={`${projeto.data.title} · ${projeto.data.lab?.name ?? ''}`}
       />
-      <div role="tablist" aria-label="Seções do projeto" className="mb-4 flex gap-2">
-        {(['membros', 'convites'] as const).map((key) => (
+      <div role="tablist" aria-label="Seções do projeto" className="mb-4 flex flex-wrap gap-2">
+        {(['membros', 'orientacoes', 'convites'] as const).map((key) => (
           <button
             key={key}
             role="tab"
@@ -58,12 +61,14 @@ export function ProjectPage() {
               aba === key ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-ink'
             }`}
           >
-            {key === 'membros' ? 'Membros' : 'Convites'}
+            {{ membros: 'Membros', orientacoes: 'Orientações', convites: 'Convites' }[key]}
           </button>
         ))}
       </div>
       <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
-        {aba === 'membros' ? <MembersTab projectId={id} /> : <InvitesTab projectId={id} />}
+        {aba === 'membros' ? <MembersTab projectId={id} /> : null}
+        {aba === 'orientacoes' ? <MentorshipsTab projectId={id} /> : null}
+        {aba === 'convites' ? <InvitesTab projectId={id} /> : null}
       </div>
     </main>
   );
@@ -278,6 +283,109 @@ function InviteLinkBox({ code }: { code: string }) {
       <p className="mt-2 text-xs text-muted" aria-live="polite">
         Código: <span className="font-mono">{code}</span>
       </p>
+    </div>
+  );
+}
+
+function MentorshipsTab({ projectId }: { projectId: string }) {
+  const membros = useProjectMembers(projectId);
+  const orientacoes = useMentorships(projectId);
+  const adicionar = useAddMentorship(projectId);
+  const remover = useRemoveMentorship(projectId);
+  const ativos = (membros.data ?? []).filter((m) => m.status === 'ACTIVE');
+  const pesquisadores = ativos.filter((m) => m.role === 'RESEARCHER');
+  const [orientando, setOrientando] = useState('');
+  const [orientador, setOrientador] = useState('');
+
+  if (membros.isLoading || orientacoes.isLoading) return <Loading />;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Card>
+        <h2 className="text-lg font-bold">Designar orientação</h2>
+        <p className="mt-1 text-sm text-muted">
+          Quem orienta passa a acompanhar os planos e relatórios do(a) orientando(a) com os mesmos
+          poderes de revisão da coordenação: comentar, pedir ajustes, homologar e validar
+          relatórios. Exemplo: um pós-doc orientando um bolsista de IC.
+        </p>
+        <form
+          className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          onSubmit={(e) => {
+            e.preventDefault();
+            adicionar.mutate(
+              { mentorId: orientador, menteeId: orientando },
+              {
+                onSuccess: () => {
+                  setOrientando('');
+                  setOrientador('');
+                },
+              },
+            );
+          }}
+        >
+          <SelectField
+            id="orientando"
+            label="Orientando(a)"
+            value={orientando}
+            onChange={(e) => setOrientando(e.target.value)}
+          >
+            <option value="">Escolha</option>
+            {pesquisadores.map((m) => (
+              <option key={m.user_id} value={m.user_id}>
+                {m.user?.full_name ?? 'Usuário'}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            id="orientador"
+            label="Orientador(a)"
+            value={orientador}
+            onChange={(e) => setOrientador(e.target.value)}
+          >
+            <option value="">Escolha</option>
+            {ativos
+              .filter((m) => m.user_id !== orientando)
+              .map((m) => (
+                <option key={m.user_id} value={m.user_id}>
+                  {m.user?.full_name ?? 'Usuário'} ({ROLE_LABEL[m.role]})
+                </option>
+              ))}
+          </SelectField>
+          <Button type="submit" disabled={!orientando || !orientador || adicionar.isPending}>
+            Designar
+          </Button>
+        </form>
+        {adicionar.error ? (
+          <div className="mt-4">
+            <Alert tone="error">{adicionar.error.message}</Alert>
+          </div>
+        ) : null}
+      </Card>
+      <Card>
+        <h2 className="text-lg font-bold">
+          Orientações ativas ({(orientacoes.data ?? []).length})
+        </h2>
+        {(orientacoes.data ?? []).length === 0 ? (
+          <p className="mt-2 text-sm text-muted">Nenhuma orientação designada neste projeto.</p>
+        ) : null}
+        <ul className="mt-3 divide-y divide-line">
+          {(orientacoes.data ?? []).map((o) => (
+            <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <p className="text-sm">
+                <strong>{o.mentor?.full_name ?? 'Usuário'}</strong> orienta{' '}
+                <strong>{o.mentee?.full_name ?? 'Usuário'}</strong>
+              </p>
+              <Button
+                variant="danger"
+                onClick={() => remover.mutate(o.id)}
+                disabled={remover.isPending}
+              >
+                Encerrar orientação
+              </Button>
+            </li>
+          ))}
+        </ul>
+      </Card>
     </div>
   );
 }

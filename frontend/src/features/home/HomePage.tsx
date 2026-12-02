@@ -14,7 +14,7 @@ import { engineClient } from '../../lib/engineClient';
 import { isEngineError } from '../../types/engine';
 import { displayName, useAuth } from '../auth/AuthContext';
 import { useMyLabs, useMyMemberships } from '../lab/labApi';
-import { useVisiblePlans, type LoadedPlan } from '../plans/planApi';
+import { useSupervisedPlanIds, useVisiblePlans, type LoadedPlan } from '../plans/planApi';
 import { NewPlanForm } from './NewPlanForm';
 
 export function HomePage() {
@@ -22,9 +22,11 @@ export function HomePage() {
   const labs = useMyLabs();
   const memberships = useMyMemberships();
   const planos = useVisiblePlans();
+  const supervisionados = useSupervisedPlanIds();
 
-  if (labs.isLoading || memberships.isLoading || planos.isLoading) return <Loading />;
-  const erro = labs.error ?? memberships.error ?? planos.error;
+  if (labs.isLoading || memberships.isLoading || planos.isLoading || supervisionados.isLoading)
+    return <Loading />;
+  const erro = labs.error ?? memberships.error ?? planos.error ?? supervisionados.error;
   if (erro) {
     return (
       <main className="p-6">
@@ -39,20 +41,17 @@ export function HomePage() {
 
   const todos = planos.data ?? [];
   const labIds = new Set(meusLabs.map((l) => l.id));
-  const projetosRevisor = new Set(
-    vinculos.filter((v) => v.role === 'REVIEWER' && v.status === 'ACTIVE').map((v) => v.project_id),
-  );
+  const idsSupervisionados = new Set(supervisionados.data ?? []);
   const meus = todos.filter((p) => p.meta.researcher_id === user?.id);
   const doCoordenador = todos.filter(
     (p) => p.meta.project && labIds.has(p.meta.project.lab_id) && p.meta.researcher_id !== user?.id,
   );
-  const paraRevisar = todos.filter(
-    (p) =>
-      projetosRevisor.has(p.meta.project_id) &&
-      !labIds.has(p.meta.project?.lab_id ?? '') &&
-      p.meta.researcher_id !== user?.id &&
-      (p.meta.status === 'SUBMITTED' || p.meta.status === 'NEEDS_REVISION'),
-  );
+  const emRevisao = (p: LoadedPlan) =>
+    p.meta.status === 'SUBMITTED' || p.meta.status === 'NEEDS_REVISION';
+  // Planos acompanhados como revisor(a) do projeto ou orientador(a) designado(a), fora dos laboratórios que coordeno.
+  const acompanhados = todos
+    .filter((p) => idsSupervisionados.has(p.meta.id) && !labIds.has(p.meta.project?.lab_id ?? ''))
+    .sort((a, b) => Number(emRevisao(b)) - Number(emRevisao(a)));
   const pesquisadorAtivo = vinculos.filter((v) => v.role === 'RESEARCHER' && v.status === 'ACTIVE');
   const pendentes = vinculos.filter((v) => v.status === 'PENDING');
 
@@ -76,10 +75,17 @@ export function HomePage() {
 
       {meusLabs.length > 0 ? <CoordinatorSection planos={doCoordenador} /> : null}
 
-      {paraRevisar.length > 0 ? (
+      {acompanhados.length > 0 ? (
         <Card className="mb-6">
-          <h2 className="text-lg font-bold">Para revisar</h2>
-          <PlanTable planos={paraRevisar} link={(p) => `/planos/${p.meta.id}/revisar`} />
+          <h2 className="text-lg font-bold">Planos que você acompanha</h2>
+          <p className="mt-1 text-sm text-muted">
+            Como revisor(a) do projeto ou orientador(a) designado(a). Os que pedem sua revisão
+            aparecem primeiro.
+          </p>
+          <PlanTable
+            planos={acompanhados}
+            link={(p) => (emRevisao(p) ? `/planos/${p.meta.id}/revisar` : `/planos/${p.meta.id}`)}
+          />
         </Card>
       ) : null}
 

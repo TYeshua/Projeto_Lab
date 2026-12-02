@@ -193,3 +193,35 @@ frontend/tests/e2e/{helpers.ts,acessibilidade.spec.ts,fluxo-fase1a.spec.ts}
 docs/auditoria/AUDITORIA-FASE-0.md
 docs/prompts/PROMPT-FASE-1A.md
 ```
+
+---
+
+## Adendo — papéis de supervisão (02/12/2026)
+
+Decisões do usuário depois da Fase 1A: o laboratório tem coordenador e vice; o coordenador pode designar uma pessoa mais experiente para orientar outra (ex.: pós-doc → IC); e o revisor tem liberdade total de revisão.
+
+**Interpretação aplicada** (`20261202000003_vice_mentors_supervision.sql`):
+
+| Papel | Pode |
+|---|---|
+| Coordenador(a) titular | Tudo no laboratório; é o único que define coordenador e vice |
+| Vice-coordenador(a) (`laboratories.vice_coordinator_id`) | Os mesmos poderes da coordenação (projetos, convites, membros, orientações, planos) |
+| Revisor(a) do projeto | Sobre os planos e relatórios do projeto: ver, comentar, pedir ajustes, homologar, mudar status, validar relatórios. **Não** administra convites, membros nem projetos |
+| Orientador(a) designado(a) (`mentorships`) | Os mesmos poderes de revisão, mas só sobre os planos e relatórios do(a) orientando(a) naquele projeto. Perde o acesso se deixar de ser membro ativo |
+| Qualquer pessoa | Não supervisiona o próprio plano |
+
+A regra fica numa função só, `can_supervise_plan`. Ela é usada por `can_view_plan`, pelas RPCs `request_plan_revision`, `approve_plan` e `set_plan_status` e pelas políticas de `field_comments` e `report_reviews`. O frontend pergunta ao banco por meio de `my_plan_permissions(plan)` e `supervised_plan_ids()`.
+
+**Telas novas:**
+- aba "Orientações" no projeto (designar e encerrar);
+- escolha da vice na página do laboratório (só a coordenação titular altera);
+- cartão "Mudar a situação do plano" (suspender, retomar, concluir ou cancelar, com motivo);
+- seção "Planos que você acompanha" no início.
+
+**Testes:**
+- `005_supervision_roles.test.sql`: 24 testes;
+- T-DB-1A-03c ajustado: quem é barrado agora é um colega sem orientação designada, porque o revisor passou a poder homologar.
+
+Total: **121 testes pgTAP**, todos passando no Postgres emulado. Frontend: lint, tipos, 27 testes Vitest e build passam.
+
+**Pendências:** os testes de navegador para orientação e vice ainda não existem. A regra está coberta pelos testes de banco.
