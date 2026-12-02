@@ -75,8 +75,8 @@ select lives_ok(
 );
 
 select pg_temp.entrar('00000000-0000-0000-0000-000000000003');
-insert into public.report_reviews (report_id, reviewer_id, action)
-values ('70000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'REQUEST_ADJUSTMENT');
+insert into public.report_reviews (report_id, reviewer_id, action, comment)
+values ('70000000-0000-0000-0000-000000000011', '00000000-0000-0000-0000-000000000003', 'REQUEST_ADJUSTMENT', 'Detalhar resultados.');
 select pg_temp.sair();
 
 select is(
@@ -119,6 +119,9 @@ select throws_ok(
   'audit_log não pode ser esvaziada (TRUNCATE bloqueado).',
   'C2c: TRUNCATE em audit_log falha até como postgres'
 );
+
+-- Volta o relatório de A1 para SUBMITTED para validar C3b (Fase 1B exige SUBMITTED na revisão)
+update public.periodic_reports set status = 'SUBMITTED' where id = '70000000-0000-0000-0000-000000000011';
 
 -- ============================================================================
 -- C3: ninguém revisa o próprio relatório
