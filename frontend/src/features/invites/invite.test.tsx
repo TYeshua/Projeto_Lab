@@ -16,7 +16,13 @@ vi.mock('../../lib/db', async (importOriginal) => {
 const { InvitePage } = await import('./InvitePage');
 
 function auth(user: Partial<User> | null): AuthState {
-  return { loading: false, session: null, user: user as User | null, recovering: false, signOut: async () => undefined };
+  return {
+    loading: false,
+    session: null,
+    user: user as User | null,
+    recovering: false,
+    signOut: async () => undefined,
+  };
 }
 
 function renderInvite(user: Partial<User> | null, entrada: string) {
@@ -59,13 +65,18 @@ describe('T-FE-1A-04: convite pendente', () => {
     });
     // …e a página de convite, já com o usuário logado, chama accept_invite.
     renderInvite({ id: 'u1' }, destino);
-    await waitFor(() => expect(rpc).toHaveBeenCalledWith('accept_invite', { p_code: 'Abc234XYZ987' }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('accept_invite', { p_code: 'Abc234XYZ987' }),
+    );
     expect(await screen.findByText(/Aguardando aprovação do coordenador/)).toBeTruthy();
     expect(readPendingInvite()).toBeNull();
   });
 
   it('mostra a mensagem genérica do banco para convite inválido', async () => {
-    rpc.mockResolvedValue({ data: null, error: { message: 'Convite inválido ou expirado.', code: 'P0001' } });
+    rpc.mockResolvedValue({
+      data: null,
+      error: { message: 'Convite inválido ou expirado.', code: 'P0001' },
+    });
     renderInvite({ id: 'u1' }, '/convite/QUALQUER23456');
     expect(await screen.findByText('Convite inválido ou expirado.')).toBeTruthy();
   });

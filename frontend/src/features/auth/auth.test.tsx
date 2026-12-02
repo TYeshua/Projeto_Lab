@@ -59,7 +59,9 @@ describe('T-FE-1A-03: rota protegida', () => {
 
   it('depois do login devolve à página pedida, priorizando um convite pendente', () => {
     expect(destinoDepoisDoLogin({ from: '/planos/123/editar' }, null)).toBe('/planos/123/editar');
-    expect(destinoDepoisDoLogin({ from: '/planos/1' }, 'Abc234XYZ987')).toBe('/convite/Abc234XYZ987');
+    expect(destinoDepoisDoLogin({ from: '/planos/1' }, 'Abc234XYZ987')).toBe(
+      '/convite/Abc234XYZ987',
+    );
     expect(destinoDepoisDoLogin({ from: 'https://malicioso.example' }, null)).toBe('/');
     expect(destinoDepoisDoLogin({ from: '//malicioso.example' }, null)).toBe('/');
     expect(destinoDepoisDoLogin(null, null)).toBe('/');

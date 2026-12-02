@@ -178,15 +178,13 @@ export function useAddComment(planId: string) {
   return useMutation({
     mutationFn: async (input: { tab: number; field: string | null; body: string }) =>
       unwrap(
-        await db()
-          .from('field_comments')
-          .insert({
-            plan_id: planId,
-            tab: input.tab,
-            field: input.field,
-            body: input.body.trim(),
-            author_id: user?.id,
-          }),
+        await db().from('field_comments').insert({
+          plan_id: planId,
+          tab: input.tab,
+          field: input.field,
+          body: input.body.trim(),
+          author_id: user?.id,
+        }),
       ),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['comentarios', planId] }),
   });
@@ -288,14 +286,12 @@ export function useCreatePlan() {
       }
       const id = crypto.randomUUID();
       unwrap(
-        await db()
-          .from('work_plans')
-          .insert({
-            id,
-            project_id: input.projectId,
-            researcher_id: user?.id,
-            title: input.title.trim(),
-          }),
+        await db().from('work_plans').insert({
+          id,
+          project_id: input.projectId,
+          researcher_id: user?.id,
+          title: input.title.trim(),
+        }),
       );
       return id;
     },

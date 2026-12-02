@@ -131,13 +131,11 @@ export function useCreateLab() {
       );
       if (input.projectCode.trim() && input.projectTitle.trim()) {
         unwrap(
-          await db()
-            .from('umbrella_projects')
-            .insert({
-              lab_id: labId,
-              code: input.projectCode.trim(),
-              title: input.projectTitle.trim(),
-            }),
+          await db().from('umbrella_projects').insert({
+            lab_id: labId,
+            code: input.projectCode.trim(),
+            title: input.projectTitle.trim(),
+          }),
         );
       }
       return labId;

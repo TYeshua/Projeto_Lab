@@ -51,7 +51,11 @@ describe('listas e diff do plano', () => {
       { id: 'y', position: 2 },
       { id: 'z', position: 3 },
     ];
-    expect(moverItem(itens, 'z', -1).map((i) => `${i.id}${i.position}`)).toEqual(['x1', 'z2', 'y3']);
+    expect(moverItem(itens, 'z', -1).map((i) => `${i.id}${i.position}`)).toEqual([
+      'x1',
+      'z2',
+      'y3',
+    ]);
     expect(moverItem(itens, 'x', -1)).toBe(itens);
     expect(removerItem(itens, 'y').map((i) => `${i.id}${i.position}`)).toEqual(['x1', 'z2']);
   });

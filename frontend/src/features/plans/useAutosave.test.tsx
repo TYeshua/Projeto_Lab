@@ -14,9 +14,12 @@ describe('T-FE-1A-02: useAutosave', () => {
 
   it('junta as alterações feitas dentro de 1,5 s numa única gravação', async () => {
     const save = vi.fn().mockResolvedValue(undefined);
-    const { result, rerender } = renderHook(({ value }) => useAutosave({ value, save, delay: 1500 }), {
-      initialProps: { value: 'a' },
-    });
+    const { result, rerender } = renderHook(
+      ({ value }) => useAutosave({ value, save, delay: 1500 }),
+      {
+        initialProps: { value: 'a' },
+      },
+    );
     expect(result.current.status).toBe('idle');
 
     rerender({ value: 'ab' });
@@ -75,9 +78,12 @@ describe('T-FE-1A-02: useAutosave', () => {
 
   it('mostra "error" e não fica tentando de novo quando o erro não é de rede', async () => {
     const save = vi.fn().mockRejectedValue(new Error('Você não tem permissão para fazer isso.'));
-    const { result, rerender } = renderHook(({ value }) => useAutosave({ value, save, delay: 1500 }), {
-      initialProps: { value: 1 },
-    });
+    const { result, rerender } = renderHook(
+      ({ value }) => useAutosave({ value, save, delay: 1500 }),
+      {
+        initialProps: { value: 1 },
+      },
+    );
     rerender({ value: 2 });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(1600);
