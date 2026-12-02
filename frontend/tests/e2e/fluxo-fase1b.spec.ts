@@ -233,7 +233,7 @@ test('T-FE-1B-08: formulário do relatório em 360×740 sem rolagem horizontal e
   );
 
   const botoesPrincipais = [
-    page.getByRole('button', { name: 'Tirar foto ou escolher imagem' }),
+    page.locator('button', { hasText: 'Tirar foto ou escolher imagem' }),
     page.getByRole('button', { name: '+ Atividade fora do plano' }),
     page.getByRole('button', { name: 'Enviar relatório' }),
   ];
