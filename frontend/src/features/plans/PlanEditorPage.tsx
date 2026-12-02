@@ -40,6 +40,7 @@ export function PlanEditorPage() {
   const { id = '' } = useParams();
   const { user } = useAuth();
   const plano = usePlan(id);
+  const [enviado, setEnviado] = useState(false);
 
   if (plano.isLoading) return <Loading label="Abrindo o plano…" />;
   if (plano.error || !plano.data) {
@@ -53,12 +54,12 @@ export function PlanEditorPage() {
   const editavel =
     meta.researcher_id === user?.id &&
     (meta.status === 'DRAFT' || meta.status === 'NEEDS_REVISION');
-  if (!editavel) return <Navigate to={`/planos/${id}`} replace />;
+  if (!editavel && !enviado) return <Navigate to={`/planos/${id}`} replace />;
 
-  return <Editor key={meta.id} loaded={plano.data} />;
+  return <Editor key={meta.id} loaded={plano.data} onEnviado={() => setEnviado(true)} />;
 }
 
-function Editor({ loaded }: { loaded: LoadedPlan }) {
+function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => void }) {
   const { meta } = loaded;
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -119,6 +120,7 @@ function Editor({ loaded }: { loaded: LoadedPlan }) {
         return;
       }
       clearBackup(chave);
+      onEnviado();
       navigate(`/planos/${meta.id}`, {
         replace: true,
         state: { aviso: 'Plano enviado para homologação.' },
