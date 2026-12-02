@@ -45,10 +45,9 @@ create index if not exists idx_memberships_user_active_project
   on public.memberships (user_id, project_id, role)
   where status = 'ACTIVE'::public.membership_status;
 
--- 6. Orientações ativas por orientador (supervised_plan_ids, can_supervise_plan, my_mentees)
-create index if not exists idx_mentorships_mentor_active
-  on public.mentorships (mentor_id, project_id, mentee_id)
-  where ended_at is null;
+-- 6. Orientações por orientador (supervised_plan_ids, can_supervise_plan, my_mentees)
+create index if not exists idx_mentorships_mentor_project_mentee
+  on public.mentorships (mentor_id, project_id, mentee_id);
 
 -- 7. Primeira revisão por relatório (lateral min(created_at) em pilot_facts e not exists em platform_overview)
 create index if not exists idx_report_reviews_report_created
