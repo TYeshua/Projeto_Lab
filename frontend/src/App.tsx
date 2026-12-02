@@ -1,19 +1,89 @@
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
-import { HomePage } from './components/HomePage';
-import { DiagnosticoPage } from './features/diagnostico/DiagnosticoPage';
+import { AuthProvider } from './features/auth/AuthProvider';
+import { useAuth } from './features/auth/AuthContext';
+import { LoginPage } from './features/auth/LoginPage';
+import { NewPasswordPage } from './features/auth/NewPasswordPage';
+import { RecoverPasswordPage } from './features/auth/RecoverPasswordPage';
+import { RequireAuth } from './features/auth/RequireAuth';
+import { SignupPage } from './features/auth/SignupPage';
+import { HomePage } from './features/home/HomePage';
+import { InvitePage } from './features/invites/InvitePage';
+import { StartPage } from './features/onboarding/StartPage';
+import { engineClient } from './lib/engineClient';
+import { queryClient } from './lib/queryClient';
+import { Loading } from './components/ui';
+
+// Páginas carregadas sob demanda: a primeira tela (entrar/início) fica leve no celular.
+const DiagnosticoPage = lazy(() =>
+  import('./features/diagnostico/DiagnosticoPage').then((m) => ({ default: m.DiagnosticoPage })),
+);
+const LabPage = lazy(() => import('./features/lab/LabPage').then((m) => ({ default: m.LabPage })));
+const ProjectPage = lazy(() =>
+  import('./features/lab/ProjectPage').then((m) => ({ default: m.ProjectPage })),
+);
+const PlanEditorPage = lazy(() =>
+  import('./features/plans/PlanEditorPage').then((m) => ({ default: m.PlanEditorPage })),
+);
+const PlanReviewPage = lazy(() =>
+  import('./features/plans/PlanReviewPage').then((m) => ({ default: m.PlanReviewPage })),
+);
+const PlanViewPage = lazy(() =>
+  import('./features/plans/PlanViewPage').then((m) => ({ default: m.PlanViewPage })),
+);
+
+/** Começa a carregar o motor Python em segundo plano logo depois do login. */
+function EngineWarmup() {
+  const { user } = useAuth();
+  useEffect(() => {
+    if (user && engineClient.status === 'idle') {
+      void engineClient.call('versao').catch(() => undefined);
+    }
+  }, [user]);
+  return null;
+}
+
+const protegida = (el: ReactNode) => <RequireAuth>{el}</RequireAuth>;
 
 export function App() {
   return (
-    <BrowserRouter>
-      <div className="min-h-screen bg-[#f6f8fb] text-slate-950">
-        <AppHeader />
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/diagnostico" element={<DiagnosticoPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </div>
-    </BrowserRouter>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <BrowserRouter>
+          <EngineWarmup />
+          <div className="min-h-screen bg-paper text-ink">
+            <a
+              href="#conteudo"
+              className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-white focus:p-2"
+            >
+              Pular para o conteúdo
+            </a>
+            <AppHeader />
+            <div id="conteudo">
+              <Suspense fallback={<Loading />}>
+                <Routes>
+                  <Route path="/entrar" element={<LoginPage />} />
+                  <Route path="/cadastro" element={<SignupPage />} />
+                  <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
+                  <Route path="/nova-senha" element={<NewPasswordPage />} />
+                  <Route path="/convite/:codigo" element={<InvitePage />} />
+                  <Route path="/diagnostico" element={<DiagnosticoPage />} />
+                  <Route path="/" element={protegida(<HomePage />)} />
+                  <Route path="/comecar" element={protegida(<StartPage />)} />
+                  <Route path="/lab" element={protegida(<LabPage />)} />
+                  <Route path="/lab/projetos/:id" element={protegida(<ProjectPage />)} />
+                  <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
+                  <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
+                  <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </Suspense>
+            </div>
+          </div>
+        </BrowserRouter>
+      </AuthProvider>
+    </QueryClientProvider>
   );
 }
