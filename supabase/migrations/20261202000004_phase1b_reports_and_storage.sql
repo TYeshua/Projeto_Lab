@@ -442,7 +442,7 @@ begin
     raise exception 'Só é possível enviar relatórios para um plano homologado.';
   end if;
 
-  if v_slot.period_start > pg_catalog.current_date then
+  if v_slot.period_start > current_date then
     raise exception 'Não é possível enviar relatório de um período que ainda não começou.';
   end if;
 
