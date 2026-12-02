@@ -36,9 +36,9 @@ async function preencherPlanoMinimo(page: Page) {
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Desenvolver um simulador web de perfuração.');
   await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
-  await page.getByLabel('Objetivo 1').fill('Revisar a literatura de hidráulica');
+  await page.getByLabel('Objetivo 1', { exact: true }).fill('Revisar a literatura de hidráulica');
   await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
-  await page.getByLabel('Resultado 1').fill('Protótipo funcional');
+  await page.getByLabel('Resultado 1', { exact: true }).fill('Protótipo funcional');
 
   await abrirAba(page, /4\. Metodologia/);
   await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
@@ -52,7 +52,9 @@ async function preencherPlanoMinimo(page: Page) {
 
   await abrirAba(page, /6\. Referências/);
   await page.getByRole('button', { name: '+ Adicionar referência' }).click();
-  await page.getByLabel('Referência 1').fill('AUTOR, A. Hidráulica de perfuração. 2020.');
+  await page
+    .getByLabel('Referência 1', { exact: true })
+    .fill('AUTOR, A. Hidráulica de perfuração. 2020.');
 }
 
 test('T-FE-1A-05: fluxo completo do convite à homologação', async ({ page }) => {

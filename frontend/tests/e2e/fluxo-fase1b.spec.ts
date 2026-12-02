@@ -88,9 +88,9 @@ async function prepararPlanoAprovadoComPrazoAberto(page: Page) {
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Validar entregas periódicas e revisão.');
   await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
-  await page.getByLabel('Objetivo 1').fill('Executar experimentos iniciais');
+  await page.getByLabel('Objetivo 1', { exact: true }).fill('Executar experimentos iniciais');
   await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
-  await page.getByLabel('Resultado 1').fill('Relatório validado com imagem');
+  await page.getByLabel('Resultado 1', { exact: true }).fill('Relatório validado com imagem');
 
   await abrirAba(page, /4\. Metodologia/);
   await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
@@ -104,7 +104,9 @@ async function prepararPlanoAprovadoComPrazoAberto(page: Page) {
 
   await abrirAba(page, /6\. Referências/);
   await page.getByRole('button', { name: '+ Adicionar referência' }).click();
-  await page.getByLabel('Referência 1').fill('REFERENCIA, B. Metodologia experimental. 2025.');
+  await page
+    .getByLabel('Referência 1', { exact: true })
+    .fill('REFERENCIA, B. Metodologia experimental. 2025.');
 
   await esperarSalvo(page);
   await page.getByRole('button', { name: 'Enviar para homologação' }).click();
@@ -174,7 +176,7 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
 
   await page.getByLabel('Comentário para o pesquisador').fill('Informe o percentual atualizado.');
   await page.getByRole('button', { name: 'Pedir ajuste' }).click();
-  await expect(page.getByText('Fila vazia')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Fila vazia', { exact: true })).toBeVisible({ timeout: 20_000 });
   await sair(page);
 
   // Pesquisador vê comentário, edita para 70% e reenvia
@@ -194,10 +196,10 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   // Coordenadora vê selo "Reenviado" na fila e valida o relatório
   await entrar(page, coord.email);
   await page.goto('/revisoes');
-  await expect(page.getByText('Reenviado')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Reenviado', { exact: true })).toBeVisible({ timeout: 20_000 });
   await page.getByRole('link', { name: 'Revisar' }).first().click();
   await page.getByRole('button', { name: 'Validar' }).click();
-  await expect(page.getByText('Fila vazia')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('Fila vazia', { exact: true })).toBeVisible({ timeout: 20_000 });
   await sair(page);
 
   // Pesquisador confere "Validado" na lista de prazos e 70% de progresso validado no plano
