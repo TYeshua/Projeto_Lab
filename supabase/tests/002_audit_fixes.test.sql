@@ -64,14 +64,16 @@ select set_config('lab_manager.review_trigger', '1', true);
 
 select throws_ok(
   $$ update public.periodic_reports set status = 'VALIDATED' where id = '70000000-0000-0000-0000-000000000011' $$,
-  'P0001',
-  'O status de periodic_reports só pode ser alterado por uma revisão.',
-  'C1a: pesquisador não valida o próprio relatório nem forjando a variável de sessão antiga'
+  '42501',
+  null,
+  'C1a: pesquisador não valida o próprio relatório nem forjando a variável de sessão antiga (sem UPDATE desde a auditoria 1B)'
 );
 
-select lives_ok(
+select throws_ok(
   $$ update public.periodic_reports set did_text = 'Semana 1 (corrigido)' where id = '70000000-0000-0000-0000-000000000011' $$,
-  'C1b: pesquisador ainda edita o texto do relatório em SUBMITTED'
+  '42501',
+  null,
+  'C1b: depois de enviado, o texto só muda por resubmit_report (auditoria 1B, A1)'
 );
 
 select pg_temp.entrar('00000000-0000-0000-0000-000000000003');
@@ -201,7 +203,8 @@ select throws_ok(
   'C7a: pesquisador não envia relatório de plano que não está APPROVED'
 );
 
-select pg_temp.entrar('00000000-0000-0000-0000-000000000004');
+-- Preparação como postgres: o cliente não grava mais direto (auditoria 1B, A1); o trigger vale para todos.
+select pg_temp.sair();
 insert into public.periodic_reports (id, slot_id, plan_id, researcher_id, did_text)
 values ('70000000-0000-0000-0000-000000000012', '60000000-0000-0000-0000-000000000012',
         '40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000004', 'Semana 2');

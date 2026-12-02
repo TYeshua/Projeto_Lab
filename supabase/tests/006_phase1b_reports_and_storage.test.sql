@@ -386,8 +386,8 @@ select throws_ok(
 select pg_temp.entrar('00000000-0000-0000-0000-000000000004');
 select throws_ok(
   $$ update public.periodic_reports set status = 'VALIDATED' where id = '70000000-0000-0000-0000-000000000101' $$,
-  'P0001', 'O status de periodic_reports só pode ser alterado por uma revisão.',
-  'T-DB-1B-06: pesquisador continua bloqueado ao tentar alterar status direto'
+  '42501', null,
+  'T-DB-1B-06: pesquisador continua bloqueado ao tentar alterar status direto (sem UPDATE desde a auditoria 1B)'
 );
 
 -- ============================================================================

@@ -161,7 +161,11 @@ export function enviadoComAtraso(
   dueDate: string | null | undefined,
 ): boolean {
   if (!submittedAt || !dueDate) return false;
-  return submittedAt.slice(0, 10) > dueDate.slice(0, 10);
+  // submitted_at vem em UTC: um envio às 22h de Belém no dia do prazo já é "amanhã" em UTC.
+  // A comparação usa a data no fuso de quem está vendo, como hojeIsoLocal.
+  const enviado = new Date(submittedAt);
+  if (Number.isNaN(enviado.getTime())) return false;
+  return hojeIsoLocal(enviado) > dueDate.slice(0, 10);
 }
 
 export function formatarTamanhoKb(bytes: number): string {
