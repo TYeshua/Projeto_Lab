@@ -53,7 +53,23 @@ export const REVIEW_ACTION_LABEL: Record<ReviewAction, string> = {
   FLAG_SCOPE: 'Desvio de escopo sinalizado',
 };
 
-export function hojeIsoLocal(agora: Date = new Date()): string {
+export function hojeIsoLocal(agora: Date = new Date(), timeZone?: string): string {
+  if (timeZone) {
+    try {
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+      }).formatToParts(agora);
+      const ano = parts.find((p) => p.type === 'year')?.value;
+      const mes = parts.find((p) => p.type === 'month')?.value;
+      const dia = parts.find((p) => p.type === 'day')?.value;
+      if (ano && mes && dia) return `${ano}-${mes}-${dia}`;
+    } catch {
+      // Fallback para o fuso do navegador se o fuso informado não for reconhecido.
+    }
+  }
   const ano = agora.getFullYear();
   const mes = String(agora.getMonth() + 1).padStart(2, '0');
   const dia = String(agora.getDate()).padStart(2, '0');
@@ -159,13 +175,13 @@ export function diasDesde(isoTimestamp: string, agora: Date = new Date()): numbe
 export function enviadoComAtraso(
   submittedAt: string | null | undefined,
   dueDate: string | null | undefined,
+  timeZone?: string,
 ): boolean {
   if (!submittedAt || !dueDate) return false;
-  // submitted_at vem em UTC: um envio às 22h de Belém no dia do prazo já é "amanhã" em UTC.
-  // A comparação usa a data no fuso de quem está vendo, como hojeIsoLocal.
+  // submitted_at vem em UTC: compara a data no fuso do laboratório (ou do navegador por padrão).
   const enviado = new Date(submittedAt);
   if (Number.isNaN(enviado.getTime())) return false;
-  return hojeIsoLocal(enviado) > dueDate.slice(0, 10);
+  return hojeIsoLocal(enviado, timeZone) > dueDate.slice(0, 10);
 }
 
 export function formatarTamanhoKb(bytes: number): string {

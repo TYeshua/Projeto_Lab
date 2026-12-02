@@ -3,7 +3,8 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Alert, Button, TextField } from '../../components/ui';
+import { Alert, Button, SelectField, TextField } from '../../components/ui';
+import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { db } from '../../lib/db';
 import { readPendingInvite } from '../invites/pendingInvite';
 import { useAuth } from './AuthContext';
@@ -14,6 +15,9 @@ import { traduzirErroAuth } from './authErrors';
 const schema = z
   .object({
     fullName: z.string().trim().min(3, 'Digite seu nome completo.'),
+    academicLevel: z.enum(['IC', 'MESTRADO', 'DOUTORADO', 'POSDOC', 'OUTRO'], {
+      message: 'Escolha seu nível atual.',
+    }),
     email: z.email('Digite um e-mail válido.'),
     password: z.string().min(8, 'A senha precisa ter pelo menos 8 caracteres.'),
     confirm: z.string(),
@@ -48,7 +52,10 @@ export function SignupPage() {
         email: values.email,
         password: values.password,
         options: {
-          data: { full_name: values.fullName.trim() },
+          data: {
+            full_name: values.fullName.trim(),
+            academic_level: values.academicLevel,
+          },
           emailRedirectTo: `${window.location.origin}/entrar`,
         },
       });
@@ -98,6 +105,20 @@ export function SignupPage() {
           error={errors.fullName?.message}
           {...register('fullName')}
         />
+        <SelectField
+          id="nivel-academico"
+          label="Seu nível atual"
+          error={errors.academicLevel?.message}
+          defaultValue=""
+          {...register('academicLevel')}
+        >
+          <option value="">Escolha seu nível</option>
+          {ACADEMIC_LEVELS.map((lvl) => (
+            <option key={lvl} value={lvl}>
+              {ACADEMIC_LEVEL_LABEL[lvl]}
+            </option>
+          ))}
+        </SelectField>
         <TextField
           id="email"
           label="E-mail"

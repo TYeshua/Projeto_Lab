@@ -1,8 +1,8 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { matchPath, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { displayName, useAuth } from '../features/auth/AuthContext';
-import { useMyLabs } from '../features/lab/labApi';
+import { useLab, useMyLabs } from '../features/lab/labApi';
 import { useSupervisedPlanIds } from '../features/plans/planApi';
-import { useReviewQueue } from '../features/reports/reportApi';
+import { useReviewQueuePage } from '../features/reports/reportApi';
 
 const linkClasses = ({ isActive }: { isActive: boolean }) =>
   `inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${
@@ -12,25 +12,42 @@ const linkClasses = ({ isActive }: { isActive: boolean }) =>
 export function AppHeader() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const labs = useMyLabs();
   const supervisionados = useSupervisedPlanIds();
-  const fila = useReviewQueue();
+  const fila = useReviewQueuePage({ limit: 1, offset: 0 });
   const coordena = (labs.data ?? []).length > 0;
   const supervisiona = (supervisionados.data ?? []).length > 0;
-  const pendentesRevisao = (fila.data ?? []).length;
+  const pendentesRevisao = fila.data?.total ?? 0;
+
+  // A2: identifica o laboratório em foco quando a rota é /lab/:labId ou /lab/:labId/projetos/:id
+  const matchLab =
+    matchPath('/lab/:labId/*', location.pathname) ?? matchPath('/lab/:labId', location.pathname);
+  const focusedLabId =
+    matchLab?.params.labId && matchLab.params.labId !== 'projetos'
+      ? matchLab.params.labId
+      : undefined;
+  const focusedLab = useLab(focusedLabId);
 
   return (
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <NavLink to="/" className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-ink font-display text-sm font-bold text-white"
-          >
-            LM
-          </span>
-          <span className="font-display text-lg font-bold">lab-manager</span>
-        </NavLink>
+        <div className="flex flex-wrap items-center gap-3">
+          <NavLink to="/" className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-ink font-display text-sm font-bold text-white"
+            >
+              LM
+            </span>
+            <span className="font-display text-lg font-bold">lab-manager</span>
+          </NavLink>
+          {focusedLab.data ? (
+            <span className="inline-flex items-center rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink">
+              {focusedLab.data.name}
+            </span>
+          ) : null}
+        </div>
         <nav aria-label="Navegação principal" className="flex flex-wrap items-center gap-1">
           {user ? (
             <>
@@ -50,6 +67,9 @@ export function AppHeader() {
                   </span>
                 </NavLink>
               ) : null}
+              <NavLink to="/perfil" className={linkClasses}>
+                Meu perfil
+              </NavLink>
               <NavLink to="/diagnostico" className={linkClasses}>
                 Diagnóstico
               </NavLink>

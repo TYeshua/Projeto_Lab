@@ -45,7 +45,7 @@ export function PlanViewPage() {
   const podeMudarSituacao =
     papel.supervisiona && (meta.status === 'APPROVED' || meta.status === 'SUSPENDED');
 
-  const hoje = hojeIsoLocal();
+  const hoje = hojeIsoLocal(new Date(), meta.project?.lab?.timezone);
   const todosSlots = slots.data ?? [];
   const enviados = todosSlots
     .filter((s) => s.report_id !== null)

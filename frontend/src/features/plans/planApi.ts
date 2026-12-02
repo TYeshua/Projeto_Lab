@@ -19,8 +19,8 @@ import {
 const PLAN_SELECT = `
   id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image,
   title, call_notice, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
-  project:umbrella_projects(id, code, title, lab_id),
-  researcher:profiles(full_name),
+  project:umbrella_projects(id, code, title, lab_id, lab:laboratories(id, name, timezone)),
+  researcher:profiles(full_name, academic_level),
   objectives:plan_objectives(id, type, description, position),
   steps:methodology_steps(id, objective_id, title, description, position),
   activities:schedule_activities(id, step_id, title, category, start_month, end_month, position),
@@ -219,7 +219,20 @@ export interface ApproveInput {
   dueWeekday: number | null;
   dueDay: number | null;
   requireImage: boolean;
-  slots: EngineSlotItem[];
+}
+
+export async function previewPlanSlots(
+  planId: string,
+  frequency: ReportFrequency,
+  cut: number,
+): Promise<EngineSlotItem[]> {
+  return unwrap(
+    await db().rpc('preview_plan_slots', {
+      p_plan: planId,
+      p_frequency: frequency,
+      p_cut: cut,
+    }),
+  ) as EngineSlotItem[];
 }
 
 export function useApprovePlan(planId: string) {
@@ -233,7 +246,6 @@ export function useApprovePlan(planId: string) {
           p_due_weekday: input.dueWeekday,
           p_due_day: input.dueDay,
           p_require_image: input.requireImage,
-          p_slots: input.slots,
         }),
       ) as { version_number: number; slots: number },
     onSuccess: () => {

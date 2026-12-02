@@ -4,19 +4,24 @@ import { ImageGallery } from './ImageGallery';
 import {
   enviadoComAtraso,
   formatarDataBr,
+  hojeIsoLocal,
   REVIEW_ACTION_LABEL,
   situacaoDoPrazo,
 } from './reportUtils';
 import { SlotStatusBadge } from './SlotStatusBadge';
 
 export function ReportViewSection({ report }: { report: PeriodicReportDetail }) {
-  const atrasado = enviadoComAtraso(report.submitted_at, report.slot?.due_date);
+  const labTz = report.plan?.project?.lab?.timezone;
+  const atrasado = enviadoComAtraso(report.submitted_at, report.slot?.due_date, labTz);
   const situacao = report.slot
-    ? situacaoDoPrazo({
-        period_start: report.slot.period_start,
-        due_date: report.slot.due_date,
-        report_status: report.status,
-      })
+    ? situacaoDoPrazo(
+        {
+          period_start: report.slot.period_start,
+          due_date: report.slot.due_date,
+          report_status: report.status,
+        },
+        hojeIsoLocal(new Date(), labTz),
+      )
     : 'enviado';
 
   const links = report.evidences.filter((e) => e.type === 'EXTERNAL_LINK' && e.url);

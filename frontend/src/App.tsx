@@ -12,6 +12,7 @@ import { SignupPage } from './features/auth/SignupPage';
 import { HomePage } from './features/home/HomePage';
 import { InvitePage } from './features/invites/InvitePage';
 import { StartPage } from './features/onboarding/StartPage';
+import { RequireAcademicLevel } from './features/profile/RequireAcademicLevel';
 import { engineClient } from './lib/engineClient';
 import { queryClient } from './lib/queryClient';
 import { Loading } from './components/ui';
@@ -21,8 +22,17 @@ const DiagnosticoPage = lazy(() =>
   import('./features/diagnostico/DiagnosticoPage').then((m) => ({ default: m.DiagnosticoPage })),
 );
 const LabPage = lazy(() => import('./features/lab/LabPage').then((m) => ({ default: m.LabPage })));
+const LabDetailPage = lazy(() =>
+  import('./features/lab/LabDetailPage').then((m) => ({ default: m.LabDetailPage })),
+);
 const ProjectPage = lazy(() =>
   import('./features/lab/ProjectPage').then((m) => ({ default: m.ProjectPage })),
+);
+const LegacyProjectRedirect = lazy(() =>
+  import('./features/lab/ProjectPage').then((m) => ({ default: m.LegacyProjectRedirect })),
+);
+const ProfilePage = lazy(() =>
+  import('./features/profile/ProfilePage').then((m) => ({ default: m.ProfilePage })),
 );
 const PlanEditorPage = lazy(() =>
   import('./features/plans/PlanEditorPage').then((m) => ({ default: m.PlanEditorPage })),
@@ -57,7 +67,11 @@ function EngineWarmup() {
   return null;
 }
 
-const protegida = (el: ReactNode) => <RequireAuth>{el}</RequireAuth>;
+const protegida = (el: ReactNode) => (
+  <RequireAuth>
+    <RequireAcademicLevel>{el}</RequireAcademicLevel>
+  </RequireAuth>
+);
 
 export function App() {
   return (
@@ -84,8 +98,11 @@ export function App() {
                   <Route path="/diagnostico" element={<DiagnosticoPage />} />
                   <Route path="/" element={protegida(<HomePage />)} />
                   <Route path="/comecar" element={protegida(<StartPage />)} />
+                  <Route path="/perfil" element={protegida(<ProfilePage />)} />
                   <Route path="/lab" element={protegida(<LabPage />)} />
-                  <Route path="/lab/projetos/:id" element={protegida(<ProjectPage />)} />
+                  <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
+                  <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
+                  <Route path="/lab/projetos/:id" element={protegida(<LegacyProjectRedirect />)} />
                   <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
                   <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
                   <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
