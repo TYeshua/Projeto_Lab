@@ -2,7 +2,7 @@ import { Data, LevelTag, ResourceRow, StatusTag } from '../../components';
 import { formatarPeriodo } from '../../lib/formatos';
 import type { ReviewQueueItem } from '../../types/domain';
 
-/** Linha da fila de revisão: a linha inteira abre a revisão. */
+/** Linha da fila de revisão: a linha inteira abre a revisão; `destaque` marca o próximo. */
 export function LinhaDaFila({
   item,
   destaque = false,
@@ -14,6 +14,7 @@ export function LinhaDaFila({
     <ResourceRow
       para={`/revisoes/${item.id}`}
       destaque={destaque}
+      selecionado={destaque}
       titulo={item.researcher?.full_name ?? 'Pesquisador(a)'}
       aoLadoDoTitulo={<LevelTag level={item.researcher?.academic_level} />}
       contexto={

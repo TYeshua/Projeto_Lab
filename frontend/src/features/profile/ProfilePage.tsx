@@ -153,7 +153,7 @@ function DadosPessoais({
         ) : null}
         {salvo ? <Aviso tom="sucesso">Perfil atualizado com sucesso.</Aviso> : null}
         <div>
-          <Button type="submit" carregando={atualizar.isPending}>
+          <Button type="submit" variante="vez" carregando={atualizar.isPending}>
             Salvar perfil
           </Button>
         </div>

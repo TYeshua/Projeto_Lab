@@ -207,7 +207,7 @@ function PlanoEmEdicao({ plano }: { plano: LoadedPlan }) {
   const ajustes = meta.status === 'NEEDS_REVISION';
   return (
     <Panel
-      tom={ajustes ? 'vez' : 'superficie'}
+      tom="superficie"
       as="section"
       className="flex flex-col gap-4 sm:p-6"
       aria-label={`Plano ${draft.title}`}

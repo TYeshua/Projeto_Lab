@@ -226,7 +226,7 @@ export function ReportReviewPage() {
       }
       rodape={
         larga ? null : (
-          <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3">
+          <div className="barra-de-acao sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3">
             <p className="text-texto-meta text-tinta-suave">
               {podeDecidir ? 'Aguardando sua decisão' : 'Revisão já registrada'}
             </p>

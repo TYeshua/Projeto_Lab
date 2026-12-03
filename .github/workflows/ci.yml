@@ -150,7 +150,16 @@ jobs:
       - name: Sincronizar motor Python
         run: npm run sync-engine
       - name: Banco de telas simuladas (Fase 1D) — shell, acessibilidade, reflow, movimento, proporção e regressão visual
-        run: npx playwright test -c playwright.telas.config.ts --grep-invert "captura "
+        # A linha de base da regressão visual é gerada aqui (Linux): só as imagens que faltam.
+        run: npx playwright test -c playwright.telas.config.ts --grep-invert "captura " --update-snapshots=missing
+      - name: Publicar a linha de base da regressão visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linha-de-base
+          path: frontend/tests/visual/linha-de-base
+          if-no-files-found: ignore
+          retention-days: 30
       - name: Guardar relatório e diferenças visuais em caso de falha
         if: failure()
         uses: actions/upload-artifact@v4

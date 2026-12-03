@@ -773,6 +773,8 @@ export function ReportForm({
             capture="environment"
             multiple
             className="sr-only"
+            // O botão ao lado é o controle; o input fica fora do Tab (sem foco invisível).
+            tabIndex={-1}
             aria-label="Tirar foto ou escolher imagem"
             onChange={(e) => {
               if (e.target.files) {
@@ -932,7 +934,7 @@ export function ReportForm({
       {submitError ? <Aviso tom="erro">{submitError}</Aviso> : null}
 
       {/* Barra de ação fixa: estado do rascunho e "Enviar relatório" sempre à mão no celular. */}
-      <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3 lg:bottom-0 lg:mx-0 lg:rounded-painel lg:border">
+      <div className="barra-de-acao sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3 lg:bottom-0 lg:mx-0 lg:rounded-painel lg:border">
         <div className="min-w-0">
           {blockedByRequiredImage ? (
             <p className="text-texto-meta text-ajuste-texto">

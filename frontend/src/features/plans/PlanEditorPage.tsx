@@ -404,7 +404,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                 ) : null}
                 <TabAtual draft={draft} onChange={setDraft} projectLabel={projectLabel} />
               </div>
-              <div className="mt-8 flex justify-between gap-2 border-t border-linha pt-4">
+              <div className="mt-8 flex flex-wrap justify-between gap-2 border-t border-linha pt-4">
                 <Button
                   variante="secundario"
                   icone={<ArrowLeft size={16} />}

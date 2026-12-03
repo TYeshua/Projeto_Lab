@@ -23,7 +23,7 @@ export function ResourceList({
 /**
  * Linha inteira como link: principal (título e contexto), metadados em Mono e status à direita.
  * Hover gelo-2, foco visível na linha, seta discreta. `destaque` marca o item que é
- * "sua vez" (realce pêssego).
+ * "sua vez" com o quadrado pêssego (o mesmo do prazo atual na grade), sem pintar a linha.
  */
 export function ResourceRow({
   para,
@@ -33,6 +33,7 @@ export function ResourceRow({
   meta,
   status,
   destaque = false,
+  selecionado = false,
   rotulo,
 }: {
   para: string;
@@ -42,6 +43,8 @@ export function ResourceRow({
   meta?: ReactNode;
   status?: ReactNode;
   destaque?: boolean;
+  /** O único item em foco da lista (ex.: o próximo da fila): fundo pêssego claro. */
+  selecionado?: boolean;
   /** Nome acessível do link, quando o texto da linha é longo demais. */
   rotulo?: string;
 }) {
@@ -51,11 +54,17 @@ export function ResourceRow({
         to={para}
         aria-label={rotulo}
         className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-3 py-3.5 transition-colors duration-[var(--duracao-rapida)] hover:bg-gelo-2 focus-visible:-outline-offset-2 sm:px-4 lg:grid-cols-[minmax(0,1fr)_auto_auto_1rem] ${
-          destaque ? 'bg-pessego-tint hover:bg-pessego-tint' : ''
+          selecionado ? 'bg-pessego-tint hover:bg-pessego-tint' : ''
         }`}
       >
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {destaque ? (
+              <span
+                aria-hidden="true"
+                className="size-2.5 shrink-0 rounded-quadrado bg-pessego ring-1 ring-sobre-pessego/40 ring-inset"
+              />
+            ) : null}
             <span className="font-medium text-tinta">{titulo}</span>
             {aoLadoDoTitulo}
           </span>

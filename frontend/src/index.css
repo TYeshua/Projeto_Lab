@@ -266,6 +266,11 @@
     scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 
+  /* Com a barra de ação fixa (formulário do relatório, revisões), soma a altura dela. */
+  html:has(.barra-de-acao) {
+    scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+  }
+
   body {
     font-family: var(--font-sans);
     font-size: var(--text-texto);
@@ -324,7 +329,13 @@
 
 /* DataTable: abaixo de 768 px cada linha vira um bloco "chave: valor" (mesmo DOM). */
 @media (width < 48rem) {
+  /* Tudo em bloco: num display de tabela, width e overflow do thead não valem e ele vaza. */
+  .tabela-responsiva table,
+  .tabela-responsiva tbody {
+    display: block;
+  }
   .tabela-responsiva thead {
+    display: block;
     position: absolute;
     width: 1px;
     height: 1px;

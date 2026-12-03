@@ -321,7 +321,7 @@ function MembersTab({ projectId }: { projectId: string }) {
       ) : null}
 
       {pendentes.length > 0 ? (
-        <Panel tom="vez" aria-labelledby="pedidos-pendentes">
+        <Panel tom="superficie" aria-labelledby="pedidos-pendentes">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 id="pedidos-pendentes" className="text-titulo-secao font-semibold text-tinta">
               Pedidos pendentes ({pendentes.length})

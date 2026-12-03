@@ -281,7 +281,7 @@ export function AdminPage() {
         />
       </Section>
 
-      <div className="grid gap-x-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
         <Section titulo={`Opiniões e pedidos (${feedback.data?.total ?? 0})`}>
           {feedback.isLoading ? (
             <Carregando rotulo="Carregando mensagens…" linhas={3} />
