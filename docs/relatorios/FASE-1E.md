@@ -4,7 +4,7 @@
 
 **Base:** criei a `fase-1e` a partir da `fase-1d` em `4c0a7a3`, que é o conteúdo do PR #3. O ponto 0.1 da especificação pede o `main` depois do merge do PR #3, mas esse PR ainda está aberto. Quando o #3 entrar, a `fase-1e` fica com o mesmo histórico do `main` e o PR desta fase mostra só os commits da Fase 1E.
 
-**CI do pull request:** {{CI}}
+**CI do pull request:** [execução `#47216225446`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47216225446), commit `c12eb13`, PR [#4](https://github.com/TYeshua/Projeto_Lab/pull/4). Os seis jobs estão verdes: `engine`, `frontend`, `database`, `perf`, `telas` (com WebKit e as 48 comparações de imagem) e `e2e`.
 
 ---
 
@@ -167,7 +167,7 @@ As exceções caíram de 18 para 8, cada uma com o motivo escrito no teste (`EXC
 | perfil, celular | gelo 73%: tela de formulário, sem faixa de dados |
 | métricas, celular | status 13,5%: o aviso amarelo de "cálculo sem o motor" do banco de telas |
 
-**Linhas de base da Fase 1D.** As 24 imagens do celular de 390 px mudaram de propósito, por causa do cabeçalho compacto, das barras enxutas e da grade no toque. Elas foram apagadas e geradas de novo pelo CI (Linux). As 24 do desktop ficaram como estavam e continuam comparadas, para mostrar que a Fase 1E não mexeu no desktop. {{BASE}}
+**Linhas de base da Fase 1D.** As 24 imagens do celular de 390 px mudaram de propósito, por causa do cabeçalho compacto, das barras enxutas e da grade no toque. Elas foram apagadas e geradas de novo pelo CI (Linux). As 24 do desktop ficaram como estavam e continuam comparadas, para mostrar que a Fase 1E não mexeu no desktop. As 24 novas vieram do artefato da execução `#47175252015` (commit `fd5ce57`) e foram comparadas na execução do PR.
 
 ---
 
@@ -218,6 +218,10 @@ No trilho, "Dar opinião" fica na folha "Mais" quando o celular está deitado.
 
 ---
 
+### Infraestrutura do CI
+
+Duas execuções do PR estouraram o tempo no passo que instala o WebKit. O espelho `apt` do runner entregou os pacotes a poucos kB/s; na execução do push, o mesmo passo levou poucos minutos. O passo agora faz até 3 tentativas de 10 minutos, cada uma aproveitando o que a anterior baixou. Uma imagem Docker do Playwright resolveria de outro jeito, mas trocaria o sistema em que as linhas de base do desktop foram geradas.
+
 ## 9. Critérios de aceite
 
 | # | Critério | Situação |
@@ -228,4 +232,4 @@ No trilho, "Dar opinião" fica na folha "Mais" quando o celular está deitado.
 | F1E-04 | Primeiro campo sem rolar em 874 × 402; área útil mínima | ✅ seção 3 |
 | F1E-05 | Teclado virtual e troca de orientação sem perda | ✅ conferidos (seção 5) |
 | F1E-06 | Telas da seção 6 adaptadas; os 4 testes passando | ✅ |
-| F1E-07 | CI do PR verde, com link; testes anteriores passando | {{ACEITE7}} |
+| F1E-07 | CI do PR verde, com link; testes anteriores passando | ✅ [`#47216225446`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47216225446) |
