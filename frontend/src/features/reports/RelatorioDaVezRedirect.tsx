@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { Carregando, ErrorState } from '../../components';
 import { useAuth } from '../auth/AuthContext';
-import { useVisiblePlans } from '../plans/planApi';
+import { ehEncarregadoDoPlano, useVisiblePlans } from '../plans/planApi';
 import { useReportSlots } from './reportApi';
 import { escolherPrazoDaVez, hojeIsoLocal } from './reportUtils';
 
@@ -13,7 +13,7 @@ export function RelatorioDaVezRedirect() {
   const { user } = useAuth();
   const planos = useVisiblePlans();
   const meu = (planos.data ?? []).find(
-    (p) => p.meta.researcher_id === user?.id && p.meta.status === 'APPROVED',
+    (p) => ehEncarregadoDoPlano(p.meta, user?.id) && p.meta.status === 'APPROVED',
   );
   const prazos = useReportSlots(meu?.meta.id, Boolean(meu));
 

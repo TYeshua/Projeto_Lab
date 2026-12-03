@@ -26,7 +26,14 @@ import {
   type PedidoDeConfirmacao,
 } from '../../components';
 import { classesDeBotao } from '../../components/estilos';
-import { Copy, DotsThree, QrCode } from '../../components/icones';
+import {
+  CalendarBlank,
+  CheckSquare,
+  Copy,
+  DotsThree,
+  Megaphone,
+  QrCode,
+} from '../../components/icones';
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_LEVEL_LABEL,
@@ -157,6 +164,22 @@ export function ProjectPage() {
             </>
           }
           itens={[
+            {
+              rotulo: 'Adicionar demanda',
+              para: `/agenda?criar=demanda&lab=${effectiveLabId}&projeto=${p.id}`,
+              icone: <CheckSquare size={18} />,
+            },
+            {
+              rotulo: 'Marcar reunião ou apresentação',
+              para: `/agenda?criar=evento&lab=${effectiveLabId}&projeto=${p.id}`,
+              icone: <CalendarBlank size={18} />,
+            },
+            {
+              rotulo: 'Enviar aviso ao projeto',
+              para: `/agenda?criar=aviso&lab=${effectiveLabId}&projeto=${p.id}`,
+              icone: <Megaphone size={18} />,
+            },
+            { tipo: 'separador' },
             {
               rotulo: p.active ? 'Desativar projeto' : 'Ativar projeto',
               perigo: p.active,

@@ -11,6 +11,7 @@ import type { Laboratory } from '../types/domain';
 
 export type NomeIconeNav =
   | 'House'
+  | 'CalendarBlank'
   | 'Notebook'
   | 'FileText'
   | 'Tray'
@@ -120,7 +121,10 @@ export function montarSecoes(p: Papeis, labEmFoco: Laboratory | null): SecaoNav[
     {
       id: 'inicio',
       titulo: null,
-      itens: [{ id: 'inicio', rotulo: 'Início', para: '/', icone: 'House', exato: true }],
+      itens: [
+        { id: 'inicio', rotulo: 'Início', para: '/', icone: 'House', exato: true },
+        { id: 'agenda', rotulo: 'Agenda', para: '/agenda', icone: 'CalendarBlank' },
+      ],
     },
   ];
   if (p.pesquisador) {

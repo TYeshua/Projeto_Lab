@@ -1,8 +1,15 @@
 import type { ReactNode } from 'react';
-import { Button, IconButton, SelectField, TextAreaField, TextField } from '../../components';
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from '../../components';
 import { ArrowDown, ArrowUp, Plus } from '../../components/icones';
 import { ComentarioDoCampo } from './ComentarioDoCampo';
-import type { ActivityCategory, ObjectiveType } from '../../types/domain';
+import type { ActivityCategory, ObjectiveType, PlanTeamMember } from '../../types/domain';
 import { mesesDaVigencia } from './cronograma';
 import { atualizarItem, moverItem, proximaPosicao, removerItem, renumerar } from './listas';
 import { CATEGORIA_LABEL, type ActivityDraft, type PlanDraft } from './planTypes';
@@ -12,6 +19,7 @@ export interface TabProps {
   draft: PlanDraft;
   onChange: (next: PlanDraft) => void;
   projectLabel: string;
+  equipe?: PlanTeamMember[];
 }
 
 function novoId(): string {
@@ -388,11 +396,19 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
   );
 }
 
-export function TabCronograma({ draft, onChange }: TabProps) {
+export function TabCronograma({ draft, onChange, equipe = [] }: TabProps) {
   const meses = mesesDaVigencia(draft.start_date, draft.end_date);
   const total = meses.length;
+  const compartilhado = equipe.length > 1;
   const atualizar = (atividade: ActivityDraft) =>
     onChange({ ...draft, activities: atualizarItem(draft.activities, atividade.id, atividade) });
+  const alternarResponsavel = (atividade: ActivityDraft, userId: string) => {
+    const atuais = atividade.assignee_ids ?? [];
+    const proximos = atuais.includes(userId)
+      ? atuais.filter((x) => x !== userId)
+      : [...atuais, userId];
+    atualizar({ ...atividade, assignee_ids: proximos });
+  };
 
   return (
     <Secao
@@ -474,6 +490,24 @@ export function TabCronograma({ draft, onChange }: TabProps) {
                 />
               </div>
             </div>
+            {compartilhado ? (
+              <fieldset className="rounded-controle border border-linha bg-gelo p-3">
+                <legend className="px-1 text-texto-meta font-medium text-tinta-suave">
+                  Responsáveis por esta atividade (vazio = toda a equipe)
+                </legend>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  {equipe.map((m) => (
+                    <Checkbox
+                      key={m.user_id}
+                      id={`ativ-resp-${a.id}-${m.user_id}`}
+                      label={m.full_name}
+                      checked={(a.assignee_ids ?? []).includes(m.user_id)}
+                      onChange={() => alternarResponsavel(a, m.user_id)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
           </li>
         ))}
       </ol>

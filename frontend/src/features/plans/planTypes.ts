@@ -29,6 +29,8 @@ export interface ActivityDraft {
   start_month: number;
   end_month: number;
   position: number;
+  /** Encarregados específicos desta atividade (vazio = toda a equipe do plano). */
+  assignee_ids?: string[];
 }
 
 export interface ReferenceDraft {
@@ -91,6 +93,11 @@ export interface PlanMeta {
     lab?: { id: string; name: string; timezone: string } | null;
   } | null;
   researcher: { full_name: string; academic_level: AcademicLevel | null } | null;
+  /** Co-encarregados adicionais além do responsável principal (planos compartilhados). */
+  co_members?: {
+    user_id: string;
+    user: { full_name: string; academic_level: AcademicLevel | null } | null;
+  }[];
 }
 
 export const TABS = [

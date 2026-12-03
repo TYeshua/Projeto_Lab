@@ -93,6 +93,9 @@ const ReviewQueuePage = lazy(() =>
 const ReportReviewPage = lazy(() =>
   import('./features/reports/ReportReviewPage').then((m) => ({ default: m.ReportReviewPage })),
 );
+const AgendaPage = lazy(() =>
+  import('./features/agenda/AgendaPage').then((m) => ({ default: m.AgendaPage })),
+);
 
 // Página de componentes: só em desenvolvimento (fica fora do build de produção).
 const DesignPage = import.meta.env.DEV
@@ -164,6 +167,7 @@ export function App() {
                       <Route path="/termos" element={<TermsPage />} />
                       <Route path="/privacidade" element={<PrivacyPage />} />
                       <Route path="/" element={protegida(<HomePage />)} />
+                      <Route path="/agenda" element={protegida(<AgendaPage />)} />
                       <Route path="/comecar" element={protegida(<StartPage />)} />
                       <Route path="/perfil" element={protegida(<ProfilePage />)} />
                       <Route path="/admin" element={protegida(<AdminPage />)} />

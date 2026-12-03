@@ -121,7 +121,105 @@ export interface PlanPermissions {
   can_edit: boolean;
   can_supervise: boolean;
   is_owner: boolean;
+  is_primary_owner?: boolean;
   is_lab_admin: boolean;
+}
+
+export interface PlanTeamMember {
+  user_id: string;
+  full_name: string;
+  academic_level: AcademicLevel | null;
+  is_primary?: boolean;
+}
+
+export type DemandStatus = 'OPEN' | 'IN_PROGRESS' | 'DONE' | 'CANCELLED';
+export type DemandPriority = 'NORMAL' | 'HIGH' | 'URGENT';
+export type AnnouncementSeverity = 'INFO' | 'IMPORTANT' | 'URGENT';
+export type AgendaEventKind = 'MEETING' | 'PRESENTATION' | 'DEADLINE' | 'SEMINAR' | 'OTHER';
+export type AgendaItemType = 'EVENT' | 'DEMAND' | 'ANNOUNCEMENT' | 'REPORT_SLOT';
+
+export interface PersonRef {
+  user_id: string;
+  full_name: string;
+  academic_level?: AcademicLevel | null;
+  role_label?: string;
+}
+
+export interface LabDemandRow {
+  id: string;
+  lab_id: string;
+  lab_name: string;
+  lab_timezone: string;
+  project_id: string | null;
+  project_code: string | null;
+  project_title: string | null;
+  plan_id: string | null;
+  created_by: string;
+  creator_name: string;
+  title: string;
+  description: string | null;
+  priority: DemandPriority;
+  status: DemandStatus;
+  due_date: string;
+  due_time: string | null;
+  completed_at: string | null;
+  completed_by_name: string | null;
+  completion_note: string | null;
+  created_at: string;
+  can_manage: boolean;
+  assignees: PersonRef[];
+}
+
+export interface LabAnnouncementRow {
+  id: string;
+  lab_id: string;
+  lab_name: string;
+  lab_timezone: string;
+  project_id: string | null;
+  project_code: string | null;
+  project_title: string | null;
+  created_by: string;
+  creator_name: string;
+  title: string;
+  body: string;
+  severity: AnnouncementSeverity;
+  reference_date: string | null;
+  created_at: string;
+  is_read: boolean;
+  read_count: number;
+  can_manage: boolean;
+  targets: PersonRef[];
+}
+
+export interface AgendaItemRow {
+  item_id: string;
+  item_type: AgendaItemType;
+  subtype: string;
+  agenda_date: string;
+  starts_at: string | null;
+  ends_at: string | null;
+  title: string;
+  description: string | null;
+  lab_id: string;
+  lab_name: string;
+  lab_timezone: string;
+  project_id: string | null;
+  project_code: string | null;
+  project_title: string | null;
+  plan_id: string | null;
+  status: string | null;
+  priority: string | null;
+  location: string | null;
+  meeting_url: string | null;
+  creator_name: string;
+  can_manage: boolean;
+  people: PersonRef[];
+  link_to: string | null;
+}
+
+export interface CreatableScopes {
+  labs: { id: string; name: string; timezone: string; can_lab_wide: boolean }[];
+  projects: { id: string; lab_id: string; code: string; title: string }[];
 }
 
 export interface ReportSlotRow {
