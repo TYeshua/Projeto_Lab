@@ -564,21 +564,9 @@ function BarrasDoCelular({ onOpiniao }: { onOpiniao: () => void }) {
 
 // ------------------------------------------------------------ shell
 
-/** Rotas sem o shell: entrada, cadastro, senha e convite (tela própria). */
-const ROTAS_SEM_SHELL = /^\/(entrar|cadastro|recuperar-senha|nova-senha|convite)(\/|$)/;
-
 export function AppShell({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
   const { pathname } = useLocation();
   const [opiniao, setOpiniao] = useState(false);
-
-  if (!user || ROTAS_SEM_SHELL.test(pathname)) {
-    return (
-      <div id="conteudo" tabIndex={-1} className="flex min-h-dvh flex-col outline-none">
-        {children}
-      </div>
-    );
-  }
 
   return (
     <div className="flex min-h-dvh">

@@ -50,7 +50,7 @@ export function Logo({
       ) : (
         <span
           translate="no"
-          className={`font-mono text-texto font-medium tracking-tight ${
+          className={`dado text-texto font-medium tracking-tight ${
             sobre === 'faixa' ? 'text-sobre-petroleo' : 'text-tinta'
           }`}
         >

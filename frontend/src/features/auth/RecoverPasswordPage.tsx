@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
-import { Alert, Button, TextField } from '../../components';
+import { Aviso, Button, TextField } from '../../components';
 import { db } from '../../lib/db';
 import { AuthLayout } from './AuthLayout';
 import { traduzirErroAuth } from './authErrors';
@@ -42,12 +42,10 @@ export function RecoverPasswordPage() {
       subtitle="Enviaremos um link para você criar uma senha nova."
     >
       {enviado ? (
-        <Alert tone="success">
-          Se existir uma conta com este e-mail, o link já está a caminho.
-        </Alert>
+        <Aviso tom="sucesso">Se existir uma conta com este e-mail, o link já está a caminho.</Aviso>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-          {erro ? <Alert tone="error">{erro}</Alert> : null}
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+          {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
           <TextField
             id="email"
             label="E-mail"
@@ -56,13 +54,16 @@ export function RecoverPasswordPage() {
             error={errors.email?.message}
             {...register('email')}
           />
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Enviando…' : 'Enviar link'}
+          <Button type="submit" carregando={isSubmitting} largo>
+            Enviar link
           </Button>
         </form>
       )}
       <p className="mt-6 text-texto-pequeno">
-        <Link to="/entrar" className="font-semibold text-petroleo-link">
+        <Link
+          to="/entrar"
+          className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+        >
           Voltar para a entrada
         </Link>
       </p>

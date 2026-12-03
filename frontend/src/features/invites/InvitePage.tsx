@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, Navigate, useParams } from 'react-router-dom';
-import { Alert, Card, LinkButton, Loading } from '../../components';
-import { db, traduzirErro } from '../../lib/db';
+import { Navigate, useParams } from 'react-router-dom';
+import { Aviso, Carregando, ErrorState, LinkButton, Pagina } from '../../components';
+import { db, erroDoBanco } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { clearPendingInvite, savePendingInvite } from './pendingInvite';
 
@@ -13,7 +13,7 @@ interface AcceptResult {
 }
 
 type Estado =
-  { kind: 'aceitando' } | { kind: 'ok'; result: AcceptResult } | { kind: 'erro'; message: string };
+  { kind: 'aceitando' } | { kind: 'ok'; result: AcceptResult } | { kind: 'erro'; erro: unknown };
 
 export function InvitePage() {
   const { codigo = '' } = useParams();
@@ -34,18 +34,24 @@ export function InvitePage() {
         const { data, error } = await db().rpc('accept_invite', { p_code: codigo });
         clearPendingInvite();
         if (error) {
-          setEstado({ kind: 'erro', message: traduzirErro(error) });
+          setEstado({ kind: 'erro', erro: erroDoBanco(error) });
           return;
         }
         void qc.invalidateQueries({ queryKey: ['memberships'] });
         setEstado({ kind: 'ok', result: data as AcceptResult });
       } catch (e) {
-        setEstado({ kind: 'erro', message: e instanceof Error ? e.message : String(e) });
+        setEstado({ kind: 'erro', erro: e });
       }
     })();
   }, [loading, user, codigo, qc]);
 
-  if (loading) return <Loading label="Verificando sua sessão…" />;
+  if (loading) {
+    return (
+      <div className="px-4 py-8 lg:px-8">
+        <Carregando rotulo="Verificando sua sessão…" />
+      </div>
+    );
+  }
 
   if (!user) {
     if (estado.kind !== 'aceitando') {
@@ -55,40 +61,50 @@ export function InvitePage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-lg px-4 py-10">
-      <Card>
-        <h1 className="text-titulo-secao font-bold">Convite</h1>
-        <div className="mt-4" aria-live="polite">
-          {estado.kind === 'aceitando' ? <Loading label="Enviando seu pedido…" /> : null}
-          {estado.kind === 'ok' ? (
-            estado.result.status === 'ACTIVE' ? (
-              <Alert tone="success">
-                Você já faz parte de <strong>{estado.result.project_title}</strong> (
-                {estado.result.lab_name}).
-              </Alert>
-            ) : (
-              <Alert tone="success">
-                Pedido enviado para <strong>{estado.result.project_title}</strong> (
-                {estado.result.lab_name}). Aguardando aprovação do coordenador.
-              </Alert>
-            )
-          ) : null}
-          {estado.kind === 'erro' ? <Alert tone="error">{estado.message}</Alert> : null}
-        </div>
-        {estado.kind !== 'aceitando' ? (
-          <div className="mt-6 flex flex-wrap gap-3">
-            <LinkButton to="/">Ir para o início</LinkButton>
-            {estado.kind === 'erro' ? (
-              <Link
-                to="/comecar"
-                className="self-center text-texto-pequeno font-semibold text-petroleo-link"
-              >
-                Tentar outro código
-              </Link>
-            ) : null}
-          </div>
+    <Pagina
+      titulo="Convite"
+      largura="estreita"
+      contexto={
+        <>
+          Código <span className="dado text-sobre-petroleo">{codigo}</span>
+        </>
+      }
+    >
+      <div aria-live="polite">
+        {estado.kind === 'aceitando' ? (
+          <Carregando rotulo="Enviando seu pedido…" forma="painel" />
         ) : null}
-      </Card>
-    </main>
+        {estado.kind === 'ok' ? (
+          estado.result.status === 'ACTIVE' ? (
+            <Aviso tom="sucesso">
+              Você já faz parte de <strong>{estado.result.project_title}</strong> (
+              {estado.result.lab_name}).
+            </Aviso>
+          ) : (
+            <Aviso tom="sucesso">
+              Pedido enviado para <strong>{estado.result.project_title}</strong> (
+              {estado.result.lab_name}). Aguardando aprovação do coordenador.
+            </Aviso>
+          )
+        ) : null}
+        {estado.kind === 'erro' ? (
+          <ErrorState
+            titulo="Não foi possível usar este convite."
+            erro={estado.erro}
+            orientacao="Confira o código com quem enviou o convite ou peça um novo."
+            acao={
+              <LinkButton variante="discreto" to="/comecar">
+                Tentar outro código
+              </LinkButton>
+            }
+          />
+        ) : null}
+      </div>
+      {estado.kind === 'ok' ? (
+        <div className="mt-6">
+          <LinkButton to="/">Ir para o início</LinkButton>
+        </div>
+      ) : null}
+    </Pagina>
   );
 }

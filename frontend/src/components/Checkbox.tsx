@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes, ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { describedBy } from './estilos';
 import { MensagemDeErro } from './Field';
 import { Check } from './icones';
@@ -11,7 +11,7 @@ export function Checkbox({
   error,
   className = '',
   ...props
-}: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & {
+}: Omit<ComponentProps<'input'>, 'type'> & {
   id: string;
   label: ReactNode;
   hint?: ReactNode;

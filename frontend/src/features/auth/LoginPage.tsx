@@ -1,9 +1,6 @@
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Alert, Button, TextField } from '../../components';
+import { Aviso, Button, TextField } from '../../components';
 import { db } from '../../lib/db';
 import { readPendingInvite } from '../invites/pendingInvite';
 import { useAuth } from './AuthContext';
@@ -11,72 +8,96 @@ import { AuthLayout } from './AuthLayout';
 import { destinoDepoisDoLogin } from './authRedirect';
 import { traduzirErroAuth } from './authErrors';
 
-const schema = z.object({
-  email: z.email('Digite um e-mail válido.'),
-  password: z.string().min(1, 'Digite sua senha.'),
-});
-type FormValues = z.infer<typeof schema>;
+const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Entrada. Validação própria e leve (sem react-hook-form/zod) para a primeira tela caber no
+ * orçamento de JavaScript; aceita colar a senha e o gerenciador de senhas.
+ */
 export function LoginPage() {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [erro, setErro] = useState<string | null>(null);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  const [erros, setErros] = useState<{ email?: string; senha?: string }>({});
+  const [enviando, setEnviando] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const senhaRef = useRef<HTMLInputElement>(null);
 
   if (user) {
     return <Navigate to={destinoDepoisDoLogin(location.state, readPendingInvite())} replace />;
   }
 
-  const onSubmit = async (values: FormValues) => {
+  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const dados = new FormData(e.currentTarget);
+    const email = String(dados.get('email') ?? '').trim();
+    const password = String(dados.get('senha') ?? '');
+    const novos = {
+      email: EMAIL_VALIDO.test(email) ? undefined : 'Digite um e-mail válido.',
+      senha: password ? undefined : 'Digite sua senha.',
+    };
+    setErros(novos);
+    if (novos.email) return emailRef.current?.focus();
+    if (novos.senha) return senhaRef.current?.focus();
     setErro(null);
+    setEnviando(true);
     try {
-      const { error } = await db().auth.signInWithPassword(values);
+      const { error } = await db().auth.signInWithPassword({ email, password });
       if (error) {
         setErro(traduzirErroAuth(error.message));
         return;
       }
       navigate(destinoDepoisDoLogin(location.state, readPendingInvite()), { replace: true });
-    } catch (e) {
-      setErro(e instanceof Error ? traduzirErroAuth(e.message) : String(e));
+    } catch (err) {
+      setErro(err instanceof Error ? traduzirErroAuth(err.message) : String(err));
+    } finally {
+      setEnviando(false);
     }
   };
 
   return (
-    <AuthLayout title="Entrar" subtitle="Acesse seus planos de trabalho e relatórios.">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {erro ? <Alert tone="error">{erro}</Alert> : null}
+    <AuthLayout title="Entrar" subtitle="Seus planos de trabalho, prazos e relatórios.">
+      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+        {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
         <TextField
+          ref={emailRef}
           id="email"
+          name="email"
           label="E-mail"
           type="email"
+          inputMode="email"
           autoComplete="email"
-          error={errors.email?.message}
-          {...register('email')}
+          spellCheck={false}
+          error={erros.email}
         />
         <TextField
+          ref={senhaRef}
           id="senha"
+          name="senha"
           label="Senha"
           type="password"
           autoComplete="current-password"
-          error={errors.password?.message}
-          {...register('password')}
+          error={erros.senha}
         />
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Entrando…' : 'Entrar'}
+        <Button type="submit" carregando={enviando} largo>
+          Entrar
         </Button>
       </form>
-      <div className="mt-6 flex flex-col gap-2 text-texto-pequeno">
-        <Link to="/recuperar-senha" className="font-semibold text-petroleo-link">
+      <div className="mt-8 flex flex-col gap-3 border-t border-linha pt-6 text-texto-pequeno">
+        <Link
+          to="/recuperar-senha"
+          className="self-start font-medium text-petroleo-link underline-offset-2 hover:underline"
+        >
           Esqueci minha senha
         </Link>
         <p className="text-tinta-suave">
           Ainda não tem conta?{' '}
-          <Link to="/cadastro" state={location.state} className="font-semibold text-petroleo-link">
+          <Link
+            to="/cadastro"
+            state={location.state}
+            className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+          >
             Criar conta
           </Link>
         </p>

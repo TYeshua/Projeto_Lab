@@ -1,4 +1,4 @@
-import type { SelectHTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
 import { CLASSES_CONTROLE, describedBy } from './estilos';
 import { Field, type CampoBaseProps } from './Field';
 import { CaretDown } from './icones';
@@ -13,7 +13,7 @@ export function SelectField({
   className = '',
   children,
   ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & CampoBaseProps) {
+}: ComponentProps<'select'> & CampoBaseProps) {
   return (
     <Field id={id} label={label} hint={hint} error={error} rotuloOculto={rotuloOculto}>
       <div className="relative">

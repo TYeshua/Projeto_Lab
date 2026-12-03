@@ -20,8 +20,14 @@ const LEGENDA: { situacao: Situacao; texto: string }[] = [
   { situacao: 'futuro', texto: 'Futuro' },
 ];
 
-function Quadrado({ situacao, tamanho }: { situacao: Situacao; tamanho: 'grade' | 'compacta' }) {
-  const dim = tamanho === 'compacta' ? 'size-2' : 'size-3 lg:size-3.5';
+function Quadrado({
+  situacao,
+  tamanho,
+}: {
+  situacao: Situacao;
+  tamanho: 'grade' | 'compacta' | 'grande';
+}) {
+  const dim = { compacta: 'size-2', grade: 'size-3 lg:size-3.5', grande: 'size-4' }[tamanho];
   return (
     <span
       aria-hidden="true"
@@ -87,17 +93,17 @@ export function GradeDePrazos({
   if (variante === 'compacta' || variante === 'decorativa') {
     return (
       <div className={variante === 'decorativa' ? '' : 'flex flex-col gap-1.5'}>
-        <div aria-hidden="true" className="flex gap-1">
+        <div aria-hidden="true" className={`flex `}>
           {colunas.map((c) => (
             <div
               key={c.chave}
-              className={`flex flex-col ${variante === 'decorativa' ? 'gap-[3px]' : 'gap-0.5'}`}
+              className={`flex flex-col ${variante === 'decorativa' ? 'gap-1' : 'gap-0.5'}`}
             >
               {c.celulas.map((cel) => (
                 <Quadrado
                   key={cel.prazo.slot_id}
                   situacao={cel.situacao}
-                  tamanho={variante === 'compacta' ? 'compacta' : 'grade'}
+                  tamanho={variante === 'compacta' ? 'compacta' : 'grande'}
                 />
               ))}
             </div>

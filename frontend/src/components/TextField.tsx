@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
 import { CLASSES_CONTROLE, describedBy } from './estilos';
 import { Field, type CampoBaseProps } from './Field';
 
@@ -10,7 +10,7 @@ export function TextField({
   rotuloOculto,
   className = '',
   ...props
-}: InputHTMLAttributes<HTMLInputElement> & CampoBaseProps) {
+}: ComponentProps<'input'> & CampoBaseProps) {
   return (
     <Field id={id} label={label} hint={hint} error={error} rotuloOculto={rotuloOculto}>
       <input

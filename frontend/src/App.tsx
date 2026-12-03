@@ -1,28 +1,35 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
-import { AppShell } from './shell/AppShell';
 import { NaoEncontradaPage } from './features/erros/NaoEncontradaPage';
-import { Loading, PodeVerDetalhesTecnicos, ToastProvider } from './components';
-import { useIsPlatformAdmin } from './features/admin/adminApi';
+import { Carregando, Loading, ToastProvider } from './components';
 import { useAuth } from './features/auth/AuthContext';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { LoginPage } from './features/auth/LoginPage';
-import { NewPasswordPage } from './features/auth/NewPasswordPage';
-import { RecoverPasswordPage } from './features/auth/RecoverPasswordPage';
-import { RequireAuth } from './features/auth/RequireAuth';
-import { SignupPage } from './features/auth/SignupPage';
 import { installGlobalErrorHandlers } from './features/feedback/clientErrorLogger';
 import { ErrorBoundary } from './features/feedback/ErrorBoundary';
-import { HomePage } from './features/home/HomePage';
-import { InvitePage } from './features/invites/InvitePage';
-import { RequireTermsAcceptance } from './features/legal/RequireTermsAcceptance';
-import { StartPage } from './features/onboarding/StartPage';
-import { RequireAcademicLevel } from './features/profile/RequireAcademicLevel';
-import { engineClient } from './lib/engineClient';
 import { queryClient } from './lib/queryClient';
 
-// Páginas carregadas sob demanda: a primeira tela (entrar/início) fica leve no celular.
+// Só a tela de entrada fica no pacote inicial (orçamento de 180 kB gzip em /entrar);
+// as demais páginas carregam sob demanda.
+const SignupPage = lazy(() =>
+  import('./features/auth/SignupPage').then((m) => ({ default: m.SignupPage })),
+);
+const RecoverPasswordPage = lazy(() =>
+  import('./features/auth/RecoverPasswordPage').then((m) => ({ default: m.RecoverPasswordPage })),
+);
+const NewPasswordPage = lazy(() =>
+  import('./features/auth/NewPasswordPage').then((m) => ({ default: m.NewPasswordPage })),
+);
+const HomePage = lazy(() =>
+  import('./features/home/HomePage').then((m) => ({ default: m.HomePage })),
+);
+const InvitePage = lazy(() =>
+  import('./features/invites/InvitePage').then((m) => ({ default: m.InvitePage })),
+);
+const StartPage = lazy(() =>
+  import('./features/onboarding/StartPage').then((m) => ({ default: m.StartPage })),
+);
 const DiagnosticoPage = lazy(() =>
   import('./features/diagnostico/DiagnosticoPage').then((m) => ({ default: m.DiagnosticoPage })),
 );
@@ -92,124 +99,110 @@ const DesignPage = import.meta.env.DEV
   ? lazy(() => import('./features/design/DesignPage').then((m) => ({ default: m.DesignPage })))
   : null;
 
-/** Só administradores da plataforma veem detalhes técnicos de erros. */
-function ProvedorDetalhesTecnicos({ children }: { children: ReactNode }) {
-  const admin = useIsPlatformAdmin();
-  return (
-    <PodeVerDetalhesTecnicos.Provider value={admin.data === true}>
-      {children}
-    </PodeVerDetalhesTecnicos.Provider>
-  );
-}
-
 /** A tela de erro some quando a pessoa navega para outra rota. */
 function LimiteDeErroDaRota({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   return <ErrorBoundary chaveDeReinicio={pathname}>{children}</ErrorBoundary>;
 }
 
-/** Começa a carregar o motor Python em segundo plano logo depois do login. */
-function EngineWarmup() {
+const AreaLogada = lazy(() =>
+  import('./shell/AreaLogada').then((m) => ({ default: m.AreaLogada })),
+);
+const GuardasDaRota = lazy(() =>
+  import('./shell/AreaLogada').then((m) => ({ default: m.Protegida })),
+);
+
+/** Rotas sem o shell: entrada, cadastro e senha (tela dividida própria). */
+const ROTAS_SEM_SHELL = /^\/(entrar|cadastro|recuperar-senha|nova-senha)(\/|$)/;
+
+/** Instala o registro de erros e, com sessão aberta, carrega a área logada (shell). */
+function Moldura({ children }: { children: ReactNode }) {
   const { user } = useAuth();
+  const { pathname } = useLocation();
   useEffect(() => {
     installGlobalErrorHandlers();
   }, []);
-  useEffect(() => {
-    if (user && engineClient.status === 'idle') {
-      void engineClient.call('versao').catch(() => undefined);
-    }
-  }, [user]);
-  return null;
+  if (!user || ROTAS_SEM_SHELL.test(pathname)) {
+    return (
+      <div id="conteudo" tabIndex={-1} className="flex min-h-dvh flex-col outline-none">
+        {children}
+      </div>
+    );
+  }
+  return (
+    <Suspense fallback={<Carregando forma="pagina" />}>
+      <AreaLogada>{children}</AreaLogada>
+    </Suspense>
+  );
 }
 
-const protegida = (el: ReactNode) => (
-  <RequireAuth>
-    <RequireTermsAcceptance>
-      <RequireAcademicLevel>{el}</RequireAcademicLevel>
-    </RequireTermsAcceptance>
-  </RequireAuth>
-);
+const protegida = (el: ReactNode) => <GuardasDaRota>{el}</GuardasDaRota>;
 
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <ProvedorDetalhesTecnicos>
-            <ToastProvider>
-              <EngineWarmup />
-              <div className="min-h-dvh bg-gelo text-tinta">
-                <a
-                  href="#conteudo"
-                  className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-controle focus:bg-pessego focus:px-4 focus:py-3 focus:font-semibold focus:text-sobre-pessego"
-                >
-                  Pular para o conteúdo
-                </a>
-                <AppShell>
-                  <LimiteDeErroDaRota>
-                    <Suspense fallback={<Loading />}>
-                      <Routes>
-                        <Route path="/entrar" element={<LoginPage />} />
-                        <Route path="/cadastro" element={<SignupPage />} />
-                        <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
-                        <Route path="/nova-senha" element={<NewPasswordPage />} />
-                        <Route path="/convite/:codigo" element={<InvitePage />} />
-                        <Route path="/diagnostico" element={<DiagnosticoPage />} />
-                        <Route path="/termos" element={<TermsPage />} />
-                        <Route path="/privacidade" element={<PrivacyPage />} />
-                        <Route path="/" element={protegida(<HomePage />)} />
-                        <Route path="/comecar" element={protegida(<StartPage />)} />
-                        <Route path="/perfil" element={protegida(<ProfilePage />)} />
-                        <Route path="/admin" element={protegida(<AdminPage />)} />
-                        <Route path="/lab" element={protegida(<LabPage />)} />
-                        <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
-                        <Route
-                          path="/lab/:labId/piloto"
-                          element={protegida(<PilotMetricsPage />)}
-                        />
-                        <Route
-                          path="/lab/:labId/projetos/:id"
-                          element={protegida(<ProjectPage />)}
-                        />
-                        <Route
-                          path="/lab/projetos/:id"
-                          element={protegida(<LegacyProjectRedirect />)}
-                        />
-                        <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
-                        <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
-                        <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
-                        <Route
-                          path="/planos/:id/relatorios"
-                          element={protegida(<PlanReportsPage />)}
-                        />
-                        <Route
-                          path="/planos/:id/relatorios/:slotId"
-                          element={protegida(<ReportSlotPage />)}
-                        />
-                        <Route path="/revisoes" element={protegida(<ReviewQueuePage />)} />
-                        <Route
-                          path="/revisoes/:reportId"
-                          element={protegida(<ReportReviewPage />)}
-                        />
-                        {DesignPage ? <Route path="/_design" element={<DesignPage />} /> : null}
-                        <Route path="/planos" element={protegida(<MeusPlanosPage />)} />
-                        <Route
-                          path="/relatorio-da-vez"
-                          element={protegida(<RelatorioDaVezRedirect />)}
-                        />
-                        <Route path="/orientandos" element={protegida(<OrientandosPage />)} />
-                        <Route
-                          path="/lab/:labId/projetos"
-                          element={protegida(<LabProjectsPage />)}
-                        />
-                        <Route path="*" element={<NaoEncontradaPage />} />
-                      </Routes>
-                    </Suspense>
-                  </LimiteDeErroDaRota>
-                </AppShell>
-              </div>
-            </ToastProvider>
-          </ProvedorDetalhesTecnicos>
+          <ToastProvider>
+            <div className="min-h-dvh bg-gelo text-tinta">
+              <a
+                href="#conteudo"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-controle focus:bg-pessego focus:px-4 focus:py-3 focus:font-semibold focus:text-sobre-pessego"
+              >
+                Pular para o conteúdo
+              </a>
+              <Moldura>
+                <LimiteDeErroDaRota>
+                  <Suspense fallback={<Loading />}>
+                    <Routes>
+                      <Route path="/entrar" element={<LoginPage />} />
+                      <Route path="/cadastro" element={<SignupPage />} />
+                      <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
+                      <Route path="/nova-senha" element={<NewPasswordPage />} />
+                      <Route path="/convite/:codigo" element={<InvitePage />} />
+                      <Route path="/diagnostico" element={<DiagnosticoPage />} />
+                      <Route path="/termos" element={<TermsPage />} />
+                      <Route path="/privacidade" element={<PrivacyPage />} />
+                      <Route path="/" element={protegida(<HomePage />)} />
+                      <Route path="/comecar" element={protegida(<StartPage />)} />
+                      <Route path="/perfil" element={protegida(<ProfilePage />)} />
+                      <Route path="/admin" element={protegida(<AdminPage />)} />
+                      <Route path="/lab" element={protegida(<LabPage />)} />
+                      <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
+                      <Route path="/lab/:labId/piloto" element={protegida(<PilotMetricsPage />)} />
+                      <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
+                      <Route
+                        path="/lab/projetos/:id"
+                        element={protegida(<LegacyProjectRedirect />)}
+                      />
+                      <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
+                      <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
+                      <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
+                      <Route
+                        path="/planos/:id/relatorios"
+                        element={protegida(<PlanReportsPage />)}
+                      />
+                      <Route
+                        path="/planos/:id/relatorios/:slotId"
+                        element={protegida(<ReportSlotPage />)}
+                      />
+                      <Route path="/revisoes" element={protegida(<ReviewQueuePage />)} />
+                      <Route path="/revisoes/:reportId" element={protegida(<ReportReviewPage />)} />
+                      {DesignPage ? <Route path="/_design" element={<DesignPage />} /> : null}
+                      <Route path="/planos" element={protegida(<MeusPlanosPage />)} />
+                      <Route
+                        path="/relatorio-da-vez"
+                        element={protegida(<RelatorioDaVezRedirect />)}
+                      />
+                      <Route path="/orientandos" element={protegida(<OrientandosPage />)} />
+                      <Route path="/lab/:labId/projetos" element={protegida(<LabProjectsPage />)} />
+                      <Route path="*" element={<NaoEncontradaPage />} />
+                    </Routes>
+                  </Suspense>
+                </LimiteDeErroDaRota>
+              </Moldura>
+            </div>
+          </ToastProvider>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

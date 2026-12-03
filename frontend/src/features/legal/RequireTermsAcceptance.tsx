@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Loading } from '../../components';
+import { Button, Carregando, Checkbox, ErrorState, Pagina } from '../../components';
+import { ArrowSquareOut } from '../../components/icones';
 import { db, unwrap } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { useMyProfile } from '../profile/profileApi';
@@ -9,7 +10,7 @@ import { CURRENT_TERMS_VERSION } from './termsConfig';
 
 /**
  * B4: bloqueia o acesso às telas protegidas enquanto o usuário não tiver aceito
- * a versão vigente dos termos de uso e privacidade. "Sair" continua disponível.
+ * a versão vigente dos termos de uso e privacidade. "Sair" continua no menu da conta.
  */
 export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
   const { user, signOut } = useAuth();
@@ -28,84 +29,85 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
   });
 
   if (!user) return <>{children}</>;
-  if (perfil.isLoading) return <Loading label="Verificando seus termos…" />;
+  if (perfil.isLoading) {
+    return (
+      <div className="px-4 py-8 lg:px-8">
+        <Carregando rotulo="Verificando seus termos…" forma="painel" />
+      </div>
+    );
+  }
   if (perfil.data && perfil.data.terms_version === CURRENT_TERMS_VERSION) {
     return <>{children}</>;
   }
   if (!perfil.data) return <>{children}</>;
 
+  const linkExterno =
+    'inline-flex items-center gap-1 font-medium text-petroleo-link underline underline-offset-2';
+
   return (
-    <main className="mx-auto flex min-h-[70vh] w-full max-w-xl items-center px-4 py-10 sm:px-6">
-      <Card>
-        <h1 className="text-titulo-secao font-bold text-tinta">
-          Aceite os Termos de uso e a Privacidade
-        </h1>
-        <p className="mt-2 text-texto-pequeno text-tinta-suave">
-          Para continuar usando o lab-manager, leia e aceite a versão atual ({CURRENT_TERMS_VERSION}
-          ) dos nossos documentos.
-        </p>
+    <Pagina
+      titulo="Aceite os Termos de uso e a Privacidade"
+      largura="estreita"
+      contexto={
+        <>
+          Versão <span className="dado text-sobre-petroleo">{CURRENT_TERMS_VERSION}</span>, em vigor
+          para continuar usando o lab-manager.
+        </>
+      }
+    >
+      <ul className="flex flex-col gap-2 text-texto">
+        <li>
+          <Link to="/termos" target="_blank" rel="noopener noreferrer" className={linkExterno}>
+            Ler os Termos de uso
+            <ArrowSquareOut size={16} aria-hidden="true" />
+            <span className="sr-only">(abre em nova aba)</span>
+          </Link>
+        </li>
+        <li>
+          <Link to="/privacidade" target="_blank" rel="noopener noreferrer" className={linkExterno}>
+            Ler a Política de privacidade
+            <ArrowSquareOut size={16} aria-hidden="true" />
+            <span className="sr-only">(abre em nova aba)</span>
+          </Link>
+        </li>
+      </ul>
 
-        <ul className="mt-4 flex flex-col gap-2 text-texto-pequeno">
-          <li>
-            <Link
-              to="/termos"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-petroleo-link underline"
-            >
-              Ler Termos de uso (abre em nova aba)
-            </Link>
-          </li>
-          <li>
-            <Link
-              to="/privacidade"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-petroleo-link underline"
-            >
-              Ler Política de privacidade (abre em nova aba)
-            </Link>
-          </li>
-        </ul>
+      <form
+        className="mt-6 flex flex-col gap-4 border-t border-linha pt-6"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!concordou) return;
+          aceitar.mutate();
+        }}
+      >
+        <Checkbox
+          id="aceite-termos"
+          checked={concordou}
+          onChange={(e) => setConcordou(e.target.checked)}
+          label={`Li e aceito os Termos de uso e a Política de privacidade (${CURRENT_TERMS_VERSION}).`}
+        />
 
-        <form
-          className="mt-5 flex flex-col gap-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (!concordou) return;
-            aceitar.mutate();
-          }}
-        >
-          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-texto-pequeno text-tinta">
-            <input
-              type="checkbox"
-              className="mt-1 h-4 w-4"
-              checked={concordou}
-              onChange={(e) => setConcordou(e.target.checked)}
-            />
-            <span>
-              Li e aceito os Termos de uso e a Política de privacidade ({CURRENT_TERMS_VERSION}).
-            </span>
-          </label>
+        {aceitar.error ? (
+          <ErrorState compacto titulo="Não foi possível registrar o aceite." erro={aceitar.error} />
+        ) : null}
 
-          {aceitar.error ? <Alert tone="error">{aceitar.error.message}</Alert> : null}
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center rounded-controle border border-linha bg-gelo-superficie px-4 text-texto-pequeno font-semibold text-tinta hover:bg-gelo"
-              onClick={() => {
-                void signOut().then(() => navigate('/entrar', { replace: true }));
-              }}
-            >
-              Encerrar sessão
-            </button>
-            <Button type="submit" disabled={!concordou || aceitar.isPending}>
-              {aceitar.isPending ? 'Registrando…' : 'Aceitar e continuar'}
-            </Button>
-          </div>
-        </form>
-      </Card>
-    </main>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={!concordou} carregando={aceitar.isPending}>
+            Aceitar e continuar
+          </Button>
+          <Button
+            variante="secundario"
+            onClick={() => {
+              void signOut().then(() => navigate('/entrar', { replace: true }));
+            }}
+          >
+            Encerrar sessão
+          </Button>
+        </div>
+        {!concordou ? (
+          <p className="text-texto-meta text-tinta-suave">Marque a caixa acima para continuar.</p>
+        ) : null}
+      </form>
+    </Pagina>
   );
 }

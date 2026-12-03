@@ -70,10 +70,6 @@ export default defineConfig({
               test: /node_modules[\\/]@supabase[\\/]/,
             },
             {
-              name: 'vendor-forms',
-              test: /node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/,
-            },
-            {
               name: 'vendor-react',
               test: /node_modules[\\/](react|react-dom|react-router|@tanstack)[\\/]/,
             },

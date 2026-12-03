@@ -1,4 +1,4 @@
-import type { TextareaHTMLAttributes } from 'react';
+import type { ComponentProps } from 'react';
 import { CLASSES_CONTROLE, describedBy } from './estilos';
 import { Field, type CampoBaseProps } from './Field';
 
@@ -11,7 +11,7 @@ export function TextAreaField({
   rows = 4,
   className = '',
   ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement> & CampoBaseProps) {
+}: ComponentProps<'textarea'> & CampoBaseProps) {
   return (
     <Field id={id} label={label} hint={hint} error={error} rotuloOculto={rotuloOculto}>
       <textarea

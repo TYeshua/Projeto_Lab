@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Alert, Button, SelectField, TextField } from '../../components';
+import { Aviso, Button, Checkbox, SelectField, TextField } from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { db } from '../../lib/db';
 import { readPendingInvite } from '../invites/pendingInvite';
@@ -81,12 +81,15 @@ export function SignupPage() {
   if (aguardandoEmail) {
     return (
       <AuthLayout title="Confirme seu e-mail">
-        <Alert tone="success">
+        <Aviso tom="sucesso">
           Enviamos um link de confirmação para <strong>{aguardandoEmail}</strong>. Abra o link e
           depois entre com sua senha{convite ? '; o convite será aceito automaticamente' : ''}.
-        </Alert>
+        </Aviso>
         <p className="mt-6 text-texto-pequeno">
-          <Link to="/entrar" className="font-semibold text-petroleo-link">
+          <Link
+            to="/entrar"
+            className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+          >
             Ir para a tela de entrada
           </Link>
         </p>
@@ -98,11 +101,18 @@ export function SignupPage() {
     <AuthLayout
       title="Criar conta"
       subtitle={
-        convite ? 'Depois do cadastro, seu pedido de entrada no projeto será enviado.' : undefined
+        convite ? (
+          <>
+            Você chegou pelo convite <span className="dado text-tinta">{convite}</span>. Depois do
+            cadastro, o pedido de entrada no projeto é enviado.
+          </>
+        ) : (
+          'Leva menos de um minuto. Use o e-mail da instituição, se tiver.'
+        )
       }
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {erro ? <Alert tone="error">{erro}</Alert> : null}
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+        {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
         <TextField
           id="nome"
           label="Nome completo"
@@ -149,21 +159,17 @@ export function SignupPage() {
           error={errors.confirm?.message}
           {...register('confirm')}
         />
-        <div>
-          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-texto-pequeno text-tinta">
-            <input
-              id="aceitar-termos"
-              type="checkbox"
-              className="mt-1 h-4 w-4"
-              {...register('acceptedTerms')}
-            />
-            <span>
+        <Checkbox
+          id="aceitar-termos"
+          error={errors.acceptedTerms?.message}
+          label={
+            <>
               Li e aceito os{' '}
               <Link
                 to="/termos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-petroleo-link underline"
+                className="font-medium text-petroleo-link underline underline-offset-2"
               >
                 Termos de uso
               </Link>{' '}
@@ -172,26 +178,26 @@ export function SignupPage() {
                 to="/privacidade"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-petroleo-link underline"
+                className="font-medium text-petroleo-link underline underline-offset-2"
               >
                 Política de privacidade
               </Link>
-              .
-            </span>
-          </label>
-          {errors.acceptedTerms?.message ? (
-            <p className="mt-1 text-texto-meta font-medium text-atrasado-texto" role="alert">
-              {errors.acceptedTerms.message}
-            </p>
-          ) : null}
-        </div>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Criando conta…' : 'Criar conta'}
+              <span className="sr-only"> (abrem em nova aba)</span>.
+            </>
+          }
+          {...register('acceptedTerms')}
+        />
+        <Button type="submit" carregando={isSubmitting} largo>
+          Criar conta
         </Button>
       </form>
       <p className="mt-6 text-texto-pequeno text-tinta-suave">
         Já tem conta?{' '}
-        <Link to="/entrar" state={location.state} className="font-semibold text-petroleo-link">
+        <Link
+          to="/entrar"
+          state={location.state}
+          className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+        >
           Entrar
         </Link>
       </p>
