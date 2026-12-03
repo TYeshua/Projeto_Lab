@@ -13,37 +13,37 @@ export const SITUACAO_META: Record<SituacaoPrazo, SituacaoMeta> = {
   futuro: {
     label: 'Ainda não começou',
     icon: '○',
-    classes: 'bg-slate-100 text-slate-700',
+    classes: 'bg-gelo-2 text-tinta-suave',
   },
   aberto: {
     label: 'Em aberto',
     icon: '◌',
-    classes: 'bg-accent-soft text-accent-dark',
+    classes: 'bg-petroleo-tint text-petroleo-link',
   },
   atrasado: {
     label: 'Atrasado',
     icon: '×',
-    classes: 'bg-[#C2410C] text-white',
+    classes: 'bg-atrasado-solido text-sobre-petroleo',
   },
   enviado: {
     label: 'Aguardando revisão',
     icon: '•',
-    classes: 'bg-accent-soft text-accent-dark',
+    classes: 'bg-petroleo-tint text-petroleo-link',
   },
   ajuste: {
     label: 'Ajuste pedido',
     icon: '!',
-    classes: 'bg-[#FCD34D] text-[#78350F]',
+    classes: 'bg-ajuste-solido text-ajuste-texto',
   },
   desvio: {
     label: 'Desvio de escopo',
     icon: '▲',
-    classes: 'bg-late-soft text-late-ink',
+    classes: 'bg-atrasado-tint text-atrasado-texto',
   },
   validado: {
     label: 'Validado',
     icon: '✓',
-    classes: 'bg-[#1E3A8A] text-white',
+    classes: 'bg-petroleo text-sobre-petroleo',
   },
 };
 
@@ -157,21 +157,6 @@ export function escolherPrazoDaVez(
   return proximo ?? null;
 }
 
-export function formatarDataBr(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const somenteData = iso.slice(0, 10);
-  const partes = somenteData.split('-');
-  if (partes.length !== 3) return iso;
-  return `${partes[2]}/${partes[1]}/${partes[0]}`;
-}
-
-export function diasDesde(isoTimestamp: string, agora: Date = new Date()): number {
-  const enviado = new Date(isoTimestamp);
-  if (Number.isNaN(enviado.getTime())) return 0;
-  const diffMs = agora.getTime() - enviado.getTime();
-  return Math.max(0, Math.floor(diffMs / 86_400_000));
-}
-
 export function enviadoComAtraso(
   submittedAt: string | null | undefined,
   dueDate: string | null | undefined,
@@ -182,10 +167,4 @@ export function enviadoComAtraso(
   const enviado = new Date(submittedAt);
   if (Number.isNaN(enviado.getTime())) return false;
   return hojeIsoLocal(enviado, timeZone) > dueDate.slice(0, 10);
-}
-
-export function formatarTamanhoKb(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const kb = bytes / 1024;
-  return kb >= 100 ? `${Math.round(kb)} KB` : `${kb.toFixed(1).replace('.', ',')} KB`;
 }

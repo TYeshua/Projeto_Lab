@@ -35,23 +35,23 @@ async function preencherPlanoMinimo(page: Page) {
 
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Desenvolver um simulador web de perfuração.');
-  await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
+  await page.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await page.getByLabel('Objetivo 1', { exact: true }).fill('Revisar a literatura de hidráulica');
-  await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click();
   await page.getByLabel('Resultado 1', { exact: true }).fill('Protótipo funcional');
 
   await abrirAba(page, /4\. Metodologia/);
-  await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
+  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
   await page.getByLabel('Título da etapa').fill('Levantamento bibliográfico');
   await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
 
   await abrirAba(page, /5\. Cronograma/);
-  await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Leitura dirigida');
   await page.getByLabel('Mês de fim').selectOption('12');
 
   await abrirAba(page, /6\. Referências/);
-  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page
     .getByLabel('Referência 1', { exact: true })
     .fill('AUTOR, A. Hidráulica de perfuração. 2020.');

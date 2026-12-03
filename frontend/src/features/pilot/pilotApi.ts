@@ -35,3 +35,33 @@ export function usePilotFacts(filters: PilotFactsFilters, enabled = true) {
       ) as PilotFactsPayload,
   });
 }
+
+export interface OpiniaoDoLab {
+  id: string;
+  kind: 'OPINIAO' | 'PROBLEMA' | 'EXCLUSAO';
+  page: string;
+  message: string;
+  created_at: string;
+  user: { full_name: string } | null;
+}
+
+/**
+ * Opiniões e problemas enviados de dentro do laboratório. A política app_feedback_select
+ * (Fase 1C) já permite que a coordenação leia as mensagens do próprio laboratório.
+ */
+export function useLabFeedback(labId: string, limite = 20) {
+  return useQuery({
+    queryKey: ['lab-feedback', labId, limite],
+    enabled: Boolean(labId),
+    queryFn: async () =>
+      unwrap(
+        await db()
+          .from('app_feedback')
+          .select('id,kind,page,message,created_at,user:profiles(full_name)')
+          .eq('lab_id', labId)
+          .in('kind', ['OPINIAO', 'PROBLEMA'])
+          .order('created_at', { ascending: false })
+          .limit(limite),
+      ) as unknown as OpiniaoDoLab[],
+  });
+}

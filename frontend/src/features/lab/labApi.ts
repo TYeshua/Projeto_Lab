@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { db, unwrap } from '../../lib/db';
+import { db, erroParaUsuario, unwrap } from '../../lib/db';
 import type {
   AcademicLevel,
   InviteRow,
@@ -153,7 +153,7 @@ export function useCreateLab() {
       timezone?: string;
     }) => {
       const uid = user?.id;
-      if (!uid) throw new Error('Entre na sua conta para criar o laboratório.');
+      if (!uid) throw erroParaUsuario('Entre na sua conta para criar o laboratório.');
       const labId = crypto.randomUUID();
       unwrap(
         await db()

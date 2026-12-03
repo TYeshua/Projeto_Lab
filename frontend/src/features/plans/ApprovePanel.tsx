@@ -1,5 +1,15 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, Button, SelectField, TextField } from '../../components/ui';
+import {
+  Aviso,
+  Button,
+  Checkbox,
+  Data,
+  RadioGroup,
+  SelectField,
+  TextField,
+} from '../../components';
+import { mensagemParaUsuario } from '../../lib/db';
+import { formatarNumero } from '../../lib/formatos';
 import { engineClient, type EngineClient } from '../../lib/engineClient';
 import type { ReportFrequency } from '../../types/domain';
 import { isEngineError, type EngineSlotItem } from '../../types/engine';
@@ -16,11 +26,6 @@ const DIAS = [
 ];
 
 const FALLBACK_DELAY_MS = 5_000;
-
-function dataBr(iso: string) {
-  const [a, m, d] = iso.split('-');
-  return `${d}/${m}/${a}`;
-}
 
 interface Props {
   planId: string;
@@ -44,7 +49,7 @@ export function ApprovePanel({
   const [calculo, setCalculo] = useState<{
     chave: string;
     prazos: EngineSlotItem[] | null;
-    erro: string | null;
+    erro: unknown;
     origem: 'motor' | 'servidor';
   } | null>(null);
   const aprovar = useApprovePlan(planId);
@@ -77,12 +82,7 @@ export function ApprovePanel({
         .catch((e: unknown) => {
           if (!ativo || resolvido) return;
           resolvido = true;
-          setCalculo({
-            chave,
-            prazos: null,
-            erro: e instanceof Error ? e.message : String(e),
-            origem: 'servidor',
-          });
+          setCalculo({ chave, prazos: null, erro: e, origem: 'servidor' });
         });
     };
 
@@ -119,9 +119,9 @@ export function ApprovePanel({
 
   if (semDatas) {
     return (
-      <Alert tone="warning">
+      <Aviso tom="atencao">
         O plano não tem início e fim de vigência. Peça ajustes ao pesquisador.
-      </Alert>
+      </Aviso>
     );
   }
 
@@ -141,32 +141,23 @@ export function ApprovePanel({
         );
       }}
     >
-      <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-semibold">Frequência dos relatórios</legend>
-        {(
-          [
-            ['WEEKLY', 'Semanal'],
-            ['BIWEEKLY', 'Quinzenal'],
-            ['MONTHLY', 'Mensal'],
-          ] as const
-        ).map(([valor, rotulo]) => (
-          <label key={valor} className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="radio"
-              name="frequencia"
-              value={valor}
-              checked={frequencia === valor}
-              onChange={() => setFrequencia(valor)}
-            />
-            {rotulo}
-          </label>
-        ))}
-      </fieldset>
+      <RadioGroup
+        nome="frequencia"
+        legenda="Frequência dos relatórios"
+        valor={frequencia}
+        onChange={setFrequencia}
+        opcoes={[
+          { valor: 'WEEKLY', rotulo: 'Semanal' },
+          { valor: 'BIWEEKLY', rotulo: 'Quinzenal' },
+          { valor: 'MONTHLY', rotulo: 'Mensal' },
+        ]}
+      />
       {frequencia === 'MONTHLY' ? (
         <TextField
           id="dia-mes"
           label="Dia do mês do prazo"
           type="number"
+          inputMode="numeric"
           min={1}
           max={28}
           value={diaMes}
@@ -187,39 +178,50 @@ export function ApprovePanel({
           ))}
         </SelectField>
       )}
-      <label className="flex min-h-11 items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={exigirImagem}
-          onChange={(e) => setExigirImagem(e.target.checked)}
-        />
-        Exigir imagem nos relatórios
-      </label>
+      <Checkbox
+        id="exigir-imagem"
+        label="Exigir imagem nos relatórios"
+        checked={exigirImagem}
+        onChange={(e) => setExigirImagem(e.target.checked)}
+      />
 
-      <div aria-live="polite" className="rounded-lg bg-paper p-3 text-sm">
+      <div aria-live="polite" className="rounded-controle bg-gelo-2 p-3 text-texto-pequeno">
         {erroCalculo ? (
-          <p className="text-late-ink">Não foi possível calcular a prévia: {erroCalculo}</p>
+          <p className="text-atrasado-texto">
+            {mensagemParaUsuario(
+              erroCalculo,
+              'Não foi possível calcular a prévia dos prazos. A homologação continua possível.',
+            )}
+          </p>
         ) : null}
         {!erroCalculo && !prazos ? (
-          <p className="text-muted">
+          <p className="text-tinta-suave">
             {engineStatus === 'ready' ? 'Calculando prazos…' : 'Preparando prévia dos prazos…'}
           </p>
         ) : null}
         {prazos ? (
-          <p>
-            Serão cobrados <strong>{prazos.length} relatórios</strong>. Primeiros prazos:{' '}
-            {prazos
-              .slice(0, 3)
-              .map((p) => dataBr(p.due_date))
-              .join(', ')}
+          <p className="text-tinta">
+            Serão cobrados{' '}
+            <strong className="dado font-medium">{formatarNumero(prazos.length)} relatórios</strong>
+            . Primeiros prazos:{' '}
+            {prazos.slice(0, 3).map((p, i) => (
+              <span key={p.due_date}>
+                {i > 0 ? ', ' : ''}
+                <Data valor={p.due_date} />
+              </span>
+            ))}
             .
           </p>
         ) : null}
       </div>
 
-      {aprovar.error ? <Alert tone="error">{aprovar.error.message}</Alert> : null}
-      <Button type="submit" disabled={aprovar.isPending}>
-        {aprovar.isPending ? 'Homologando…' : 'Confirmar homologação'}
+      {aprovar.error ? (
+        <Aviso tom="erro">
+          {mensagemParaUsuario(aprovar.error, 'Não foi possível homologar. Tente de novo.')}
+        </Aviso>
+      ) : null}
+      <Button type="submit" carregando={aprovar.isPending} largo>
+        Confirmar homologação
       </Button>
     </form>
   );

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { db, unwrap } from '../../lib/db';
+import { db, erroParaUsuario, unwrap } from '../../lib/db';
 import type { AcademicLevel, ProfileRow } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
 
@@ -30,7 +30,7 @@ export function useUpdateMyProfile() {
       lattes_url?: string | null;
     }) => {
       const uid = user?.id;
-      if (!uid) throw new Error('Entre na sua conta para atualizar o perfil.');
+      if (!uid) throw erroParaUsuario('Entre na sua conta para atualizar o perfil.');
       const patch: Record<string, unknown> = {};
       if (input.full_name !== undefined) patch.full_name = input.full_name.trim();
       if (input.academic_level !== undefined) patch.academic_level = input.academic_level;

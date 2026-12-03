@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, TextAreaField } from '../../components/ui';
+import { useState } from 'react';
+import { Aviso, Button, Dialog, RadioGroup, TextAreaField } from '../../components';
+import { mensagemParaUsuario } from '../../lib/db';
 import { sendFeedbackRpc, type FeedbackKind } from './feedbackApi';
 
 export interface FeedbackDialogProps {
@@ -17,20 +18,21 @@ export interface FeedbackDialogProps {
   }) => Promise<unknown>;
 }
 
-const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
+/** "Dar opinião": diálogo nativo (foco preso, Esc fecha, foco volta ao botão que abriu). */
 export function FeedbackDialog(props: FeedbackDialogProps) {
-  if (!props.open) return null;
   return (
-    <FeedbackDialogContent
-      key={`${props.initialKind ?? 'OPINIAO'}|${props.initialMessage ?? ''}`}
-      {...props}
-    />
+    <Dialog aberto={props.open} onFechar={props.onClose} titulo="Dar opinião">
+      {props.open ? (
+        <ConteudoDaOpiniao
+          key={`${props.initialKind ?? 'OPINIAO'}|${props.initialMessage ?? ''}`}
+          {...props}
+        />
+      ) : null}
+    </Dialog>
   );
 }
 
-function FeedbackDialogContent({
+function ConteudoDaOpiniao({
   onClose,
   page,
   labId = null,
@@ -42,158 +44,74 @@ function FeedbackDialogContent({
   const [message, setMessage] = useState(initialMessage);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const dialogRef = useRef<HTMLDivElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-
-    const focusTimer = window.setTimeout(() => {
-      const container = dialogRef.current;
-      if (!container) return;
-      const focusables = container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
-      focusables[0]?.focus();
-    }, 0);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onClose();
-        return;
-      }
-      if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusables = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-      );
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.clearTimeout(focusTimer);
-      document.removeEventListener('keydown', handleKeyDown);
-      previousFocusRef.current?.focus?.();
-    };
-  }, [onClose]);
+  const [erroCampo, setErroCampo] = useState<string | null>(null);
+  const [erroEnvio, setErroEnvio] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = message.trim();
     if (!trimmed) {
-      setError('Escreva sua mensagem antes de enviar.');
+      setErroCampo('Escreva sua mensagem antes de enviar.');
+      document.getElementById('feedback-mensagem')?.focus();
       return;
     }
-    setError(null);
+    setErroCampo(null);
+    setErroEnvio(null);
     setSending(true);
     try {
       await sendFeedbackFn({ kind, page, message: trimmed, labId });
       setSent(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível enviar sua mensagem.');
+      setErroEnvio(
+        mensagemParaUsuario(err, 'Não foi possível enviar sua mensagem. Tente de novo.'),
+      );
     } finally {
       setSending(false);
     }
   }
 
-  return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="dialogo-opiniao-titulo"
-        className="w-full max-w-lg rounded-xl border border-line bg-white p-6 shadow-xl"
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="dialogo-opiniao-titulo" className="text-lg font-bold text-ink">
-            Dar opinião
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar janela de opinião"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-sm font-semibold text-muted hover:bg-paper hover:text-ink"
-          >
-            ✕
-          </button>
+  if (sent) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Aviso tom="sucesso">Obrigado! Sua mensagem foi enviada.</Aviso>
+        <div className="flex justify-end">
+          <Button onClick={onClose}>Concluir</Button>
         </div>
-
-        {sent ? (
-          <div className="mt-4 flex flex-col gap-4">
-            <Alert tone="success">Obrigado! Sua mensagem foi enviada.</Alert>
-            <div className="flex justify-end">
-              <Button type="button" onClick={onClose}>
-                Fechar
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
-            <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-semibold text-ink">
-                Sobre o que você quer falar?
-              </legend>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
-                <input
-                  type="radio"
-                  name="feedback-kind"
-                  value="OPINIAO"
-                  checked={kind === 'OPINIAO'}
-                  onChange={() => setKind('OPINIAO')}
-                />
-                <span>Sugestão ou opinião</span>
-              </label>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
-                <input
-                  type="radio"
-                  name="feedback-kind"
-                  value="PROBLEMA"
-                  checked={kind === 'PROBLEMA'}
-                  onChange={() => setKind('PROBLEMA')}
-                />
-                <span>Algo não funcionou</span>
-              </label>
-            </fieldset>
-
-            <TextAreaField
-              id="feedback-mensagem"
-              label="Sua mensagem"
-              rows={4}
-              maxLength={2000}
-              placeholder="Conte o que podemos melhorar ou o que aconteceu nesta tela."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              required
-            />
-
-            {error ? <Alert tone="error">{error}</Alert> : null}
-
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button type="button" variant="secondary" onClick={onClose}>
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={sending}>
-                {sending ? 'Enviando…' : 'Enviar mensagem'}
-              </Button>
-            </div>
-          </form>
-        )}
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      <RadioGroup<'OPINIAO' | 'PROBLEMA'>
+        nome="feedback-kind"
+        legenda="Sobre o que você quer falar?"
+        valor={kind}
+        onChange={setKind}
+        opcoes={[
+          { valor: 'OPINIAO', rotulo: 'Sugestão ou opinião' },
+          { valor: 'PROBLEMA', rotulo: 'Algo não funcionou' },
+        ]}
+      />
+      <TextAreaField
+        id="feedback-mensagem"
+        label="Sua mensagem"
+        rows={4}
+        maxLength={2000}
+        placeholder="Ex.: o botão de enviar não respondeu no celular…"
+        value={message}
+        error={erroCampo ?? undefined}
+        onChange={(e) => setMessage(e.target.value)}
+      />
+      {erroEnvio ? <Aviso tom="erro">{erroEnvio}</Aviso> : null}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variante="secundario" onClick={onClose}>
+          Cancelar
+        </Button>
+        <Button type="submit" carregando={sending}>
+          Enviar mensagem
+        </Button>
+      </div>
+    </form>
   );
 }

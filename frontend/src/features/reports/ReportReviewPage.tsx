@@ -1,166 +1,259 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
-  Alert,
+  Aviso,
   Button,
-  Card,
+  Carregando,
+  ErrorState,
   LinkButton,
-  Loading,
-  PageHeader,
+  Pagina,
+  Panel,
+  Sheet,
   TextAreaField,
-} from '../../components/ui';
-import type { ReviewAction } from '../../types/domain';
+} from '../../components';
+import { ArrowRight } from '../../components/icones';
+import { useTelaLarga } from '../../components/useTelaLarga';
+import { mensagemParaUsuario } from '../../lib/db';
+import { formatarPeriodo } from '../../lib/formatos';
+import type { PeriodicReportDetail, ReviewAction } from '../../types/domain';
 import { useReportDetail, useReviewQueue, useReviewReport } from './reportApi';
-import { formatarDataBr } from './reportUtils';
-import { ReportViewSection } from './ReportViewSection';
+import { HistoricoDeRevisoes, ReportViewSection } from './ReportViewSection';
+
+function PainelDeDecisao({
+  report,
+  podeDecidir,
+  proximoId,
+  aoDecidir,
+}: {
+  report: PeriodicReportDetail;
+  podeDecidir: boolean;
+  proximoId: string | null;
+  aoDecidir: () => void;
+}) {
+  const navigate = useNavigate();
+  const revisar = useReviewReport();
+  const fila = useReviewQueue();
+  const [comment, setComment] = useState('');
+  const [erroLocal, setErroLocal] = useState<string | null>(null);
+  const [acaoEmCurso, setAcaoEmCurso] = useState<ReviewAction | null>(null);
+
+  async function decidir(action: ReviewAction): Promise<void> {
+    setErroLocal(null);
+    const trimmed = comment.trim();
+    if ((action === 'REQUEST_ADJUSTMENT' || action === 'FLAG_SCOPE') && trimmed.length === 0) {
+      setErroLocal(
+        action === 'REQUEST_ADJUSTMENT'
+          ? 'Escreva um comentário explicando o ajuste pedido.'
+          : 'Escreva um comentário explicando o desvio de escopo sinalizado.',
+      );
+      document.getElementById('revisao-comentario')?.focus();
+      return;
+    }
+    const restantes = (fila.data ?? []).filter((item) => item.id !== report.id);
+    setAcaoEmCurso(action);
+    try {
+      await revisar.mutateAsync({
+        reportId: report.id,
+        planId: report.plan_id,
+        slotId: report.slot_id,
+        action,
+        comment: trimmed,
+      });
+    } catch {
+      setAcaoEmCurso(null);
+      return;
+    }
+    setComment('');
+    setAcaoEmCurso(null);
+    aoDecidir();
+    const proximo = restantes[0];
+    if (proximo) navigate(`/revisoes/${proximo.id}`, { replace: true });
+    else
+      navigate('/revisoes', { replace: true, state: { aviso: 'Revisão registrada. Fila vazia.' } });
+  }
+
+  const ocupado = revisar.isPending;
+  return (
+    <div className="flex flex-col gap-6">
+      {podeDecidir ? (
+        <section aria-labelledby="decisao-titulo" className="flex flex-col gap-4">
+          <h2 id="decisao-titulo" className="text-titulo-secao font-semibold text-tinta">
+            Decisão
+          </h2>
+          <TextAreaField
+            id="revisao-comentario"
+            label="Comentário para o pesquisador"
+            hint="Opcional para validar; obrigatório para pedir ajuste ou sinalizar desvio de escopo."
+            maxLength={2000}
+            rows={4}
+            placeholder="Ex.: Detalhe os parâmetros usados ou adicione o gráfico da etapa 2…"
+            value={comment}
+            error={erroLocal ?? undefined}
+            onChange={(e) => setComment(e.target.value)}
+          />
+          {revisar.error ? (
+            <Aviso tom="erro">
+              {mensagemParaUsuario(
+                revisar.error,
+                'Não foi possível registrar a revisão. Verifique a conexão e tente de novo.',
+              )}
+            </Aviso>
+          ) : null}
+          <div className="flex flex-col gap-2">
+            <Button
+              largo
+              disabled={ocupado}
+              carregando={acaoEmCurso === 'VALIDATE'}
+              onClick={() => void decidir('VALIDATE')}
+            >
+              Validar relatório
+            </Button>
+            <Button
+              variante="secundario"
+              largo
+              disabled={ocupado}
+              carregando={acaoEmCurso === 'REQUEST_ADJUSTMENT'}
+              onClick={() => void decidir('REQUEST_ADJUSTMENT')}
+            >
+              Pedir ajuste
+            </Button>
+            <Button
+              variante="secundario"
+              largo
+              disabled={ocupado}
+              carregando={acaoEmCurso === 'FLAG_SCOPE'}
+              onClick={() => void decidir('FLAG_SCOPE')}
+            >
+              Sinalizar desvio de escopo
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <Aviso tom="info">Este relatório não está aguardando revisão no momento.</Aviso>
+      )}
+
+      <section aria-labelledby="historico-titulo" className="border-t border-linha pt-5">
+        <h2 id="historico-titulo" className="mb-3 text-texto font-semibold text-tinta">
+          Histórico de revisões ({report.reviews.length})
+        </h2>
+        <HistoricoDeRevisoes revisoes={report.reviews} fuso={report.plan?.project?.lab?.timezone} />
+      </section>
+
+      {proximoId ? (
+        <LinkButton variante="discreto" to={`/revisoes/${proximoId}`} className="-ml-4 self-start">
+          Próximo da fila
+          <ArrowRight size={16} aria-hidden="true" />
+        </LinkButton>
+      ) : null}
+    </div>
+  );
+}
 
 export function ReportReviewPage() {
   const { reportId = '' } = useParams();
-  const navigate = useNavigate();
   const relatorio = useReportDetail(reportId);
   const fila = useReviewQueue();
-  const revisar = useReviewReport();
+  const larga = useTelaLarga();
+  const [folha, setFolha] = useState(false);
 
-  const [comment, setComment] = useState('');
-  const [localError, setLocalError] = useState<string | null>(null);
-
-  if (relatorio.isLoading) return <Loading />;
+  if (relatorio.isLoading) return <Carregando forma="pagina" rotulo="Carregando o relatório…" />;
   if (relatorio.error || !relatorio.data) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <Alert tone="error">{relatorio.error?.message ?? 'Relatório não encontrado.'}</Alert>
-        <div className="mt-4">
-          <LinkButton variant="secondary" to="/revisoes">
-            Voltar para a fila de revisão
-          </LinkButton>
-        </div>
-      </main>
+      <Pagina
+        titulo="Revisão de relatório"
+        trilha={[{ rotulo: 'Fila de revisão', para: '/revisoes' }, { rotulo: 'Relatório' }]}
+      >
+        <ErrorState
+          titulo="Não foi possível abrir este relatório."
+          erro={relatorio.error}
+          onRetry={() => void relatorio.refetch()}
+          acao={
+            <LinkButton variante="discreto" to="/revisoes">
+              Voltar para a fila
+            </LinkButton>
+          }
+        />
+      </Pagina>
     );
   }
 
   const report = relatorio.data;
   const podeDecidir = report.status === 'SUBMITTED';
+  const itens = fila.data ?? [];
+  const posicao = itens.findIndex((i) => i.id === report.id);
+  const proximo = itens.find((i) => i.id !== report.id) ?? null;
+  const periodo = report.slot
+    ? formatarPeriodo(report.slot.period_start, report.slot.period_end)
+    : '';
 
-  async function handleAction(action: ReviewAction): Promise<void> {
-    setLocalError(null);
-    const trimmed = comment.trim();
-    if ((action === 'REQUEST_ADJUSTMENT' || action === 'FLAG_SCOPE') && trimmed.length === 0) {
-      setLocalError(
-        action === 'REQUEST_ADJUSTMENT'
-          ? 'Escreva um comentário explicando o ajuste pedido.'
-          : 'Escreva um comentário explicando o desvio de escopo sinalizado.',
-      );
-      return;
-    }
-
-    const restantes = (fila.data ?? []).filter((item) => item.id !== report.id);
-    await revisar.mutateAsync({
-      reportId: report.id,
-      planId: report.plan_id,
-      slotId: report.slot_id,
-      action,
-      comment: trimmed,
-    });
-    setComment('');
-
-    const proximo = restantes[0];
-    if (proximo) {
-      navigate(`/revisoes/${proximo.id}`, { replace: true });
-    } else {
-      navigate('/revisoes', {
-        replace: true,
-        state: { aviso: 'Revisão registrada. Fila vazia.' },
-      });
-    }
-  }
+  const painel = (
+    <PainelDeDecisao
+      report={report}
+      podeDecidir={podeDecidir}
+      proximoId={proximo?.id ?? null}
+      aoDecidir={() => setFolha(false)}
+    />
+  );
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
-      <PageHeader
-        title="Revisão de relatório"
-        subtitle={
-          <>
-            {report.researcher?.full_name ?? 'Pesquisador(a)'} ·{' '}
-            {report.plan?.title ?? 'Plano de trabalho'}
-            {report.slot
-              ? ` · ${formatarDataBr(report.slot.period_start)} a ${formatarDataBr(report.slot.period_end)}`
-              : ''}
-          </>
-        }
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <LinkButton variant="secondary" to={`/planos/${report.plan_id}`}>
-              Ver plano
-            </LinkButton>
-            <LinkButton variant="secondary" to="/revisoes">
-              Voltar à fila
-            </LinkButton>
-          </div>
-        }
-      />
-
-      <div className="flex flex-col gap-6">
-        <ReportViewSection report={report} />
-
-        {podeDecidir ? (
-          <Card>
-            <h2 className="text-lg font-bold">Decisão da revisão</h2>
-            <p className="mt-1 text-sm text-muted">
-              O comentário é opcional para validar e obrigatório para pedir ajuste ou sinalizar
-              desvio de escopo.
+    <Pagina
+      titulo={report.researcher?.full_name ?? 'Revisão de relatório'}
+      tituloDaAba="Revisão de relatório"
+      trilha={[
+        { rotulo: 'Fila de revisão', para: '/revisoes' },
+        { rotulo: `Relatório de ${periodo}` },
+      ]}
+      aoLado={
+        posicao >= 0 ? (
+          <span className="dado text-texto-pequeno text-sobre-petroleo-suave">
+            {posicao + 1} de {itens.length}
+          </span>
+        ) : null
+      }
+      contexto={
+        <>
+          <span className="dado text-sobre-petroleo">{periodo}</span> ·{' '}
+          <span className="dado" translate="no">
+            {report.plan?.project?.code}
+          </span>{' '}
+          {report.plan?.title ?? 'Plano de trabalho'}
+        </>
+      }
+      acoes={
+        <LinkButton variante="secundario" sobreFaixa to={`/planos/${report.plan_id}`}>
+          Ver plano
+        </LinkButton>
+      }
+      rodape={
+        larga ? null : (
+          <div className="barra-de-acao sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3">
+            <p className="text-texto-meta text-tinta-suave">
+              {podeDecidir ? 'Aguardando sua decisão' : 'Revisão já registrada'}
             </p>
-
-            <div className="mt-4">
-              <TextAreaField
-                id="revisao-comentario"
-                label="Comentário para o pesquisador"
-                maxLength={2000}
-                rows={4}
-                placeholder="Ex.: Detalhe melhor os parâmetros usados ou adicione o gráfico da etapa 2."
-                value={comment}
-                onChange={(e) => setComment(e.target.value)}
-              />
-            </div>
-
-            {localError ? (
-              <div className="mt-3">
-                <Alert tone="error">{localError}</Alert>
-              </div>
-            ) : null}
-            {revisar.error ? (
-              <div className="mt-3">
-                <Alert tone="error">{revisar.error.message}</Alert>
-              </div>
-            ) : null}
-
-            <div className="mt-5 flex flex-wrap gap-3">
-              <Button
-                variant="primary"
-                disabled={revisar.isPending}
-                onClick={() => void handleAction('VALIDATE')}
-              >
-                Validar
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={revisar.isPending}
-                onClick={() => void handleAction('REQUEST_ADJUSTMENT')}
-              >
-                Pedir ajuste
-              </Button>
-              <Button
-                variant="danger"
-                disabled={revisar.isPending}
-                onClick={() => void handleAction('FLAG_SCOPE')}
-              >
-                Sinalizar desvio de escopo
-              </Button>
-            </div>
-          </Card>
-        ) : (
-          <Alert tone="info">Este relatório não está aguardando revisão no momento.</Alert>
-        )}
+            <Button variante={podeDecidir ? 'vez' : 'secundario'} onClick={() => setFolha(true)}>
+              {podeDecidir ? 'Decidir' : 'Ver histórico'}
+            </Button>
+          </div>
+        )
+      }
+    >
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0">
+          <ReportViewSection report={report} mostrarHistorico={false} />
+        </div>
+        {larga ? (
+          <aside aria-label="Decisão da revisão" className="lg:sticky lg:top-6 lg:self-start">
+            <Panel tom={podeDecidir ? 'vez' : 'superficie'} as="div" className="sm:p-5">
+              {painel}
+            </Panel>
+          </aside>
+        ) : null}
       </div>
-    </main>
+      {larga ? null : (
+        <Sheet aberto={folha} onFechar={() => setFolha(false)} titulo="Decisão da revisão">
+          {painel}
+        </Sheet>
+      )}
+    </Pagina>
   );
 }

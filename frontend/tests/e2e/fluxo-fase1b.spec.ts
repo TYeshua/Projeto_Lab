@@ -87,23 +87,23 @@ async function prepararPlanoAprovadoComPrazoAberto(page: Page) {
 
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Validar entregas periódicas e revisão.');
-  await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
+  await page.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await page.getByLabel('Objetivo 1', { exact: true }).fill('Executar experimentos iniciais');
-  await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click();
   await page.getByLabel('Resultado 1', { exact: true }).fill('Relatório validado com imagem');
 
   await abrirAba(page, /4\. Metodologia/);
-  await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
+  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
   await page.getByLabel('Título da etapa').fill('Execução experimental');
   await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
 
   await abrirAba(page, /5\. Cronograma/);
-  await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Coleta de evidências em bancada');
   await page.getByLabel('Mês de fim').selectOption('3');
 
   await abrirAba(page, /6\. Referências/);
-  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page
     .getByLabel('Referência 1', { exact: true })
     .fill('REFERENCIA, B. Metodologia experimental. 2025.');
@@ -159,7 +159,11 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   await expect(page).toHaveURL(/\/revisoes$/);
   await semViolacoesGraves(page, 'fila de revisão (/revisoes)');
 
-  await page.getByRole('link', { name: 'Revisar' }).first().click();
+  await page
+    .getByRole('list', { name: 'Relatórios aguardando revisão' })
+    .getByRole('link')
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/revisoes\/.+/);
   await expect(page.getByAltText(/Evidência 1/)).toBeVisible({ timeout: 20_000 });
   await semViolacoesGraves(page, 'tela de revisão do relatório');
@@ -197,7 +201,11 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   await entrar(page, coord.email);
   await page.goto('/revisoes');
   await expect(page.getByText('Reenviado', { exact: true })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('link', { name: 'Revisar' }).first().click();
+  await page
+    .getByRole('list', { name: 'Relatórios aguardando revisão' })
+    .getByRole('link')
+    .first()
+    .click();
   await page.getByRole('button', { name: 'Validar' }).click();
   await expect(page.getByText('Fila vazia', { exact: true })).toBeVisible({ timeout: 20_000 });
   await sair(page);
@@ -234,7 +242,7 @@ test('T-FE-1B-08: formulário do relatório em 360×740 sem rolagem horizontal e
 
   const botoesPrincipais = [
     page.locator('button', { hasText: 'Tirar foto ou escolher imagem' }),
-    page.getByRole('button', { name: '+ Atividade fora do plano' }),
+    page.getByRole('button', { name: 'Atividade fora do plano' }),
     page.getByRole('button', { name: 'Enviar relatório' }),
   ];
 

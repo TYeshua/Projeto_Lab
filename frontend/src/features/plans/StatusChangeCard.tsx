@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Alert, Button, Card, SelectField, TextAreaField } from '../../components/ui';
+import { Aviso, Button, Panel, SelectField, TextAreaField } from '../../components';
+import { mensagemParaUsuario } from '../../lib/db';
 import type { PlanStatus } from '../../types/domain';
 import { useSetPlanStatus } from './planApi';
 
@@ -23,8 +24,10 @@ export function StatusChangeCard({ planId, status }: { planId: string; status: P
   if (opcoes.length === 0) return null;
 
   return (
-    <Card className="mb-6">
-      <h2 className="text-base font-bold">Mudar a situação do plano</h2>
+    <Panel tom="superficie" aria-labelledby="mudar-situacao">
+      <h2 id="mudar-situacao" className="text-texto font-semibold text-tinta">
+        Mudar a situação do plano
+      </h2>
       <form
         className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
         onSubmit={(e) => {
@@ -52,15 +55,22 @@ export function StatusChangeCard({ planId, status }: { planId: string; status: P
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
         />
-        <Button type="submit" variant="secondary" disabled={!motivo.trim() || mudar.isPending}>
-          Confirmar
+        <Button
+          type="submit"
+          variante="secundario"
+          disabled={!motivo.trim()}
+          carregando={mudar.isPending}
+        >
+          Mudar situação
         </Button>
       </form>
       {mudar.error ? (
         <div className="mt-3">
-          <Alert tone="error">{mudar.error.message}</Alert>
+          <Aviso tom="erro">
+            {mensagemParaUsuario(mudar.error, 'Não foi possível mudar a situação. Tente de novo.')}
+          </Aviso>
         </div>
       ) : null}
-    </Card>
+    </Panel>
   );
 }

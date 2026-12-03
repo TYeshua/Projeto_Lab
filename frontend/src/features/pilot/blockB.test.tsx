@@ -103,7 +103,8 @@ describe('T-FE-1C-B2: FeedbackDialog, ErrorBoundary e sanitização de log_clien
       labId: 'lab-1',
     });
 
-    fireEvent.keyDown(document, { key: 'Escape' });
+    // Fase 1D: o diálogo nativo prende o foco, então o Esc chega pelo próprio diálogo.
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -133,7 +134,9 @@ describe('T-FE-1C-B2: FeedbackDialog, ErrorBoundary e sanitização de log_clien
     const radioProblema = screen.getByLabelText('Algo não funcionou') as HTMLInputElement;
     expect(radioProblema.checked).toBe(true);
     const textarea = screen.getByLabelText('Sua mensagem') as HTMLTextAreaElement;
-    expect(textarea.value).toContain('Falha inesperada ao renderizar gráfico');
+    // Fase 1D: o texto técnico do erro não vai para o campo; ele já foi registrado no log.
+    expect(textarea.value).not.toContain('Falha inesperada ao renderizar gráfico');
+    expect(textarea.value).toContain('Algo deu errado na tela');
 
     consoleSpy.mockRestore();
   });

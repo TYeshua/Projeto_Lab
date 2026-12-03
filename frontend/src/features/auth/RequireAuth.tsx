@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Loading } from '../../components/ui';
+import { Carregando } from '../../components';
 import { useAuth } from './AuthContext';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
@@ -8,7 +8,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const location = useLocation();
 
   if (loading) {
-    return <Loading label="Verificando sua sessão…" />;
+    return <Carregando forma="pagina" rotulo="Verificando sua sessão…" />;
   }
   if (!user) {
     return (

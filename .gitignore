@@ -38,3 +38,8 @@ supabase/.branches/
 *.zip
 .DS_Store
 Thumbs.db
+
+# Fase 1D: skills de design (instaladas por npx skills, não versionadas) e saídas do banco de telas
+.agents/skills/
+frontend/dist-telas/
+frontend/tests/visual/saida/

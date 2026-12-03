@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { Button, SelectField, TextAreaField, TextField } from '../../components/ui';
+import { Button, IconButton, SelectField, TextAreaField, TextField } from '../../components';
+import { ArrowDown, ArrowUp, Plus } from '../../components/icones';
+import { ComentarioDoCampo } from './ComentarioDoCampo';
 import type { ActivityCategory, ObjectiveType } from '../../types/domain';
 import { mesesDaVigencia } from './cronograma';
 import { atualizarItem, moverItem, proximaPosicao, removerItem, renumerar } from './listas';
@@ -36,12 +38,13 @@ function Secao({
       className="flex flex-col gap-3"
     >
       <div>
-        <h3 id={`titulo-${campo}`} className="text-base font-bold">
+        <h3 id={`titulo-${campo}`} className="text-texto font-bold">
           {titulo}
         </h3>
-        {dica ? <p className="text-xs text-muted">{dica}</p> : null}
+        {dica ? <p className="text-texto-meta text-tinta-suave">{dica}</p> : null}
       </div>
       {children}
+      <ComentarioDoCampo campo={campo} />
     </section>
   );
 }
@@ -59,25 +62,11 @@ function BotoesItem({
 }) {
   return (
     <div className="flex gap-1">
+      <IconButton rotulo={`Subir ${rotulo}`} icone={<ArrowUp size={18} />} onClick={onSubir} />
+      <IconButton rotulo={`Descer ${rotulo}`} icone={<ArrowDown size={18} />} onClick={onDescer} />
       <Button
-        variant="ghost"
-        className="min-w-11 px-2"
-        aria-label={`Subir ${rotulo}`}
-        onClick={onSubir}
-      >
-        ↑
-      </Button>
-      <Button
-        variant="ghost"
-        className="min-w-11 px-2"
-        aria-label={`Descer ${rotulo}`}
-        onClick={onDescer}
-      >
-        ↓
-      </Button>
-      <Button
-        variant="ghost"
-        className="px-2 text-late-ink"
+        variante="discreto"
+        className="px-3 text-atrasado-texto"
         aria-label={`Remover ${rotulo}`}
         onClick={onRemover}
       >
@@ -93,8 +82,8 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <p className="text-sm font-semibold">Projeto guarda-chuva</p>
-        <p className="mt-1 rounded-lg bg-paper px-3 py-2 text-sm">{projectLabel}</p>
+        <p className="text-texto-pequeno font-semibold">Projeto guarda-chuva</p>
+        <p className="mt-1 rounded-controle bg-gelo px-3 py-2 text-texto-pequeno">{projectLabel}</p>
       </div>
       <TextField
         id="campo-call_notice"
@@ -103,6 +92,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         value={draft.call_notice}
         onChange={set('call_notice')}
       />
+      <ComentarioDoCampo campo="call_notice" />
       <TextField
         id="campo-grant_type"
         label="Tipo de bolsa"
@@ -110,6 +100,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         value={draft.grant_type}
         onChange={set('grant_type')}
       />
+      <ComentarioDoCampo campo="grant_type" />
       <div className="sm:col-span-2">
         <TextField
           id="campo-knowledge_area"
@@ -118,6 +109,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
           value={draft.knowledge_area}
           onChange={set('knowledge_area')}
         />
+        <ComentarioDoCampo campo="knowledge_area" />
       </div>
       <TextField
         id="campo-start_date"
@@ -126,6 +118,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         value={draft.start_date}
         onChange={set('start_date')}
       />
+      <ComentarioDoCampo campo="start_date" />
       <TextField
         id="campo-end_date"
         label="Fim da vigência"
@@ -134,6 +127,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         onChange={set('end_date')}
         hint="Até 48 meses depois do início."
       />
+      <ComentarioDoCampo campo="end_date" />
     </div>
   );
 }
@@ -150,6 +144,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         value={draft.title}
         onChange={set('title')}
       />
+      <ComentarioDoCampo campo="title" />
       <TextAreaField
         id="campo-summary"
         label="Resumo"
@@ -158,6 +153,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         onChange={set('summary')}
         rows={5}
       />
+      <ComentarioDoCampo campo="summary" />
       <TextAreaField
         id="campo-introduction"
         label="Introdução"
@@ -166,6 +162,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         onChange={set('introduction')}
         rows={6}
       />
+      <ComentarioDoCampo campo="introduction" />
       <TextAreaField
         id="campo-justification"
         label="Justificativa"
@@ -174,6 +171,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         onChange={set('justification')}
         rows={5}
       />
+      <ComentarioDoCampo campo="justification" />
     </div>
   );
 }
@@ -207,12 +205,14 @@ export function TabEscopo({ draft, onChange }: TabProps) {
     rotuloItem: string,
   ) => (
     <Secao campo={campo} titulo={titulo} dica={dica}>
-      {lista(tipo).length === 0 ? <p className="text-sm text-muted">Nenhum item ainda.</p> : null}
+      {lista(tipo).length === 0 ? (
+        <p className="text-texto-pequeno text-tinta-suave">Nenhum item ainda.</p>
+      ) : null}
       <ol className="flex flex-col gap-3">
         {lista(tipo).map((o, i) => (
           <li
             key={o.id}
-            className="flex flex-col gap-2 rounded-lg border border-line p-3 sm:flex-row sm:items-start"
+            className="flex flex-col gap-2 rounded-controle border border-linha p-3 sm:flex-row sm:items-start"
           >
             <div className="flex-1">
               <TextAreaField
@@ -247,8 +247,13 @@ export function TabEscopo({ draft, onChange }: TabProps) {
           </li>
         ))}
       </ol>
-      <Button variant="secondary" className="self-start" onClick={() => adicionar(tipo)}>
-        + Adicionar {rotuloItem.toLowerCase()}
+      <Button
+        variante="secundario"
+        className="self-start"
+        icone={<Plus size={16} />}
+        onClick={() => adicionar(tipo)}
+      >
+        Adicionar {rotuloItem.toLowerCase()}
       </Button>
     </Secao>
   );
@@ -263,6 +268,7 @@ export function TabEscopo({ draft, onChange }: TabProps) {
         value={draft.general_objective}
         onChange={(e) => onChange({ ...draft, general_objective: e.target.value })}
       />
+      <ComentarioDoCampo campo="general_objective" />
       {bloco(
         'SPECIFIC_OBJECTIVE',
         'objectives',
@@ -289,12 +295,14 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
       titulo="Etapas da metodologia"
       dica="Cada etapa explica como um objetivo específico será alcançado."
     >
-      {draft.steps.length === 0 ? <p className="text-sm text-muted">Nenhuma etapa ainda.</p> : null}
+      {draft.steps.length === 0 ? (
+        <p className="text-texto-pequeno text-tinta-suave">Nenhuma etapa ainda.</p>
+      ) : null}
       <ol className="flex flex-col gap-3">
         {draft.steps.map((s, i) => (
-          <li key={s.id} className="flex flex-col gap-3 rounded-lg border border-line p-3">
+          <li key={s.id} className="flex flex-col gap-3 rounded-controle border border-linha p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="text-sm font-bold">Etapa {i + 1}</p>
+              <p className="text-texto-pequeno font-bold">Etapa {i + 1}</p>
               <BotoesItem
                 rotulo={`etapa ${i + 1}`}
                 onSubir={() => onChange({ ...draft, steps: moverItem(draft.steps, s.id, -1) })}
@@ -355,7 +363,8 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
         ))}
       </ol>
       <Button
-        variant="secondary"
+        variante="secundario"
+        icone={<Plus size={16} />}
         className="self-start"
         onClick={() =>
           onChange({
@@ -373,7 +382,7 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
           })
         }
       >
-        + Adicionar etapa
+        Adicionar etapa
       </Button>
     </Secao>
   );
@@ -394,9 +403,9 @@ export function TabCronograma({ draft, onChange }: TabProps) {
       <ScheduleGrid meses={meses} atividades={draft.activities} onChange={atualizar} />
       <ol className="flex flex-col gap-3">
         {draft.activities.map((a, i) => (
-          <li key={a.id} className="flex flex-col gap-3 rounded-lg border border-line p-3">
+          <li key={a.id} className="flex flex-col gap-3 rounded-controle border border-linha p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="text-sm font-bold">Atividade {i + 1}</p>
+              <p className="text-texto-pequeno font-bold">Atividade {i + 1}</p>
               <BotoesItem
                 rotulo={`atividade ${i + 1}`}
                 onSubir={() =>
@@ -469,7 +478,8 @@ export function TabCronograma({ draft, onChange }: TabProps) {
         ))}
       </ol>
       <Button
-        variant="secondary"
+        variante="secundario"
+        icone={<Plus size={16} />}
         className="self-start"
         onClick={() =>
           onChange({
@@ -489,7 +499,7 @@ export function TabCronograma({ draft, onChange }: TabProps) {
           })
         }
       >
-        + Adicionar atividade
+        Adicionar atividade
       </Button>
     </Secao>
   );
@@ -536,13 +546,13 @@ export function TabReferencias({ draft, onChange }: TabProps) {
       dica="Uma referência por item, no formato que o edital pede (ex.: ABNT)."
     >
       {draft.references.length === 0 ? (
-        <p className="text-sm text-muted">Nenhuma referência ainda.</p>
+        <p className="text-texto-pequeno text-tinta-suave">Nenhuma referência ainda.</p>
       ) : null}
       <ol className="flex flex-col gap-3">
         {draft.references.map((r, i) => (
           <li
             key={r.id}
-            className="flex flex-col gap-2 rounded-lg border border-line p-3 sm:flex-row sm:items-start"
+            className="flex flex-col gap-2 rounded-controle border border-linha p-3 sm:flex-row sm:items-start"
           >
             <div className="flex-1">
               <TextAreaField
@@ -574,7 +584,8 @@ export function TabReferencias({ draft, onChange }: TabProps) {
         ))}
       </ol>
       <Button
-        variant="secondary"
+        variante="secundario"
+        icone={<Plus size={16} />}
         className="self-start"
         onClick={() =>
           onChange({
@@ -586,7 +597,7 @@ export function TabReferencias({ draft, onChange }: TabProps) {
           })
         }
       >
-        + Adicionar referência
+        Adicionar referência
       </Button>
     </Secao>
   );

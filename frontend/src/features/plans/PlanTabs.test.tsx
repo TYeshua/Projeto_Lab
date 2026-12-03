@@ -39,9 +39,9 @@ describe('abas do editor (fumaça)', () => {
 
   it('aba 3 adiciona, move e remove objetivos sem misturar os tipos', () => {
     render(<Harness Tab={TabEscopo} inicial={emptyDraft()} />);
-    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar objetivo' }));
-    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar objetivo' }));
-    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar resultado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar objetivo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar objetivo' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar resultado' }));
     fireEvent.change(screen.getByLabelText('Objetivo 1'), { target: { value: 'Primeiro' } });
     fireEvent.change(screen.getByLabelText('Objetivo 2'), { target: { value: 'Segundo' } });
     fireEvent.click(screen.getByRole('button', { name: 'Descer objetivo 1' }));
@@ -60,7 +60,7 @@ describe('abas do editor (fumaça)', () => {
       ],
     };
     render(<Harness Tab={TabMetodologia} inicial={inicial} />);
-    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar etapa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar etapa' }));
     fireEvent.change(screen.getByLabelText('Objetivo específico atendido'), {
       target: { value: 'o1' },
     });
@@ -70,7 +70,7 @@ describe('abas do editor (fumaça)', () => {
   it('aba 5 mostra a grade de meses e ajusta início e fim pelos campos', () => {
     const inicial = { ...emptyDraft(), start_date: '2026-09-01', end_date: '2027-08-31' };
     render(<Harness Tab={TabCronograma} inicial={inicial} />);
-    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar atividade' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar atividade' }));
     expect(screen.getByTestId('grade-cronograma').textContent).toContain('set/26');
     fireEvent.change(screen.getByLabelText('Mês de fim'), { target: { value: '6' } });
     fireEvent.change(screen.getByLabelText('Mês de início'), { target: { value: '8' } });
@@ -85,7 +85,7 @@ describe('abas do editor (fumaça)', () => {
     expect(lido().title).toBe('Título de teste');
     cleanup();
     render(<Harness Tab={TabReferencias} inicial={emptyDraft()} />);
-    fireEvent.click(screen.getByRole('button', { name: '+ Adicionar referência' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Adicionar referência' }));
     expect(screen.getByLabelText('Referência 1')).toBeTruthy();
     cleanup();
     render(<PlanView draft={{ ...emptyDraft(), title: 'Plano visto' }} projectLabel="PRO-1" />);

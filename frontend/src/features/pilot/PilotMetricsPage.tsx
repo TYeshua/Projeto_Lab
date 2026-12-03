@@ -2,22 +2,44 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import {
-  AcademicLevelBadge,
-  Alert,
+  Aviso,
+  BarraProgresso,
+  Carregando,
   Button,
-  Card,
+  DataTable,
+  EmptyState,
+  ErrorState,
+  FilterBar,
+  LevelTag,
   LinkButton,
-  PageHeader,
-  SelectField,
+  MetricTile,
+  Pagina,
+  ResourceList,
+  Section,
+  Skeleton,
+  StatusTag,
   TextField,
-} from '../../components/ui';
-import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL, academicLevelLabel } from '../../lib/academicLevel';
+  useToast,
+  type Coluna,
+} from '../../components';
+import { Copy, DownloadSimple } from '../../components/icones';
+import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { engineClient } from '../../lib/engineClient';
-import type { AcademicLevel } from '../../types/domain';
+import {
+  formatarData,
+  formatarDataHora,
+  formatarDuracao,
+  formatarHoras,
+  formatarNumero,
+  formatarPercentual,
+  nomeDoFuso,
+} from '../../lib/formatos';
+import { STATUS_RELATORIO } from '../../components/status';
+import type { AcademicLevel, ReportStatus } from '../../types/domain';
 import type { PilotMetricsResult } from '../../types/engine';
 import { useLab, useLabProjects } from '../lab/labApi';
 import { hojeIsoLocal } from '../reports/reportUtils';
-import { usePilotFacts } from './pilotApi';
+import { useLabFeedback, usePilotFacts } from './pilotApi';
 import {
   LEVEL_TABLE_HEADERS,
   RESEARCHER_TABLE_HEADERS,
@@ -28,6 +50,9 @@ import {
   researcherRowsForExport,
 } from './pilotCsv';
 
+type LinhaNivel = PilotMetricsResult['por_nivel'][number];
+type LinhaPesquisador = PilotMetricsResult['por_pesquisador'][number];
+
 function isoDiasAtras(baseIso: string, dias: number): string {
   const [y, m, d] = baseIso.split('-').map(Number);
   const dt = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, d ?? 1));
@@ -35,37 +60,107 @@ function isoDiasAtras(baseIso: string, dias: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
-function StatusMeta({ atingiu }: { atingiu: boolean | null }) {
-  if (atingiu === true) {
-    return (
-      <span className="inline-flex items-center rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok-ink">
-        ✓ Meta atingida
-      </span>
-    );
-  }
-  if (atingiu === false) {
-    return (
-      <span className="inline-flex items-center rounded-full bg-warn px-2.5 py-0.5 text-xs font-semibold text-warn-ink">
-        ▲ Abaixo da meta
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold text-muted">
-      — Poucos dados
-    </span>
-  );
+function nivelDaLinha(nivel: string): AcademicLevel | null {
+  return nivel === 'NAO_INFORMADO' ? null : (nivel as AcademicLevel);
 }
 
-function formatarNumero(v: number | null, sufixo = ''): string {
-  if (v === null || v === undefined) return '—';
-  return `${String(v).replace('.', ',')}${sufixo}`;
-}
+const COLUNAS_NIVEL: Coluna<LinhaNivel>[] = [
+  {
+    chave: 'nivel',
+    titulo: 'Nível',
+    principal: true,
+    render: (r) => <LevelTag level={nivelDaLinha(r.nivel)} />,
+  },
+  {
+    chave: 'esperados',
+    titulo: 'Esperados',
+    numerico: true,
+    render: (r) => formatarNumero(r.esperados),
+  },
+  {
+    chave: 'no-prazo',
+    titulo: 'No prazo',
+    numerico: true,
+    render: (r) => formatarNumero(r.no_prazo),
+  },
+  {
+    chave: 'taxa',
+    titulo: 'Taxa',
+    numerico: true,
+    render: (r) => formatarPercentual(r.entregues_no_prazo_pct, 1),
+  },
+  {
+    chave: 'preenchimento',
+    titulo: 'Preenchimento (mediana)',
+    numerico: true,
+    render: (r) => formatarDuracao(r.tempo_preenchimento_mediana_s),
+  },
+  {
+    chave: 'revisao',
+    titulo: 'Revisão (mediana)',
+    numerico: true,
+    render: (r) => formatarHoras(r.tempo_revisao_mediana_h),
+  },
+  {
+    chave: 'pend',
+    titulo: 'Pendentes > 72 h',
+    numerico: true,
+    render: (r) => formatarNumero(r.pendentes_72h),
+  },
+  {
+    chave: 'planos',
+    titulo: 'Planos (parados)',
+    numerico: true,
+    render: (r) => `${formatarNumero(r.planos_criados)} (${formatarNumero(r.planos_parados_7d)})`,
+  },
+];
+
+const COLUNAS_PESQUISADOR: Coluna<LinhaPesquisador>[] = [
+  { chave: 'nome', titulo: 'Pesquisador(a)', principal: true, render: (r) => r.pesquisador_nome },
+  { chave: 'nivel', titulo: 'Nível', render: (r) => <LevelTag level={nivelDaLinha(r.nivel)} /> },
+  {
+    chave: 'esperados',
+    titulo: 'Esperados',
+    numerico: true,
+    render: (r) => formatarNumero(r.esperados),
+  },
+  {
+    chave: 'no-prazo',
+    titulo: 'No prazo',
+    numerico: true,
+    render: (r) => formatarNumero(r.no_prazo),
+  },
+  {
+    chave: 'taxa',
+    titulo: 'Taxa',
+    numerico: true,
+    render: (r) => formatarPercentual(r.entregues_no_prazo_pct, 1),
+  },
+  {
+    chave: 'preenchimento',
+    titulo: 'Preenchimento (mediana)',
+    numerico: true,
+    render: (r) => formatarDuracao(r.tempo_preenchimento_mediana_s),
+  },
+  {
+    chave: 'revisao',
+    titulo: 'Revisão (mediana)',
+    numerico: true,
+    render: (r) => formatarHoras(r.tempo_revisao_mediana_h),
+  },
+  {
+    chave: 'pend',
+    titulo: 'Pendentes > 72 h',
+    numerico: true,
+    render: (r) => formatarNumero(r.pendentes_72h),
+  },
+];
 
 export function PilotMetricsPage() {
   const { labId = '' } = useParams();
   const lab = useLab(labId);
   const projetos = useLabProjects(labId);
+  const toast = useToast();
 
   const hojePadrao = useMemo(
     () => hojeIsoLocal(new Date(), lab.data?.timezone ?? 'America/Belem'),
@@ -84,8 +179,6 @@ export function PilotMetricsPage() {
     level: level || null,
   });
 
-  const [avisoCopia, setAvisoCopia] = useState<string | null>(null);
-
   const calculo = useQuery({
     queryKey: [
       'pilot-metrics-calc',
@@ -100,410 +193,382 @@ export function PilotMetricsPage() {
     retry: false,
     queryFn: async (): Promise<PilotMetricsResult> => {
       const res = await engineClient.call('metricas_piloto', fatos.data!);
-      if ('erro' in res) {
-        throw new Error(res.erro.mensagem);
-      }
+      if ('erro' in res) throw new Error(res.erro.mensagem);
       return res;
     },
   });
 
-  async function copiar(titulo: string, headers: readonly string[], rows: string[][]) {
+  async function copiar(headers: readonly string[], rows: string[][]) {
     try {
       await navigator.clipboard.writeText(buildTsvTable(headers, rows));
-      setAvisoCopia(`Tabela "${titulo}" copiada para a área de transferência.`);
+      toast.mostrar('Tabela copiada. Cole numa planilha.');
     } catch {
-      setAvisoCopia('Não foi possível copiar automaticamente. Use o botão "Baixar CSV".');
+      toast.mostrar('Não foi possível copiar. Use "Baixar CSV".');
     }
   }
 
-  const semPermissao = fatos.error && /coordenação|permissão|42501/i.test(fatos.error.message);
+  const trilha = [
+    { rotulo: 'Laboratórios', para: '/lab' },
+    { rotulo: lab.data?.name ?? 'Laboratório', para: `/lab/${labId}` },
+    { rotulo: 'Métricas do piloto' },
+  ];
 
+  const semPermissao = fatos.error && /coordenação|permissão|42501/i.test(fatos.error.message);
   if (semPermissao) {
     return (
-      <main className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
-        <PageHeader title="Métricas do piloto" />
-        <Alert tone="error">
-          Sem permissão: apenas a coordenação ou vice-coordenação deste laboratório pode ver as
-          métricas do piloto.
-        </Alert>
-        <div className="mt-4">
-          <LinkButton variant="secondary" to="/">
-            Voltar ao início
-          </LinkButton>
-        </div>
-      </main>
+      <Pagina titulo="Métricas do piloto" largura="estreita">
+        <EmptyState
+          titulo="Sem permissão para ver estas métricas."
+          descricao="Apenas a coordenação ou vice-coordenação deste laboratório pode ver as métricas do piloto."
+          acao={
+            <LinkButton variante="secundario" to="/">
+              Voltar ao início
+            </LinkButton>
+          }
+        />
+      </Pagina>
     );
   }
 
   const metricas = calculo.data ?? null;
+  const calculando = fatos.isLoading || calculo.isLoading;
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <PageHeader
-        title="Métricas do piloto"
-        subtitle={
-          lab.data
-            ? `${lab.data.name} · Fuso: ${lab.data.timezone} · Hoje local: ${fatos.data?.hoje ?? hojePadrao}`
-            : 'Acompanhamento de entregas, tempo de preenchimento, revisão e cadastro.'
-        }
-        actions={
-          <LinkButton variant="secondary" to={`/lab/${labId}`}>
-            Voltar ao laboratório
-          </LinkButton>
+    <Pagina
+      titulo="Métricas do piloto"
+      trilha={trilha}
+      contexto={
+        lab.data ? (
+          <>
+            {lab.data.name} · {nomeDoFuso(lab.data.timezone)} · hoje é{' '}
+            <span className="dado">{formatarData(fatos.data?.hoje ?? hojePadrao)}</span>
+          </>
+        ) : (
+          'Entregas no prazo, tempo de preenchimento, revisão e cadastro.'
+        )
+      }
+    >
+      <FilterBar
+        filtros={[
+          {
+            id: 'piloto-projeto',
+            rotulo: 'Projeto',
+            todos: 'Todos os projetos',
+            valor: projectId,
+            opcoes: (projetos.data ?? []).map((p) => ({
+              valor: p.id,
+              rotulo: `${p.code} · ${p.title}`,
+            })),
+            onChange: setProjectId,
+          },
+          {
+            id: 'piloto-nivel',
+            rotulo: 'Nível acadêmico',
+            todos: 'Todos os níveis',
+            valor: level,
+            opcoes: ACADEMIC_LEVELS.map((l) => ({ valor: l, rotulo: ACADEMIC_LEVEL_LABEL[l] })),
+            onChange: (v) => setLevel(v as AcademicLevel | ''),
+          },
+        ]}
+        extra={
+          <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
+            <TextField
+              id="piloto-de"
+              label="De"
+              type="date"
+              value={fromDate}
+              max={toDate}
+              onChange={(e) => setFromDate(e.target.value)}
+            />
+            <TextField
+              id="piloto-ate"
+              label="Até"
+              type="date"
+              value={toDate}
+              min={fromDate}
+              onChange={(e) => setToDate(e.target.value)}
+            />
+          </div>
         }
       />
 
-      <Card>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <TextField
-            id="piloto-de"
-            label="De"
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-          />
-          <TextField
-            id="piloto-ate"
-            label="Até"
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-          />
-          <SelectField
-            id="piloto-projeto"
-            label="Projeto"
-            value={projectId}
-            onChange={(e) => setProjectId(e.target.value)}
-          >
-            <option value="">Todos os projetos</option>
-            {(projetos.data ?? []).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.code} — {p.title}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField
-            id="piloto-nivel"
-            label="Nível acadêmico"
-            value={level}
-            onChange={(e) => setLevel(e.target.value as AcademicLevel | '')}
-          >
-            <option value="">Todos os níveis</option>
-            {ACADEMIC_LEVELS.map((lvl) => (
-              <option key={lvl} value={lvl}>
-                {ACADEMIC_LEVEL_LABEL[lvl]}
-              </option>
-            ))}
-          </SelectField>
-        </div>
-      </Card>
-
       {fatos.error ? (
         <div className="mt-6">
-          <Alert tone="error">{fatos.error.message}</Alert>
+          <ErrorState
+            titulo="Não foi possível carregar os dados do período."
+            erro={fatos.error}
+            onRetry={() => void fatos.refetch()}
+          />
         </div>
       ) : null}
 
-      {avisoCopia ? (
-        <div className="mt-4">
-          <Alert tone="success">{avisoCopia}</Alert>
-        </div>
-      ) : null}
-
-      {fatos.isLoading || calculo.isLoading ? (
-        <section
-          aria-busy="true"
-          aria-label="Calculando métricas do piloto"
-          className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-36 animate-pulse rounded-xl border border-line bg-white p-5">
-              <div className="h-4 w-2/3 rounded bg-paper" />
-              <div className="mt-4 h-8 w-1/2 rounded bg-paper" />
-              <div className="mt-3 h-4 w-3/4 rounded bg-paper" />
-            </div>
-          ))}
+      {calculando && !fatos.error ? (
+        <section aria-busy="true" aria-label="Calculando métricas do piloto" className="mt-8">
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            {[1, 2, 3, 4].map((n) => (
+              <Skeleton key={n} className="h-40 rounded-painel" />
+            ))}
+          </div>
         </section>
       ) : null}
 
       {calculo.error && fatos.data ? (
-        <section className="mt-6 flex flex-col gap-4">
-          <Alert tone="warning">
-            Não foi possível calcular as métricas agora. Abaixo estão os fatos brutos retornados
-            pelo banco ({fatos.data.prazos.length} prazo(s) e {fatos.data.planos.length} plano(s)).
-          </Alert>
-          <Card>
-            <h2 className="text-lg font-bold">Fatos brutos do período</h2>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line text-muted">
-                    <th className="py-2 pr-3">Pesquisador</th>
-                    <th className="py-2 pr-3">Nível</th>
-                    <th className="py-2 pr-3">Vencimento</th>
-                    <th className="py-2 pr-3">Status</th>
-                    <th className="py-2 pr-3">Data envio local</th>
-                    <th className="py-2">Tempo (s)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {fatos.data.prazos.map((p) => (
-                    <tr key={p.slot_id}>
-                      <td className="py-2 pr-3 font-medium">{p.pesquisador_nome}</td>
-                      <td className="py-2 pr-3">{academicLevelLabel(p.nivel)}</td>
-                      <td className="py-2 pr-3">{p.vencimento}</td>
-                      <td className="py-2 pr-3">{p.status ?? 'Sem envio'}</td>
-                      <td className="py-2 pr-3">{p.enviado_data_local ?? '—'}</td>
-                      <td className="py-2">{p.tempo_preenchimento_s ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Card>
-        </section>
+        <Section
+          titulo="Fatos do período"
+          descricao={
+            <>
+              <span className="dado">{fatos.data.prazos.length}</span>{' '}
+              {fatos.data.prazos.length === 1 ? 'prazo' : 'prazos'} e{' '}
+              <span className="dado">{fatos.data.planos.length}</span>{' '}
+              {fatos.data.planos.length === 1 ? 'plano' : 'planos'} no período, direto do banco.
+            </>
+          }
+          acao={
+            <Button variante="secundario" onClick={() => void calculo.refetch()}>
+              Tentar de novo
+            </Button>
+          }
+        >
+          <Aviso tom="atencao" titulo="O cálculo das métricas não carregou agora.">
+            Os números por meta aparecem quando ele voltar. Enquanto isso, os dados brutos do
+            período estão abaixo.
+          </Aviso>
+          <div className="mt-4">
+            <DataTable
+              legenda="Fatos brutos do período"
+              linhas={fatos.data.prazos}
+              chave={(p) => p.slot_id}
+              colunas={[
+                {
+                  chave: 'nome',
+                  titulo: 'Pesquisador(a)',
+                  principal: true,
+                  render: (p) => p.pesquisador_nome,
+                },
+                {
+                  chave: 'nivel',
+                  titulo: 'Nível',
+                  render: (p) => <LevelTag level={nivelDaLinha(p.nivel ?? 'NAO_INFORMADO')} />,
+                },
+                { chave: 'venc', titulo: 'Vencimento', render: (p) => formatarData(p.vencimento) },
+                {
+                  chave: 'status',
+                  titulo: 'Situação',
+                  render: (p) => <SituacaoDoPrazo status={p.status} />,
+                },
+                {
+                  chave: 'envio',
+                  titulo: 'Enviado em',
+                  render: (p) => (p.enviado_data_local ? formatarData(p.enviado_data_local) : '—'),
+                },
+                {
+                  chave: 'tempo',
+                  titulo: 'Preenchimento',
+                  numerico: true,
+                  render: (p) =>
+                    p.tempo_preenchimento_s == null
+                      ? '—'
+                      : formatarDuracao(p.tempo_preenchimento_s),
+                },
+              ]}
+            />
+          </div>
+        </Section>
       ) : null}
 
       {metricas ? (
-        <div className="mt-6 flex flex-col gap-6">
-          <section
-            aria-label="Resumo das métricas"
-            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-          >
-            <Card>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Entregues no prazo</h2>
-                <StatusMeta atingiu={metricas.entregues_no_prazo.atingiu} />
-              </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.entregues_no_prazo.valor, '%')}
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Meta: ≥ {metricas.entregues_no_prazo.meta}% · {metricas.entregues_no_prazo.no_prazo}{' '}
-                de {metricas.entregues_no_prazo.n} esperado(s)
-              </p>
-            </Card>
-
-            <Card>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Tempo de preenchimento</h2>
-                <StatusMeta atingiu={metricas.tempo_preenchimento.atingiu} />
-              </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.tempo_preenchimento.valor, ' s')}
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Meta: ≤ {metricas.tempo_preenchimento.meta} s · P75:{' '}
-                {formatarNumero(metricas.tempo_preenchimento.p75, ' s')} · n=
-                {metricas.tempo_preenchimento.n}
-              </p>
-            </Card>
-
-            <Card>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Tempo de revisão</h2>
-                <StatusMeta atingiu={metricas.tempo_revisao.atingiu} />
-              </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.tempo_revisao.valor, ' h')}
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Meta: ≤ {metricas.tempo_revisao.meta} h · n={metricas.tempo_revisao.n} · Pendentes
-                &gt; 72 h: <strong>{metricas.tempo_revisao.pendentes_72h}</strong>
-              </p>
-            </Card>
-
-            <Card>
-              <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Desistência no cadastro</h2>
-                <StatusMeta atingiu={metricas.desistencia_cadastro.atingiu} />
-              </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.desistencia_cadastro.valor, '%')}
-              </p>
-              <p className="mt-1 text-xs text-muted">
-                Meta: nenhuma aba &gt; {metricas.desistencia_cadastro.meta}% ·{' '}
-                {metricas.desistencia_cadastro.parados_total} parado(s) de{' '}
-                {metricas.desistencia_cadastro.n} plano(s)
-              </p>
-            </Card>
+        <>
+          <section aria-labelledby="resumo-piloto" className="mt-8">
+            <h2 id="resumo-piloto" className="sr-only">
+              Resumo do período
+            </h2>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+              <MetricTile
+                rotulo="Entregues no prazo"
+                valor={formatarPercentual(metricas.entregues_no_prazo.valor, 1)}
+                meta={`Meta: ≥ ${metricas.entregues_no_prazo.meta}%`}
+                atingiu={metricas.entregues_no_prazo.atingiu}
+                n={metricas.entregues_no_prazo.n}
+                detalhe={`${formatarNumero(metricas.entregues_no_prazo.no_prazo)} no prazo`}
+              />
+              <MetricTile
+                rotulo="Tempo de preenchimento"
+                valor={formatarDuracao(metricas.tempo_preenchimento.valor)}
+                meta={`Meta: ≤ ${formatarDuracao(metricas.tempo_preenchimento.meta)}`}
+                atingiu={metricas.tempo_preenchimento.atingiu}
+                n={metricas.tempo_preenchimento.n}
+                detalhe={`P75 ${formatarDuracao(metricas.tempo_preenchimento.p75)}`}
+              />
+              <MetricTile
+                rotulo="Tempo de revisão"
+                valor={formatarHoras(metricas.tempo_revisao.valor)}
+                meta={`Meta: ≤ ${metricas.tempo_revisao.meta} h`}
+                atingiu={metricas.tempo_revisao.atingiu}
+                n={metricas.tempo_revisao.n}
+                detalhe={`${formatarNumero(metricas.tempo_revisao.pendentes_72h)} pendentes >\u00a072\u00a0h`}
+              />
+              <MetricTile
+                rotulo="Desistência no cadastro"
+                valor={formatarPercentual(metricas.desistencia_cadastro.valor, 1)}
+                meta={`Meta: nenhuma parte > ${metricas.desistencia_cadastro.meta}%`}
+                atingiu={metricas.desistencia_cadastro.atingiu}
+                n={metricas.desistencia_cadastro.n}
+                detalhe={`${formatarNumero(metricas.desistencia_cadastro.parados_total)} parados`}
+              />
+            </div>
           </section>
 
-          <Card>
-            <h2 className="text-base font-bold">Rascunhos parados há 7 dias ou mais por aba</h2>
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          <Section
+            titulo="Rascunhos parados há 7 dias ou mais"
+            descricao="Em que parte do plano as pessoas pararam de preencher."
+          >
+            <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
               {metricas.desistencia_cadastro.por_aba.map((a) => (
-                <div key={a.aba} className="rounded-lg border border-line bg-paper p-3 text-sm">
-                  <p className="font-semibold text-ink">Aba {a.aba}</p>
-                  <p className="mt-1 text-lg font-bold">{formatarNumero(a.pct, '%')}</p>
-                  <p className="text-xs text-muted">{a.parados} parado(s)</p>
-                </div>
+                <li key={a.aba} className="flex flex-col gap-1.5">
+                  <p className="flex items-baseline justify-between gap-2 text-texto-pequeno">
+                    <span className="font-medium text-tinta">Parte {a.aba}</span>
+                    <span className="text-texto-meta text-tinta-suave">
+                      <span className="dado">{a.parados}</span>{' '}
+                      {a.parados === 1 ? 'parado' : 'parados'}
+                    </span>
+                  </p>
+                  <BarraProgresso
+                    valor={a.pct ?? 0}
+                    label={`Parte ${a.aba}: parados`}
+                    mostrarValor
+                  />
+                </li>
               ))}
-            </div>
-          </Card>
+            </ul>
+          </Section>
 
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">Por nível acadêmico</h2>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void copiar(
-                      'Por nível',
-                      LEVEL_TABLE_HEADERS,
-                      levelRowsForExport(metricas.por_nivel),
-                    )
-                  }
-                >
-                  Copiar tabela
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    downloadCsvFile(
-                      `piloto-por-nivel-${fromDate}-a-${toDate}.csv`,
-                      buildPilotCsv(LEVEL_TABLE_HEADERS, levelRowsForExport(metricas.por_nivel)),
-                    )
-                  }
-                >
-                  Baixar CSV
-                </Button>
-              </div>
-            </div>
-            {metricas.por_nivel.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">
-                Nenhum dado encontrado para os filtros atuais.
-              </p>
-            ) : (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line text-muted">
-                      <th className="py-2 pr-3">Nível</th>
-                      <th className="py-2 pr-3">Esperados</th>
-                      <th className="py-2 pr-3">No prazo</th>
-                      <th className="py-2 pr-3">Taxa</th>
-                      <th className="py-2 pr-3">Preench. (med.)</th>
-                      <th className="py-2 pr-3">Revisão (med.)</th>
-                      <th className="py-2 pr-3">Pend. &gt; 72h</th>
-                      <th className="py-2">Planos (parados)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {metricas.por_nivel.map((row) => (
-                      <tr key={row.nivel}>
-                        <td className="py-2.5 pr-3">
-                          <AcademicLevelBadge
-                            level={
-                              row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)
-                            }
-                          />
-                        </td>
-                        <td className="py-2.5 pr-3">{row.esperados}</td>
-                        <td className="py-2.5 pr-3">{row.no_prazo}</td>
-                        <td className="py-2.5 pr-3 font-semibold">
-                          {formatarNumero(row.entregues_no_prazo_pct, '%')}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_preenchimento_mediana_s, ' s')}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_revisao_mediana_h, ' h')}
-                        </td>
-                        <td className="py-2.5 pr-3">{row.pendentes_72h}</td>
-                        <td className="py-2.5">
-                          {row.planos_criados} ({row.planos_parados_7d})
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
+          <Section
+            titulo="Por nível"
+            acao={
+              <BotoesDeExportar
+                aoCopiar={() =>
+                  void copiar(LEVEL_TABLE_HEADERS, levelRowsForExport(metricas.por_nivel))
+                }
+                aoBaixar={() =>
+                  downloadCsvFile(
+                    `piloto-por-nivel-${fromDate}-a-${toDate}.csv`,
+                    buildPilotCsv(LEVEL_TABLE_HEADERS, levelRowsForExport(metricas.por_nivel)),
+                  )
+                }
+              />
+            }
+          >
+            <DataTable
+              legenda="Métricas por nível acadêmico"
+              linhas={metricas.por_nivel}
+              chave={(r) => r.nivel}
+              colunas={COLUNAS_NIVEL}
+              vazio={
+                <p className="text-texto-pequeno text-tinta-suave">
+                  Nenhum dado para os filtros atuais.
+                </p>
+              }
+            />
+          </Section>
 
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">Por pesquisador(a)</h2>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void copiar(
-                      'Por pesquisador',
+          <Section
+            titulo="Por pesquisador(a)"
+            acao={
+              <BotoesDeExportar
+                aoCopiar={() =>
+                  void copiar(
+                    RESEARCHER_TABLE_HEADERS,
+                    researcherRowsForExport(metricas.por_pesquisador),
+                  )
+                }
+                aoBaixar={() =>
+                  downloadCsvFile(
+                    `piloto-por-pesquisador-${fromDate}-a-${toDate}.csv`,
+                    buildPilotCsv(
                       RESEARCHER_TABLE_HEADERS,
                       researcherRowsForExport(metricas.por_pesquisador),
-                    )
-                  }
-                >
-                  Copiar tabela
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    downloadCsvFile(
-                      `piloto-por-pesquisador-${fromDate}-a-${toDate}.csv`,
-                      buildPilotCsv(
-                        RESEARCHER_TABLE_HEADERS,
-                        researcherRowsForExport(metricas.por_pesquisador),
-                      ),
-                    )
-                  }
-                >
-                  Baixar CSV
-                </Button>
-              </div>
-            </div>
-            {metricas.por_pesquisador.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Nenhum prazo encontrado no período.</p>
-            ) : (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-line text-muted">
-                      <th className="py-2 pr-3">Pesquisador(a)</th>
-                      <th className="py-2 pr-3">Nível</th>
-                      <th className="py-2 pr-3">Esperados</th>
-                      <th className="py-2 pr-3">No prazo</th>
-                      <th className="py-2 pr-3">Taxa</th>
-                      <th className="py-2 pr-3">Preench. (med.)</th>
-                      <th className="py-2 pr-3">Revisão (med.)</th>
-                      <th className="py-2">Pend. &gt; 72h</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-line">
-                    {metricas.por_pesquisador.map((row) => (
-                      <tr key={row.pesquisador_id || row.pesquisador_nome}>
-                        <td className="py-2.5 pr-3 font-medium">{row.pesquisador_nome}</td>
-                        <td className="py-2.5 pr-3">
-                          <AcademicLevelBadge
-                            level={
-                              row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)
-                            }
-                          />
-                        </td>
-                        <td className="py-2.5 pr-3">{row.esperados}</td>
-                        <td className="py-2.5 pr-3">{row.no_prazo}</td>
-                        <td className="py-2.5 pr-3 font-semibold">
-                          {formatarNumero(row.entregues_no_prazo_pct, '%')}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_preenchimento_mediana_s, ' s')}
-                        </td>
-                        <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_revisao_mediana_h, ' h')}
-                        </td>
-                        <td className="py-2.5">{row.pendentes_72h}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </Card>
-        </div>
+                    ),
+                  )
+                }
+              />
+            }
+          >
+            <DataTable
+              legenda="Métricas por pesquisador"
+              linhas={metricas.por_pesquisador}
+              chave={(r) => r.pesquisador_id || r.pesquisador_nome}
+              colunas={COLUNAS_PESQUISADOR}
+              vazio={
+                <p className="text-texto-pequeno text-tinta-suave">Nenhum prazo no período.</p>
+              }
+            />
+          </Section>
+        </>
       ) : null}
-    </main>
+
+      <OpinioesRecebidas labId={labId} />
+    </Pagina>
   );
+}
+
+function OpinioesRecebidas({ labId }: { labId: string }) {
+  const opinioes = useLabFeedback(labId);
+  const lista = opinioes.data ?? [];
+  return (
+    <Section
+      titulo="Opiniões recebidas"
+      descricao="Mensagens enviadas pelo botão “Dar opinião” por pessoas deste laboratório."
+    >
+      {opinioes.isLoading ? (
+        <Carregando rotulo="Carregando opiniões…" linhas={2} />
+      ) : opinioes.error ? (
+        <ErrorState
+          compacto
+          titulo="Não foi possível carregar as opiniões."
+          erro={opinioes.error}
+          onRetry={() => void opinioes.refetch()}
+        />
+      ) : lista.length === 0 ? (
+        <p className="text-texto-pequeno text-tinta-suave">Nenhuma opinião recebida ainda.</p>
+      ) : (
+        <ResourceList rotulo="Opiniões recebidas">
+          {lista.map((o) => (
+            <li key={o.id} className="border-b border-linha py-3 last:border-b-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p className="text-texto-pequeno font-medium text-tinta">
+                  {o.kind === 'PROBLEMA' ? 'Problema' : 'Opinião'} ·{' '}
+                  {o.user?.full_name ?? 'Pessoa do laboratório'}
+                </p>
+                <p className="dado text-texto-meta text-tinta-suave">
+                  {formatarDataHora(o.created_at)}
+                </p>
+              </div>
+              <p className="medida mt-1 text-texto-pequeno whitespace-pre-wrap text-tinta">
+                {o.message}
+              </p>
+            </li>
+          ))}
+        </ResourceList>
+      )}
+    </Section>
+  );
+}
+
+function BotoesDeExportar({ aoCopiar, aoBaixar }: { aoCopiar: () => void; aoBaixar: () => void }) {
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button variante="secundario" icone={<Copy size={16} />} onClick={aoCopiar}>
+        Copiar tabela
+      </Button>
+      <Button variante="secundario" icone={<DownloadSimple size={16} />} onClick={aoBaixar}>
+        Baixar CSV
+      </Button>
+    </div>
+  );
+}
+
+function SituacaoDoPrazo({ status }: { status: string | null }) {
+  if (!status) return <StatusTag situacao="neutro" rotulo="Sem envio" icone="CircleDashed" />;
+  if (status in STATUS_RELATORIO) return <StatusTag relatorio={status as ReportStatus} />;
+  return <span className="dado">{status}</span>;
 }

@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
-import { Alert, Button, Loading, TextField } from '../../components/ui';
+import { Aviso, Button, Carregando, TextField } from '../../components';
 import { db } from '../../lib/db';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
@@ -30,14 +30,19 @@ export function NewPasswordPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-  if (loading) return <Loading />;
+  if (loading) return <Carregando forma="pagina" rotulo="Verificando o link…" />;
 
   if (!user) {
     return (
       <AuthLayout title="Link inválido ou expirado">
-        <p className="text-sm text-muted">Peça um novo link de recuperação de senha.</p>
-        <p className="mt-6 text-sm">
-          <Link to="/recuperar-senha" className="font-semibold text-accent">
+        <p className="text-texto-pequeno text-tinta-suave">
+          Peça um novo link de recuperação de senha.
+        </p>
+        <p className="mt-6 text-texto-pequeno">
+          <Link
+            to="/recuperar-senha"
+            className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+          >
             Pedir novo link
           </Link>
         </p>
@@ -57,8 +62,8 @@ export function NewPasswordPage() {
 
   return (
     <AuthLayout title="Criar senha nova">
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
-        {erro ? <Alert tone="error">{erro}</Alert> : null}
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+        {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
         <TextField
           id="senha"
           label="Senha nova"
@@ -75,8 +80,8 @@ export function NewPasswordPage() {
           error={errors.confirm?.message}
           {...register('confirm')}
         />
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Salvando…' : 'Salvar senha'}
+        <Button type="submit" carregando={isSubmitting} largo>
+          Salvar senha
         </Button>
       </form>
     </AuthLayout>

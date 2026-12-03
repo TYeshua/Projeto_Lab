@@ -22,6 +22,14 @@ export function hasSupabaseEnvConfigured(): boolean {
   return false;
 }
 
+/**
+ * Fase 1D: "Sair" fica no menu da conta (barra lateral no desktop). O botão do menu é o
+ * sinal de que a sessão abriu.
+ */
+export function menuDaConta(page: Page) {
+  return page.getByRole('button', { name: 'Menu da conta' }).first();
+}
+
 export async function cadastrar(
   page: Page,
   nome: string,
@@ -36,7 +44,7 @@ export async function cadastrar(
   await page.getByLabel('Repita a senha').fill(SENHA);
   await page.getByLabel(/Li e aceito os/).check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible({
+  await expect(menuDaConta(page)).toBeVisible({
     timeout: 20_000,
   });
 }
@@ -46,13 +54,18 @@ export async function entrar(page: Page, email: string, senha: string = SENHA) {
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible({
+  await expect(menuDaConta(page)).toBeVisible({
     timeout: 20_000,
   });
 }
 
 export async function sair(page: Page) {
-  await page.getByRole('button', { name: 'Sair', exact: true }).click();
+  await menuDaConta(page).click();
+  // Desktop: menu suspenso; celular: folha que sobe de baixo.
+  await page
+    .getByRole('menuitem', { name: 'Sair' })
+    .or(page.getByRole('dialog').getByRole('button', { name: 'Sair' }))
+    .click();
   await expect(page).toHaveURL(/\/entrar/);
 }
 
@@ -64,11 +77,17 @@ export async function semViolacoesGraves(page: Page, contexto: string) {
     (v) => v.impact === 'serious' || v.impact === 'critical',
   );
   expect(
-    graves.map((v) => `${v.id}: ${v.help} (${v.nodes.length} elemento(s))`),
+    graves.map(
+      (v) =>
+        `${v.id}: ${v.help} (${v.nodes.length} elemento(s)) → ${v.nodes
+          .slice(0, 3)
+          .map((n) => n.target.join(' '))
+          .join(' | ')}`,
+    ),
     `Violações de acessibilidade em ${contexto}`,
   ).toEqual([]);
 }
 
 export async function esperarSalvo(page: Page) {
-  await expect(page.getByText(/Salvo há/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/salvo às/i)).toBeVisible({ timeout: 20_000 });
 }

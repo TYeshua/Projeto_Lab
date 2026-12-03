@@ -1,0 +1,1574 @@
+{
+  "descricao": "Mestrando com dois relatórios atrasados, um ajuste pedido e um desvio de escopo.",
+  "usuario": {
+    "id": "a1000000-0000-4000-8000-000000000004",
+    "email": "joao.pantoja@discente.ufpa.br",
+    "nome": "João Victor Pantoja Ramos"
+  },
+  "tabelas": {
+    "profiles": [
+      {
+        "id": "a1000000-0000-4000-8000-000000000004",
+        "full_name": "João Victor Pantoja Ramos",
+        "academic_level": "MESTRADO",
+        "lattes_url": "http://lattes.cnpq.br/0000044172093361",
+        "terms_version": "2026-12",
+        "terms_accepted_at": "2026-11-04T17:22:00+00:00"
+      }
+    ],
+    "laboratories": [],
+    "umbrella_projects": [],
+    "memberships": [],
+    "invites": [],
+    "mentorships": [],
+    "work_plans": [
+      {
+        "id": "d1000000-0000-4000-8000-000000000002",
+        "project_id": "c1000000-0000-4000-8000-000000000003",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "status": "APPROVED",
+        "updated_at": "2026-07-30T14:48:00+00:00",
+        "report_frequency": "WEEKLY",
+        "due_weekday": 5,
+        "due_day_of_month": null,
+        "require_image": false,
+        "editor_last_tab": null,
+        "project": {
+          "id": "c1000000-0000-4000-8000-000000000003",
+          "code": "HIDRA-04",
+          "title": "Hidráulica de poços e controle de kick",
+          "lab_id": "b1000000-0000-4000-8000-000000000001",
+          "lab": {
+            "id": "b1000000-0000-4000-8000-000000000001",
+            "name": "Laboratório de Simulação de Poços",
+            "timezone": "America/Belem"
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "title": "Simulação de kick em poços de alta pressão",
+        "call_notice": "Edital PIBIC/PROPESP 2026–2027",
+        "grant_type": "PIBIC/CNPq",
+        "knowledge_area": "Engenharias · Engenharia de Petróleo",
+        "start_date": "2026-08-03",
+        "end_date": "2027-02-26",
+        "summary": "Este plano propõe desenvolver e validar um modelo computacional aplicado ao projeto, com foco em casos de poços da Margem Equatorial e no uso didático em disciplinas de graduação.",
+        "introduction": "A perfuração de poços em águas profundas exige previsões confiáveis de pressões, cargas e trajetórias. Ferramentas didáticas abertas ainda são raras no ensino de engenharia de petróleo no Norte do país.",
+        "justification": "O laboratório já dispõe de dados de sondagem cedidos por parceiros e de uma base de código inicial. O plano aproveita esse material para formar o bolsista em modelagem e programação científica.",
+        "general_objective": "Desenvolver e validar um modelo computacional de apoio ao projeto de poços.",
+        "objectives": [
+          {
+            "id": "51000000-0000-4000-8000-000000000006",
+            "type": "SPECIFIC_OBJECTIVE",
+            "description": "Revisar a literatura sobre o tema e os modelos usados na indústria",
+            "position": 0
+          },
+          {
+            "id": "51000000-0000-4000-8000-000000000007",
+            "type": "SPECIFIC_OBJECTIVE",
+            "description": "Implementar e validar o modelo numérico com dados de campo",
+            "position": 1
+          },
+          {
+            "id": "51000000-0000-4000-8000-000000000008",
+            "type": "SPECIFIC_OBJECTIVE",
+            "description": "Documentar os resultados em relatório técnico e resumo para evento",
+            "position": 2
+          },
+          {
+            "id": "51000000-0000-4000-8000-000000000009",
+            "type": "EXPECTED_RESULT",
+            "description": "Protótipo funcional do simulador com testes automatizados",
+            "position": 3
+          },
+          {
+            "id": "51000000-0000-4000-8000-00000000000a",
+            "type": "EXPECTED_RESULT",
+            "description": "Resumo aceito no Seminário de Iniciação Científica da UFPA",
+            "position": 4
+          }
+        ],
+        "steps": [
+          {
+            "id": "61000000-0000-4000-8000-000000000004",
+            "objective_id": "51000000-0000-4000-8000-000000000006",
+            "title": "Revisão bibliográfica",
+            "description": "Levantamento em bases SPE OnePetro, Scopus e periódicos da CAPES.",
+            "position": 0
+          },
+          {
+            "id": "61000000-0000-4000-8000-000000000005",
+            "objective_id": "51000000-0000-4000-8000-000000000007",
+            "title": "Modelagem e implementação",
+            "description": "Implementação em Python com testes de regressão.",
+            "position": 1
+          },
+          {
+            "id": "61000000-0000-4000-8000-000000000006",
+            "objective_id": "51000000-0000-4000-8000-000000000008",
+            "title": "Validação e escrita",
+            "description": "Comparação com casos publicados e escrita do relatório final.",
+            "position": 2
+          }
+        ],
+        "activities": [
+          {
+            "id": "41000000-0000-4000-8000-000000000007",
+            "step_id": "61000000-0000-4000-8000-000000000004",
+            "title": "Levantamento bibliográfico",
+            "category": "METHODOLOGY",
+            "start_month": 1,
+            "end_month": 3,
+            "position": 0
+          },
+          {
+            "id": "41000000-0000-4000-8000-000000000008",
+            "step_id": "61000000-0000-4000-8000-000000000005",
+            "title": "Implementação do modelo hidráulico",
+            "category": "METHODOLOGY",
+            "start_month": 3,
+            "end_month": 7,
+            "position": 1
+          },
+          {
+            "id": "41000000-0000-4000-8000-000000000009",
+            "step_id": "61000000-0000-4000-8000-000000000005",
+            "title": "Testes com dados de campo",
+            "category": "METHODOLOGY",
+            "start_month": 6,
+            "end_month": 9,
+            "position": 2
+          },
+          {
+            "id": "41000000-0000-4000-8000-00000000000a",
+            "step_id": "61000000-0000-4000-8000-000000000006",
+            "title": "Registro do software no INPI",
+            "category": "IP_SOFTWARE",
+            "start_month": 9,
+            "end_month": 10,
+            "position": 3
+          },
+          {
+            "id": "41000000-0000-4000-8000-00000000000b",
+            "step_id": "61000000-0000-4000-8000-000000000006",
+            "title": "Resumo para o seminário de IC",
+            "category": "PUBLICATION",
+            "start_month": 10,
+            "end_month": 11,
+            "position": 4
+          },
+          {
+            "id": "41000000-0000-4000-8000-00000000000c",
+            "step_id": "61000000-0000-4000-8000-000000000006",
+            "title": "Relatório final",
+            "category": "INSTITUTIONAL",
+            "start_month": 11,
+            "end_month": 12,
+            "position": 5
+          }
+        ],
+        "references": [
+          {
+            "id": "71000000-0000-4000-8000-000000000005",
+            "citation": "BOURGOYNE, A. T. et al. Applied Drilling Engineering. Richardson: SPE, 1986.",
+            "position": 0
+          },
+          {
+            "id": "71000000-0000-4000-8000-000000000006",
+            "citation": "AADNØY, B. S. Modern Well Design. 2. ed. Boca Raton: CRC Press, 2010.",
+            "position": 1
+          },
+          {
+            "id": "71000000-0000-4000-8000-000000000007",
+            "citation": "MITCHELL, R. F.; MISKA, S. Z. Fundamentals of Drilling Engineering. Richardson: SPE, 2011.",
+            "position": 2
+          },
+          {
+            "id": "71000000-0000-4000-8000-000000000008",
+            "citation": "ROCHA, L. A. S.; AZEVEDO, C. T. Projetos de Poços de Petróleo. 3. ed. Rio de Janeiro: Interciência, 2019.",
+            "position": 3
+          }
+        ]
+      }
+    ],
+    "field_comments": [],
+    "activity_progress": [
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000007",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "validated_progress": 100,
+        "last_validated_at": "2026-11-28T12:12:00+00:00"
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000008",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "validated_progress": 41,
+        "last_validated_at": "2026-11-28T12:12:00+00:00"
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000009",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "validated_progress": 8,
+        "last_validated_at": "2026-11-28T12:12:00+00:00"
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-00000000000a",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "validated_progress": 0,
+        "last_validated_at": null
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-00000000000b",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "validated_progress": 0,
+        "last_validated_at": null
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-00000000000c",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "validated_progress": 0,
+        "last_validated_at": null
+      }
+    ],
+    "periodic_reports": [
+      {
+        "id": "f1000000-0000-4000-8000-000000000011",
+        "slot_id": "e1000000-0000-4000-8000-000000000034",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+        "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+        "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-08-06T22:10:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-08-06T22:10:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000034",
+          "period_start": "2026-08-03",
+          "period_end": "2026-08-09",
+          "due_date": "2026-08-07"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000021",
+            "report_id": "f1000000-0000-4000-8000-000000000011",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 20,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000022",
+            "report_id": "f1000000-0000-4000-8000-000000000011",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 35,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000010",
+            "report_id": "f1000000-0000-4000-8000-000000000011",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-08-09T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000012",
+        "slot_id": "e1000000-0000-4000-8000-000000000035",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+        "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+        "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-08-14T23:17:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-08-14T23:17:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000035",
+          "period_start": "2026-08-10",
+          "period_end": "2026-08-16",
+          "due_date": "2026-08-14"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000023",
+            "report_id": "f1000000-0000-4000-8000-000000000012",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 24,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000024",
+            "report_id": "f1000000-0000-4000-8000-000000000012",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 39,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000011",
+            "report_id": "f1000000-0000-4000-8000-000000000012",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-08-16T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000013",
+        "slot_id": "e1000000-0000-4000-8000-000000000036",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+        "blocked_text": null,
+        "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-08-21T00:24:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-08-21T00:24:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000036",
+          "period_start": "2026-08-17",
+          "period_end": "2026-08-23",
+          "due_date": "2026-08-21"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000025",
+            "report_id": "f1000000-0000-4000-8000-000000000013",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 28,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000026",
+            "report_id": "f1000000-0000-4000-8000-000000000013",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 43,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000012",
+            "report_id": "f1000000-0000-4000-8000-000000000013",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-08-23T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000014",
+        "slot_id": "e1000000-0000-4000-8000-000000000037",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+        "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+        "next_text": "Revisar o texto com as sugestões da orientadora.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-08-28T22:31:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-08-28T22:31:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000037",
+          "period_start": "2026-08-24",
+          "period_end": "2026-08-30",
+          "due_date": "2026-08-28"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000027",
+            "report_id": "f1000000-0000-4000-8000-000000000014",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 32,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000028",
+            "report_id": "f1000000-0000-4000-8000-000000000014",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 47,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000013",
+            "report_id": "f1000000-0000-4000-8000-000000000014",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-08-30T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000015",
+        "slot_id": "e1000000-0000-4000-8000-000000000038",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+        "blocked_text": null,
+        "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-03T23:38:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-03T23:38:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000038",
+          "period_start": "2026-08-31",
+          "period_end": "2026-09-06",
+          "due_date": "2026-09-04"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000029",
+            "report_id": "f1000000-0000-4000-8000-000000000015",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 36,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000002a",
+            "report_id": "f1000000-0000-4000-8000-000000000015",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 51,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000014",
+            "report_id": "f1000000-0000-4000-8000-000000000015",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-06T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000016",
+        "slot_id": "e1000000-0000-4000-8000-000000000039",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Testei o modelo de Bingham contra o de lei de potência com os dados de reometria do laboratório. O de lei de potência teve erro médio de 6,2%.",
+        "blocked_text": null,
+        "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-12T00:45:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-12T00:45:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000039",
+          "period_start": "2026-09-07",
+          "period_end": "2026-09-13",
+          "due_date": "2026-09-11"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000002b",
+            "report_id": "f1000000-0000-4000-8000-000000000016",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 40,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000002c",
+            "report_id": "f1000000-0000-4000-8000-000000000016",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 55,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000015",
+            "report_id": "f1000000-0000-4000-8000-000000000016",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-13T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000017",
+        "slot_id": "e1000000-0000-4000-8000-00000000003a",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Participei da reunião do grupo e apresentei os resultados parciais da trajetória tipo J. Recebi sugestões para incluir o efeito da tortuosidade.",
+        "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+        "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-17T22:52:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-17T22:52:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000003a",
+          "period_start": "2026-09-14",
+          "period_end": "2026-09-20",
+          "due_date": "2026-09-18"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000002d",
+            "report_id": "f1000000-0000-4000-8000-000000000017",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 44,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000002e",
+            "report_id": "f1000000-0000-4000-8000-000000000017",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 59,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000016",
+            "report_id": "f1000000-0000-4000-8000-000000000017",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-20T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000018",
+        "slot_id": "e1000000-0000-4000-8000-00000000003b",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Corrigi o cálculo do dogleg severity, que estava em graus por metro em vez de graus por 30 m. Atualizei os testes automatizados.",
+        "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+        "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-25T23:59:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-25T23:59:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000003b",
+          "period_start": "2026-09-21",
+          "period_end": "2026-09-27",
+          "due_date": "2026-09-25"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000002f",
+            "report_id": "f1000000-0000-4000-8000-000000000018",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 48,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000030",
+            "report_id": "f1000000-0000-4000-8000-000000000018",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 63,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000017",
+            "report_id": "f1000000-0000-4000-8000-000000000018",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-27T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000019",
+        "slot_id": "e1000000-0000-4000-8000-00000000003c",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Comecei a interface do simulador em Python com Streamlit: entrada da trajetória, gráfico 3D do poço e exportação em CSV.",
+        "blocked_text": null,
+        "next_text": "Revisar o texto com as sugestões da orientadora.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-02T00:16:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-02T00:16:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000003c",
+          "period_start": "2026-09-28",
+          "period_end": "2026-10-04",
+          "due_date": "2026-10-02"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000031",
+            "report_id": "f1000000-0000-4000-8000-000000000019",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 52,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000032",
+            "report_id": "f1000000-0000-4000-8000-000000000019",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 67,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000018",
+            "report_id": "f1000000-0000-4000-8000-000000000019",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-10-04T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000001a",
+        "slot_id": "e1000000-0000-4000-8000-00000000003d",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Fiz o levantamento bibliográfico sobre estabilidade de poços em folhelhos e separei 11 referências para a revisão.",
+        "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+        "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-09T22:23:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-09T22:23:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000003d",
+          "period_start": "2026-10-05",
+          "period_end": "2026-10-11",
+          "due_date": "2026-10-09"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000033",
+            "report_id": "f1000000-0000-4000-8000-00000000001a",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 56,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000034",
+            "report_id": "f1000000-0000-4000-8000-00000000001a",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 71,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000019",
+            "report_id": "f1000000-0000-4000-8000-00000000001a",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-10-11T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000001b",
+        "slot_id": "e1000000-0000-4000-8000-00000000003e",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+        "blocked_text": null,
+        "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+        "status": "SCOPE_ALERT",
+        "submitted_at": "2026-10-15T23:30:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-15T23:30:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000003e",
+          "period_start": "2026-10-12",
+          "period_end": "2026-10-18",
+          "due_date": "2026-10-16"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000035",
+            "report_id": "f1000000-0000-4000-8000-00000000001b",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 60,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000036",
+            "report_id": "f1000000-0000-4000-8000-00000000001b",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 75,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000001a",
+            "report_id": "f1000000-0000-4000-8000-00000000001b",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "FLAG_SCOPE",
+            "comment": "A análise de dados de reservatório não está no cronograma deste plano. Converse comigo antes de seguir.",
+            "created_at": "2026-10-18T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000001c",
+        "slot_id": "e1000000-0000-4000-8000-00000000003f",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+        "blocked_text": null,
+        "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-24T00:37:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-24T00:37:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000003f",
+          "period_start": "2026-10-19",
+          "period_end": "2026-10-25",
+          "due_date": "2026-10-23"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000037",
+            "report_id": "f1000000-0000-4000-8000-00000000001c",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 64,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000038",
+            "report_id": "f1000000-0000-4000-8000-00000000001c",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 79,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000001b",
+            "report_id": "f1000000-0000-4000-8000-00000000001c",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-10-25T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000001d",
+        "slot_id": "e1000000-0000-4000-8000-000000000040",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+        "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+        "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-29T22:44:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-29T22:44:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000040",
+          "period_start": "2026-10-26",
+          "period_end": "2026-11-01",
+          "due_date": "2026-10-30"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000039",
+            "report_id": "f1000000-0000-4000-8000-00000000001d",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 68,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000003a",
+            "report_id": "f1000000-0000-4000-8000-00000000001d",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 83,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000001c",
+            "report_id": "f1000000-0000-4000-8000-00000000001d",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-11-01T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000001e",
+        "slot_id": "e1000000-0000-4000-8000-000000000041",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+        "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+        "next_text": "Revisar o texto com as sugestões da orientadora.",
+        "status": "SUBMITTED",
+        "submitted_at": "2026-11-06T23:51:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-11-06T23:51:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000041",
+          "period_start": "2026-11-02",
+          "period_end": "2026-11-08",
+          "due_date": "2026-11-06"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000003b",
+            "report_id": "f1000000-0000-4000-8000-00000000001e",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 72,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000003c",
+            "report_id": "f1000000-0000-4000-8000-00000000001e",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 87,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": []
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000001f",
+        "slot_id": "e1000000-0000-4000-8000-000000000042",
+        "plan_id": "d1000000-0000-4000-8000-000000000002",
+        "researcher_id": "a1000000-0000-4000-8000-000000000004",
+        "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+        "blocked_text": null,
+        "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+        "status": "NEEDS_ADJUSTMENT",
+        "submitted_at": "2026-11-13T00:58:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-11-13T00:58:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000042",
+          "period_start": "2026-11-09",
+          "period_end": "2026-11-15",
+          "due_date": "2026-11-13"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000002",
+          "title": "Simulação de kick em poços de alta pressão",
+          "start_date": "2026-08-03",
+          "end_date": "2027-02-26",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000003",
+          "project": {
+            "code": "HIDRA-04",
+            "title": "Hidráulica de poços e controle de kick",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "João Victor Pantoja Ramos", "academic_level": "MESTRADO" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000003d",
+            "report_id": "f1000000-0000-4000-8000-00000000001f",
+            "activity_id": "41000000-0000-4000-8000-000000000007",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 76,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000003e",
+            "report_id": "f1000000-0000-4000-8000-00000000001f",
+            "activity_id": "41000000-0000-4000-8000-000000000008",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 91,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000001d",
+            "report_id": "f1000000-0000-4000-8000-00000000001f",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000001",
+            "action": "REQUEST_ADJUSTMENT",
+            "comment": "Inclua o gráfico de sensibilidade que você comentou e diga qual caso de teste falhou.",
+            "created_at": "2026-11-15T12:40:00+00:00",
+            "reviewer": { "full_name": "Helena Duarte Vasconcelos" }
+          }
+        ]
+      }
+    ]
+  },
+  "rpc": {
+    "is_platform_admin": false,
+    "my_memberships": [
+      {
+        "membership_id": "11000000-0000-4000-8000-000000000002",
+        "project_id": "c1000000-0000-4000-8000-000000000003",
+        "project_code": "HIDRA-04",
+        "project_title": "Hidráulica de poços e controle de kick",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "lab_timezone": "America/Belem",
+        "role": "RESEARCHER",
+        "status": "ACTIVE",
+        "mentor_names": ["Helena Duarte Vasconcelos"]
+      }
+    ],
+    "my_mentees": [],
+    "supervised_plan_ids": [],
+    "review_queue_page": { "total": 0, "items": [] },
+    "my_plan_permissions": {
+      "__porArg": "p_plan",
+      "valores": {},
+      "padrao": {
+        "can_view": true,
+        "can_edit": true,
+        "can_supervise": false,
+        "is_owner": true,
+        "is_lab_admin": false
+      }
+    },
+    "my_report_slots": {
+      "__porArg": "p_plan",
+      "valores": {
+        "d1000000-0000-4000-8000-000000000002": [
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000034",
+            "period_start": "2026-08-03",
+            "period_end": "2026-08-09",
+            "due_date": "2026-08-07",
+            "report_id": "f1000000-0000-4000-8000-000000000011",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-08-06T22:10:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000035",
+            "period_start": "2026-08-10",
+            "period_end": "2026-08-16",
+            "due_date": "2026-08-14",
+            "report_id": "f1000000-0000-4000-8000-000000000012",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-08-14T23:17:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000036",
+            "period_start": "2026-08-17",
+            "period_end": "2026-08-23",
+            "due_date": "2026-08-21",
+            "report_id": "f1000000-0000-4000-8000-000000000013",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-08-21T00:24:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000037",
+            "period_start": "2026-08-24",
+            "period_end": "2026-08-30",
+            "due_date": "2026-08-28",
+            "report_id": "f1000000-0000-4000-8000-000000000014",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-08-28T22:31:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000038",
+            "period_start": "2026-08-31",
+            "period_end": "2026-09-06",
+            "due_date": "2026-09-04",
+            "report_id": "f1000000-0000-4000-8000-000000000015",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-03T23:38:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000039",
+            "period_start": "2026-09-07",
+            "period_end": "2026-09-13",
+            "due_date": "2026-09-11",
+            "report_id": "f1000000-0000-4000-8000-000000000016",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-12T00:45:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000003a",
+            "period_start": "2026-09-14",
+            "period_end": "2026-09-20",
+            "due_date": "2026-09-18",
+            "report_id": "f1000000-0000-4000-8000-000000000017",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-17T22:52:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000003b",
+            "period_start": "2026-09-21",
+            "period_end": "2026-09-27",
+            "due_date": "2026-09-25",
+            "report_id": "f1000000-0000-4000-8000-000000000018",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-25T23:59:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000003c",
+            "period_start": "2026-09-28",
+            "period_end": "2026-10-04",
+            "due_date": "2026-10-02",
+            "report_id": "f1000000-0000-4000-8000-000000000019",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-02T00:16:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000003d",
+            "period_start": "2026-10-05",
+            "period_end": "2026-10-11",
+            "due_date": "2026-10-09",
+            "report_id": "f1000000-0000-4000-8000-00000000001a",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-09T22:23:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000003e",
+            "period_start": "2026-10-12",
+            "period_end": "2026-10-18",
+            "due_date": "2026-10-16",
+            "report_id": "f1000000-0000-4000-8000-00000000001b",
+            "report_status": "SCOPE_ALERT",
+            "submitted_at": "2026-10-15T23:30:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000003f",
+            "period_start": "2026-10-19",
+            "period_end": "2026-10-25",
+            "due_date": "2026-10-23",
+            "report_id": "f1000000-0000-4000-8000-00000000001c",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-24T00:37:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000040",
+            "period_start": "2026-10-26",
+            "period_end": "2026-11-01",
+            "due_date": "2026-10-30",
+            "report_id": "f1000000-0000-4000-8000-00000000001d",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-29T22:44:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000041",
+            "period_start": "2026-11-02",
+            "period_end": "2026-11-08",
+            "due_date": "2026-11-06",
+            "report_id": "f1000000-0000-4000-8000-00000000001e",
+            "report_status": "SUBMITTED",
+            "submitted_at": "2026-11-06T23:51:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000042",
+            "period_start": "2026-11-09",
+            "period_end": "2026-11-15",
+            "due_date": "2026-11-13",
+            "report_id": "f1000000-0000-4000-8000-00000000001f",
+            "report_status": "NEEDS_ADJUSTMENT",
+            "submitted_at": "2026-11-13T00:58:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000043",
+            "period_start": "2026-11-16",
+            "period_end": "2026-11-22",
+            "due_date": "2026-11-20",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000044",
+            "period_start": "2026-11-23",
+            "period_end": "2026-11-29",
+            "due_date": "2026-11-27",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000045",
+            "period_start": "2026-11-30",
+            "period_end": "2026-12-06",
+            "due_date": "2026-12-04",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000046",
+            "period_start": "2026-12-07",
+            "period_end": "2026-12-13",
+            "due_date": "2026-12-11",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000047",
+            "period_start": "2026-12-14",
+            "period_end": "2026-12-20",
+            "due_date": "2026-12-18",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000048",
+            "period_start": "2026-12-21",
+            "period_end": "2026-12-27",
+            "due_date": "2026-12-25",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000049",
+            "period_start": "2026-12-28",
+            "period_end": "2027-01-03",
+            "due_date": "2027-01-01",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000004a",
+            "period_start": "2027-01-04",
+            "period_end": "2027-01-10",
+            "due_date": "2027-01-08",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000004b",
+            "period_start": "2027-01-11",
+            "period_end": "2027-01-17",
+            "due_date": "2027-01-15",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000004c",
+            "period_start": "2027-01-18",
+            "period_end": "2027-01-24",
+            "due_date": "2027-01-22",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000004d",
+            "period_start": "2027-01-25",
+            "period_end": "2027-01-31",
+            "due_date": "2027-01-29",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000004e",
+            "period_start": "2027-02-01",
+            "period_end": "2027-02-07",
+            "due_date": "2027-02-05",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000004f",
+            "period_start": "2027-02-08",
+            "period_end": "2027-02-14",
+            "due_date": "2027-02-12",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000050",
+            "period_start": "2027-02-15",
+            "period_end": "2027-02-21",
+            "due_date": "2027-02-19",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000051",
+            "period_start": "2027-02-22",
+            "period_end": "2027-02-26",
+            "due_date": "2027-02-26",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          }
+        ]
+      },
+      "padrao": []
+    }
+  },
+  "rotas": {
+    "plano": "/planos/d1000000-0000-4000-8000-000000000002",
+    "prazos": "/planos/d1000000-0000-4000-8000-000000000002/relatorios",
+    "ajuste": "/planos/d1000000-0000-4000-8000-000000000002/relatorios/e1000000-0000-4000-8000-000000000042"
+  }
+}

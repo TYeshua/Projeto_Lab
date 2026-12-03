@@ -1,17 +1,22 @@
 import { useState } from 'react';
 import {
-  AcademicLevelBadge,
-  Alert,
+  Aviso,
   Button,
-  Card,
-  Loading,
-  PageHeader,
+  Carregando,
+  Dialog,
+  ErrorState,
+  LevelTag,
+  Pagina,
+  RadioGroup,
+  Section,
   SelectField,
+  StatusTag,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL, isValidLattesUrl } from '../../lib/academicLevel';
-import { db } from '../../lib/db';
-import type { AcademicLevel, MemberRole, MembershipStatus } from '../../types/domain';
+import { db, mensagemParaUsuario } from '../../lib/db';
+import { ROTULO_TEMA, useTema, type PreferenciaTema } from '../../lib/tema';
+import type { AcademicLevel, MemberRole, MyMembership } from '../../types/domain';
 import { traduzirErroAuth } from '../auth/authErrors';
 import { useSendFeedback } from '../feedback/feedbackApi';
 import { useMyMemberships } from '../lab/labApi';
@@ -22,102 +27,95 @@ const ROLE_LABEL: Record<MemberRole, string> = {
   REVIEWER: 'Revisor(a)',
 };
 
-const STATUS_LABEL: Record<MembershipStatus, string> = {
-  ACTIVE: 'Ativo',
-  PENDING: 'Aguardando aprovação',
-  REMOVED: 'Removido',
-};
-
 export function ProfilePage() {
   const perfil = useMyProfile();
-  const vinculos = useMyMemberships();
 
-  const [perfilSalvo, setPerfilSalvo] = useState(false);
-
-  if (perfil.isLoading || vinculos.isLoading) return <Loading />;
+  if (perfil.isLoading) return <Carregando forma="pagina" rotulo="Carregando seu perfil…" />;
   if (perfil.error || !perfil.data) {
     return (
-      <main className="mx-auto max-w-3xl p-6">
-        <Alert tone="error">{perfil.error?.message ?? 'Perfil não encontrado.'}</Alert>
-      </main>
+      <Pagina titulo="Meu perfil" largura="estreita">
+        <ErrorState
+          titulo="Não foi possível carregar seu perfil."
+          erro={perfil.error}
+          onRetry={() => void perfil.refetch()}
+        />
+      </Pagina>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
-      <PageHeader
-        title="Meu perfil"
-        subtitle="Seus dados pessoais, senha e vínculos com laboratórios e projetos."
+    <Pagina
+      titulo="Meu perfil"
+      largura="estreita"
+      contexto="Seus dados, senha, aparência e vínculos com laboratórios e projetos."
+    >
+      <DadosPessoais
+        key={perfil.data.id}
+        initialName={perfil.data.full_name}
+        initialLevel={perfil.data.academic_level ?? 'IC'}
+        initialLattes={perfil.data.lattes_url ?? ''}
       />
-
-      <div className="flex flex-col gap-6">
-        <ProfileDataCard
-          key={perfil.data.id}
-          initialName={perfil.data.full_name}
-          initialLevel={perfil.data.academic_level ?? 'IC'}
-          initialLattes={perfil.data.lattes_url ?? ''}
-          salvo={perfilSalvo}
-          onSalvoChange={setPerfilSalvo}
-        />
-        <PasswordChangeCard />
-        <MyMembershipsCard />
-        <AccountDeletionCard />
-      </div>
-    </main>
+      <Senha />
+      <Aparencia />
+      <MeusVinculos />
+      <Conta />
+    </Pagina>
   );
 }
 
-function ProfileDataCard({
+function DadosPessoais({
   initialName,
   initialLevel,
   initialLattes,
-  salvo,
-  onSalvoChange,
 }: {
   initialName: string;
   initialLevel: AcademicLevel;
   initialLattes: string;
-  salvo: boolean;
-  onSalvoChange: (v: boolean) => void;
 }) {
   const atualizar = useUpdateMyProfile();
   const [nome, setNome] = useState(initialName);
   const [nivel, setNivel] = useState<AcademicLevel>(initialLevel);
   const [lattes, setLattes] = useState(initialLattes);
-  const [erroLocal, setErroLocal] = useState<string | null>(null);
+  const [erroNome, setErroNome] = useState<string | null>(null);
+  const [erroLattes, setErroLattes] = useState<string | null>(null);
+  const [salvo, setSalvo] = useState(false);
 
   return (
-    <Card>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Dados pessoais</h2>
-        <AcademicLevelBadge level={nivel} />
-      </div>
+    <Section primeira titulo="Dados pessoais" acao={<LevelTag level={nivel} />}>
       <form
-        className="mt-4 flex flex-col gap-4"
+        noValidate
+        className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
-          setErroLocal(null);
-          onSalvoChange(false);
-          if (nome.trim().length < 2) {
-            setErroLocal('Informe seu nome completo (pelo menos 2 caracteres).');
+          setSalvo(false);
+          const nomeInvalido = nome.trim().length < 2;
+          const lattesInvalido = !isValidLattesUrl(lattes);
+          setErroNome(nomeInvalido ? 'Informe seu nome completo (pelo menos 2 caracteres).' : null);
+          setErroLattes(
+            lattesInvalido
+              ? 'O link do Lattes deve começar com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/.'
+              : null,
+          );
+          if (nomeInvalido) {
+            document.getElementById('perfil-nome')?.focus();
             return;
           }
-          if (!isValidLattesUrl(lattes)) {
-            setErroLocal(
-              'O link do Lattes deve começar com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/.',
-            );
+          if (lattesInvalido) {
+            document.getElementById('perfil-lattes')?.focus();
             return;
           }
           atualizar.mutate(
             { full_name: nome, academic_level: nivel, lattes_url: lattes },
-            { onSuccess: () => onSalvoChange(true) },
+            { onSuccess: () => setSalvo(true) },
           );
         }}
       >
         <TextField
           id="perfil-nome"
           label="Nome completo"
+          autoComplete="name"
           value={nome}
+          error={erroNome ?? undefined}
           onChange={(e) => setNome(e.target.value)}
           required
         />
@@ -137,25 +135,34 @@ function ProfileDataCard({
           id="perfil-lattes"
           label="Link do Lattes (opcional)"
           type="url"
-          placeholder="https://lattes.cnpq.br/..."
+          inputMode="url"
+          spellCheck={false}
+          placeholder="https://lattes.cnpq.br/…"
           hint="Deve começar com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/."
           value={lattes}
+          error={erroLattes ?? undefined}
           onChange={(e) => setLattes(e.target.value)}
         />
-        {erroLocal ? <Alert tone="error">{erroLocal}</Alert> : null}
-        {atualizar.error ? <Alert tone="error">{atualizar.error.message}</Alert> : null}
-        {salvo ? <Alert tone="success">Perfil atualizado com sucesso.</Alert> : null}
-        <div className="flex justify-end">
-          <Button type="submit" disabled={atualizar.isPending}>
-            {atualizar.isPending ? 'Salvando…' : 'Salvar perfil'}
+        {atualizar.error ? (
+          <Aviso tom="erro">
+            {mensagemParaUsuario(
+              atualizar.error,
+              'Não foi possível salvar o perfil. Tente de novo.',
+            )}
+          </Aviso>
+        ) : null}
+        {salvo ? <Aviso tom="sucesso">Perfil atualizado com sucesso.</Aviso> : null}
+        <div>
+          <Button type="submit" carregando={atualizar.isPending}>
+            Salvar perfil
           </Button>
         </div>
       </form>
-    </Card>
+    </Section>
   );
 }
 
-function PasswordChangeCard() {
+function Senha() {
   const [novaSenha, setNovaSenha] = useState('');
   const [confirmacao, setConfirmacao] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -163,10 +170,9 @@ function PasswordChangeCard() {
   const [sucesso, setSucesso] = useState(false);
 
   return (
-    <Card>
-      <h2 className="text-lg font-bold">Trocar senha</h2>
+    <Section titulo="Senha">
       <form
-        className="mt-4 flex flex-col gap-4"
+        className="flex flex-col gap-4"
         onSubmit={async (e) => {
           e.preventDefault();
           setErro(null);
@@ -190,166 +196,239 @@ function PasswordChangeCard() {
             setConfirmacao('');
             setSucesso(true);
           } catch (err) {
-            setErro(err instanceof Error ? traduzirErroAuth(err.message) : String(err));
+            setErro(
+              err instanceof Error
+                ? traduzirErroAuth(err.message)
+                : 'Não foi possível alterar a senha.',
+            );
           } finally {
             setSalvando(false);
           }
         }}
       >
-        <TextField
-          id="perfil-nova-senha"
-          label="Nova senha"
-          type="password"
-          autoComplete="new-password"
-          hint="Pelo menos 8 caracteres."
-          value={novaSenha}
-          onChange={(e) => setNovaSenha(e.target.value)}
-        />
-        <TextField
-          id="perfil-confirmar-senha"
-          label="Confirmar nova senha"
-          type="password"
-          autoComplete="new-password"
-          value={confirmacao}
-          onChange={(e) => setConfirmacao(e.target.value)}
-        />
-        {erro ? <Alert tone="error">{erro}</Alert> : null}
-        {sucesso ? <Alert tone="success">Senha alterada com sucesso.</Alert> : null}
-        <div className="flex justify-end">
-          <Button type="submit" variant="secondary" disabled={salvando}>
-            {salvando ? 'Alterando…' : 'Alterar senha'}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField
+            id="perfil-nova-senha"
+            label="Nova senha"
+            type="password"
+            autoComplete="new-password"
+            hint="Pelo menos 8 caracteres."
+            value={novaSenha}
+            onChange={(e) => setNovaSenha(e.target.value)}
+          />
+          <TextField
+            id="perfil-confirmar-senha"
+            label="Confirmar nova senha"
+            type="password"
+            autoComplete="new-password"
+            value={confirmacao}
+            onChange={(e) => setConfirmacao(e.target.value)}
+          />
+        </div>
+        {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
+        {sucesso ? <Aviso tom="sucesso">Senha alterada com sucesso.</Aviso> : null}
+        <div>
+          <Button type="submit" variante="secundario" carregando={salvando}>
+            Alterar senha
           </Button>
         </div>
       </form>
-    </Card>
+    </Section>
   );
 }
 
-function MyMembershipsCard() {
+function Aparencia() {
+  const [tema, setTema] = useTema();
+  return (
+    <Section titulo="Aparência" descricao="Vale para este navegador.">
+      <RadioGroup<PreferenciaTema>
+        nome="perfil-tema"
+        legenda="Tema"
+        horizontal
+        valor={tema}
+        onChange={setTema}
+        opcoes={(['sistema', 'claro', 'escuro'] as const).map((t) => ({
+          valor: t,
+          rotulo: ROTULO_TEMA[t],
+        }))}
+      />
+    </Section>
+  );
+}
+
+function MeusVinculos() {
   const vinculos = useMyMemberships();
   const sair = useLeaveProject();
-  const [confirmandoId, setConfirmandoId] = useState<string | null>(null);
+  const [saindo, setSaindo] = useState<MyMembership | null>(null);
   const lista = vinculos.data ?? [];
 
   return (
-    <Card>
-      <h2 className="text-lg font-bold">Meus vínculos ({lista.length})</h2>
-      {sair.error ? (
-        <div className="mt-3">
-          <Alert tone="error">{sair.error.message}</Alert>
-        </div>
-      ) : null}
-      {lista.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">
+    <Section titulo={`Meus vínculos (${lista.length})`}>
+      {vinculos.isLoading ? (
+        <Carregando rotulo="Carregando vínculos…" linhas={2} />
+      ) : vinculos.error ? (
+        <ErrorState
+          compacto
+          titulo="Não foi possível carregar seus vínculos."
+          erro={vinculos.error}
+          onRetry={() => void vinculos.refetch()}
+        />
+      ) : lista.length === 0 ? (
+        <p className="text-texto-pequeno text-tinta-suave">
           Você não tem vínculos como pesquisador(a) ou revisor(a) em projetos no momento.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="divide-y divide-linha border-y border-linha">
           {lista.map((v) => (
             <li
               key={v.membership_id}
               className="flex flex-wrap items-center justify-between gap-3 py-3"
             >
               <div className="min-w-0">
-                <p className="font-semibold break-words">
-                  {v.lab_name} · {v.project_code} — {v.project_title}
+                <p className="font-medium wrap-break-word text-tinta">
+                  <span className="dado" translate="no">
+                    {v.project_code}
+                  </span>{' '}
+                  {v.project_title}
                 </p>
-                <p className="text-sm text-muted">
-                  {ROLE_LABEL[v.role]} · {STATUS_LABEL[v.status]}
-                  {v.mentor_names && v.mentor_names.length > 0
-                    ? ` · Orientação: ${v.mentor_names.join(', ')}`
-                    : ''}
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-texto-meta text-tinta-suave">
+                  <span>{v.lab_name}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{ROLE_LABEL[v.role]}</span>
+                  {v.mentor_names && v.mentor_names.length > 0 ? (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span>Orientação: {v.mentor_names.join(', ')}</span>
+                    </>
+                  ) : null}
                 </p>
               </div>
-              {confirmandoId === v.project_id ? (
-                <div className="flex flex-wrap gap-2">
-                  <Button
-                    variant="danger"
-                    disabled={sair.isPending}
-                    onClick={() => {
-                      sair.mutate(v.project_id, {
-                        onSettled: () => setConfirmandoId(null),
-                      });
-                    }}
-                  >
-                    Confirmar saída
-                  </Button>
-                  <Button variant="secondary" onClick={() => setConfirmandoId(null)}>
-                    Cancelar
-                  </Button>
-                </div>
-              ) : (
-                <Button variant="ghost" onClick={() => setConfirmandoId(v.project_id)}>
+              <div className="flex items-center gap-2">
+                {v.status === 'PENDING' ? (
+                  <StatusTag
+                    situacao="aguardando"
+                    rotulo="Aguardando aprovação"
+                    icone="HourglassMedium"
+                  />
+                ) : v.status === 'REMOVED' ? (
+                  <StatusTag situacao="neutro" rotulo="Removido" icone="Prohibit" />
+                ) : null}
+                <Button variante="discreto" onClick={() => setSaindo(v)}>
                   Sair do projeto
                 </Button>
-              )}
+              </div>
             </li>
           ))}
         </ul>
       )}
-    </Card>
+
+      <Dialog
+        aberto={saindo !== null}
+        onFechar={() => setSaindo(null)}
+        titulo="Sair do projeto?"
+        descricao={saindo ? `${saindo.project_code} · ${saindo.project_title}` : undefined}
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-texto text-tinta">
+            Você deixa de ver os planos e relatórios deste projeto. Para voltar, precisa de um novo
+            convite.
+          </p>
+          {sair.error ? (
+            <Aviso tom="erro">
+              {mensagemParaUsuario(sair.error, 'Não foi possível sair do projeto. Tente de novo.')}
+            </Aviso>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variante="secundario" onClick={() => setSaindo(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variante="perigo"
+              carregando={sair.isPending}
+              onClick={() => {
+                if (!saindo) return;
+                sair.mutate(saindo.project_id, { onSuccess: () => setSaindo(null) });
+              }}
+            >
+              Confirmar saída
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </Section>
   );
 }
 
-function AccountDeletionCard() {
+function Conta() {
   const enviarPedido = useSendFeedback();
   const [confirmando, setConfirmando] = useState(false);
   const [enviado, setEnviado] = useState(false);
 
   return (
-    <Card>
-      <h2 className="text-lg font-bold">Pedir exclusão da conta</h2>
-      <p className="mt-1 text-sm text-muted">
+    <Section titulo="Conta">
+      <p className="medida text-texto-pequeno text-tinta-suave">
         Durante o piloto, a exclusão da conta é atendida manualmente pela equipe responsável,
         respeitando as regras de retenção dos relatórios do laboratório.
       </p>
-      {enviarPedido.error ? (
-        <div className="mt-4">
-          <Alert tone="error">{enviarPedido.error.message}</Alert>
-        </div>
-      ) : null}
-      {enviado ? (
-        <div className="mt-4">
-          <Alert tone="success">
+      <div className="mt-4">
+        {enviado ? (
+          <Aviso tom="sucesso">
             Pedido registrado. A equipe responsável recebeu sua solicitação e entrará em contato
             pelo e-mail cadastrado para confirmar o encerramento da conta.
-          </Alert>
-        </div>
-      ) : confirmando ? (
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Button
-            variant="danger"
-            disabled={enviarPedido.isPending}
-            onClick={() => {
-              enviarPedido.mutate(
-                {
-                  kind: 'EXCLUSAO',
-                  page: '/perfil',
-                  message:
-                    'Solicitação de exclusão da conta registrada pelo usuário em Meu perfil.',
-                },
-                {
-                  onSuccess: () => {
-                    setEnviado(true);
-                    setConfirmando(false);
-                  },
-                },
-              );
-            }}
-          >
-            {enviarPedido.isPending ? 'Registrando…' : 'Confirmar pedido de exclusão'}
-          </Button>
-          <Button variant="secondary" onClick={() => setConfirmando(false)}>
-            Cancelar
-          </Button>
-        </div>
-      ) : (
-        <div className="mt-4">
-          <Button variant="danger" onClick={() => setConfirmando(true)}>
+          </Aviso>
+        ) : (
+          <Button variante="perigo" onClick={() => setConfirmando(true)}>
             Solicitar exclusão da conta
           </Button>
+        )}
+      </div>
+
+      <Dialog
+        aberto={confirmando}
+        onFechar={() => setConfirmando(false)}
+        titulo="Pedir a exclusão da conta?"
+      >
+        <div className="flex flex-col gap-4">
+          <p className="text-texto text-tinta">
+            A equipe responsável recebe o pedido e confirma por e-mail antes de encerrar a conta.
+          </p>
+          {enviarPedido.error ? (
+            <Aviso tom="erro">
+              {mensagemParaUsuario(
+                enviarPedido.error,
+                'Não foi possível registrar o pedido. Tente de novo.',
+              )}
+            </Aviso>
+          ) : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variante="secundario" onClick={() => setConfirmando(false)}>
+              Cancelar
+            </Button>
+            <Button
+              variante="perigo"
+              carregando={enviarPedido.isPending}
+              onClick={() =>
+                enviarPedido.mutate(
+                  {
+                    kind: 'EXCLUSAO',
+                    page: '/perfil',
+                    message:
+                      'Solicitação de exclusão da conta registrada pelo usuário em Meu perfil.',
+                  },
+                  {
+                    onSuccess: () => {
+                      setEnviado(true);
+                      setConfirmando(false);
+                    },
+                  },
+                )
+              }
+            >
+              Confirmar pedido de exclusão
+            </Button>
+          </div>
         </div>
-      )}
-    </Card>
+      </Dialog>
+    </Section>
   );
 }

@@ -1,23 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button } from '../../components';
+import { DownloadSimple } from '../../components/icones';
 
 /**
- * A3: gera QR code SVG no navegador usando uqr carregada sob demanda, com botão para baixar.
+ * A3: gera o QR code SVG no navegador com a uqr carregada sob demanda, com botão para baixar.
+ * O QR fica grande (até 16 rem) para ser projetado numa sala ou lido de longe.
  */
 export function InviteQrCode({ url, code }: { url: string; code: string }) {
   const [svg, setSvg] = useState<string | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
+  const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
     let ativo = true;
     void import('uqr')
       .then(({ renderSVG }) => {
-        if (!ativo) return;
-        const markup = renderSVG(url, { border: 2 });
-        setSvg(markup);
+        if (ativo) setSvg(renderSVG(url, { border: 2 }));
       })
-      .catch((e: unknown) => {
-        if (ativo) setErro(e instanceof Error ? e.message : 'Falha ao gerar QR code.');
+      .catch(() => {
+        if (ativo) setFalhou(true);
       });
     return () => {
       ativo = false;
@@ -37,25 +37,33 @@ export function InviteQrCode({ url, code }: { url: string; code: string }) {
     URL.revokeObjectURL(blobUrl);
   }
 
-  if (erro) return <p className="text-xs text-late-ink">{erro}</p>;
-  if (!svg) return <p className="text-xs text-muted">Gerando QR code…</p>;
+  if (falhou) {
+    return (
+      <p className="text-texto-meta text-tinta-suave">
+        Não foi possível gerar o QR code agora. O link acima funciona do mesmo jeito.
+      </p>
+    );
+  }
+  if (!svg) {
+    return (
+      <div aria-hidden="true" className="aspect-square w-full max-w-64 rounded-painel bg-gelo-2" />
+    );
+  }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-4">
+    <div className="flex flex-col items-start gap-3">
       <div
         role="img"
         aria-label={`QR code do convite ${code}`}
-        className="h-36 w-36 shrink-0 overflow-hidden rounded-lg border border-line bg-white p-2 [&_svg]:h-full [&_svg]:w-full"
+        className="aspect-square w-full max-w-64 overflow-hidden rounded-painel border border-linha bg-papel p-3 [&_svg]:h-full [&_svg]:w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
-      <div className="flex flex-col items-start gap-2">
-        <p className="text-xs text-muted">
-          Projete ou imprima o QR code para cadastrar uma turma pelo celular.
-        </p>
-        <Button variant="secondary" onClick={baixarSvg}>
-          Baixar QR code
-        </Button>
-      </div>
+      <p className="text-texto-meta text-tinta-suave">
+        Projete ou imprima para cadastrar uma turma pelo celular.
+      </p>
+      <Button variante="secundario" icone={<DownloadSimple size={16} />} onClick={baixarSvg}>
+        Baixar QR code
+      </Button>
     </div>
   );
 }

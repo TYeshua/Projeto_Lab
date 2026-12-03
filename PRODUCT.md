@@ -1,0 +1,62 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+> Fonte: `docs/prompts/PROMPT-FASE-1D.md` (seções 0, 1, 3 e 4), `README.md` e `docs/PILOTO.md`.
+> O usuário definiu na especificação que o `init` deve ser respondido com as seções 3 e 4; não houve entrevista separada.
+
+## Platform
+
+web
+
+## Users
+
+- **Bolsista (pesquisador):** iniciação científica, mestrado, doutorado e pós-doutorado. Escreve o plano de trabalho uma vez e o relatório semanal toda semana, quase sempre **no celular**, entre aulas ou no ônibus. Meta: relatório em até 3 minutos.
+- **Orientador e revisor do projeto:** valida, pede ajuste ou sinaliza desvio de escopo nos relatórios de quem acompanha; revisa no **computador**.
+- **Coordenação e vice-coordenação do laboratório:** homologa planos, aprova membros, gera convites (inclusive QR code para turmas), acompanha as métricas do piloto.
+- **Administrador da plataforma:** acompanha uso do banco e do bucket, opiniões e erros, sem ler conteúdo de relatórios.
+
+Uma mesma pessoa pode ter vários papéis em vários laboratórios.
+
+## Product Purpose
+
+Planos de trabalho, relatórios semanais e revisão num só caderno de laboratório. O app existe para substituir planilhas e e-mails dispersos por um registro contínuo, verificável e com prazos claros. Sucesso no piloto: relatórios entregues no prazo, tempo de preenchimento baixo, revisão em até 72 h e baixa desistência no cadastro do plano.
+
+## Positioning
+
+Ferramenta acadêmica brasileira, gratuita para operar (Supabase e Vercel no plano gratuito), com regras de prazo calculadas por um motor determinístico em Python e autorização feita no banco (RLS). Não é um gerenciador de tarefas genérico: o objeto central é o plano de trabalho em 6 partes e a grade de prazos que ele gera.
+
+## Operating Context
+
+- Laboratórios de engenharia (piloto na UFPA, fuso de Belém), com até ~150 bolsistas e 40 por laboratório.
+- Ciclo: convite → cadastro → plano (6 partes) → homologação → prazos semanais → relatório → revisão.
+- Wi-Fi de turma e 4G lento são comuns; o primeiro acesso costuma ser por QR code em sala.
+
+## Capabilities and Constraints
+
+- Português do Brasil, "você", datas no fuso do laboratório.
+- Nenhuma regra de negócio, RPC ou política do banco muda na Fase 1D.
+- LGPD: nada de serviços de terceiros que recebam o IP do usuário sem necessidade (por isso as fontes são hospedadas no próprio app).
+- Orçamento: JS inicial de `/entrar` ≤ 180 kB gzip, CSS ≤ 20 kB gzip, fontes ≤ 120 kB.
+
+## Brand Commitments
+
+- Nome: `lab-manager` (constante `APP_NAME`, pode mudar).
+- Três cores definidas pelo usuário, proporção 60/30/10: branco gelo (fundo), petróleo profundo (estrutura, texto, ações), pêssego suave ("sua vez").
+- Interface técnica, calma e premium; um instrumento sério de laboratório.
+
+## Evidence on Hand
+
+- Não há depoimentos, clientes ou números reais publicáveis. Telas de exemplo usam dados simulados (`frontend/tests/visual/fixtures`), sem números perfeitos nem nomes genéricos.
+
+## Product Principles
+
+1. Não disputar atenção que não foi conquistada: uma coisa principal por tela.
+2. Estrutura antes de enfeite.
+3. Dado é texto sério: datas num formato só, unidades escritas.
+4. "Sua vez" é sagrado: o que pede ação desta pessoa agora fica evidente.
+5. Celular primeiro para quem relata, tela grande primeiro para quem revisa.
+
+## Accessibility & Inclusion
+
+WCAG 2.2 nível AA (checklist da seção 8 da especificação), incluindo foco visível não coberto por barras fixas, alvos de 44 px, alternativa ao arraste, `prefers-reduced-motion` e tema escuro.

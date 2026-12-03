@@ -1,118 +1,178 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, PageHeader, TextField } from '../../components/ui';
+import { Aviso, Button, Pagina, Panel, TextField } from '../../components';
+import { Flask, Link as IconeLink } from '../../components/icones';
+import { APP_NAME } from '../../lib/marca';
+import { mensagemParaUsuario } from '../../lib/db';
 import { useCreateLab } from '../lab/labApi';
 
-const labSchema = z
-  .object({
-    name: z.string().trim().min(3, 'Digite o nome do laboratório.'),
-    institution: z.string().trim(),
-    projectCode: z.string().trim().max(40, 'Use no máximo 40 caracteres.'),
-    projectTitle: z.string().trim().max(200, 'Use no máximo 200 caracteres.'),
-  })
-  .refine((v) => (v.projectCode === '') === (v.projectTitle === ''), {
-    path: ['projectTitle'],
-    message: 'Preencha o código e o título do projeto, ou deixe os dois em branco.',
-  });
-type LabValues = z.infer<typeof labSchema>;
+interface ErrosDoLab {
+  name?: string;
+  projectCode?: string;
+  projectTitle?: string;
+}
+
+function validar(v: { name: string; projectCode: string; projectTitle: string }): ErrosDoLab {
+  const erros: ErrosDoLab = {};
+  const name = v.name.trim();
+  const code = v.projectCode.trim();
+  const title = v.projectTitle.trim();
+  if (name.length < 3) erros.name = 'Digite o nome do laboratório.';
+  if (code.length > 40) erros.projectCode = 'Use no máximo 40 caracteres.';
+  if (title.length > 200) erros.projectTitle = 'Use no máximo 200 caracteres.';
+  else if ((code === '') !== (title === ''))
+    erros.projectTitle = 'Preencha o código e o título do projeto, ou deixe os dois em branco.';
+  return erros;
+}
 
 export function StartPage() {
+  return (
+    <Pagina titulo={`Como você vai usar o ${APP_NAME}?`} contexto="Escolha uma das opções abaixo.">
+      <div className="grid gap-4 md:grid-cols-2 md:gap-6">
+        <CriarLaboratorio />
+        <UsarConvite />
+      </div>
+    </Pagina>
+  );
+}
+
+function CriarLaboratorio() {
   const navigate = useNavigate();
   const createLab = useCreateLab();
-  const [codigo, setCodigo] = useState('');
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<LabValues>({
-    resolver: zodResolver(labSchema),
-    defaultValues: { name: '', institution: '', projectCode: '', projectTitle: '' },
-  });
-
-  const onCreateLab = async (values: LabValues) => {
-    await createLab.mutateAsync(values);
-    navigate('/lab');
-  };
+  const [name, setName] = useState('');
+  const [institution, setInstitution] = useState('');
+  const [projectCode, setProjectCode] = useState('');
+  const [projectTitle, setProjectTitle] = useState('');
+  const [erros, setErros] = useState<ErrosDoLab>({});
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <PageHeader
-        title="Como você vai usar o lab-manager?"
-        subtitle="Escolha uma das opções abaixo."
-      />
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <h2 className="text-lg font-bold">Sou coordenador(a): criar laboratório</h2>
-          <p className="mt-1 text-sm text-muted">
-            Você cadastra o laboratório e os projetos guarda-chuva e depois convida os bolsistas.
-          </p>
-          <form
-            onSubmit={handleSubmit(onCreateLab)}
-            noValidate
-            className="mt-5 flex flex-col gap-4"
-          >
-            {createLab.error ? <Alert tone="error">{createLab.error.message}</Alert> : null}
-            <TextField
-              id="lab-nome"
-              label="Nome do laboratório"
-              error={errors.name?.message}
-              {...register('name')}
-            />
-            <TextField
-              id="lab-instituicao"
-              label="Instituição (opcional)"
-              hint="Exemplo: UFPA"
-              error={errors.institution?.message}
-              {...register('institution')}
-            />
-            <TextField
-              id="projeto-codigo"
-              label="Código do primeiro projeto (opcional)"
-              hint="Exemplo: PRO1234-2026"
-              error={errors.projectCode?.message}
-              {...register('projectCode')}
-            />
-            <TextField
-              id="projeto-titulo"
-              label="Título do primeiro projeto (opcional)"
-              error={errors.projectTitle?.message}
-              {...register('projectTitle')}
-            />
-            <Button type="submit" disabled={createLab.isPending}>
-              {createLab.isPending ? 'Criando…' : 'Criar laboratório'}
-            </Button>
-          </form>
-        </Card>
+    <Panel tom="superficie" aria-labelledby="comecar-lab" className="flex flex-col">
+      <Flask size={28} aria-hidden="true" className="text-petroleo-link" />
+      <h2 id="comecar-lab" className="mt-3 text-titulo-secao font-semibold text-tinta">
+        Sou coordenador(a): criar laboratório
+      </h2>
+      <p className="medida mt-1 text-texto-pequeno text-tinta-suave">
+        Você cadastra o laboratório e os projetos guarda-chuva e depois convida os bolsistas.
+      </p>
+      <form
+        noValidate
+        className="mt-5 flex flex-col gap-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const encontrados = validar({ name, projectCode, projectTitle });
+          setErros(encontrados);
+          const primeiro = (['name', 'projectCode', 'projectTitle'] as const).find(
+            (k) => encontrados[k],
+          );
+          if (primeiro) {
+            document
+              .getElementById(
+                { name: 'lab-nome', projectCode: 'projeto-codigo', projectTitle: 'projeto-titulo' }[
+                  primeiro
+                ],
+              )
+              ?.focus();
+            return;
+          }
+          const ok = await createLab
+            .mutateAsync({
+              name: name.trim(),
+              institution: institution.trim(),
+              projectCode: projectCode.trim(),
+              projectTitle: projectTitle.trim(),
+            })
+            .then(() => true)
+            .catch(() => false);
+          if (ok) navigate('/lab');
+        }}
+      >
+        <TextField
+          id="lab-nome"
+          label="Nome do laboratório"
+          autoComplete="organization"
+          value={name}
+          error={erros.name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <TextField
+          id="lab-instituicao"
+          label="Instituição (opcional)"
+          hint="Exemplo: UFPA"
+          value={institution}
+          onChange={(e) => setInstitution(e.target.value)}
+        />
+        <TextField
+          id="projeto-codigo"
+          label="Código do primeiro projeto (opcional)"
+          hint="Exemplo: PRO1234-2026"
+          spellCheck={false}
+          autoComplete="off"
+          value={projectCode}
+          error={erros.projectCode}
+          onChange={(e) => setProjectCode(e.target.value)}
+        />
+        <TextField
+          id="projeto-titulo"
+          label="Título do primeiro projeto (opcional)"
+          autoComplete="off"
+          value={projectTitle}
+          error={erros.projectTitle}
+          onChange={(e) => setProjectTitle(e.target.value)}
+        />
+        {createLab.error ? (
+          <Aviso tom="erro">
+            {mensagemParaUsuario(
+              createLab.error,
+              'Não foi possível criar o laboratório. Tente de novo.',
+            )}
+          </Aviso>
+        ) : null}
+        <div>
+          <Button type="submit" carregando={createLab.isPending}>
+            Criar laboratório
+          </Button>
+        </div>
+      </form>
+    </Panel>
+  );
+}
 
-        <Card>
-          <h2 className="text-lg font-bold">Tenho um código de convite</h2>
-          <p className="mt-1 text-sm text-muted">
-            O coordenador do seu laboratório envia um link ou um código. Depois que você entrar, ele
-            aprova seu pedido.
-          </p>
-          <form
-            className="mt-5 flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (codigo.trim()) navigate(`/convite/${encodeURIComponent(codigo.trim())}`);
-            }}
-          >
-            <TextField
-              id="codigo-convite"
-              label="Código do convite"
-              autoComplete="off"
-              value={codigo}
-              onChange={(e) => setCodigo(e.target.value)}
-            />
-            <Button type="submit" variant="secondary" disabled={!codigo.trim()}>
-              Usar convite
-            </Button>
-          </form>
-        </Card>
-      </div>
-    </main>
+function UsarConvite() {
+  const navigate = useNavigate();
+  const [codigo, setCodigo] = useState('');
+  return (
+    <Panel aria-labelledby="comecar-convite" className="flex flex-col self-start">
+      <IconeLink size={28} aria-hidden="true" className="text-petroleo-link" />
+      <h2 id="comecar-convite" className="mt-3 text-titulo-secao font-semibold text-tinta">
+        Tenho um código de convite
+      </h2>
+      <p className="medida mt-1 text-texto-pequeno text-tinta-suave">
+        A coordenação do seu laboratório envia um link ou um código. Depois que você entrar, ela
+        aprova seu pedido.
+      </p>
+      <form
+        className="mt-5 flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (codigo.trim()) navigate(`/convite/${encodeURIComponent(codigo.trim())}`);
+        }}
+      >
+        <TextField
+          id="codigo-convite"
+          label="Código do convite"
+          autoComplete="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          className="dado"
+          value={codigo}
+          onChange={(e) => setCodigo(e.target.value)}
+        />
+        <div>
+          <Button type="submit" variante="secundario" disabled={!codigo.trim()}>
+            Usar convite
+          </Button>
+        </div>
+      </form>
+    </Panel>
   );
 }

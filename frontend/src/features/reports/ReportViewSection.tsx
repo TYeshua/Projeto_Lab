@@ -1,16 +1,81 @@
-import { Alert, Card, ProgressBar } from '../../components/ui';
-import type { PeriodicReportDetail } from '../../types/domain';
+import { ArrowSquareOut } from '../../components/icones';
+import { BarraProgresso, Data, IconeStatus, StatusTag } from '../../components';
+import type { PeriodicReportDetail, ReportReviewRow } from '../../types/domain';
 import { ImageGallery } from './ImageGallery';
 import {
   enviadoComAtraso,
-  formatarDataBr,
   hojeIsoLocal,
   REVIEW_ACTION_LABEL,
   situacaoDoPrazo,
 } from './reportUtils';
-import { SlotStatusBadge } from './SlotStatusBadge';
 
-export function ReportViewSection({ report }: { report: PeriodicReportDetail }) {
+const ICONE_ACAO = {
+  VALIDATE: { nome: 'CheckCircle', cor: 'text-petroleo-link' },
+  REQUEST_ADJUSTMENT: { nome: 'PencilSimpleLine', cor: 'text-ajuste-texto' },
+  FLAG_SCOPE: { nome: 'FlagBanner', cor: 'text-desvio-texto' },
+} as const;
+
+/** Histórico de revisões de um relatório (mais antigas primeiro). */
+export function HistoricoDeRevisoes({
+  revisoes,
+  fuso,
+}: {
+  revisoes: ReportReviewRow[];
+  fuso?: string;
+}) {
+  if (revisoes.length === 0) {
+    return <p className="text-texto-pequeno text-tinta-suave">Nenhuma revisão registrada ainda.</p>;
+  }
+  return (
+    <ol className="flex flex-col">
+      {revisoes.map((rev) => {
+        const icone = ICONE_ACAO[rev.action];
+        return (
+          <li key={rev.id} className="border-b border-linha py-3 first:pt-0 last:border-b-0">
+            <p
+              className={`flex items-center gap-1.5 text-texto-pequeno font-semibold ${icone.cor}`}
+            >
+              <IconeStatus nome={icone.nome} size={16} />
+              {REVIEW_ACTION_LABEL[rev.action]}
+            </p>
+            <p className="mt-0.5 text-texto-meta text-tinta-suave">
+              {rev.reviewer?.full_name ?? 'Revisor'} ·{' '}
+              <Data valor={rev.created_at} fuso={fuso} formato="dataHora" />
+            </p>
+            {rev.comment ? (
+              <p className="mt-1.5 text-texto-pequeno whitespace-pre-line wrap-break-word text-tinta">
+                {rev.comment}
+              </p>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Bloco({ titulo, texto }: { titulo: string; texto: string }) {
+  return (
+    <div>
+      <h3 className="text-texto-pequeno font-semibold text-tinta-suave">{titulo}</h3>
+      <p className="medida mt-1 text-texto whitespace-pre-line wrap-break-word text-tinta">
+        {texto}
+      </p>
+    </div>
+  );
+}
+
+/**
+ * Relatório enviado: situação, relato, atividades com progresso, evidências e (opcionalmente)
+ * o histórico de revisões, que na tela de revisão fica no painel de decisão.
+ */
+export function ReportViewSection({
+  report,
+  mostrarHistorico = true,
+}: {
+  report: PeriodicReportDetail;
+  mostrarHistorico?: boolean;
+}) {
   const labTz = report.plan?.project?.lab?.timezone;
   const atrasado = enviadoComAtraso(report.submitted_at, report.slot?.due_date, labTz);
   const situacao = report.slot
@@ -26,150 +91,116 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
 
   const links = report.evidences.filter((e) => e.type === 'EXTERNAL_LINK' && e.url);
   const images = report.evidences.filter((e) => e.type === 'IMAGE' && e.storage_path);
+  const titulo = 'text-titulo-secao font-semibold text-tinta';
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center gap-2">
-        <SlotStatusBadge situacao={situacao} />
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-texto-pequeno text-tinta-suave">
+        <StatusTag prazo={situacao} />
+        {atrasado ? <StatusTag situacao="atrasado" rotulo="Enviado após o prazo" /> : null}
+        <span>
+          Enviado <Data valor={report.submitted_at} fuso={labTz} formato="dataHora" />
+        </span>
         {report.resubmitted_at ? (
-          <span className="inline-flex items-center rounded-full bg-warn-soft px-2.5 py-1 text-xs font-semibold text-warn-ink">
-            Reenviado em {formatarDataBr(report.resubmitted_at)}
+          <span>
+            · reenviado <Data valor={report.resubmitted_at} fuso={labTz} formato="dataHora" />
           </span>
         ) : null}
-        {atrasado ? (
-          <span className="inline-flex items-center rounded-full bg-[#C2410C] px-2.5 py-1 text-xs font-semibold text-white">
-            × Enviado após o prazo ({formatarDataBr(report.submitted_at)})
-          </span>
-        ) : (
-          <span className="text-xs text-muted">
-            Enviado em {formatarDataBr(report.submitted_at)}
-          </span>
-        )}
       </div>
 
-      <Card>
-        <h2 className="text-lg font-bold">Relato do período</h2>
-        <div className="mt-4 flex flex-col gap-4 text-sm leading-relaxed">
-          <div>
-            <p className="text-xs font-semibold tracking-wide text-muted uppercase">O que fiz</p>
-            <p className="mt-1 whitespace-pre-line break-words">{report.did_text}</p>
-          </div>
-          {report.blocked_text ? (
-            <div>
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                O que travou
-              </p>
-              <p className="mt-1 whitespace-pre-line break-words">{report.blocked_text}</p>
-            </div>
-          ) : null}
-          {report.next_text ? (
-            <div>
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
-                Próximo passo
-              </p>
-              <p className="mt-1 whitespace-pre-line break-words">{report.next_text}</p>
-            </div>
-          ) : null}
-        </div>
-      </Card>
+      <section aria-labelledby="relato" className="flex flex-col gap-4">
+        <h2 id="relato" className={titulo}>
+          Relato do período
+        </h2>
+        <Bloco titulo="O que fiz" texto={report.did_text} />
+        {report.blocked_text ? <Bloco titulo="O que travou" texto={report.blocked_text} /> : null}
+        {report.next_text ? <Bloco titulo="Próximo passo" texto={report.next_text} /> : null}
+      </section>
 
-      <Card>
-        <h2 className="text-lg font-bold">Atividades relatadas ({report.activities.length})</h2>
-        <ul className="mt-3 divide-y divide-line">
+      <section aria-labelledby="atividades-relatadas" className="border-t border-linha pt-6">
+        <h2 id="atividades-relatadas" className={titulo}>
+          Atividades relatadas ({report.activities.length})
+        </h2>
+        <ul className="mt-3 flex flex-col gap-4">
           {report.activities.map((a) => {
-            const titulo = a.is_out_of_scope
+            const nome = a.is_out_of_scope
               ? (a.out_of_scope_title ?? 'Atividade fora do plano')
               : (a.activity?.title ?? 'Atividade do cronograma');
             return (
-              <li key={a.id} className="flex flex-col gap-2 py-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold break-words">{titulo}</p>
-                    {a.is_out_of_scope ? (
-                      <span className="mt-0.5 inline-block rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn-ink">
-                        Fora do plano
-                      </span>
-                    ) : null}
-                  </div>
-                  <span className="font-mono text-sm font-semibold text-ink">
-                    {a.reported_progress !== null ? `${a.reported_progress}%` : 'Sem %'}
-                  </span>
+              <li key={a.id}>
+                <div className="mb-1 flex flex-wrap items-center gap-2 text-texto-pequeno">
+                  <span className="font-medium wrap-break-word text-tinta">{nome}</span>
+                  {a.is_out_of_scope ? (
+                    <StatusTag situacao="desvio" rotulo="Fora do plano" icone="FlagBanner" />
+                  ) : null}
                 </div>
                 {a.reported_progress !== null ? (
-                  <ProgressBar value={a.reported_progress} label={`Progresso de ${titulo}`} />
-                ) : null}
+                  <BarraProgresso
+                    valor={a.reported_progress}
+                    label={`Progresso relatado de ${nome}`}
+                    mostrarValor
+                  />
+                ) : (
+                  <p className="text-texto-meta text-tinta-suave">Sem percentual informado.</p>
+                )}
               </li>
             );
           })}
         </ul>
-      </Card>
+      </section>
 
       {images.length > 0 || links.length > 0 ? (
-        <Card>
-          <h2 className="text-lg font-bold">Evidências</h2>
+        <section aria-labelledby="evidencias" className="border-t border-linha pt-6">
+          <h2 id="evidencias" className={titulo}>
+            Evidências
+          </h2>
           {images.length > 0 ? (
-            <div className="mt-4">
-              <h3 className="mb-2 text-sm font-semibold text-muted">Imagens ({images.length})</h3>
+            <div className="mt-3">
+              <h3 className="mb-2 text-texto-pequeno font-semibold text-tinta-suave">
+                Imagens ({images.length})
+              </h3>
               <ImageGallery evidences={images} />
             </div>
           ) : null}
           {links.length > 0 ? (
             <div className="mt-5">
-              <h3 className="mb-2 text-sm font-semibold text-muted">Links ({links.length})</h3>
-              <ul className="flex flex-col gap-2">
+              <h3 className="mb-2 text-texto-pequeno font-semibold text-tinta-suave">
+                Links ({links.length})
+              </h3>
+              <ul className="flex flex-col border-y border-linha">
                 {links.map((link) => (
-                  <li key={link.id} className="rounded-lg border border-line bg-paper px-3 py-2">
+                  <li key={link.id} className="border-b border-linha py-2.5 last:border-b-0">
                     <a
                       href={link.url as string}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-semibold text-accent underline break-all"
+                      className="inline-flex items-center gap-1 text-texto-pequeno font-medium break-all text-petroleo-link underline underline-offset-2"
                     >
                       {link.caption || link.url}
+                      <ArrowSquareOut size={14} aria-hidden="true" className="shrink-0" />
+                      <span className="sr-only">(abre em nova aba)</span>
                     </a>
                     {link.caption ? (
-                      <p className="text-xs text-muted break-all">{link.url}</p>
+                      <p className="dado text-texto-meta break-all text-tinta-suave">{link.url}</p>
                     ) : null}
                   </li>
                 ))}
               </ul>
             </div>
           ) : null}
-        </Card>
+        </section>
       ) : null}
 
-      <Card>
-        <h2 className="text-lg font-bold">Histórico de revisões ({report.reviews.length})</h2>
-        {report.reviews.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Nenhuma revisão registrada ainda.</p>
-        ) : (
-          <ul className="mt-3 flex flex-col gap-3">
-            {report.reviews.map((rev) => (
-              <li key={rev.id}>
-                <Alert
-                  tone={
-                    rev.action === 'VALIDATE'
-                      ? 'success'
-                      : rev.action === 'FLAG_SCOPE'
-                        ? 'error'
-                        : 'warning'
-                  }
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong>{REVIEW_ACTION_LABEL[rev.action]}</strong>
-                    <span className="text-xs">
-                      {rev.reviewer?.full_name ?? 'Revisor'} · {formatarDataBr(rev.created_at)}
-                    </span>
-                  </div>
-                  {rev.comment ? (
-                    <p className="mt-1 whitespace-pre-line break-words">{rev.comment}</p>
-                  ) : null}
-                </Alert>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      {mostrarHistorico ? (
+        <section aria-labelledby="historico" className="border-t border-linha pt-6">
+          <h2 id="historico" className={titulo}>
+            Histórico de revisões ({report.reviews.length})
+          </h2>
+          <div className="mt-3">
+            <HistoricoDeRevisoes revisoes={report.reviews} fuso={labTz} />
+          </div>
+        </section>
+      ) : null}
     </div>
   );
 }

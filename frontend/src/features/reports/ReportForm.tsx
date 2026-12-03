@@ -1,5 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
-import { Alert, Button, Card, ProgressBar, TextAreaField, TextField } from '../../components/ui';
+import {
+  Aviso,
+  Confirmacao,
+  BarraProgresso,
+  Button,
+  Checkbox,
+  ErrorSummary,
+  IconButton,
+  LiveStatus,
+  Panel,
+  TextAreaField,
+  TextField,
+  type ErroDeCampo,
+  type PedidoDeConfirmacao,
+} from '../../components';
+import { Camera, Link as LinkIcone, Plus, Trash } from '../../components/icones';
 import type { PeriodicReportDetail } from '../../types/domain';
 import type { ActivityDraft } from '../plans/planTypes';
 import {
@@ -18,12 +33,16 @@ import {
   type EvidenceSubmissionInput,
   type UploadedEvidenceImage,
 } from './reportApi';
-import { atividadesDoPeriodo, formatarDataBr, formatarTamanhoKb } from './reportUtils';
+import { atividadesDoPeriodo } from './reportUtils';
 import { useComposeTimer } from './useComposeTimer';
+import { formatarPeriodo, formatarTamanho } from '../../lib/formatos';
+import { mensagemParaUsuario } from '../../lib/db';
 
 const MAX_IMAGES = 6;
 const MAX_LINKS = 5;
 const PROGRESS_OPTIONS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const;
+const LIMITE_FEITO = 4000;
+const LIMITE_OUTROS = 2000;
 
 interface FormImageItem {
   localId: string;
@@ -71,13 +90,26 @@ export interface ReportFormProps {
   resolveSignedUrlFn?: (storagePath: string) => Promise<string>;
 }
 
+function meses(a: ActivityDraft): string {
+  return a.start_month === a.end_month
+    ? `mês ${a.start_month}`
+    : `meses ${a.start_month}–${a.end_month}`;
+}
+
+function Contador({ atual, limite }: { atual: number; limite: number }) {
+  return (
+    <span className="dado">
+      {atual}/{limite}
+    </span>
+  );
+}
+
 export function ReportForm({
   planId,
   slotId,
   planStartDate,
   periodStart,
   periodEnd,
-  dueDate,
   requireImage,
   scheduleActivities,
   existingReport = null,
@@ -168,8 +200,11 @@ export function ReportForm({
   );
 
   const [imageFeedback, setImageFeedback] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [erros, setErros] = useState<ErroDeCampo[]>([]);
+  const [tentativa, setTentativa] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [rascunhoSalvoEm, setRascunhoSalvoEm] = useState<Date | null>(null);
+  const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const [pendingDraft, setPendingDraft] = useState<LocalReportDraft | null>(() =>
     readLocalReportDraft(planId, slotId),
   );
@@ -244,6 +279,7 @@ export function ReportForm({
         links,
         composeSeconds: getElapsedSeconds(),
       });
+      setRascunhoSalvoEm(new Date());
     }, 400);
 
     return () => window.clearTimeout(timer);
@@ -272,6 +308,7 @@ export function ReportForm({
   const readyImagesCount = images.filter((i) => i.status === 'ready' && i.storage_path).length;
   const anyUploading = images.some((i) => i.status === 'uploading');
   const blockedByRequiredImage = requireImage && readyImagesCount === 0;
+  const erroDe = (campoId: string) => erros.find((e) => e.campoId === campoId)?.mensagem;
 
   async function handleFilesAdded(fileList: FileList | File[]): Promise<void> {
     const incoming = Array.from(fileList);
@@ -333,8 +370,12 @@ export function ReportForm({
       } catch (err) {
         currentCount = Math.max(0, currentCount - 1);
         imagesCountRef.current = currentCount;
-        const msg = err instanceof Error ? err.message : 'Falha ao enviar a imagem.';
-        setImageFeedback(msg);
+        setImageFeedback(
+          mensagemParaUsuario(
+            err,
+            'Não foi possível enviar a imagem. Verifique a conexão e tente de novo.',
+          ),
+        );
         setImages((prev) => prev.filter((item) => item.localId !== localId));
       }
     }
@@ -427,12 +468,6 @@ export function ReportForm({
 
   async function handleSubmit(event: React.FormEvent): Promise<void> {
     event.preventDefault();
-    setFormError(null);
-
-    if (!didText.trim()) {
-      setFormError('Preencha o campo "O que fiz" antes de enviar.');
-      return;
-    }
 
     const activitiesPayload: ActivitySubmissionInput[] = [
       ...Object.entries(selectedActivities).map(([activityId, progress]) => ({
@@ -445,32 +480,44 @@ export function ReportForm({
       })),
     ];
 
-    if (activitiesPayload.length === 0) {
-      setFormError(
-        'Marque ao menos uma atividade do plano ou registre uma atividade fora do plano.',
-      );
-      return;
-    }
-
-    if (anyUploading) {
-      setFormError('Aguarde o término do envio das imagens.');
-      return;
-    }
-
-    if (blockedByRequiredImage) {
-      setFormError('Este plano exige ao menos uma imagem antes do envio.');
-      return;
-    }
-
     const cleanedLinks = links
       .map((l) => ({ ...l, url: l.url.trim(), caption: l.caption.trim() }))
       .filter((l) => l.url.length > 0);
 
+    // Resumo de erros (padrão GOV.UK): todos os problemas de uma vez, cada um leva ao campo.
+    const novos: ErroDeCampo[] = [];
+    if (!didText.trim()) {
+      novos.push({ campoId: 'relatorio-o-que-fiz', mensagem: 'Conte o que você fez no período.' });
+    }
+    if (activitiesPayload.length === 0) {
+      novos.push({
+        campoId: scheduleActivities[0]
+          ? `ativ-check-${scheduleActivities[0].id}`
+          : 'botao-atividade-fora',
+        mensagem: 'Marque ao menos uma atividade do plano ou registre uma atividade fora do plano.',
+      });
+    }
+    if (anyUploading) {
+      novos.push({ campoId: 'botao-imagem', mensagem: 'Aguarde o fim do envio das imagens.' });
+    }
+    if (blockedByRequiredImage) {
+      novos.push({
+        campoId: 'botao-imagem',
+        mensagem: 'Este plano exige ao menos uma imagem antes do envio.',
+      });
+    }
     for (const l of cleanedLinks) {
       if (!l.url.startsWith('https://')) {
-        setFormError('Cada link de evidência deve começar com https://.');
-        return;
+        novos.push({
+          campoId: `link-url-${l.id}`,
+          mensagem: 'Cada link de evidência deve começar com https://.',
+        });
       }
+    }
+    setErros(novos);
+    if (novos.length > 0) {
+      setTentativa((t) => t + 1);
+      return;
     }
 
     const readyImgs = images.filter((i) => i.status === 'ready' && i.storage_path);
@@ -505,93 +552,101 @@ export function ReportForm({
     clearLocalReportDraft(planId, slotId);
   }
 
+  const tituloSecao = 'text-texto-destaque font-semibold text-tinta';
+
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex flex-col gap-6">
+    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex flex-col gap-8">
       {latestAdjustmentReview ? (
-        <Alert tone="warning">
-          <p className="font-bold">
-            Ajuste pedido por {latestAdjustmentReview.reviewer?.full_name ?? 'revisor(a)'}:
+        <Panel tom="ajuste" as="div">
+          <p className="font-semibold text-ajuste-texto">
+            Ajuste pedido por {latestAdjustmentReview.reviewer?.full_name ?? 'revisor(a)'}
           </p>
-          <p className="mt-1 whitespace-pre-line break-words">{latestAdjustmentReview.comment}</p>
-        </Alert>
+          <p className="mt-1 whitespace-pre-line wrap-break-word text-tinta">
+            {latestAdjustmentReview.comment}
+          </p>
+        </Panel>
       ) : null}
 
       {pendingDraft ? (
-        <Alert tone="info">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p>
-              Encontramos um rascunho salvo neste aparelho para o período{' '}
-              {formatarDataBr(periodStart)} a {formatarDataBr(periodEnd)}.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="primary" onClick={restoreDraft}>
-                Restaurar rascunho
-              </Button>
-              <Button variant="secondary" onClick={discardDraft}>
-                Descartar
-              </Button>
-            </div>
+        <Aviso tom="info" titulo="Rascunho salvo neste aparelho">
+          <p>
+            Há um rascunho deste relatório (
+            <span className="dado">{formatarPeriodo(periodStart, periodEnd)}</span>) guardado neste
+            aparelho.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button onClick={restoreDraft}>Restaurar rascunho</Button>
+            <Button
+              variante="secundario"
+              onClick={() =>
+                setConfirmacao({
+                  titulo: 'Descartar o rascunho deste aparelho?',
+                  texto: 'O texto guardado neste aparelho é apagado e não pode ser recuperado.',
+                  rotulo: 'Descartar rascunho',
+                  acao: async () => discardDraft(),
+                })
+              }
+            >
+              Descartar
+            </Button>
           </div>
-        </Alert>
+        </Aviso>
       ) : null}
 
-      <Card>
-        <h2 className="text-lg font-bold">Relato do período</h2>
-        <p className="mt-1 text-sm text-muted">
-          Período de {formatarDataBr(periodStart)} a {formatarDataBr(periodEnd)} · Prazo:{' '}
-          {formatarDataBr(dueDate)}
-        </p>
+      <ErrorSummary
+        erros={erros}
+        tentativa={tentativa}
+        titulo="Corrija antes de enviar o relatório"
+      />
 
-        <div className="mt-4 flex flex-col gap-4">
+      <Panel tom="superficie" as="section" aria-labelledby="relato-titulo">
+        <h2 id="relato-titulo" className={tituloSecao}>
+          Relato do período
+        </h2>
+        <div className="mt-4 flex flex-col gap-5">
           <TextAreaField
             id="relatorio-o-que-fiz"
             label="O que fiz"
             required
-            maxLength={4000}
+            maxLength={LIMITE_FEITO}
             rows={4}
             placeholder="Ex.: Rodei 3 simulações com a malha refinada e comparei os tempos de convergência."
             value={didText}
+            error={erroDe('relatorio-o-que-fiz')}
+            hint={<Contador atual={didText.length} limite={LIMITE_FEITO} />}
             onChange={(e) => setDidText(e.target.value)}
           />
           <TextAreaField
             id="relatorio-o-que-travou"
             label="O que travou (opcional)"
-            maxLength={2000}
+            maxLength={LIMITE_OUTROS}
             rows={3}
             placeholder="Ex.: Falta acesso ao conjunto de dados de validação."
             value={blockedText}
+            hint={<Contador atual={blockedText.length} limite={LIMITE_OUTROS} />}
             onChange={(e) => setBlockedText(e.target.value)}
           />
           <TextAreaField
             id="relatorio-proximo-passo"
             label="Próximo passo (opcional)"
-            maxLength={2000}
+            maxLength={LIMITE_OUTROS}
             rows={3}
             placeholder="Ex.: Gerar os gráficos comparativos e redigir a seção de resultados."
             value={nextText}
+            hint={<Contador atual={nextText.length} limite={LIMITE_OUTROS} />}
             onChange={(e) => setNextText(e.target.value)}
           />
         </div>
-      </Card>
+      </Panel>
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold">Atividades do período</h2>
-            <p className="mt-0.5 text-sm text-muted">
-              As atividades previstas para este mês já vêm marcadas. Ajuste o progresso de cada uma.
-            </p>
-          </div>
-          <Button
-            variant="secondary"
-            onClick={() => setShowOutOfScopeInput((v) => !v)}
-            aria-expanded={showOutOfScopeInput}
-          >
-            + Atividade fora do plano
-          </Button>
-        </div>
-
-        <ul className="mt-4 divide-y divide-line">
+      <section aria-labelledby="atividades-titulo">
+        <h2 id="atividades-titulo" className={tituloSecao}>
+          Atividades do período
+        </h2>
+        <p className="mt-1 text-texto-pequeno text-tinta-suave">
+          As atividades previstas para este período já vêm marcadas. Ajuste o progresso de cada uma.
+        </p>
+        <ul className="mt-3 border-y border-linha">
           {scheduleActivities.map((act) => {
             const checked = act.id in selectedActivities;
             const currentProgress = selectedActivities[act.id] ?? 0;
@@ -600,34 +655,23 @@ export function ReportForm({
             return (
               <li
                 key={act.id}
-                className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-1 border-b border-linha py-1 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
               >
-                <label
-                  htmlFor={checkboxId}
-                  className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 text-sm"
-                >
-                  <input
-                    id={checkboxId}
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleActivity(act.id)}
-                    className="h-5 w-5 shrink-0 accent-accent"
-                  />
-                  <span className="min-w-0 break-words">
-                    <span className="font-semibold text-ink">{act.title}</span>{' '}
-                    <span className="text-xs text-muted">
-                      (
-                      {act.start_month === act.end_month
-                        ? `mês ${act.start_month}`
-                        : `meses ${act.start_month} a ${act.end_month}`}
-                      )
-                    </span>
-                  </span>
-                </label>
-
+                <Checkbox
+                  id={checkboxId}
+                  checked={checked}
+                  onChange={() => toggleActivity(act.id)}
+                  className="min-w-0 flex-1"
+                  label={
+                    <>
+                      <span className="font-medium text-tinta">{act.title}</span>{' '}
+                      <span className="dado text-texto-meta text-tinta-suave">({meses(act)})</span>
+                    </>
+                  }
+                />
                 {checked ? (
-                  <div className="flex items-center gap-2 pl-8 sm:pl-0">
-                    <label htmlFor={selectId} className="text-xs font-semibold text-muted">
+                  <div className="flex items-center gap-2 pb-2 pl-8 sm:pb-0 sm:pl-0">
+                    <label htmlFor={selectId} className="text-texto-meta text-tinta-suave">
                       Progresso
                     </label>
                     <select
@@ -637,7 +681,7 @@ export function ReportForm({
                         const val = e.target.value === '' ? null : Number(e.target.value);
                         setSelectedActivities((prev) => ({ ...prev, [act.id]: val }));
                       }}
-                      className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-ink"
+                      className="dado min-h-11 cursor-pointer rounded-controle border border-linha-forte bg-gelo-superficie px-3 text-texto-pequeno text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
                     >
                       {PROGRESS_OPTIONS.map((pct) => (
                         <option key={pct} value={pct}>
@@ -653,21 +697,22 @@ export function ReportForm({
         </ul>
 
         {outOfScope.length > 0 ? (
-          <div className="mt-4 border-t border-line pt-4">
-            <h3 className="text-sm font-bold text-ink">Atividades fora do plano</h3>
-            <ul className="mt-2 flex flex-col gap-2">
+          <div className="mt-4">
+            <h3 className="text-texto-pequeno font-semibold text-tinta">
+              Atividades fora do plano
+            </h3>
+            <ul className="mt-2 flex flex-col">
               {outOfScope.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-sm"
+                  className="flex items-center justify-between gap-2 border-b border-linha py-1 text-texto-pequeno"
                 >
-                  <span className="min-w-0 flex-1 font-medium break-words">{item.title}</span>
-                  <Button
-                    variant="ghost"
+                  <span className="min-w-0 flex-1 wrap-break-word">{item.title}</span>
+                  <IconButton
+                    rotulo={`Remover a atividade ${item.title}`}
+                    icone={<Trash size={18} />}
                     onClick={() => setOutOfScope((prev) => prev.filter((o) => o.id !== item.id))}
-                  >
-                    Remover
-                  </Button>
+                  />
                 </li>
               ))}
             </ul>
@@ -675,7 +720,7 @@ export function ReportForm({
         ) : null}
 
         {showOutOfScopeInput ? (
-          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-line bg-paper p-4 sm:flex-row sm:items-end">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
               <TextField
                 id="atividade-fora-titulo"
@@ -686,30 +731,38 @@ export function ReportForm({
                 onChange={(e) => setNewOutOfScopeTitle(e.target.value)}
               />
             </div>
-            <Button variant="primary" onClick={addOutOfScopeActivity}>
-              Adicionar
+            <Button variante="secundario" onClick={addOutOfScopeActivity}>
+              Adicionar atividade
             </Button>
           </div>
-        ) : null}
-      </Card>
+        ) : (
+          <Button
+            id="botao-atividade-fora"
+            variante="discreto"
+            className="mt-2 -ml-3"
+            icone={<Plus size={16} />}
+            onClick={() => setShowOutOfScopeInput(true)}
+            aria-expanded={showOutOfScopeInput}
+          >
+            Atividade fora do plano
+          </Button>
+        )}
+      </section>
 
-      <Card>
+      <section aria-labelledby="imagens-titulo">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold">
-              Imagens ({images.length}/{MAX_IMAGES})
-            </h2>
-            <p className="mt-0.5 text-sm text-muted">
-              Comprimidas automaticamente no navegador (WebP, até 1600 px). Você pode escolher,
-              arrastar ou colar com Ctrl+V.
-            </p>
-          </div>
+          <h2 id="imagens-titulo" className={tituloSecao}>
+            Imagens ({images.length}/{MAX_IMAGES})
+          </h2>
           {requireImage ? (
-            <span className="rounded-full bg-warn-soft px-2.5 py-1 text-xs font-semibold text-warn-ink">
+            <span className="text-texto-meta font-medium text-ajuste-texto">
               Imagem obrigatória
             </span>
           ) : null}
         </div>
+        <p className="mt-1 text-texto-pequeno text-tinta-suave">
+          Opcional. As fotos são comprimidas no aparelho antes do envio.
+        </p>
 
         <div
           role="region"
@@ -722,8 +775,8 @@ export function ReportForm({
           onDrop={handleDrop}
           tabIndex={0}
           aria-label="Área para soltar ou colar imagens de evidência"
-          className={`relative mt-4 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
-            dragging ? 'border-accent bg-accent-soft/50' : 'border-slate-300 bg-paper'
+          className={`mt-3 flex flex-col items-start gap-2 rounded-painel border border-dashed p-4 transition-colors duration-[var(--duracao-rapida)] sm:flex-row sm:items-center ${
+            dragging ? 'border-petroleo bg-petroleo-tint' : 'border-linha-forte bg-gelo-2'
           }`}
         >
           <input
@@ -733,6 +786,8 @@ export function ReportForm({
             capture="environment"
             multiple
             className="sr-only"
+            // O botão ao lado é o controle; o input fica fora do Tab (sem foco invisível).
+            tabIndex={-1}
             aria-label="Tirar foto ou escolher imagem"
             onChange={(e) => {
               if (e.target.files) {
@@ -742,72 +797,73 @@ export function ReportForm({
             }}
           />
           <Button
-            variant="secondary"
+            id="botao-imagem"
+            variante="secundario"
+            icone={<Camera size={18} />}
             disabled={images.length >= MAX_IMAGES}
             onClick={() => fileInputRef.current?.click()}
           >
             Tirar foto ou escolher imagem
           </Button>
-          <p className="text-xs text-muted">
-            Arraste imagens para cá ou pressione <kbd className="font-mono">Ctrl+V</kbd> para colar
-            um print.
+          <p className="hidden text-texto-meta text-tinta-suave pointer-fine:block">
+            ou arraste para cá, ou cole um print com <kbd className="dado">Ctrl+V</kbd>
           </p>
         </div>
 
-        <div aria-live="polite" className="mt-3">
-          {imageFeedback ? <Alert tone="error">{imageFeedback}</Alert> : null}
+        <div aria-live="polite" className="empty:hidden mt-3">
+          {imageFeedback ? <Aviso tom="erro">{imageFeedback}</Aviso> : null}
         </div>
 
         {images.length > 0 ? (
-          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {images.map((item, idx) => (
-              <li
-                key={item.localId}
-                className="flex flex-col gap-3 rounded-xl border border-line bg-paper p-3"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-200">
+          <>
+            <ul className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+              {images.map((item, idx) => (
+                <li key={item.localId} className="relative">
+                  <div className="aspect-square overflow-hidden rounded-controle border border-linha bg-gelo-3">
                     {item.previewUrl ? (
                       <img
                         src={item.previewUrl}
                         alt={item.caption || `Miniatura da imagem ${idx + 1}`}
-                        className="h-full w-full object-cover"
+                        width={160}
+                        height={160}
+                        className="size-full object-cover"
                       />
-                    ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-muted">
-                        Imagem
-                      </div>
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-ink">
-                      {item.status === 'uploading'
-                        ? 'Comprimindo e enviando…'
-                        : item.sizeBytes !== null
-                          ? `Enviada · ${formatarTamanhoKb(item.sizeBytes)}`
-                          : 'Imagem anexada'}
-                    </p>
-                    {item.status === 'uploading' ? (
-                      <div className="mt-2">
-                        <ProgressBar
-                          value={item.progress}
-                          label={`Progresso do envio da imagem ${idx + 1}`}
-                        />
-                      </div>
                     ) : null}
-                    <div className="mt-2">
-                      <Button
-                        variant="ghost"
-                        onClick={() => handleRemoveImage(item)}
-                        aria-label={`Remover imagem ${idx + 1}`}
-                      >
-                        Remover
-                      </Button>
-                    </div>
                   </div>
-                </div>
-
+                  <IconButton
+                    rotulo={`Remover imagem ${idx + 1}`}
+                    icone={<Trash size={16} />}
+                    onClick={() =>
+                      setConfirmacao({
+                        titulo: `Remover a imagem ${idx + 1}?`,
+                        texto:
+                          'A imagem sai deste relatório. Para usá-la de novo, envie outra vez.',
+                        rotulo: 'Remover imagem',
+                        acao: async () => handleRemoveImage(item),
+                      })
+                    }
+                    className="absolute top-1 right-1 size-11 bg-gelo-superficie/90 text-tinta hover:bg-gelo-superficie"
+                  />
+                  <p className="mt-1 truncate text-texto-meta text-tinta-suave">
+                    {item.status === 'uploading'
+                      ? 'Enviando…'
+                      : item.sizeBytes !== null
+                        ? `Enviada · ${formatarTamanho(item.sizeBytes)}`
+                        : 'Anexada'}
+                  </p>
+                  {item.status === 'uploading' ? (
+                    <BarraProgresso
+                      valor={item.progress}
+                      label={`Progresso do envio da imagem ${idx + 1}`}
+                    />
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex flex-col gap-3">
+              {images.map((item, idx) => (
                 <TextField
+                  key={item.localId}
                   id={`img-legenda-${item.localId}`}
                   label={`Legenda da imagem ${idx + 1} (opcional)`}
                   maxLength={300}
@@ -822,46 +878,34 @@ export function ReportForm({
                     );
                   }}
                 />
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          </>
         ) : null}
-      </Card>
+      </section>
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h2 className="text-lg font-bold">
-              Links externos ({links.length}/{MAX_LINKS})
-            </h2>
-            <p className="mt-0.5 text-sm text-muted">
-              Opcional. Informe apenas endereços seguros iniciados por <code>https://</code>.
-            </p>
-          </div>
-          <Button
-            variant="secondary"
-            disabled={links.length >= MAX_LINKS}
-            onClick={() =>
-              setLinks((prev) => [...prev, { id: crypto.randomUUID(), url: '', caption: '' }])
-            }
-          >
-            + Adicionar link
-          </Button>
-        </div>
-
+      <section aria-labelledby="links-titulo">
+        <h2 id="links-titulo" className={tituloSecao}>
+          Links externos ({links.length}/{MAX_LINKS})
+        </h2>
+        <p className="mt-1 text-texto-pequeno text-tinta-suave">
+          Opcional. Repositório, planilha ou pasta compartilhada, sempre com{' '}
+          <span className="dado">https://</span>.
+        </p>
         {links.length > 0 ? (
-          <ul className="mt-4 flex flex-col gap-3">
+          <ul className="mt-3 flex flex-col gap-4">
             {links.map((item, idx) => (
-              <li
-                key={item.id}
-                className="flex flex-col gap-3 rounded-xl border border-line bg-paper p-3"
-              >
+              <li key={item.id} className="flex flex-col gap-3 border-b border-linha pb-4">
                 <TextField
                   id={`link-url-${item.id}`}
                   label={`URL ${idx + 1}`}
                   type="url"
-                  placeholder="https://..."
+                  inputMode="url"
+                  autoComplete="url"
+                  spellCheck={false}
+                  placeholder="https://…"
                   value={item.url}
+                  error={erroDe(`link-url-${item.id}`)}
                   onChange={(e) => {
                     const value = e.target.value;
                     setLinks((prev) =>
@@ -869,7 +913,7 @@ export function ReportForm({
                     );
                   }}
                 />
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div className="flex items-end gap-2">
                   <div className="min-w-0 flex-1">
                     <TextField
                       id={`link-legenda-${item.id}`}
@@ -885,39 +929,54 @@ export function ReportForm({
                       }}
                     />
                   </div>
-                  <Button
-                    variant="ghost"
+                  <IconButton
+                    rotulo={`Remover o link ${idx + 1}`}
+                    icone={<Trash size={18} />}
                     onClick={() => setLinks((prev) => prev.filter((l) => l.id !== item.id))}
-                  >
-                    Remover
-                  </Button>
+                  />
                 </div>
               </li>
             ))}
           </ul>
         ) : null}
-      </Card>
+        <Button
+          variante="discreto"
+          className="mt-2 -ml-3"
+          icone={<LinkIcone size={16} />}
+          disabled={links.length >= MAX_LINKS}
+          onClick={() =>
+            setLinks((prev) => [...prev, { id: crypto.randomUUID(), url: '', caption: '' }])
+          }
+        >
+          Adicionar link
+        </Button>
+      </section>
 
-      {blockedByRequiredImage ? (
-        <Alert tone="warning">
-          Este plano exige ao menos uma imagem de evidência. Adicione uma foto ou print acima para
-          liberar o envio.
-        </Alert>
-      ) : null}
+      {submitError ? <Aviso tom="erro">{submitError}</Aviso> : null}
 
-      {formError ? <Alert tone="error">{formError}</Alert> : null}
-      {submitError ? <Alert tone="error">{submitError}</Alert> : null}
-
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      {/* Barra de ação fixa: estado do rascunho e "Enviar relatório" sempre à mão no celular. */}
+      <div className="barra-de-acao sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3 lg:bottom-0 lg:mx-0 lg:rounded-painel lg:border">
+        <div className="min-w-0">
+          {blockedByRequiredImage ? (
+            <p className="text-texto-meta text-ajuste-texto">
+              Este plano exige ao menos uma imagem de evidência.
+            </p>
+          ) : (
+            <LiveStatus estado={rascunhoSalvoEm ? 'salvo' : 'ocioso'} salvoEm={rascunhoSalvoEm} />
+          )}
+        </div>
         <Button
           type="submit"
-          variant="primary"
-          disabled={submitting || anyUploading || blockedByRequiredImage}
-          className="w-full sm:w-auto"
+          variante="vez"
+          carregando={submitting}
+          disabled={anyUploading || blockedByRequiredImage}
+          className="shrink-0"
         >
-          {submitting ? 'Enviando…' : isResubmit ? 'Reenviar relatório' : 'Enviar relatório'}
+          {isResubmit ? 'Reenviar relatório' : 'Enviar relatório'}
         </Button>
       </div>
+
+      <Confirmacao pedido={confirmacao} onFechar={() => setConfirmacao(null)} />
     </form>
   );
 }

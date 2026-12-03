@@ -1,4 +1,5 @@
-import { Button } from '../../components/ui';
+import { Button } from '../../components';
+import { formatarData } from '../../lib/formatos';
 import type { FieldComment } from '../../types/domain';
 import { rotuloDoCampo } from './planTypes';
 
@@ -9,30 +10,28 @@ interface Props {
   vazio?: string;
 }
 
+/** Comentários da revisão do plano: campo, autor, data e o texto; resolvidos ficam apagados. */
 export function CommentsList({ comentarios, podeResolver, onResolver, vazio }: Props) {
   if (comentarios.length === 0) {
-    return vazio ? <p className="text-sm text-muted">{vazio}</p> : null;
+    return vazio ? <p className="text-texto-pequeno text-tinta-suave">{vazio}</p> : null;
   }
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col divide-y divide-ajuste-texto/20">
       {comentarios.map((c) => (
-        <li
-          key={c.id}
-          className={`rounded-lg border px-3 py-2 text-sm ${c.resolved ? 'border-line bg-paper text-muted' : 'border-warn bg-warn-soft'}`}
-        >
-          <p className="text-xs font-semibold">
+        <li key={c.id} className={`py-2 first:pt-0 last:pb-0 ${c.resolved ? 'opacity-70' : ''}`}>
+          <p className="text-texto-meta font-medium text-ajuste-texto">
             {rotuloDoCampo(c.field)} · {c.author?.full_name ?? 'Revisor'} ·{' '}
-            {new Date(c.created_at).toLocaleDateString('pt-BR')}
+            <span className="dado">{formatarData(c.created_at)}</span>
             {c.resolved ? ' · resolvido' : ''}
           </p>
-          <p className="mt-1 whitespace-pre-line">{c.body}</p>
+          <p className="mt-1 text-texto-pequeno whitespace-pre-line text-tinta">{c.body}</p>
           {podeResolver && onResolver ? (
             <Button
-              variant="ghost"
-              className="mt-1 min-h-9 px-2"
+              variante="discreto"
+              className="mt-1 -ml-4"
               onClick={() => onResolver(c.id, !c.resolved)}
             >
-              {c.resolved ? 'Reabrir' : 'Marcar como resolvido'}
+              {c.resolved ? 'Reabrir comentário' : 'Marcar como resolvido'}
             </Button>
           ) : null}
         </li>

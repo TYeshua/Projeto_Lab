@@ -1,11 +1,30 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Alert, Button, Card, Loading, PageHeader } from '../../components/ui';
+import {
+  Carregando,
+  DataTable,
+  ErrorState,
+  Pagina,
+  Pagination,
+  Panel,
+  Section,
+  StatusTag,
+} from '../../components';
+import { IconeStatus } from '../../components/StatusTag';
+import { ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
+import {
+  formatarDataHora,
+  formatarNumero,
+  formatarPercentual,
+  nomeDoFuso,
+} from '../../lib/formatos';
+import type { AcademicLevel } from '../../types/domain';
 import {
   useIsPlatformAdmin,
   usePlatformErrors,
   usePlatformFeedback,
   usePlatformOverview,
+  type PlatformLabSummary,
 } from './adminApi';
 
 const PAGE_SIZE = 20;
@@ -16,36 +35,109 @@ const KIND_LABEL: Record<string, string> = {
   EXCLUSAO: 'Pedido de exclusão',
 };
 
-function UsageStatus({ pct }: { pct: number }) {
-  if (pct > 90) {
-    return (
-      <span className="inline-flex items-center rounded-full bg-late-soft px-2.5 py-0.5 text-xs font-semibold text-late-ink">
-        ■ Crítico
-      </span>
-    );
-  }
-  if (pct >= 70) {
-    return (
-      <span className="inline-flex items-center rounded-full bg-warn px-2.5 py-0.5 text-xs font-semibold text-warn-ink">
-        ▲ Atenção
-      </span>
-    );
-  }
+const SIGLA_NIVEL: Record<string, string> = {
+  IC: 'IC',
+  MESTRADO: 'M',
+  DOUTORADO: 'D',
+  POSDOC: 'PD',
+  OUTRO: 'O',
+};
+
+/** Barra de uso com marcas em 70% (atenção) e 90% (crítico). */
+function UsoDoLimite({
+  rotulo,
+  usadoMb,
+  limiteMb,
+  pct,
+}: {
+  rotulo: string;
+  usadoMb: number;
+  limiteMb: number;
+  pct: number;
+}) {
+  const v = Math.max(0, Math.min(100, pct));
+  const faixa =
+    pct > 90
+      ? {
+          texto: 'Crítico',
+          icone: 'XCircle' as const,
+          barra: 'bg-atrasado-solido',
+          cor: 'text-atrasado-texto',
+        }
+      : pct >= 70
+        ? {
+            texto: 'Atenção',
+            icone: 'CircleDashed' as const,
+            barra: 'bg-ajuste-solido',
+            cor: 'text-ajuste-texto',
+          }
+        : {
+            texto: 'Normal',
+            icone: 'CheckCircle' as const,
+            barra: 'bg-petroleo',
+            cor: 'text-petroleo-link',
+          };
   return (
-    <span className="inline-flex items-center rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok-ink">
-      ● Normal
-    </span>
+    <Panel as="div" className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-2">
+        <h3 className="text-texto-pequeno font-medium text-tinta">{rotulo}</h3>
+        <span className={`flex items-center gap-1.5 text-texto-meta font-medium ${faixa.cor}`}>
+          <IconeStatus nome={faixa.icone} size={16} />
+          {faixa.texto}
+        </span>
+      </div>
+      <p className="text-tinta">
+        <span className="dado text-numero-grande font-medium">{formatarNumero(usadoMb)}</span>{' '}
+        <span className="text-texto-pequeno text-tinta-suave">
+          de <span className="dado">{formatarNumero(limiteMb)}</span> MB
+        </span>
+      </p>
+      <div className="relative pt-1 pb-4">
+        <div
+          role="meter"
+          aria-label={`${rotulo}: uso do limite gratuito`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(v)}
+          aria-valuetext={`${formatarPercentual(pct)} do limite gratuito`}
+          className="h-2 w-full overflow-hidden rounded-pilula bg-gelo-3"
+        >
+          <div className={`h-full rounded-pilula ${faixa.barra}`} style={{ width: `${v}%` }} />
+        </div>
+        {[70, 90].map((marca) => (
+          <span
+            key={marca}
+            aria-hidden="true"
+            className="absolute top-0 flex -translate-x-1/2 flex-col items-center"
+            style={{ left: `${marca}%` }}
+          >
+            <span className="h-4 w-px bg-linha-forte" />
+            <span className="dado text-texto-meta leading-4 text-tinta-suave">{marca}%</span>
+          </span>
+        ))}
+      </div>
+      <p className="text-texto-meta text-tinta-suave">
+        <span className="dado">{formatarPercentual(pct)}</span> do limite gratuito
+      </p>
+    </Panel>
   );
 }
 
-function formatDateTimeBr(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  }).format(dt);
+function resumoDeNiveis(lab: PlatformLabSummary): string {
+  const partes = Object.entries(SIGLA_NIVEL)
+    .filter(([nivel]) => lab.membros_por_nivel[nivel])
+    .map(([nivel, sigla]) => `${sigla}\u00a0${lab.membros_por_nivel[nivel]}`);
+  return partes.length ? partes.join(' · ') : '0';
+}
+
+function tituloDosNiveis(lab: PlatformLabSummary): string {
+  return Object.keys(SIGLA_NIVEL)
+    .filter((nivel) => lab.membros_por_nivel[nivel])
+    .map(
+      (nivel) =>
+        `${ACADEMIC_LEVEL_LABEL[nivel as AcademicLevel] ?? nivel}: ${lab.membros_por_nivel[nivel]}`,
+    )
+    .join(', ');
 }
 
 export function AdminPage() {
@@ -58,19 +150,20 @@ export function AdminPage() {
   const feedback = usePlatformFeedback(PAGE_SIZE, feedbackOffset, habilitado);
   const errors = usePlatformErrors(PAGE_SIZE, errorsOffset, habilitado);
 
-  if (isAdmin.isLoading) return <Loading label="Verificando acesso administrativo…" />;
-  if (isAdmin.data !== true) {
-    return <Navigate to="/" replace />;
-  }
+  if (isAdmin.isLoading) return <Carregando forma="pagina" rotulo="Verificando acesso…" />;
+  if (isAdmin.data !== true) return <Navigate to="/" replace />;
 
-  if (overview.isLoading) return <Loading label="Carregando painel da plataforma…" />;
+  if (overview.isLoading)
+    return <Carregando forma="pagina" rotulo="Carregando o painel da plataforma…" />;
   if (overview.error || !overview.data) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <Alert tone="error">
-          {overview.error?.message ?? 'Não foi possível carregar os dados da plataforma.'}
-        </Alert>
-      </main>
+      <Pagina titulo="Painel da plataforma">
+        <ErrorState
+          titulo="Não foi possível carregar os dados da plataforma."
+          erro={overview.error}
+          onRetry={() => void overview.refetch()}
+        />
+      </Pagina>
     );
   }
 
@@ -79,216 +172,211 @@ export function AdminPage() {
   const bucketLimitMb = Math.round(dados.limites.bucket_bytes / (1024 * 1024));
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
-      <PageHeader
-        title="Painel da plataforma"
-        subtitle="Visão agregada do piloto, limites do plano gratuito, opiniões e registros técnicos de erro."
-      />
-
-      <section
-        aria-label="Uso de recursos e totais"
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        <Card>
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="text-sm font-semibold text-muted">Banco de dados</h2>
-            <UsageStatus pct={dados.totais.banco_pct} />
-          </div>
-          <p className="mt-3 text-2xl font-bold text-ink">
-            {dados.totais.banco_mb} MB / {dbLimitMb} MB
-          </p>
-          <p className="mt-1 text-xs text-muted">{dados.totais.banco_pct}% do limite gratuito</p>
-        </Card>
-
-        <Card>
-          <div className="flex items-start justify-between gap-2">
-            <h2 className="text-sm font-semibold text-muted">Bucket de imagens</h2>
-            <UsageStatus pct={dados.totais.bucket_pct} />
-          </div>
-          <p className="mt-3 text-2xl font-bold text-ink">
-            {dados.totais.bucket_mb} MB / {bucketLimitMb} MB
-          </p>
-          <p className="mt-1 text-xs text-muted">{dados.totais.bucket_pct}% do limite gratuito</p>
-        </Card>
-
-        <Card>
-          <h2 className="text-sm font-semibold text-muted">Usuários e laboratórios</h2>
-          <p className="mt-3 text-2xl font-bold text-ink">{dados.totais.usuarios} usuário(s)</p>
-          <p className="mt-1 text-xs text-muted">{dados.totais.laboratorios} laboratório(s)</p>
-        </Card>
-
-        <Card>
-          <h2 className="text-sm font-semibold text-muted">Último batimento do robô</h2>
-          <p className="mt-3 text-lg font-bold text-ink">
-            {dados.ultimo_heartbeat
-              ? formatDateTimeBr(dados.ultimo_heartbeat.criado_em)
-              : 'Sem registro'}
-          </p>
-          <p className="mt-1 text-xs text-muted">
-            {dados.ultimo_heartbeat
-              ? `Origem: ${dados.ultimo_heartbeat.origem}`
-              : 'Aguardando execução'}
-          </p>
-        </Card>
+    <Pagina
+      titulo="Painel da plataforma"
+      contexto="Visão agregada do piloto, limites do plano gratuito, opiniões e registros técnicos de erro."
+    >
+      <section aria-labelledby="uso-recursos">
+        <h2 id="uso-recursos" className="sr-only">
+          Uso de recursos e totais
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+          <UsoDoLimite
+            rotulo="Banco de dados"
+            usadoMb={dados.totais.banco_mb}
+            limiteMb={dbLimitMb}
+            pct={dados.totais.banco_pct}
+          />
+          <UsoDoLimite
+            rotulo="Bucket de imagens"
+            usadoMb={dados.totais.bucket_mb}
+            limiteMb={bucketLimitMb}
+            pct={dados.totais.bucket_pct}
+          />
+          <Panel as="div" className="flex flex-col gap-2">
+            <h3 className="text-texto-pequeno font-medium text-tinta">Usuários e laboratórios</h3>
+            <p className="dado text-numero-grande font-medium text-tinta">
+              {formatarNumero(dados.totais.usuarios)}
+            </p>
+            <p className="text-texto-meta text-tinta-suave">
+              {dados.totais.usuarios === 1 ? 'usuário' : 'usuários'} em{' '}
+              <span className="dado">{formatarNumero(dados.totais.laboratorios)}</span>{' '}
+              {dados.totais.laboratorios === 1 ? 'laboratório' : 'laboratórios'}
+            </p>
+          </Panel>
+          <Panel as="div" className="flex flex-col gap-2">
+            <h3 className="text-texto-pequeno font-medium text-tinta">Último batimento do robô</h3>
+            {dados.ultimo_heartbeat ? (
+              <>
+                <p className="dado text-texto-destaque font-medium text-tinta">
+                  {formatarDataHora(dados.ultimo_heartbeat.criado_em)}
+                </p>
+                <p className="text-texto-meta text-tinta-suave">
+                  Origem: <span className="dado">{dados.ultimo_heartbeat.origem}</span>
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-texto-destaque font-medium text-tinta">Sem registro</p>
+                <StatusTag situacao="neutro" rotulo="Aguardando execução" icone="HourglassMedium" />
+              </>
+            )}
+          </Panel>
+        </div>
       </section>
 
-      <section className="mt-6">
-        <Card>
-          <h2 className="text-lg font-bold">Laboratórios ({dados.laboratorios.length})</h2>
-          {dados.laboratorios.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Nenhum laboratório cadastrado ainda.</p>
-          ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-line text-muted">
-                    <th className="py-2 pr-3">Laboratório</th>
-                    <th className="py-2 pr-3">Fuso</th>
-                    <th className="py-2 pr-3">Membros (nível)</th>
-                    <th className="py-2 pr-3">Planos aprovados</th>
-                    <th className="py-2 pr-3">Prazos 4s (no prazo)</th>
-                    <th className="py-2 pr-3">Pend. &gt; 72h</th>
-                    <th className="py-2">Bucket (MB)</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line">
-                  {dados.laboratorios.map((lab) => {
-                    const n = lab.membros_por_nivel;
-                    const resumoNiveis = [
-                      n.IC ? `IC:${n.IC}` : null,
-                      n.MESTRADO ? `M:${n.MESTRADO}` : null,
-                      n.DOUTORADO ? `D:${n.DOUTORADO}` : null,
-                      n.POSDOC ? `PD:${n.POSDOC}` : null,
-                      n.OUTRO ? `O:${n.OUTRO}` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ');
-                    return (
-                      <tr key={lab.id}>
-                        <td className="py-2.5 pr-3 font-semibold">{lab.nome}</td>
-                        <td className="py-2.5 pr-3 text-xs text-muted">{lab.fuso}</td>
-                        <td className="py-2.5 pr-3 text-xs">{resumoNiveis || '0'}</td>
-                        <td className="py-2.5 pr-3">{lab.planos_por_status.APPROVED ?? 0}</td>
-                        <td className="py-2.5 pr-3">
-                          {lab.prazos_4s_no_prazo} / {lab.prazos_4s_vencidos}
-                        </td>
-                        <td className="py-2.5 pr-3">{lab.pendentes_revisao_72h}</td>
-                        <td className="py-2.5">{lab.bucket_mb}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
-      </section>
+      <Section titulo={`Laboratórios (${dados.laboratorios.length})`}>
+        <DataTable
+          legenda="Laboratórios da plataforma"
+          linhas={dados.laboratorios}
+          chave={(l) => l.id}
+          vazio={
+            <p className="text-texto-pequeno text-tinta-suave">
+              Nenhum laboratório cadastrado ainda.
+            </p>
+          }
+          colunas={[
+            { chave: 'nome', titulo: 'Laboratório', principal: true, render: (l) => l.nome },
+            { chave: 'fuso', titulo: 'Fuso', render: (l) => nomeDoFuso(l.fuso) },
+            {
+              chave: 'membros',
+              titulo: 'Membros por nível',
+              render: (l) => (
+                <span className="dado" title={tituloDosNiveis(l) || undefined}>
+                  {resumoDeNiveis(l)}
+                </span>
+              ),
+            },
+            {
+              chave: 'aprovados',
+              titulo: 'Planos aprovados',
+              numerico: true,
+              render: (l) => formatarNumero(l.planos_por_status.APPROVED ?? 0),
+            },
+            {
+              chave: 'vencidos',
+              titulo: 'Prazos vencidos (4 semanas)',
+              numerico: true,
+              render: (l) => formatarNumero(l.prazos_4s_vencidos),
+            },
+            {
+              chave: 'no-prazo',
+              titulo: 'Entregues no prazo',
+              numerico: true,
+              render: (l) => formatarNumero(l.prazos_4s_no_prazo),
+            },
+            {
+              chave: 'pendentes',
+              titulo: 'Pendentes > 72 h',
+              numerico: true,
+              render: (l) => formatarNumero(l.pendentes_revisao_72h),
+            },
+            {
+              chave: 'bucket',
+              titulo: 'Imagens (MB)',
+              numerico: true,
+              render: (l) => formatarNumero(l.bucket_mb),
+            },
+          ]}
+        />
+      </Section>
 
-      <section className="mt-6 grid gap-6 lg:grid-cols-2">
-        <Card>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Opiniões e pedidos ({feedback.data?.total ?? 0})</h2>
-          </div>
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
+        <Section titulo={`Opiniões e pedidos (${feedback.data?.total ?? 0})`}>
           {feedback.isLoading ? (
-            <p className="mt-3 text-sm text-muted">Carregando mensagens…</p>
+            <Carregando rotulo="Carregando mensagens…" linhas={3} />
+          ) : feedback.error ? (
+            <ErrorState
+              compacto
+              titulo="Não foi possível carregar as mensagens."
+              erro={feedback.error}
+              onRetry={() => void feedback.refetch()}
+            />
           ) : (feedback.data?.items ?? []).length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Nenhuma mensagem registrada.</p>
+            <p className="text-texto-pequeno text-tinta-suave">Nenhuma mensagem registrada.</p>
           ) : (
             <>
-              <ul className="mt-3 divide-y divide-line">
+              <ul className="divide-y divide-linha border-y border-linha">
                 {(feedback.data?.items ?? []).map((item) => (
-                  <li key={item.id} className="py-3 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">
+                  <li key={item.id} className="py-3 text-texto-pequeno">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <p className="font-medium text-tinta">
                         {KIND_LABEL[item.kind] ?? item.kind} · {item.user_name ?? 'Usuário'}
-                      </span>
-                      <span className="text-xs text-muted">
-                        {formatDateTimeBr(item.created_at)}
-                      </span>
+                      </p>
+                      <p className="dado text-texto-meta text-tinta-suave">
+                        {formatarDataHora(item.created_at)}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-muted">
-                      {item.lab_name ? `${item.lab_name} · ` : ''}Rota: {item.page}
+                    <p className="mt-0.5 text-texto-meta text-tinta-suave">
+                      {item.lab_name ? `${item.lab_name} · ` : ''}
+                      <span className="dado">{item.page}</span>
                     </p>
-                    <p className="mt-1.5 whitespace-pre-wrap text-ink">{item.message}</p>
+                    <p className="medida mt-1.5 whitespace-pre-wrap text-tinta">{item.message}</p>
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 flex items-center justify-between gap-2">
-                <Button
-                  variant="secondary"
-                  disabled={feedbackOffset === 0}
-                  onClick={() => setFeedbackOffset((o) => Math.max(0, o - PAGE_SIZE))}
-                >
-                  Anterior
-                </Button>
-                <span className="text-xs text-muted">
-                  Mostrando {feedbackOffset + 1}–
-                  {Math.min(feedbackOffset + PAGE_SIZE, feedback.data?.total ?? 0)} de{' '}
-                  {feedback.data?.total ?? 0}
-                </span>
-                <Button
-                  variant="secondary"
-                  disabled={feedbackOffset + PAGE_SIZE >= (feedback.data?.total ?? 0)}
-                  onClick={() => setFeedbackOffset((o) => o + PAGE_SIZE)}
-                >
-                  Próxima
-                </Button>
+              <div className="mt-3">
+                <Pagination
+                  rotulo="Páginas de opiniões"
+                  total={feedback.data?.total ?? 0}
+                  limite={PAGE_SIZE}
+                  deslocamento={feedbackOffset}
+                  onMudar={setFeedbackOffset}
+                />
               </div>
             </>
           )}
-        </Card>
+        </Section>
 
-        <Card>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Erros de cliente ({errors.data?.total ?? 0})</h2>
-          </div>
+        <Section titulo={`Erros de cliente (${errors.data?.total ?? 0})`}>
           {errors.isLoading ? (
-            <p className="mt-3 text-sm text-muted">Carregando registros…</p>
+            <Carregando rotulo="Carregando registros…" linhas={3} />
+          ) : errors.error ? (
+            <ErrorState
+              compacto
+              titulo="Não foi possível carregar os registros."
+              erro={errors.error}
+              onRetry={() => void errors.refetch()}
+            />
           ) : (errors.data?.items ?? []).length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Nenhum erro registrado.</p>
+            <p className="text-texto-pequeno text-tinta-suave">Nenhum erro registrado.</p>
           ) : (
             <>
-              <ul className="mt-3 divide-y divide-line">
+              <ul className="divide-y divide-linha border-y border-linha">
                 {(errors.data?.items ?? []).map((item) => (
-                  <li key={item.id} className="py-3 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">{item.page}</span>
-                      <span className="text-xs text-muted">
-                        {formatDateTimeBr(item.created_at)}
-                      </span>
+                  <li key={item.id} className="py-3 text-texto-pequeno">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <p className="dado font-medium text-tinta">{item.page}</p>
+                      <p className="dado text-texto-meta text-tinta-suave">
+                        {formatarDataHora(item.created_at)}
+                      </p>
                     </div>
-                    <p className="mt-1 break-words text-ink">{item.message}</p>
-                    <p className="mt-1 text-xs text-muted">
-                      Versão: {item.app_version || '—'} · {item.user_agent.slice(0, 80)}
+                    <p className="dado mt-1 text-texto-meta wrap-break-word text-tinta">
+                      {item.message}
+                    </p>
+                    <p
+                      className="mt-1 truncate text-texto-meta text-tinta-suave"
+                      title={item.user_agent}
+                    >
+                      Versão <span className="dado">{item.app_version || '—'}</span> ·{' '}
+                      {item.user_agent}
                     </p>
                   </li>
                 ))}
               </ul>
-              <div className="mt-4 flex items-center justify-between gap-2">
-                <Button
-                  variant="secondary"
-                  disabled={errorsOffset === 0}
-                  onClick={() => setErrorsOffset((o) => Math.max(0, o - PAGE_SIZE))}
-                >
-                  Anterior
-                </Button>
-                <span className="text-xs text-muted">
-                  Mostrando {errorsOffset + 1}–
-                  {Math.min(errorsOffset + PAGE_SIZE, errors.data?.total ?? 0)} de{' '}
-                  {errors.data?.total ?? 0}
-                </span>
-                <Button
-                  variant="secondary"
-                  disabled={errorsOffset + PAGE_SIZE >= (errors.data?.total ?? 0)}
-                  onClick={() => setErrorsOffset((o) => o + PAGE_SIZE)}
-                >
-                  Próxima
-                </Button>
+              <div className="mt-3">
+                <Pagination
+                  rotulo="Páginas de erros"
+                  total={errors.data?.total ?? 0}
+                  limite={PAGE_SIZE}
+                  deslocamento={errorsOffset}
+                  onMudar={setErrorsOffset}
+                />
               </div>
             </>
           )}
-        </Card>
-      </section>
-    </main>
+        </Section>
+      </div>
+    </Pagina>
   );
 }

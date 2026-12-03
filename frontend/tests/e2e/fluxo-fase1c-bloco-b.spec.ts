@@ -5,6 +5,7 @@ import {
   entrar,
   esperarSalvo,
   hasSupabaseEnvConfigured,
+  menuDaConta,
   sair,
   semViolacoesGraves,
 } from './helpers';
@@ -94,27 +95,27 @@ async function preencherPlanoMinimo(page: Page) {
 
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Avaliar o acompanhamento periódico do piloto.');
-  await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
+  await page.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await page
     .getByLabel('Objetivo 1', { exact: true })
     .fill('Registrar entregas no prazo e medir o tempo de preenchimento.');
-  await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click();
   await page
     .getByLabel('Resultado 1', { exact: true })
     .fill('Relatórios validados e métricas calculadas.');
 
   await abrirAba(page, /4\. Metodologia/);
-  await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
+  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
   await page.getByLabel('Título da etapa').fill('Execução piloto');
   await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
 
   await abrirAba(page, /5\. Cronograma/);
-  await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Atividade piloto 1');
   await page.getByLabel('Mês de fim').selectOption('3');
 
   await abrirAba(page, /6\. Referências/);
-  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page
     .getByLabel('Referência 1', { exact: true })
     .fill('REFERENCIA, P. Guia do piloto. 2026.');
@@ -147,8 +148,8 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     // Acessibilidade na tela de aceite (parte de T-FE-1C-B6)
     await semViolacoesGraves(page, 'tela de aceite de termos');
 
-    // Botão Sair continua disponível
-    await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
+    // O menu da conta (com Sair) continua disponível
+    await expect(menuDaConta(page)).toBeVisible();
 
     // Aceita os termos e entra no app
     await page.getByLabel(/Li e aceito os Termos de uso/).check();
@@ -188,10 +189,13 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await expect(page).toHaveURL(/\/lab\/[0-9a-f-]+$/);
     const labId = page.url().split('/').pop() as string;
 
-    await page.getByLabel('Código').fill(`PIL-${id.slice(-4)}`);
-    await page.getByLabel('Título do projeto').fill('Projeto Piloto B');
+    // Fase 1D: "Adicionar projeto" abre um diálogo; o projeto abre pela linha da lista.
     await page.getByRole('button', { name: 'Adicionar projeto' }).click();
-    await page.getByRole('link', { name: 'Membros e convites' }).click();
+    const novoProjeto = page.getByRole('dialog', { name: 'Adicionar projeto' });
+    await novoProjeto.getByLabel('Código').fill(`PIL-${id.slice(-4)}`);
+    await novoProjeto.getByLabel('Título do projeto').fill('Projeto Piloto B');
+    await novoProjeto.getByRole('button', { name: 'Adicionar projeto' }).click();
+    await page.getByRole('link', { name: /Projeto Piloto B/ }).click();
     await page.getByRole('tab', { name: 'Convites' }).click();
     await page.getByLabel(/Aprovação automática/).check();
     await page.getByRole('button', { name: 'Gerar link' }).click();
@@ -271,9 +275,11 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await expect(page.getByRole('heading', { name: 'Entregues no prazo' })).toBeVisible({
       timeout: 120_000,
     });
-    await expect(page.getByText(ic.nome)).toBeVisible({ timeout: 30_000 });
+    // Fase 1D: o nome também pode aparecer em "Opiniões recebidas"; confere na tabela.
+    const tabelaPorPesquisador = page.getByRole('table', { name: 'Métricas por pesquisador' });
+    await expect(tabelaPorPesquisador.getByText(ic.nome)).toBeVisible({ timeout: 30_000 });
     await page.getByLabel('Nível acadêmico').selectOption('IC');
-    await expect(page.getByText(ic.nome)).toBeVisible({ timeout: 20_000 });
+    await expect(tabelaPorPesquisador.getByText(ic.nome)).toBeVisible({ timeout: 20_000 });
     await semViolacoesGraves(page, '/lab/:id/piloto');
     await sair(page);
 

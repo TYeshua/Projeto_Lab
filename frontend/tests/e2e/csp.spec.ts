@@ -77,10 +77,13 @@ test('T-FE-1C-C2: cabeçalhos de segurança e zero erros de CSP em /, /diagnosti
   await page.getByLabel('Nome do laboratório').fill(`Lab CSP ${id}`);
   await page.getByRole('button', { name: 'Criar laboratório' }).click();
   await page.getByRole('link', { name: 'Gerenciar laboratório' }).click();
-  await page.getByLabel('Código').fill(`CSP-${id.slice(-4)}`);
-  await page.getByLabel('Título do projeto').fill('Projeto CSP');
+  // Fase 1D: "Adicionar projeto" abre um diálogo; o projeto abre pela linha da lista.
   await page.getByRole('button', { name: 'Adicionar projeto' }).click();
-  await page.getByRole('link', { name: 'Membros e convites' }).click();
+  const novoProjeto = page.getByRole('dialog', { name: 'Adicionar projeto' });
+  await novoProjeto.getByLabel('Código').fill(`CSP-${id.slice(-4)}`);
+  await novoProjeto.getByLabel('Título do projeto').fill('Projeto CSP');
+  await novoProjeto.getByRole('button', { name: 'Adicionar projeto' }).click();
+  await page.getByRole('link', { name: /Projeto CSP/ }).click();
   await page.getByRole('tab', { name: 'Convites' }).click();
   await page.getByLabel(/Aprovação automática/).check();
   await page.getByRole('button', { name: 'Gerar link' }).click();
@@ -109,20 +112,20 @@ test('T-FE-1C-C2: cabeçalhos de segurança e zero erros de CSP em /, /diagnosti
     .fill('Resumo mínimo para verificar CSP durante o upload de evidência.');
   await page.getByRole('tab', { name: /3\. Escopo e metas/ }).click();
   await page.getByLabel('Objetivo geral').fill('Garantir CSP sem erros durante o piloto.');
-  await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
+  await page.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await page.getByLabel('Objetivo 1', { exact: true }).fill('Testar upload de imagem sob CSP');
-  await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click();
   await page.getByLabel('Resultado 1', { exact: true }).fill('Upload concluído sem violação');
   await page.getByRole('tab', { name: /4\. Metodologia/ }).click();
-  await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
+  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
   await page.getByLabel('Título da etapa').fill('Etapa experimental CSP');
   await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
   await page.getByRole('tab', { name: /5\. Cronograma/ }).click();
-  await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Atividade de upload CSP');
   await page.getByLabel('Mês de fim').selectOption('2');
   await page.getByRole('tab', { name: /6\. Referências/ }).click();
-  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page
     .getByLabel('Referência 1', { exact: true })
     .fill('REFERENCIA, C. Política de segurança de conteúdo. 2026.');

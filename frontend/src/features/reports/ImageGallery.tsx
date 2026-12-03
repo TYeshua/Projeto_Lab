@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button } from '../../components';
 import type { ReportEvidenceRow } from '../../types/domain';
 import { createSignedEvidenceUrl } from './reportApi';
 
@@ -46,13 +46,14 @@ export function ImageGallery({
         try {
           const url = await resolveUrl(path);
           return { id: ev.id, storagePath: path, caption: ev.caption, url, error: null };
-        } catch (err) {
+        } catch {
           return {
             id: ev.id,
             storagePath: path,
             caption: ev.caption,
             url: null,
-            error: err instanceof Error ? err.message : 'Falha ao carregar imagem.',
+            error:
+              'Não foi possível carregar esta imagem. Recarregue a página para tentar de novo.',
           };
         }
       }),
@@ -124,7 +125,7 @@ export function ImageGallery({
         {displayItems.map((item, index) => (
           <figure
             key={item.id}
-            className="flex flex-col overflow-hidden rounded-xl border border-line bg-paper"
+            className="flex flex-col overflow-hidden rounded-painel border border-linha bg-gelo"
           >
             {item.url ? (
               <button
@@ -136,25 +137,30 @@ export function ImageGallery({
                 aria-label={
                   item.caption ? `Ampliar imagem: ${item.caption}` : `Ampliar imagem ${index + 1}`
                 }
-                className="group relative block aspect-4/3 w-full overflow-hidden bg-slate-200 focus-visible:outline-3 focus-visible:outline-accent"
+                className="group relative block aspect-4/3 w-full overflow-hidden bg-gelo-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foco"
               >
                 <img
                   src={item.url}
                   alt={item.caption || `Evidência ${index + 1}`}
-                  className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                  width={320}
+                  height={240}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-(--duracao-rapida) group-hover:scale-[1.03]"
                 />
               </button>
             ) : item.error ? (
-              <div className="flex aspect-4/3 items-center justify-center p-3 text-center text-xs text-late-ink">
+              <div className="flex aspect-4/3 items-center justify-center p-3 text-center text-texto-meta text-atrasado-texto">
                 {item.error}
               </div>
             ) : (
-              <div className="flex aspect-4/3 items-center justify-center p-3 text-xs text-muted">
+              <div className="flex aspect-4/3 items-center justify-center p-3 text-texto-meta text-tinta-suave">
                 Carregando imagem…
               </div>
             )}
             {item.caption ? (
-              <figcaption className="p-2 text-xs text-ink break-words">{item.caption}</figcaption>
+              <figcaption className="p-2 text-texto-meta text-tinta wrap-break-word">
+                {item.caption}
+              </figcaption>
             ) : null}
           </figure>
         ))}
@@ -162,7 +168,7 @@ export function ImageGallery({
 
       {activeItem && activeItem.url ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-tinta/80 p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveIndex(null);
           }}
@@ -172,10 +178,10 @@ export function ImageGallery({
             role="dialog"
             aria-modal="true"
             aria-labelledby="galeria-modal-titulo"
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-2xl bg-white p-4 shadow-xl sm:p-6"
+            className="flex max-h-[90dvh] w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-painel bg-gelo-superficie p-4 shadow-flutuante sm:p-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
-              <h2 id="galeria-modal-titulo" className="text-base font-bold text-ink">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-linha pb-3">
+              <h2 id="galeria-modal-titulo" className="text-texto font-bold text-tinta">
                 {activeItem.caption ||
                   `Evidência ${(activeIndex ?? 0) + 1} de ${displayItems.length}`}
               </h2>
@@ -183,7 +189,7 @@ export function ImageGallery({
                 {displayItems.length > 1 ? (
                   <>
                     <Button
-                      variant="secondary"
+                      variante="secundario"
                       onClick={() =>
                         setActiveIndex((prev) =>
                           prev === null
@@ -195,7 +201,7 @@ export function ImageGallery({
                       Anterior
                     </Button>
                     <Button
-                      variant="secondary"
+                      variante="secundario"
                       onClick={() =>
                         setActiveIndex((prev) =>
                           prev === null ? 0 : (prev + 1) % displayItems.length,
@@ -206,16 +212,20 @@ export function ImageGallery({
                     </Button>
                   </>
                 ) : null}
-                <Button ref={closeButtonRef} variant="primary" onClick={() => setActiveIndex(null)}>
+                <Button
+                  ref={closeButtonRef}
+                  variante="principal"
+                  onClick={() => setActiveIndex(null)}
+                >
                   Fechar
                 </Button>
               </div>
             </div>
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-paper p-2">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-gelo p-2">
               <img
                 src={activeItem.url}
                 alt={activeItem.caption || `Evidência ${(activeIndex ?? 0) + 1}`}
-                className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain"
+                className="max-h-[70dvh] w-auto max-w-full rounded-controle object-contain"
               />
             </div>
           </div>

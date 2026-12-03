@@ -1,0 +1,49 @@
+{
+  "descricao": "Conta nova, sem laboratório nem convite.",
+  "usuario": {
+    "id": "a1000000-0000-4000-8000-000000000008",
+    "email": "beatriz.amaral@discente.ufpa.br",
+    "nome": "Beatriz Nogueira Amaral"
+  },
+  "tabelas": {
+    "profiles": [
+      {
+        "id": "a1000000-0000-4000-8000-000000000008",
+        "full_name": "Beatriz Nogueira Amaral",
+        "academic_level": "IC",
+        "lattes_url": null,
+        "terms_version": "2026-12",
+        "terms_accepted_at": "2026-11-04T17:22:00+00:00"
+      }
+    ],
+    "laboratories": [],
+    "umbrella_projects": [],
+    "memberships": [],
+    "invites": [],
+    "mentorships": [],
+    "work_plans": [],
+    "field_comments": [],
+    "activity_progress": [],
+    "periodic_reports": []
+  },
+  "rpc": {
+    "is_platform_admin": false,
+    "my_memberships": [],
+    "my_mentees": [],
+    "supervised_plan_ids": [],
+    "review_queue_page": { "total": 0, "items": [] },
+    "my_plan_permissions": {
+      "__porArg": "p_plan",
+      "valores": {},
+      "padrao": {
+        "can_view": true,
+        "can_edit": false,
+        "can_supervise": true,
+        "is_owner": false,
+        "is_lab_admin": false
+      }
+    },
+    "my_report_slots": { "__porArg": "p_plan", "valores": {}, "padrao": [] }
+  },
+  "rotas": {}
+}

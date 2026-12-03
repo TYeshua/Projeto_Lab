@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cadastrar, entrar, esperarSalvo, hasSupabaseEnvConfigured, sair, SENHA } from './helpers';
+import {
+  cadastrar,
+  entrar,
+  esperarSalvo,
+  hasSupabaseEnvConfigured,
+  menuDaConta,
+  sair,
+  SENHA,
+} from './helpers';
 
 // Fase 1C — Bloco A: dois laboratórios, níveis acadêmicos, auto-aprovação + QR code,
 // homologação com Pyodide bloqueado (prévia por RPC), orientação e perfil no celular.
@@ -102,20 +110,20 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   await page.getByLabel('Resumo').fill('Testar homologação sem Pyodide e revisão por pós-doc.');
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Executar o fluxo completo de IC.');
-  await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
+  await page.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await page.getByLabel('Objetivo 1', { exact: true }).fill('Realizar experimentos iniciais');
-  await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click();
   await page.getByLabel('Resultado 1', { exact: true }).fill('Relatório validado pela orientadora');
   await abrirAba(page, /4\. Metodologia/);
-  await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
+  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
   await page.getByLabel('Título da etapa').fill('Etapa única');
   await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
   await abrirAba(page, /5\. Cronograma/);
-  await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Ensaios em bancada');
   await page.getByLabel('Mês de fim').selectOption('3');
   await abrirAba(page, /6\. Referências/);
-  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page
     .getByLabel('Referência 1', { exact: true })
     .fill('AUTOR, C. Manual de laboratório. 2026.');
@@ -150,7 +158,11 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   await expect(page.getByText('Iniciação científica').first()).toBeVisible();
   await page.getByRole('link', { name: /Fila de revisão/ }).click();
   await expect(page).toHaveURL(/\/revisoes$/);
-  await page.getByRole('link', { name: 'Revisar' }).first().click();
+  await page
+    .getByRole('list', { name: 'Relatórios aguardando revisão' })
+    .getByRole('link')
+    .first()
+    .click();
   await page.getByRole('button', { name: 'Validar' }).click();
   await expect(page.getByText('Fila vazia', { exact: true })).toBeVisible({ timeout: 20_000 });
   await sair(page);
@@ -227,5 +239,5 @@ test('T-FE-1C-A4: cadastro com nível, Meu perfil e troca de senha em 360×740 s
 
   await sair(page);
   await entrar(page, usuarioCel.email, novaSenha);
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(menuDaConta(page)).toBeVisible();
 });

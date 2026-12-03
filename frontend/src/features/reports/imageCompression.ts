@@ -1,3 +1,4 @@
+import { erroParaUsuario } from '../../lib/db';
 export interface CompressionOptions {
   maxSizeMB: number;
   maxWidthOrHeight: number;
@@ -70,7 +71,7 @@ export async function compressReportImage(
   deps: CompressDependencies = {},
 ): Promise<File> {
   if (!isSupportedImageFile(file)) {
-    throw new Error('Selecione apenas arquivos de imagem (JPG, PNG, WebP ou HEIC).');
+    throw erroParaUsuario('Selecione apenas arquivos de imagem (JPG, PNG, WebP ou HEIC).');
   }
 
   const compressFn: CompressFn = deps.compress ?? defaultCompressImage;
@@ -86,7 +87,7 @@ export async function compressReportImage(
     });
     const firstBlob = Array.isArray(converted) ? converted[0] : converted;
     if (!firstBlob) {
-      throw new Error('Não foi possível converter a imagem HEIC.');
+      throw erroParaUsuario('Não foi possível converter a imagem HEIC.');
     }
     const baseName = file.name.replace(EXTENSOES_HEIC, '') || 'imagem';
     workingFile = new File([firstBlob], `${baseName}.jpg`, { type: 'image/jpeg' });

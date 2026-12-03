@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Alert, Button, Card, Loading, SelectField } from '../../components/ui';
+import { Button, Carregando, ErrorState, Pagina, SelectField } from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import type { AcademicLevel } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
@@ -16,47 +16,53 @@ export function RequireAcademicLevel({ children }: { children: ReactNode }) {
   const [nivel, setNivel] = useState<AcademicLevel | ''>('');
 
   if (!user) return <>{children}</>;
-  if (perfil.isLoading) return <Loading label="Carregando seu perfil…" />;
+  if (perfil.isLoading) {
+    return (
+      <div className="px-4 py-8 lg:px-8">
+        <Carregando rotulo="Carregando seu perfil…" forma="painel" />
+      </div>
+    );
+  }
   if (perfil.error || !perfil.data) return <>{children}</>;
 
   if (!perfil.data.academic_level) {
     return (
-      <main className="mx-auto w-full max-w-lg px-4 py-10">
-        <Card>
-          <h1 className="text-2xl font-bold">Antes de continuar</h1>
-          <p className="mt-2 text-sm text-muted">
-            Informe seu nível acadêmico atual. Ele aparece ao lado do seu nome nas listas do
-            laboratório e pode ser atualizado depois em &ldquo;Meu perfil&rdquo;.
-          </p>
-          <form
-            className="mt-5 flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!nivel) return;
-              atualizar.mutate({ academic_level: nivel });
-            }}
+      <Pagina titulo="Antes de continuar" largura="estreita">
+        `n{' '}
+        <p className="medida text-texto text-tinta">
+          Informe seu nível acadêmico atual. Ele aparece ao lado do seu nome nas listas do
+          laboratório e pode ser atualizado depois em &ldquo;Meu perfil&rdquo;.
+        </p>
+        <form
+          className="mt-5 flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!nivel) return;
+            atualizar.mutate({ academic_level: nivel });
+          }}
+        >
+          <SelectField
+            id="nivel-obrigatorio"
+            label="Seu nível atual"
+            value={nivel}
+            onChange={(e) => setNivel(e.target.value as AcademicLevel | '')}
+            required
           >
-            <SelectField
-              id="nivel-obrigatorio"
-              label="Seu nível atual"
-              value={nivel}
-              onChange={(e) => setNivel(e.target.value as AcademicLevel | '')}
-              required
-            >
-              <option value="">Escolha seu nível</option>
-              {ACADEMIC_LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {ACADEMIC_LEVEL_LABEL[lvl]}
-                </option>
-              ))}
-            </SelectField>
-            {atualizar.error ? <Alert tone="error">{atualizar.error.message}</Alert> : null}
-            <Button type="submit" disabled={!nivel || atualizar.isPending}>
-              {atualizar.isPending ? 'Salvando…' : 'Salvar e continuar'}
-            </Button>
-          </form>
-        </Card>
-      </main>
+            <option value="">Escolha seu nível</option>
+            {ACADEMIC_LEVELS.map((lvl) => (
+              <option key={lvl} value={lvl}>
+                {ACADEMIC_LEVEL_LABEL[lvl]}
+              </option>
+            ))}
+          </SelectField>
+          {atualizar.error ? (
+            <ErrorState compacto titulo="Não foi possível salvar o nível." erro={atualizar.error} />
+          ) : null}
+          <Button type="submit" disabled={!nivel} carregando={atualizar.isPending}>
+            Salvar e continuar
+          </Button>
+        </form>
+      </Pagina>
     );
   }
 
