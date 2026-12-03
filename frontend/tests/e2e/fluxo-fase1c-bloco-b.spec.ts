@@ -275,9 +275,11 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await expect(page.getByRole('heading', { name: 'Entregues no prazo' })).toBeVisible({
       timeout: 120_000,
     });
-    await expect(page.getByText(ic.nome)).toBeVisible({ timeout: 30_000 });
+    // Fase 1D: o nome também pode aparecer em "Opiniões recebidas"; confere na tabela.
+    const tabelaPorPesquisador = page.getByRole('table', { name: 'Métricas por pesquisador' });
+    await expect(tabelaPorPesquisador.getByText(ic.nome)).toBeVisible({ timeout: 30_000 });
     await page.getByLabel('Nível acadêmico').selectOption('IC');
-    await expect(page.getByText(ic.nome)).toBeVisible({ timeout: 20_000 });
+    await expect(tabelaPorPesquisador.getByText(ic.nome)).toBeVisible({ timeout: 20_000 });
     await semViolacoesGraves(page, '/lab/:id/piloto');
     await sair(page);
 

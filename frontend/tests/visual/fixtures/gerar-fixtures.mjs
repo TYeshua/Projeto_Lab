@@ -1027,6 +1027,39 @@ function cenarioCoordenacao() {
   c.rpc.supervised_plan_ids = c.tabelas.work_plans.map((p) => p.id);
   c.rpc.my_memberships = [];
   c.rpc.pilot_facts = fatosPiloto(c, pessoas);
+  // Opiniões do laboratório: a coordenação lê app_feedback do próprio lab (RLS da Fase 1C).
+  c.tabelas.app_feedback = [
+    [
+      'Larissa Moraes Brito',
+      'OPINIAO',
+      '/',
+      'Consegui mandar o relatório pelo celular no ônibus. Só achei pequeno o botão de anexar foto.',
+      1,
+    ],
+    [
+      'Igor Matheus Quaresma',
+      'PROBLEMA',
+      '/planos/…/relatorios/…',
+      'A foto da lousa ficou de lado depois do envio.',
+      3,
+    ],
+    [
+      'Tiago Henrique Corrêa',
+      'OPINIAO',
+      '/planos/…/editar',
+      'O cronograma por arraste ajudou muito a montar o plano.',
+      9,
+    ],
+  ].map(([nome, kind, page, message, dias], i) => ({
+    id: id('opiniao-lab', i),
+    user_id: id('usuario', 700 + i),
+    user: { full_name: nome },
+    lab_id: LAB_LASP.id,
+    kind,
+    page,
+    message,
+    created_at: emBelem(addDias(HOJE, -dias), 10 + i, 42),
+  }));
 
   const projeto = PROJ.perf;
   const planoSubmetido = c.tabelas.work_plans.find((p) => p.status === 'SUBMITTED');

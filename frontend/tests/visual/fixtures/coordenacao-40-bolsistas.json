@@ -11845,6 +11845,38 @@
         "evidences": [],
         "reviews": []
       }
+    ],
+    "app_feedback": [
+      {
+        "id": "undefined-0000-4000-8000-000000000000",
+        "user_id": "a1000000-0000-4000-8000-0000000002bc",
+        "user": { "full_name": "Larissa Moraes Brito" },
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "kind": "OPINIAO",
+        "page": "/",
+        "message": "Consegui mandar o relatório pelo celular no ônibus. Só achei pequeno o botão de anexar foto.",
+        "created_at": "2026-12-01T13:42:00+00:00"
+      },
+      {
+        "id": "undefined-0000-4000-8000-000000000001",
+        "user_id": "a1000000-0000-4000-8000-0000000002bd",
+        "user": { "full_name": "Igor Matheus Quaresma" },
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "kind": "PROBLEMA",
+        "page": "/planos/…/relatorios/…",
+        "message": "A foto da lousa ficou de lado depois do envio.",
+        "created_at": "2026-11-29T14:42:00+00:00"
+      },
+      {
+        "id": "undefined-0000-4000-8000-000000000002",
+        "user_id": "a1000000-0000-4000-8000-0000000002be",
+        "user": { "full_name": "Tiago Henrique Corrêa" },
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "kind": "OPINIAO",
+        "page": "/planos/…/editar",
+        "message": "O cronograma por arraste ajudou muito a montar o plano.",
+        "created_at": "2026-11-23T15:42:00+00:00"
+      }
     ]
   },
   "rpc": {

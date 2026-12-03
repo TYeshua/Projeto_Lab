@@ -59,7 +59,8 @@ export const ESTILO: Record<Situacao, EstiloSituacao> = {
     icone: 'CircleDashed',
   },
   futuro: {
-    selo: 'bg-transparent text-tinta-suave ring-1 ring-inset ring-linha',
+    // Fundo sólido: o selo também aparece sobre a faixa petróleo do cabeçalho.
+    selo: 'bg-gelo-superficie text-tinta-suave ring-1 ring-inset ring-linha',
     quadrado: 'bg-transparent border border-dashed border-linha-forte',
     icone: 'Circle',
   },

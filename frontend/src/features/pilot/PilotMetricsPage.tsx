@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom';
 import {
   Aviso,
   BarraProgresso,
+  Carregando,
   Button,
   DataTable,
   EmptyState,
@@ -13,6 +14,7 @@ import {
   LinkButton,
   MetricTile,
   Pagina,
+  ResourceList,
   Section,
   Skeleton,
   StatusTag,
@@ -25,6 +27,7 @@ import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { engineClient } from '../../lib/engineClient';
 import {
   formatarData,
+  formatarDataHora,
   formatarDuracao,
   formatarHoras,
   formatarNumero,
@@ -36,7 +39,7 @@ import type { AcademicLevel, ReportStatus } from '../../types/domain';
 import type { PilotMetricsResult } from '../../types/engine';
 import { useLab, useLabProjects } from '../lab/labApi';
 import { hojeIsoLocal } from '../reports/reportUtils';
-import { usePilotFacts } from './pilotApi';
+import { useLabFeedback, usePilotFacts } from './pilotApi';
 import {
   LEVEL_TABLE_HEADERS,
   RESEARCHER_TABLE_HEADERS,
@@ -435,7 +438,7 @@ export function PilotMetricsPage() {
           </Section>
 
           <Section
-            titulo="Por nível acadêmico"
+            titulo="Por nível"
             acao={
               <BotoesDeExportar
                 aoCopiar={() =>
@@ -497,7 +500,52 @@ export function PilotMetricsPage() {
           </Section>
         </>
       ) : null}
+
+      <OpinioesRecebidas labId={labId} />
     </Pagina>
+  );
+}
+
+function OpinioesRecebidas({ labId }: { labId: string }) {
+  const opinioes = useLabFeedback(labId);
+  const lista = opinioes.data ?? [];
+  return (
+    <Section
+      titulo="Opiniões recebidas"
+      descricao="Mensagens enviadas pelo botão “Dar opinião” por pessoas deste laboratório."
+    >
+      {opinioes.isLoading ? (
+        <Carregando rotulo="Carregando opiniões…" linhas={2} />
+      ) : opinioes.error ? (
+        <ErrorState
+          compacto
+          titulo="Não foi possível carregar as opiniões."
+          erro={opinioes.error}
+          onRetry={() => void opinioes.refetch()}
+        />
+      ) : lista.length === 0 ? (
+        <p className="text-texto-pequeno text-tinta-suave">Nenhuma opinião recebida ainda.</p>
+      ) : (
+        <ResourceList rotulo="Opiniões recebidas">
+          {lista.map((o) => (
+            <li key={o.id} className="border-b border-linha py-3 last:border-b-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <p className="text-texto-pequeno font-medium text-tinta">
+                  {o.kind === 'PROBLEMA' ? 'Problema' : 'Opinião'} ·{' '}
+                  {o.user?.full_name ?? 'Pessoa do laboratório'}
+                </p>
+                <p className="dado text-texto-meta text-tinta-suave">
+                  {formatarDataHora(o.created_at)}
+                </p>
+              </div>
+              <p className="medida mt-1 text-texto-pequeno whitespace-pre-wrap text-tinta">
+                {o.message}
+              </p>
+            </li>
+          ))}
+        </ResourceList>
+      )}
+    </Section>
   );
 }
 
