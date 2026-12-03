@@ -14,6 +14,7 @@ import {
   type EstadoSalvamento,
 } from '../../components';
 import { ArrowLeft, ArrowRight } from '../../components/icones';
+import { useTelaLarga } from '../../components/useTelaLarga';
 import { mensagemParaUsuario } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { CommentsList } from './CommentsList';
@@ -105,6 +106,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const [draft, setDraft] = useState<PlanDraft>(loaded.draft);
   const salvo = useRef<PlanDraft>(loaded.draft);
   const [aba, setAba] = useState(1);
+  const larga = useTelaLarga();
   const abasRef = useRef<Record<number, HTMLButtonElement | null>>({});
   const mudarAba = useCallback(
     (proximaAba: number) => {
@@ -379,9 +381,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                 );
               })}
             </div>
-            <div className="hidden lg:block">
-              <ValidationPanel estado={estado} onIr={irPara} />
-            </div>
+            {larga ? <ValidationPanel estado={estado} onIr={irPara} /> : null}
           </div>
 
           <div className="min-w-0">
@@ -423,9 +423,11 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                 </Button>
               </div>
             </Panel>
-            <div className="mt-8 lg:hidden">
-              <ValidationPanel estado={estado} onIr={irPara} />
-            </div>
+            {larga ? null : (
+              <div className="mt-8">
+                <ValidationPanel estado={estado} onIr={irPara} />
+              </div>
+            )}
           </div>
         </div>
       </ComentariosContexto.Provider>
