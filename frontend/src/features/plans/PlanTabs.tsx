@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { Button, SelectField, TextAreaField, TextField } from '../../components';
+import { Button, IconButton, SelectField, TextAreaField, TextField } from '../../components';
+import { ArrowDown, ArrowUp, Plus } from '../../components/icones';
+import { ComentarioDoCampo } from './ComentarioDoCampo';
 import type { ActivityCategory, ObjectiveType } from '../../types/domain';
 import { mesesDaVigencia } from './cronograma';
 import { atualizarItem, moverItem, proximaPosicao, removerItem, renumerar } from './listas';
@@ -42,6 +44,7 @@ function Secao({
         {dica ? <p className="text-texto-meta text-tinta-suave">{dica}</p> : null}
       </div>
       {children}
+      <ComentarioDoCampo campo={campo} />
     </section>
   );
 }
@@ -59,25 +62,11 @@ function BotoesItem({
 }) {
   return (
     <div className="flex gap-1">
+      <IconButton rotulo={`Subir ${rotulo}`} icone={<ArrowUp size={18} />} onClick={onSubir} />
+      <IconButton rotulo={`Descer ${rotulo}`} icone={<ArrowDown size={18} />} onClick={onDescer} />
       <Button
-        variant="ghost"
-        className="min-w-11 px-2"
-        aria-label={`Subir ${rotulo}`}
-        onClick={onSubir}
-      >
-        ↑
-      </Button>
-      <Button
-        variant="ghost"
-        className="min-w-11 px-2"
-        aria-label={`Descer ${rotulo}`}
-        onClick={onDescer}
-      >
-        ↓
-      </Button>
-      <Button
-        variant="ghost"
-        className="px-2 text-atrasado-texto"
+        variante="discreto"
+        className="px-3 text-atrasado-texto"
         aria-label={`Remover ${rotulo}`}
         onClick={onRemover}
       >
@@ -103,6 +92,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         value={draft.call_notice}
         onChange={set('call_notice')}
       />
+      <ComentarioDoCampo campo="call_notice" />
       <TextField
         id="campo-grant_type"
         label="Tipo de bolsa"
@@ -110,6 +100,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         value={draft.grant_type}
         onChange={set('grant_type')}
       />
+      <ComentarioDoCampo campo="grant_type" />
       <div className="sm:col-span-2">
         <TextField
           id="campo-knowledge_area"
@@ -118,6 +109,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
           value={draft.knowledge_area}
           onChange={set('knowledge_area')}
         />
+        <ComentarioDoCampo campo="knowledge_area" />
       </div>
       <TextField
         id="campo-start_date"
@@ -126,6 +118,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         value={draft.start_date}
         onChange={set('start_date')}
       />
+      <ComentarioDoCampo campo="start_date" />
       <TextField
         id="campo-end_date"
         label="Fim da vigência"
@@ -134,6 +127,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         onChange={set('end_date')}
         hint="Até 48 meses depois do início."
       />
+      <ComentarioDoCampo campo="end_date" />
     </div>
   );
 }
@@ -150,6 +144,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         value={draft.title}
         onChange={set('title')}
       />
+      <ComentarioDoCampo campo="title" />
       <TextAreaField
         id="campo-summary"
         label="Resumo"
@@ -158,6 +153,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         onChange={set('summary')}
         rows={5}
       />
+      <ComentarioDoCampo campo="summary" />
       <TextAreaField
         id="campo-introduction"
         label="Introdução"
@@ -166,6 +162,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         onChange={set('introduction')}
         rows={6}
       />
+      <ComentarioDoCampo campo="introduction" />
       <TextAreaField
         id="campo-justification"
         label="Justificativa"
@@ -174,6 +171,7 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
         onChange={set('justification')}
         rows={5}
       />
+      <ComentarioDoCampo campo="justification" />
     </div>
   );
 }
@@ -249,8 +247,13 @@ export function TabEscopo({ draft, onChange }: TabProps) {
           </li>
         ))}
       </ol>
-      <Button variant="secondary" className="self-start" onClick={() => adicionar(tipo)}>
-        + Adicionar {rotuloItem.toLowerCase()}
+      <Button
+        variante="secundario"
+        className="self-start"
+        icone={<Plus size={16} />}
+        onClick={() => adicionar(tipo)}
+      >
+        Adicionar {rotuloItem.toLowerCase()}
       </Button>
     </Secao>
   );
@@ -265,6 +268,7 @@ export function TabEscopo({ draft, onChange }: TabProps) {
         value={draft.general_objective}
         onChange={(e) => onChange({ ...draft, general_objective: e.target.value })}
       />
+      <ComentarioDoCampo campo="general_objective" />
       {bloco(
         'SPECIFIC_OBJECTIVE',
         'objectives',
@@ -359,7 +363,8 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
         ))}
       </ol>
       <Button
-        variant="secondary"
+        variante="secundario"
+        icone={<Plus size={16} />}
         className="self-start"
         onClick={() =>
           onChange({
@@ -377,7 +382,7 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
           })
         }
       >
-        + Adicionar etapa
+        Adicionar etapa
       </Button>
     </Secao>
   );
@@ -473,7 +478,8 @@ export function TabCronograma({ draft, onChange }: TabProps) {
         ))}
       </ol>
       <Button
-        variant="secondary"
+        variante="secundario"
+        icone={<Plus size={16} />}
         className="self-start"
         onClick={() =>
           onChange({
@@ -493,7 +499,7 @@ export function TabCronograma({ draft, onChange }: TabProps) {
           })
         }
       >
-        + Adicionar atividade
+        Adicionar atividade
       </Button>
     </Secao>
   );
@@ -578,7 +584,8 @@ export function TabReferencias({ draft, onChange }: TabProps) {
         ))}
       </ol>
       <Button
-        variant="secondary"
+        variante="secundario"
+        icone={<Plus size={16} />}
         className="self-start"
         onClick={() =>
           onChange({
@@ -590,7 +597,7 @@ export function TabReferencias({ draft, onChange }: TabProps) {
           })
         }
       >
-        + Adicionar referência
+        Adicionar referência
       </Button>
     </Secao>
   );

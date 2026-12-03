@@ -220,7 +220,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
       >
         <Link
           to="/"
-          aria-label="Início"
+          aria-label="lab-manager, ir para o início"
           className="rounded-controle p-1 focus-visible:outline-pessego"
         >
           <Logo soIcone={recolhida} />
@@ -278,6 +278,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
         </button>
         <Menu
           rotulo="Menu da conta"
+          nomeNoConteudo
           posicao="acima-inicio"
           itens={conta.itens}
           classeBotao={`flex min-h-12 w-full items-center gap-3 rounded-controle text-left hover:bg-sobre-petroleo/5 focus-visible:outline-pessego ${
@@ -285,6 +286,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
           }`}
           conteudoDoBotao={
             <>
+              <span className="sr-only">Menu da conta</span>
               <Avatar nome={conta.nome} tom="petroleo" />
               {recolhida ? null : (
                 <span className="min-w-0 flex-1">
@@ -380,7 +382,7 @@ function BarrasDoCelular({ onOpiniao }: { onOpiniao: () => void }) {
       <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-faixa px-2 text-sobre-petroleo lg:hidden">
         <Link
           to="/"
-          aria-label="Início"
+          aria-label="lab-manager, ir para o início"
           className="rounded-controle p-2 focus-visible:outline-pessego"
         >
           <Logo soIcone />
@@ -410,10 +412,10 @@ function BarrasDoCelular({ onOpiniao }: { onOpiniao: () => void }) {
         <button
           type="button"
           onClick={() => setFolha('conta')}
-          aria-label="Menu da conta"
           aria-haspopup="dialog"
           className="inline-flex size-11 items-center justify-center rounded-pilula focus-visible:outline-pessego"
         >
+          <span className="sr-only">Menu da conta</span>
           <Avatar nome={conta.nome} tom="petroleo" />
         </button>
       </header>

@@ -26,6 +26,7 @@ export function Menu({
   itens,
   posicao = 'abaixo-fim',
   classeBotao = '',
+  nomeNoConteudo = false,
 }: {
   /** Nome acessível do botão. */
   rotulo: string;
@@ -33,6 +34,8 @@ export function Menu({
   itens: ItemMenu[];
   posicao?: 'abaixo-fim' | 'abaixo-inicio' | 'acima-inicio';
   classeBotao?: string;
+  /** O conteúdo do botão já traz o nome (texto visível + sr-only): sem aria-label. */
+  nomeNoConteudo?: boolean;
 }) {
   const [aberto, setAberto] = useState(false);
   const botao = useRef<HTMLButtonElement>(null);
@@ -88,7 +91,7 @@ export function Menu({
         aria-haspopup="menu"
         aria-expanded={aberto}
         aria-controls={aberto ? id : undefined}
-        aria-label={rotulo}
+        aria-label={nomeNoConteudo ? undefined : rotulo}
         className={classeBotao}
         onClick={() => (aberto ? setAberto(false) : abrir())}
         onKeyDown={(e) => {

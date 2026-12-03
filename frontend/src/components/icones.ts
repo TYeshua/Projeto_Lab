@@ -47,6 +47,16 @@ export const ArrowClockwise = criar('ArrowClockwise', {
     ],
   ],
 });
+export const ArrowDown = criar('ArrowDown', {
+  regular: [
+    [
+      'path',
+      {
+        d: 'M205.66,149.66l-72,72a8,8,0,0,1-11.32,0l-72-72a8,8,0,0,1,11.32-11.32L120,196.69V40a8,8,0,0,1,16,0V196.69l58.34-58.35a8,8,0,0,1,11.32,11.32Z',
+      },
+    ],
+  ],
+});
 export const ArrowLeft = criar('ArrowLeft', {
   regular: [
     [
@@ -73,6 +83,16 @@ export const ArrowSquareOut = criar('ArrowSquareOut', {
       'path',
       {
         d: 'M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z',
+      },
+    ],
+  ],
+});
+export const ArrowUp = criar('ArrowUp', {
+  regular: [
+    [
+      'path',
+      {
+        d: 'M205.66,117.66a8,8,0,0,1-11.32,0L136,59.31V216a8,8,0,0,1-16,0V59.31L61.66,117.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0l72,72A8,8,0,0,1,205.66,117.66Z',
       },
     ],
   ],

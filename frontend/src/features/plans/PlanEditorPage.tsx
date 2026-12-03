@@ -1,9 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, Loading, StatusTag } from '../../components';
+import {
+  Aviso,
+  Button,
+  Carregando,
+  ErrorState,
+  IconeStatus,
+  LiveStatus,
+  Pagina,
+  Panel,
+  StatusTag,
+  type EstadoSalvamento,
+} from '../../components';
+import { ArrowLeft, ArrowRight } from '../../components/icones';
+import { mensagemParaUsuario } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { CommentsList } from './CommentsList';
+import { ComentariosContexto } from './comentariosContexto';
 import { backupKey, clearBackup, readBackup } from './localBackup';
 import {
   savePlanDiff,
@@ -24,6 +38,7 @@ import {
   TabReferencias,
 } from './PlanTabs';
 import { TABS, type PlanDraft, type ValidationItem } from './planTypes';
+import type { FieldComment } from '../../types/domain';
 import { useAutosave, type SaveStatus } from './useAutosave';
 import { useEngineValidation } from './useEngineValidation';
 import { ValidationPanel } from './ValidationPanel';
@@ -37,18 +52,31 @@ const TAB_COMPONENTS = {
   6: TabReferencias,
 } as const;
 
+const ESTADO_SALVAMENTO: Record<SaveStatus, EstadoSalvamento> = {
+  idle: 'ocioso',
+  pending: 'salvando',
+  saving: 'salvando',
+  saved: 'salvo',
+  offline: 'local',
+  error: 'erro',
+};
+
 export function PlanEditorPage() {
   const { id = '' } = useParams();
   const { user } = useAuth();
   const plano = usePlan(id);
   const [enviado, setEnviado] = useState(false);
 
-  if (plano.isLoading) return <Loading label="Abrindo o plano…" />;
+  if (plano.isLoading) return <Carregando forma="pagina" rotulo="Abrindo o plano…" />;
   if (plano.error || !plano.data) {
     return (
-      <main className="p-6">
-        <Alert tone="error">{plano.error?.message ?? 'Plano não encontrado.'}</Alert>
-      </main>
+      <Pagina titulo="Editar plano">
+        <ErrorState
+          titulo="Não foi possível abrir o plano."
+          erro={plano.error}
+          onRetry={() => void plano.refetch()}
+        />
+      </Pagina>
     );
   }
   const { meta } = plano.data;
@@ -60,6 +88,15 @@ export function PlanEditorPage() {
   return <Editor key={meta.id} loaded={plano.data} onEnviado={() => setEnviado(true)} />;
 }
 
+type SituacaoDaParte = 'completo' | 'incompleto' | 'comentario' | 'desconhecido';
+
+const ROTULO_PARTE: Record<SituacaoDaParte, string> = {
+  completo: 'Completo',
+  incompleto: 'Incompleto',
+  comentario: 'Com comentário',
+  desconhecido: '',
+};
+
 function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => void }) {
   const { meta } = loaded;
   const navigate = useNavigate();
@@ -68,6 +105,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const [draft, setDraft] = useState<PlanDraft>(loaded.draft);
   const salvo = useRef<PlanDraft>(loaded.draft);
   const [aba, setAba] = useState(1);
+  const abasRef = useRef<Record<number, HTMLButtonElement | null>>({});
   const mudarAba = useCallback(
     (proximaAba: number) => {
       setAba(proximaAba);
@@ -75,7 +113,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
     },
     [meta.id],
   );
-  const [envio, setEnvio] = useState<{ erros: ValidationItem[]; mensagem?: string } | null>(null);
+  const [envio, setEnvio] = useState<{ erros: ValidationItem[]; erro?: unknown } | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [backupLocal, setBackupLocal] = useState(() => {
     const b = readBackup<PlanDraft>(chave);
@@ -109,6 +147,26 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
     for (const e of erros) mapa.set(e.aba, (mapa.get(e.aba) ?? 0) + 1);
     return mapa;
   }, [estado, envio]);
+  const verificado = estado.kind === 'pronto' || Boolean(envio?.erros.length);
+
+  // Comentários por campo (aparecem junto do campo); os gerais ficam no topo da parte.
+  const contextoComentarios = useMemo(() => {
+    const porCampo = new Map<string, FieldComment[]>();
+    for (const c of comentarios.data ?? []) {
+      if (!c.field) continue;
+      porCampo.set(c.field, [...(porCampo.get(c.field) ?? []), c]);
+    }
+    return {
+      porCampo,
+      onResolver: (cid: string, resolved: boolean) => resolver.mutate({ id: cid, resolved }),
+    };
+  }, [comentarios.data, resolver]);
+
+  const situacaoDaParte = (n: number): SituacaoDaParte => {
+    if ((pendentesPorAba.get(n) ?? 0) > 0) return 'comentario';
+    if ((errosPorAba.get(n) ?? 0) > 0) return 'incompleto';
+    return verificado ? 'completo' : 'desconhecido';
+  };
 
   const irPara = (item: ValidationItem) => {
     mudarAba(item.aba);
@@ -136,36 +194,61 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
       void qc.invalidateQueries({ queryKey: ['plano', meta.id] });
       void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
     } catch (e) {
-      setEnvio({ erros: [], mensagem: e instanceof Error ? e.message : String(e) });
+      setEnvio({ erros: [], erro: e });
     } finally {
       setEnviando(false);
     }
   };
 
+  const aoTeclarNasAbas = (e: KeyboardEvent) => {
+    const passo =
+      e.key === 'ArrowDown' || e.key === 'ArrowRight'
+        ? 1
+        : e.key === 'ArrowUp' || e.key === 'ArrowLeft'
+          ? -1
+          : 0;
+    let proxima = 0;
+    if (passo) proxima = ((aba - 1 + passo + TABS.length) % TABS.length) + 1;
+    else if (e.key === 'Home') proxima = 1;
+    else if (e.key === 'End') proxima = TABS.length;
+    if (!proxima) return;
+    e.preventDefault();
+    mudarAba(proxima);
+    abasRef.current[proxima]?.focus();
+  };
+
   const TabAtual = TAB_COMPONENTS[aba as keyof typeof TAB_COMPONENTS];
-  const comentariosDaAba = (comentarios.data ?? []).filter((c) => c.tab === aba);
+  const gerais = (comentarios.data ?? []).filter((c) => c.tab === aba && !c.field);
   const projectLabel = meta.project ? `${meta.project.code} · ${meta.project.title}` : '';
+  const tituloAtual = TABS.find((t) => t.n === aba)?.titulo ?? '';
+  const salvamento = ESTADO_SALVAMENTO[autosave.status];
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-texto-pequeno text-tinta-suave">{projectLabel}</p>
-          <h1 className="text-titulo-secao font-bold break-words">
-            {draft.title.trim() || 'Plano sem título'}
-          </h1>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <StatusTag plano={meta.status} />
-            <SaveIndicator
-              status={autosave.status}
-              lastSavedAt={autosave.lastSavedAt}
-              error={autosave.error}
-            />
-          </div>
+    <Pagina
+      titulo={draft.title.trim() || 'Plano sem título'}
+      tituloDaAba="Editar plano"
+      trilha={[
+        { rotulo: 'Meus planos', para: '/planos' },
+        { rotulo: 'Plano', para: `/planos/${meta.id}` },
+        { rotulo: 'Editar' },
+      ]}
+      aoLado={<StatusTag plano={meta.status} />}
+      contexto={
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>{projectLabel}</span>
+          <LiveStatus
+            estado={salvamento}
+            rotulo="Plano"
+            salvoEm={autosave.lastSavedAt ? new Date(autosave.lastSavedAt) : null}
+            sobreFaixa
+          />
         </div>
-        <div className="flex flex-wrap gap-2">
+      }
+      acoes={
+        <>
           <Button
-            variant="secondary"
+            variante="secundario"
+            sobreFaixa
             onClick={() => {
               void autosave
                 .flush()
@@ -175,159 +258,177 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
           >
             Pré-visualizar
           </Button>
-          <Button onClick={() => void enviar()} disabled={enviando}>
-            {enviando ? 'Enviando…' : 'Enviar para homologação'}
+          <Button variante="vez" onClick={() => void enviar()} carregando={enviando}>
+            Enviar para homologação
           </Button>
-        </div>
-      </div>
+        </>
+      }
+    >
+      <ComentariosContexto.Provider value={contextoComentarios}>
+        {backupLocal ? (
+          <div className="mb-6">
+            <Aviso tom="atencao" titulo="Há alterações neste aparelho">
+              <p>
+                Este aparelho tem alterações mais recentes que ainda não foram salvas no servidor.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  onClick={() => {
+                    setDraft(backupLocal.data);
+                    setBackupLocal(null);
+                  }}
+                >
+                  Restaurar rascunho deste aparelho
+                </Button>
+                <Button
+                  variante="secundario"
+                  onClick={() => {
+                    clearBackup(chave);
+                    setBackupLocal(null);
+                  }}
+                >
+                  Descartar
+                </Button>
+              </div>
+            </Aviso>
+          </div>
+        ) : null}
 
-      {backupLocal ? (
-        <div className="mb-4">
-          <Alert tone="warning">
-            <p>
-              Este aparelho tem alterações mais recentes que ainda não foram salvas no servidor.
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <Button
-                onClick={() => {
-                  setDraft(backupLocal.data);
-                  setBackupLocal(null);
-                }}
-              >
-                Restaurar rascunho deste aparelho
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  clearBackup(chave);
-                  setBackupLocal(null);
-                }}
-              >
-                Descartar
-              </Button>
-            </div>
-          </Alert>
-        </div>
-      ) : null}
+        {envio && (envio.erros.length > 0 || envio.erro) ? (
+          <div className="mb-6">
+            {envio.erro ? (
+              <ErrorState
+                compacto
+                titulo="Não foi possível enviar o plano."
+                erro={envio.erro}
+                orientacao={mensagemParaUsuario(
+                  envio.erro,
+                  'Suas alterações estão salvas. Verifique a conexão e tente de novo.',
+                )}
+                onRetry={() => void enviar()}
+              />
+            ) : (
+              <Aviso tom="erro" titulo="O plano ainda não pode ser enviado">
+                Faltam {envio.erros.length} {envio.erros.length === 1 ? 'pendência' : 'pendências'}.
+                Veja a lista de verificação.
+              </Aviso>
+            )}
+          </div>
+        ) : null}
 
-      {envio && (envio.erros.length > 0 || envio.mensagem) ? (
-        <div className="mb-4">
-          <Alert tone="error">
-            {envio.mensagem ??
-              `O plano ainda não pode ser enviado: ${envio.erros.length} pendência(s). Veja a lista ao lado.`}
-          </Alert>
-        </div>
-      ) : null}
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="min-w-0">
-          <nav aria-label="Abas do plano" className="relative mb-4 overflow-x-auto">
-            <div role="tablist" className="flex min-w-max gap-1 border-b border-linha">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+          {/* Lista de tarefas (padrão GOV.UK) no desktop; abas roláveis no celular. */}
+          <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
+            <div
+              role="tablist"
+              aria-label="Partes do plano"
+              onKeyDown={aoTeclarNasAbas}
+              className="-mx-4 flex snap-x gap-1 overflow-x-auto border-b border-linha px-4 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:border-t lg:px-0"
+            >
               {TABS.map((t) => {
-                const nErros = errosPorAba.get(t.n) ?? 0;
-                const nComent = pendentesPorAba.get(t.n) ?? 0;
+                const sit = situacaoDaParte(t.n);
+                const ativa = aba === t.n;
                 return (
                   <button
                     key={t.n}
+                    ref={(el) => {
+                      abasRef.current[t.n] = el;
+                    }}
                     type="button"
                     role="tab"
                     id={`aba-${t.n}`}
-                    aria-selected={aba === t.n}
+                    aria-selected={ativa}
                     aria-controls="painel-aba"
+                    tabIndex={ativa ? 0 : -1}
                     onClick={() => mudarAba(t.n)}
-                    className={`relative min-h-11 rounded-t-controle px-3 text-texto-pequeno font-semibold whitespace-nowrap ${
-                      aba === t.n
-                        ? 'border-b-2 border-petroleo text-petroleo-link'
-                        : 'text-tinta-suave hover:text-tinta'
+                    className={`relative flex min-h-11 shrink-0 snap-start items-center gap-2 px-3 text-left text-texto-pequeno whitespace-nowrap transition-colors duration-(--duracao-rapida) focus-visible:-outline-offset-2 lg:min-h-14 lg:flex-col lg:items-start lg:justify-center lg:gap-0.5 lg:py-2 lg:border-b lg:border-linha lg:whitespace-normal ${
+                      ativa
+                        ? 'border-b-2 border-petroleo font-semibold text-tinta lg:border-b lg:bg-pessego-tint lg:before:absolute lg:before:inset-y-2 lg:before:left-0 lg:before:w-0.75 lg:before:rounded-pilula lg:before:bg-petroleo'
+                        : 'border-b-2 border-transparent font-medium text-tinta-suave hover:text-tinta lg:border-b lg:border-linha lg:hover:bg-gelo-2'
                     }`}
                   >
-                    {t.n}. {t.titulo}
-                    {nErros > 0 ? (
-                      <span className="ml-1.5 rounded-pilula bg-atrasado-tint px-1.5 text-texto-meta text-atrasado-texto">
-                        <span className="sr-only">, pendências: </span>
-                        {nErros}
-                      </span>
-                    ) : null}
-                    {nComent > 0 ? (
-                      <span className="ml-1.5 rounded-pilula bg-ajuste-solido px-1.5 text-texto-meta text-ajuste-texto">
-                        <span className="sr-only">, comentários: </span>
-                        {nComent}
+                    <span>
+                      {t.n}. {t.titulo}
+                    </span>
+                    {sit !== 'desconhecido' ? (
+                      <span
+                        className={`inline-flex items-center gap-1 text-texto-meta font-medium ${
+                          sit === 'completo'
+                            ? 'text-petroleo-link'
+                            : sit === 'comentario'
+                              ? 'text-ajuste-texto'
+                              : 'text-atrasado-texto'
+                        }`}
+                      >
+                        <span className="sr-only">, </span>
+                        <IconeStatus
+                          nome={
+                            sit === 'completo'
+                              ? 'CheckCircle'
+                              : sit === 'comentario'
+                                ? 'PencilSimpleLine'
+                                : 'CircleDashed'
+                          }
+                          size={14}
+                        />
+                        <span className="hidden lg:inline">{ROTULO_PARTE[sit]}</span>
+                        <span className="sr-only lg:hidden">{ROTULO_PARTE[sit]}</span>
                       </span>
                     ) : null}
                   </button>
                 );
               })}
             </div>
-          </nav>
-          <div
-            id="painel-aba"
-            role="tabpanel"
-            aria-labelledby={`aba-${aba}`}
-            className="rounded-painel border border-linha bg-gelo-superficie p-5 sm:p-6"
-          >
-            {comentariosDaAba.length > 0 ? (
-              <div className="mb-5">
-                <h2 className="mb-2 text-texto-pequeno font-bold">
-                  Comentários do revisor nesta aba
+            <div className="hidden lg:block">
+              <ValidationPanel estado={estado} onIr={irPara} />
+            </div>
+          </div>
+
+          <div className="min-w-0">
+            <Panel tom="superficie" as="div" className="sm:p-6">
+              <div id="painel-aba" role="tabpanel" aria-labelledby={`aba-${aba}`}>
+                <h2 className="mb-5 text-titulo-secao font-semibold text-tinta">
+                  {aba}. {tituloAtual}
                 </h2>
-                <CommentsList
-                  comentarios={comentariosDaAba}
-                  podeResolver
-                  onResolver={(cid, resolved) => resolver.mutate({ id: cid, resolved })}
-                />
+                {gerais.length > 0 ? (
+                  <Panel tom="ajuste" as="div" className="mb-5">
+                    <p className="mb-2 text-texto-pequeno font-semibold text-ajuste-texto">
+                      Comentários da revisão nesta parte
+                    </p>
+                    <CommentsList
+                      comentarios={gerais}
+                      podeResolver
+                      onResolver={(cid, resolved) => resolver.mutate({ id: cid, resolved })}
+                    />
+                  </Panel>
+                ) : null}
+                <TabAtual draft={draft} onChange={setDraft} projectLabel={projectLabel} />
               </div>
-            ) : null}
-            <TabAtual draft={draft} onChange={setDraft} projectLabel={projectLabel} />
-            <div className="mt-6 flex justify-between border-t border-linha pt-4">
-              <Button variant="secondary" disabled={aba === 1} onClick={() => mudarAba(aba - 1)}>
-                ← Aba anterior
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={aba === TABS.length}
-                onClick={() => mudarAba(aba + 1)}
-              >
-                Próxima aba →
-              </Button>
+              <div className="mt-8 flex justify-between gap-2 border-t border-linha pt-4">
+                <Button
+                  variante="secundario"
+                  icone={<ArrowLeft size={16} />}
+                  disabled={aba === 1}
+                  onClick={() => mudarAba(aba - 1)}
+                >
+                  Parte anterior
+                </Button>
+                <Button
+                  variante="secundario"
+                  disabled={aba === TABS.length}
+                  onClick={() => mudarAba(aba + 1)}
+                >
+                  Próxima parte
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Button>
+              </div>
+            </Panel>
+            <div className="mt-8 lg:hidden">
+              <ValidationPanel estado={estado} onIr={irPara} />
             </div>
           </div>
         </div>
-        <div className="lg:sticky lg:top-4 lg:self-start">
-          <ValidationPanel estado={estado} onIr={irPara} />
-        </div>
-      </div>
-    </main>
-  );
-}
-
-function SaveIndicator({
-  status,
-  lastSavedAt,
-  error,
-}: {
-  status: SaveStatus;
-  lastSavedAt: number | null;
-  error: string | null;
-}) {
-  const [agora, setAgora] = useState(() => Date.now());
-  useEffect(() => {
-    const t = setInterval(() => setAgora(Date.now()), 5000);
-    return () => clearInterval(t);
-  }, []);
-  let texto = '';
-  if (status === 'pending' || status === 'saving') texto = 'Salvando…';
-  else if (status === 'saved' && lastSavedAt) {
-    const s = Math.max(0, Math.round((agora - lastSavedAt) / 1000));
-    texto = s < 60 ? `Salvo há ${s} s` : `Salvo há ${Math.round(s / 60)} min`;
-  } else if (status === 'offline') texto = 'Sem conexão: salvo neste aparelho';
-  else if (status === 'error') texto = `Erro ao salvar: ${error ?? ''}`;
-  return (
-    <span
-      role="status"
-      aria-live="polite"
-      className={`text-texto-pequeno ${status === 'error' || status === 'offline' ? 'font-semibold text-atrasado-texto' : 'text-tinta-suave'}`}
-    >
-      {texto}
-    </span>
+      </ComentariosContexto.Provider>
+    </Pagina>
   );
 }

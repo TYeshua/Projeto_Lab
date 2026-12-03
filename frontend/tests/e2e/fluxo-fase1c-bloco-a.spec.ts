@@ -110,20 +110,20 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   await page.getByLabel('Resumo').fill('Testar homologação sem Pyodide e revisão por pós-doc.');
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Executar o fluxo completo de IC.');
-  await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
+  await page.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await page.getByLabel('Objetivo 1', { exact: true }).fill('Realizar experimentos iniciais');
-  await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click();
   await page.getByLabel('Resultado 1', { exact: true }).fill('Relatório validado pela orientadora');
   await abrirAba(page, /4\. Metodologia/);
-  await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
+  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
   await page.getByLabel('Título da etapa').fill('Etapa única');
   await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
   await abrirAba(page, /5\. Cronograma/);
-  await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Ensaios em bancada');
   await page.getByLabel('Mês de fim').selectOption('3');
   await abrirAba(page, /6\. Referências/);
-  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page
     .getByLabel('Referência 1', { exact: true })
     .fill('AUTOR, C. Manual de laboratório. 2026.');

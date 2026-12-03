@@ -83,5 +83,5 @@ export async function semViolacoesGraves(page: Page, contexto: string) {
 }
 
 export async function esperarSalvo(page: Page) {
-  await expect(page.getByText(/Salvo há/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/salvo às/i)).toBeVisible({ timeout: 20_000 });
 }

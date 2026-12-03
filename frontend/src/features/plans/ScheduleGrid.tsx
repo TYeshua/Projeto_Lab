@@ -46,6 +46,9 @@ export function ScheduleGrid({ meses, atividades, onChange, readOnly = false }: 
     <div
       className="overflow-x-auto rounded-controle border border-linha"
       data-testid="grade-cronograma"
+      role="region"
+      aria-label="Grade visual do cronograma; os meses de cada atividade estão nos campos abaixo"
+      tabIndex={0}
     >
       <div aria-hidden="true" className="min-w-max select-none">
         <div className="flex border-b border-linha bg-gelo text-texto-meta font-semibold text-tinta-suave">
@@ -70,7 +73,7 @@ export function ScheduleGrid({ meses, atividades, onChange, readOnly = false }: 
                 return (
                   <div
                     key={m.numero}
-                    className={`h-9 w-11 shrink-0 border-l border-linha ${readOnly ? '' : 'cursor-pointer'} ${
+                    className={`h-9 w-11 shrink-0 border-l border-linha ${readOnly ? '' : 'cursor-pointer touch-none'} ${
                       ativo
                         ? m.numero > total
                           ? 'bg-atrasado-solido'
@@ -80,6 +83,10 @@ export function ScheduleGrid({ meses, atividades, onChange, readOnly = false }: 
                     onPointerDown={(e) => {
                       if (readOnly) return;
                       e.preventDefault();
+                      // No toque o ponteiro fica preso à primeira célula; soltar permite arrastar.
+                      if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+                        e.currentTarget.releasePointerCapture(e.pointerId);
+                      }
                       setArraste({ id: a.id, ancora: m.numero, atual: m.numero });
                     }}
                     onPointerEnter={() => {

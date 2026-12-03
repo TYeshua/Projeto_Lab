@@ -87,23 +87,23 @@ async function prepararPlanoAprovadoComPrazoAberto(page: Page) {
 
   await abrirAba(page, /3\. Escopo e metas/);
   await page.getByLabel('Objetivo geral').fill('Validar entregas periódicas e revisão.');
-  await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();
+  await page.getByRole('button', { name: 'Adicionar objetivo' }).click();
   await page.getByLabel('Objetivo 1', { exact: true }).fill('Executar experimentos iniciais');
-  await page.getByRole('button', { name: '+ Adicionar resultado' }).click();
+  await page.getByRole('button', { name: 'Adicionar resultado' }).click();
   await page.getByLabel('Resultado 1', { exact: true }).fill('Relatório validado com imagem');
 
   await abrirAba(page, /4\. Metodologia/);
-  await page.getByRole('button', { name: '+ Adicionar etapa' }).click();
+  await page.getByRole('button', { name: 'Adicionar etapa' }).click();
   await page.getByLabel('Título da etapa').fill('Execução experimental');
   await page.getByLabel('Objetivo específico atendido').selectOption({ index: 1 });
 
   await abrirAba(page, /5\. Cronograma/);
-  await page.getByRole('button', { name: '+ Adicionar atividade' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
   await page.getByLabel('Título', { exact: true }).fill('Coleta de evidências em bancada');
   await page.getByLabel('Mês de fim').selectOption('3');
 
   await abrirAba(page, /6\. Referências/);
-  await page.getByRole('button', { name: '+ Adicionar referência' }).click();
+  await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page
     .getByLabel('Referência 1', { exact: true })
     .fill('REFERENCIA, B. Metodologia experimental. 2025.');
@@ -234,7 +234,7 @@ test('T-FE-1B-08: formulário do relatório em 360×740 sem rolagem horizontal e
 
   const botoesPrincipais = [
     page.locator('button', { hasText: 'Tirar foto ou escolher imagem' }),
-    page.getByRole('button', { name: '+ Atividade fora do plano' }),
+    page.getByRole('button', { name: 'Atividade fora do plano' }),
     page.getByRole('button', { name: 'Enviar relatório' }),
   ];
 

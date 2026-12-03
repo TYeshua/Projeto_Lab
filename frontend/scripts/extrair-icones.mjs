@@ -15,9 +15,11 @@ const VERSAO = JSON.parse(
 /** Ícones usados no app; `bold` quando o desenho precisa do traço mais forte. */
 const ICONES = {
   ArrowClockwise: [],
+  ArrowDown: [],
   ArrowLeft: [],
   ArrowRight: [],
   ArrowSquareOut: [],
+  ArrowUp: [],
   Camera: [],
   CaretDoubleLeft: [],
   CaretDoubleRight: [],

@@ -17,14 +17,14 @@ type Estado =
 
 export function InvitePage() {
   const { codigo = '' } = useParams();
-  const { loading, user } = useAuth();
+  const { loading, user, explicitSignOut } = useAuth();
   const qc = useQueryClient();
   const [estado, setEstado] = useState<Estado>({ kind: 'aceitando' });
   const chamado = useRef(false);
 
   useEffect(() => {
-    if (!loading && !user && !chamado.current) savePendingInvite(codigo);
-  }, [loading, user, codigo]);
+    if (!loading && !user && !explicitSignOut && !chamado.current) savePendingInvite(codigo);
+  }, [loading, user, explicitSignOut, codigo]);
 
   useEffect(() => {
     if (loading || !user || chamado.current) return;
@@ -54,7 +54,8 @@ export function InvitePage() {
   }
 
   if (!user) {
-    if (estado.kind !== 'aceitando') {
+    // Quem acabou de clicar em Sair vai para a entrada, não para o cadastro do convite.
+    if (explicitSignOut || estado.kind !== 'aceitando') {
       return <Navigate to="/entrar" replace />;
     }
     return <Navigate to="/cadastro" replace state={{ from: `/convite/${codigo}` }} />;

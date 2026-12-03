@@ -1,39 +1,59 @@
 import type { ReactNode } from 'react';
-import { ProgressBar } from '../../components';
-import { mesesDaVigencia } from './cronograma';
-import { CATEGORIA_LABEL, type PlanDraft } from './planTypes';
-import { ScheduleGrid } from './ScheduleGrid';
+import { BarraProgresso, DataTable } from '../../components';
 import { formatarData } from '../../lib/formatos';
+import { mesesDaVigencia } from './cronograma';
+import { CATEGORIA_LABEL, type ActivityDraft, type PlanDraft } from './planTypes';
+import { ScheduleGrid } from './ScheduleGrid';
 
 function dataOuPendente(iso: string): string {
   return iso ? formatarData(iso) : 'não informado';
 }
 
-function Bloco({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
+function Parte({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
     <section
       aria-labelledby={`ver-aba-${n}`}
-      className="border-t border-linha pt-5 first:border-t-0 first:pt-0"
+      className="border-t border-linha pt-6 first:border-t-0 first:pt-0"
     >
-      <h2 id={`ver-aba-${n}`} className="text-texto-destaque font-bold">
+      <h3 id={`ver-aba-${n}`} className="text-texto-destaque font-semibold text-tinta">
         {n}. {titulo}
-      </h2>
-      <div className="mt-3 flex flex-col gap-3 text-texto-pequeno leading-relaxed">{children}</div>
+      </h3>
+      <div className="mt-4 flex flex-col gap-4">{children}</div>
     </section>
   );
 }
 
-function Campo({ rotulo, valor }: { rotulo: string; valor: string }) {
+/** Lista de resumo (padrão GOV.UK): chave à esquerda, valor à direita, divisórias finas. */
+function Resumo({ children }: { children: ReactNode }) {
+  return <dl className="border-t border-linha">{children}</dl>;
+}
+
+function Linha({
+  rotulo,
+  valor,
+  dado = false,
+}: {
+  rotulo: string;
+  valor: ReactNode;
+  dado?: boolean;
+}) {
+  const vazio = typeof valor === 'string' && !valor.trim();
   return (
-    <div>
-      <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
-        {rotulo}
-      </p>
-      <p className="mt-0.5 whitespace-pre-line">
-        {valor.trim() || <span className="text-tinta-suave">Não preenchido</span>}
-      </p>
+    <div className="grid gap-1 border-b border-linha py-3 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-6">
+      <dt className="text-texto-pequeno text-tinta-suave">{rotulo}</dt>
+      <dd
+        className={`medida text-texto whitespace-pre-line text-tinta ${dado ? 'dado' : ''} ${
+          vazio ? 'text-tinta-suave' : ''
+        }`}
+      >
+        {vazio ? 'Não preenchido' : valor}
+      </dd>
     </div>
   );
+}
+
+function meses(a: ActivityDraft): string {
+  return a.start_month === a.end_month ? `mês ${a.start_month}` : `${a.start_month}–${a.end_month}`;
 }
 
 /** Visualização só de leitura do plano inteiro (também serve de prévia "como vai ficar"). */
@@ -50,60 +70,73 @@ export function PlanView({
 }) {
   const especificos = draft.objectives.filter((o) => o.type === 'SPECIFIC_OBJECTIVE');
   const resultados = draft.objectives.filter((o) => o.type === 'EXPECTED_RESULT');
-  const meses = mesesDaVigencia(draft.start_date, draft.end_date);
+  const mesesDoPlano = mesesDaVigencia(draft.start_date, draft.end_date);
   const objetivoDe = (id: string | null) => especificos.findIndex((o) => o.id === id);
 
   return (
-    <div className="flex flex-col gap-6">
-      <Bloco n={1} titulo="Dados institucionais">
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Campo rotulo="Projeto guarda-chuva" valor={projectLabel} />
-          <Campo rotulo="Edital" valor={draft.call_notice} />
-          <Campo rotulo="Tipo de bolsa" valor={draft.grant_type} />
-          <Campo rotulo="Grande área" valor={draft.knowledge_area} />
-          <Campo
+    <div className="flex flex-col gap-8">
+      <Parte n={1} titulo="Dados institucionais">
+        <Resumo>
+          <Linha rotulo="Projeto guarda-chuva" valor={projectLabel} />
+          <Linha rotulo="Edital" valor={draft.call_notice} />
+          <Linha rotulo="Tipo de bolsa" valor={draft.grant_type} />
+          <Linha rotulo="Grande área" valor={draft.knowledge_area} />
+          <Linha
             rotulo="Vigência"
+            dado
             valor={`${dataOuPendente(draft.start_date)} a ${dataOuPendente(draft.end_date)}`}
           />
-        </div>
+        </Resumo>
         {extraPorAba?.(1)}
-      </Bloco>
-      <Bloco n={2} titulo="Fundamentação">
-        <Campo rotulo="Título" valor={draft.title} />
-        <Campo rotulo="Resumo" valor={draft.summary} />
-        <Campo rotulo="Introdução" valor={draft.introduction} />
-        <Campo rotulo="Justificativa" valor={draft.justification} />
+      </Parte>
+      <Parte n={2} titulo="Fundamentação">
+        <Resumo>
+          <Linha rotulo="Título" valor={draft.title} />
+          <Linha rotulo="Resumo" valor={draft.summary} />
+          <Linha rotulo="Introdução" valor={draft.introduction} />
+          <Linha rotulo="Justificativa" valor={draft.justification} />
+        </Resumo>
         {extraPorAba?.(2)}
-      </Bloco>
-      <Bloco n={3} titulo="Escopo e metas">
-        <Campo rotulo="Objetivo geral" valor={draft.general_objective} />
-        <div>
-          <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
-            Objetivos específicos
-          </p>
-          <ol className="mt-1 list-decimal pl-5">
-            {especificos.map((o) => (
-              <li key={o.id}>{o.description}</li>
-            ))}
-          </ol>
-        </div>
-        <div>
-          <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
-            Resultados esperados
-          </p>
-          <ul className="mt-1 list-disc pl-5">
-            {resultados.map((o) => (
-              <li key={o.id}>{o.description}</li>
-            ))}
-          </ul>
-        </div>
+      </Parte>
+      <Parte n={3} titulo="Escopo e metas">
+        <Resumo>
+          <Linha rotulo="Objetivo geral" valor={draft.general_objective} />
+          <Linha
+            rotulo="Objetivos específicos"
+            valor={
+              especificos.length ? (
+                <ol className="list-decimal pl-5">
+                  {especificos.map((o) => (
+                    <li key={o.id}>{o.description}</li>
+                  ))}
+                </ol>
+              ) : (
+                ''
+              )
+            }
+          />
+          <Linha
+            rotulo="Resultados esperados"
+            valor={
+              resultados.length ? (
+                <ul className="list-disc pl-5">
+                  {resultados.map((o) => (
+                    <li key={o.id}>{o.description}</li>
+                  ))}
+                </ul>
+              ) : (
+                ''
+              )
+            }
+          />
+        </Resumo>
         {extraPorAba?.(3)}
-      </Bloco>
-      <Bloco n={4} titulo="Metodologia">
-        <ol className="flex flex-col gap-2">
+      </Parte>
+      <Parte n={4} titulo="Metodologia">
+        <ol className="medida flex flex-col gap-3">
           {draft.steps.map((s, i) => (
             <li key={s.id}>
-              <p className="font-semibold">
+              <p className="font-medium text-tinta">
                 Etapa {i + 1}: {s.title}
                 {objetivoDe(s.objective_id) >= 0 ? (
                   <span className="font-normal text-tinta-suave">
@@ -112,64 +145,52 @@ export function PlanView({
                   </span>
                 ) : null}
               </p>
-              {s.description ? <p className="whitespace-pre-line">{s.description}</p> : null}
+              {s.description ? (
+                <p className="mt-0.5 whitespace-pre-line text-tinta-suave">{s.description}</p>
+              ) : null}
             </li>
           ))}
         </ol>
         {extraPorAba?.(4)}
-      </Bloco>
-      <Bloco n={5} titulo="Cronograma">
+      </Parte>
+      <Parte n={5} titulo="Cronograma">
         <ScheduleGrid
-          meses={meses}
+          meses={mesesDoPlano}
           atividades={draft.activities}
           onChange={() => undefined}
           readOnly
         />
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[480px] text-left">
-            <caption className="sr-only">Atividades do cronograma</caption>
-            <thead className="text-texto-meta text-tinta-suave">
-              <tr>
-                <th className="py-1 pr-3">Atividade</th>
-                <th className="py-1 pr-3">Categoria</th>
-                <th className="py-1 pr-3">Meses</th>
-                {progressoPorAtividade ? <th className="py-1 pr-3">Progresso validado</th> : null}
-              </tr>
-            </thead>
-            <tbody>
-              {draft.activities.map((a) => {
-                const pct = progressoPorAtividade?.[a.id] ?? 0;
-                return (
-                  <tr key={a.id} className="border-t border-linha">
-                    <td className="py-2 pr-3">{a.title}</td>
-                    <td className="py-2 pr-3">{CATEGORIA_LABEL[a.category]}</td>
-                    <td className="py-2 pr-3">
-                      {a.start_month === a.end_month
-                        ? `mês ${a.start_month}`
-                        : `meses ${a.start_month} a ${a.end_month}`}
-                    </td>
-                    {progressoPorAtividade ? (
-                      <td className="min-w-[140px] py-2 pr-3">
-                        <div className="flex items-center gap-2">
-                          <div className="flex-1">
-                            <ProgressBar value={pct} label={`Progresso validado de ${a.title}`} />
-                          </div>
-                          <span className="font-mono text-texto-meta font-semibold text-tinta">
-                            {pct}%
-                          </span>
-                        </div>
-                      </td>
-                    ) : null}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          legenda="Atividades do cronograma"
+          chave={(a) => a.id}
+          linhas={draft.activities}
+          colunas={[
+            { chave: 'titulo', titulo: 'Atividade', principal: true, render: (a) => a.title },
+            { chave: 'categoria', titulo: 'Categoria', render: (a) => CATEGORIA_LABEL[a.category] },
+            { chave: 'meses', titulo: 'Meses', numerico: true, render: meses },
+            ...(progressoPorAtividade
+              ? [
+                  {
+                    chave: 'progresso',
+                    titulo: 'Progresso validado',
+                    render: (a: ActivityDraft) => (
+                      <div className="min-w-36">
+                        <BarraProgresso
+                          valor={progressoPorAtividade[a.id] ?? 0}
+                          label={`Progresso validado de ${a.title}`}
+                          mostrarValor
+                        />
+                      </div>
+                    ),
+                  },
+                ]
+              : []),
+          ]}
+        />
         {extraPorAba?.(5)}
-      </Bloco>
-      <Bloco n={6} titulo="Referências">
-        <ol className="list-decimal pl-5">
+      </Parte>
+      <Parte n={6} titulo="Referências">
+        <ol className="medida flex list-decimal flex-col gap-2 pl-5">
           {draft.references.map((r) => (
             <li key={r.id} className="whitespace-pre-line">
               {r.citation}
@@ -177,7 +198,7 @@ export function PlanView({
           ))}
         </ol>
         {extraPorAba?.(6)}
-      </Bloco>
+      </Parte>
     </div>
   );
 }
