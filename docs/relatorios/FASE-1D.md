@@ -338,7 +338,7 @@ Desde `4f39628`, todas as execuções foram verdes: `#47097695738`, `#4710066752
 | F1D-10 | WCAG 2.2 AA; T-UI-08 a 11 | ✅ axe (wcag2a/aa, 21a/aa, 22aa) em todas as rotas nos 4 projetos; reflow 320 px; foco com barras fixas; movimento reduzido |
 | F1D-11 | Orçamento da seção 9; T-UI-13 | ✅ seção 6 |
 | F1D-12 | Regressão visual no CI; testes das fases anteriores passando | ✅ 48 imagens de linha de base; `e2e` verde |
-| F1D-13 | CI do PR verde, com link; relatório com saídas reais | ✅ execução `#47105546682`; link do PR na seção 11 |
+| F1D-13 | CI do PR verde, com link; relatório com saídas reais | ✅ execução `#47105546682`; PR [#3](https://github.com/TYeshua/Projeto_Lab/pull/3) |
 
 ---
 
@@ -371,4 +371,4 @@ LCP 1656 ms (≤ 2500)
 CLS 0.000 (≤ 0,05)
 ```
 
-**Pull request:** {{PR}}
+**Pull request:** [#3 · fase-1d → main](https://github.com/TYeshua/Projeto_Lab/pull/3)
