@@ -1,10 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { Aviso, Button, TextField } from '../../components';
+import { Aviso } from '../../components/Aviso';
+import { Button } from '../../components/Button';
+import { TextField } from '../../components/TextField';
 import { db } from '../../lib/db';
 import { readPendingInvite } from '../invites/pendingInvite';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
+import { ConhecerSemConta } from './ConhecerSemConta';
+import { ProgressoDoMotor } from './ProgressoDoMotor';
 import { destinoDepoisDoLogin } from './authRedirect';
 import { traduzirErroAuth } from './authErrors';
 
@@ -86,6 +90,9 @@ export function LoginPage() {
           Entrar
         </Button>
       </form>
+      <div className="mt-5">
+        <ProgressoDoMotor />
+      </div>
       <div className="mt-8 flex flex-col gap-3 border-t border-linha pt-6 text-texto-pequeno">
         <Link
           to="/recuperar-senha"
@@ -104,6 +111,7 @@ export function LoginPage() {
           </Link>
         </p>
       </div>
+      <ConhecerSemConta />
     </AuthLayout>
   );
 }

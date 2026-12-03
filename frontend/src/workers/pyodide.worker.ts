@@ -3,6 +3,7 @@ import {
   ALLOWED_ENGINE_FUNCTIONS,
   type AllowedEngineFunction,
   type EngineManifest,
+  type WorkerProgressMessage,
   type WorkerRequestMessage,
   type WorkerResponseMessage,
 } from '../types/engine';
@@ -107,13 +108,20 @@ function isValidModuleFilename(filePath: string): boolean {
   return /^[a-zA-Z0-9_]+\.py$/.test(filePath);
 }
 
+/** Avisa a página de cada etapa do carregamento (a tela de entrada mostra a lista). */
+function avisar(progresso: Omit<WorkerProgressMessage, 'tipo'>): void {
+  if (typeof self.postMessage === 'function') self.postMessage({ tipo: 'progresso', ...progresso });
+}
+
 async function initializePyodideRuntime(): Promise<EngineWorkerRuntime> {
   const startedAt = performance.now();
+  avisar({ etapa: 'nucleo' });
 
   const pyodideModule = (await import(
     /* @vite-ignore */ PYODIDE_MODULE_URL
   )) as PyodideModuleNamespace;
 
+  avisar({ etapa: 'python' });
   const pyodide = await pyodideModule.loadPyodide({
     indexURL: PYODIDE_CDN_BASE_URL,
   });
@@ -130,6 +138,7 @@ async function initializePyodideRuntime(): Promise<EngineWorkerRuntime> {
     throw new Error('Manifesto do motor Python inválido ou vazio.');
   }
 
+  avisar({ etapa: 'motor', feitos: 0, total: manifest.files.length });
   const targetRoot = '/lab_engine';
   const packageDir = `${targetRoot}/engine`;
   pyodide.FS.mkdirTree(packageDir);
@@ -154,6 +163,12 @@ async function initializePyodideRuntime(): Promise<EngineWorkerRuntime> {
     }
 
     pyodide.FS.writeFile(`${packageDir}/${entry.path}`, new Uint8Array(rawBuffer));
+    avisar({
+      etapa: 'motor',
+      arquivo: entry.path,
+      feitos: manifest.files.indexOf(entry) + 1,
+      total: manifest.files.length,
+    });
   }
 
   const sysModule = pyodide.pyimport('sys');
@@ -168,6 +183,7 @@ async function initializePyodideRuntime(): Promise<EngineWorkerRuntime> {
   const jsonModule = pyodide.pyimport('json');
   const apiModule = pyodide.pyimport('engine.api');
   const loadTimeMs = Math.max(1, Math.round(performance.now() - startedAt));
+  avisar({ etapa: 'pronto' });
 
   return {
     loadTimeMs,

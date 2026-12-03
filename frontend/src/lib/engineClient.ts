@@ -2,15 +2,24 @@ import type {
   AllowedEngineFunction,
   EngineFunctionMap,
   EngineStatus,
+  EtapaDoMotor,
+  WorkerProgressMessage,
   WorkerRequestMessage,
   WorkerResponseMessage,
 } from '../types/engine';
+
+/** O que já chegou do motor: a etapa atual e os módulos Python baixados. */
+export interface ProgressoDoMotor {
+  etapa: EtapaDoMotor | null;
+  arquivos: string[];
+  total: number;
+}
 
 export interface WorkerLike {
   postMessage(message: WorkerRequestMessage): void;
   addEventListener(
     type: 'message',
-    listener: (event: MessageEvent<WorkerResponseMessage>) => void,
+    listener: (event: MessageEvent<WorkerResponseMessage | WorkerProgressMessage>) => void,
   ): void;
   addEventListener(type: 'error', listener: (event: ErrorEvent) => void): void;
   terminate(): void;
@@ -29,6 +38,7 @@ export class EngineClient {
   private currentStatus: EngineStatus = 'idle';
   private measuredLoadTimeMs: number | null = null;
   private lastErrorMessage: string | null = null;
+  private progressoAtual: ProgressoDoMotor = { etapa: null, arquivos: [], total: 0 };
   private requestCounter = 0;
   private readonly pending = new Map<string, PendingCall>();
   private readonly listeners = new Set<() => void>();
@@ -55,6 +65,16 @@ export class EngineClient {
     return this.lastErrorMessage;
   }
 
+  get progresso(): ProgressoDoMotor {
+    return this.progressoAtual;
+  }
+
+  /** Começa a carregar o motor sem esperar resposta (a tela de entrada mostra o progresso). */
+  preparar(): void {
+    if (this.currentStatus === 'loading' || this.currentStatus === 'ready') return;
+    void this.call('versao').catch(() => undefined);
+  }
+
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => {
@@ -76,33 +96,50 @@ export class EngineClient {
     }
 
     const created = this.createWorker();
-    created.addEventListener('message', (event: MessageEvent<WorkerResponseMessage>) => {
-      const msg = event.data;
-      if (!msg || typeof msg.id !== 'string') {
-        return;
-      }
-
-      const entry = this.pending.get(msg.id);
-      if (!entry) {
-        return;
-      }
-
-      clearTimeout(entry.timeoutHandle);
-      this.pending.delete(msg.id);
-
-      if (msg.ok) {
-        if (typeof msg.loadTimeMs === 'number' && this.measuredLoadTimeMs === null) {
-          this.measuredLoadTimeMs = msg.loadTimeMs;
+    created.addEventListener(
+      'message',
+      (event: MessageEvent<WorkerResponseMessage | WorkerProgressMessage>) => {
+        const dado = event.data;
+        if (dado && 'tipo' in dado && dado.tipo === 'progresso') {
+          const anterior = this.progressoAtual;
+          this.progressoAtual = {
+            etapa: dado.etapa,
+            arquivos:
+              dado.arquivo && !anterior.arquivos.includes(dado.arquivo)
+                ? [...anterior.arquivos, dado.arquivo]
+                : anterior.arquivos,
+            total: dado.total ?? anterior.total,
+          };
+          for (const listener of this.listeners) listener();
+          return;
         }
-        this.setStatus('ready', null);
-        entry.resolve(msg.result);
-      } else {
-        if (this.currentStatus !== 'ready') {
-          this.setStatus('error', msg.error);
+        const msg = dado as WorkerResponseMessage;
+        if (!msg || typeof msg.id !== 'string') {
+          return;
         }
-        entry.reject(new Error(msg.error));
-      }
-    });
+
+        const entry = this.pending.get(msg.id);
+        if (!entry) {
+          return;
+        }
+
+        clearTimeout(entry.timeoutHandle);
+        this.pending.delete(msg.id);
+
+        if (msg.ok) {
+          if (typeof msg.loadTimeMs === 'number' && this.measuredLoadTimeMs === null) {
+            this.measuredLoadTimeMs = msg.loadTimeMs;
+          }
+          this.setStatus('ready', null);
+          entry.resolve(msg.result);
+        } else {
+          if (this.currentStatus !== 'ready') {
+            this.setStatus('error', msg.error);
+          }
+          entry.reject(new Error(msg.error));
+        }
+      },
+    );
 
     created.addEventListener('error', (event: ErrorEvent) => {
       const reason = new Error(event.message || 'Erro inesperado no Web Worker do Pyodide.');

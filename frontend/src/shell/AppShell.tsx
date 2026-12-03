@@ -22,6 +22,8 @@ import {
   UserCircle,
 } from '../components/icones';
 import { useClasseDeTela } from '../components/useClasseDeTela';
+import { rotuloDoPerfil, sairDaDemonstracao, type PerfilDemo } from '../demo/modoDemo';
+import { perfilDaDemonstracao } from '../lib/supabase';
 import { useTecladoAberto } from '../components/useTecladoAberto';
 import { displayName, useAuth } from '../features/auth/AuthContext';
 import { FeedbackDialog } from '../features/feedback/FeedbackDialog';
@@ -765,6 +767,30 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
   );
 }
 
+// ------------------------------------------------------------ demonstração
+
+/** Lembra que os dados são sintéticos e leva de volta ao modo normal. */
+function FaixaDaDemonstracao({ perfil }: { perfil: PerfilDemo }) {
+  return (
+    <div
+      role="note"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-linha bg-aguardando-tint px-pagina py-1.5 text-texto-meta text-aguardando-texto"
+    >
+      <p>
+        <span className="font-semibold">Demonstração</span> · {rotuloDoPerfil(perfil)} · dados
+        sintéticos, nada é salvo.
+      </p>
+      <button
+        type="button"
+        onClick={sairDaDemonstracao}
+        className="min-h-11 font-medium underline underline-offset-2 hover:no-underline focus-visible:outline-foco"
+      >
+        Sair da demonstração
+      </button>
+    </div>
+  );
+}
+
 // ------------------------------------------------------------ shell
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -802,6 +828,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             compacta && !teclado ? 'pb-[calc(3.5rem+var(--sa-base))]' : 'pb-[var(--sa-base)]'
           }`}
         >
+          {perfilDaDemonstracao ? <FaixaDaDemonstracao perfil={perfilDaDemonstracao} /> : null}
           {children}
         </div>
         {/* Faixa opaca sobre a área segura de baixo (indicador da tela inicial): o conteúdo

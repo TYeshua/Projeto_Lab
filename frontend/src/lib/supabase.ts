@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { CHAVE_SESSAO_DEMO, perfilDemoAtivo, URL_DEMO, type PerfilDemo } from '../demo/modoDemo';
 
 export interface SupabaseEnvInput {
   VITE_SUPABASE_URL?: string;
@@ -50,8 +51,24 @@ export const supabaseConfig: SupabaseConnectionConfig = resolveSupabaseConfig({
   VITE_SUPABASE_ANON_KEY: import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined,
 });
 
-export const supabase: SupabaseClient | null =
-  supabaseConfig.configured && supabaseConfig.url && supabaseConfig.anonKey
+/** Perfil da demonstração em uso (dados sintéticos, nada é salvo), ou null. */
+export const perfilDaDemonstracao: PerfilDemo | null = perfilDemoAtivo();
+export const modoDemonstracao = perfilDaDemonstracao !== null;
+
+function clienteDaDemonstracao(perfil: PerfilDemo): SupabaseClient {
+  // O fetch não vai à rede: o servidor simulado responde dentro do navegador.
+  return createClient(URL_DEMO, 'demonstracao', {
+    auth: { persistSession: true, autoRefreshToken: false, storageKey: CHAVE_SESSAO_DEMO },
+    global: {
+      fetch: (entrada, init) =>
+        import('../demo/servidorDemo').then((m) => m.responder(perfil, entrada, init)),
+    },
+  });
+}
+
+export const supabase: SupabaseClient | null = perfilDaDemonstracao
+  ? clienteDaDemonstracao(perfilDaDemonstracao)
+  : supabaseConfig.configured && supabaseConfig.url && supabaseConfig.anonKey
     ? createClient(supabaseConfig.url, supabaseConfig.anonKey, {
         auth: {
           persistSession: true,

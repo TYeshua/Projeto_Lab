@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { modoDemonstracao } from '../../lib/supabase';
 import { db, erroDoBanco, erroParaUsuario, unwrap } from '../../lib/db';
 import type {
   AcademicLevel,
@@ -285,6 +286,10 @@ export function useReviewReport() {
 }
 
 export async function createSignedEvidenceUrl(storagePath: string): Promise<string> {
+  if (modoDemonstracao) {
+    // Demonstração: uma imagem sintética, sem ir ao Storage.
+    return (await import('../../demo/servidorDemo')).IMAGEM_EVIDENCIA_DEMO;
+  }
   const { data, error } = await db()
     .storage.from(REPORT_BUCKET)
     .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
