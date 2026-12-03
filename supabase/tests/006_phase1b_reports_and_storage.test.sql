@@ -82,7 +82,10 @@ insert into public.report_slots (id, plan_id, period_start, period_end, due_date
   ('60000000-0000-0000-0000-000000000104', '40000000-0000-0000-0000-000000000002', current_date - 7,  current_date - 1, current_date - 3),
   ('60000000-0000-0000-0000-000000000105', '40000000-0000-0000-0000-000000000101', current_date - 7,  current_date - 1, current_date - 3),
   ('60000000-0000-0000-0000-000000000106', '40000000-0000-0000-0000-000000000102', current_date - 7,  current_date - 1, current_date - 3),
-  ('60000000-0000-0000-0000-000000000107', '40000000-0000-0000-0000-000000000001', current_date,      current_date + 6, current_date + 4);
+  ('60000000-0000-0000-0000-000000000107', '40000000-0000-0000-0000-000000000001',
+   public.plan_today('40000000-0000-0000-0000-000000000001'),
+   public.plan_today('40000000-0000-0000-0000-000000000001') + 6,
+   public.plan_today('40000000-0000-0000-0000-000000000001') + 4);
 
 -- Orientador designado: usuário 8 (membro ativo do Projeto A) orienta apenas A1 (não orienta A2)
 insert into auth.users (
