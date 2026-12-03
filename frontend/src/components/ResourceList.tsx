@@ -57,7 +57,7 @@ export function ResourceRow({
       <Link
         to={para}
         aria-label={rotulo}
-        className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 min-h-14 px-3 py-3.5 transition-colors duration-[var(--duracao-rapida)] hover:bg-gelo-2 focus-visible:-outline-offset-2 baixa:py-2 @md:px-4 @xl:grid-cols-[minmax(0,1fr)_auto_auto_1rem] ${
+        className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-3 py-3.5 baixa:min-h-14 transition-colors duration-[var(--duracao-rapida)] hover:bg-gelo-2 focus-visible:-outline-offset-2 baixa:py-2 @md:px-4 @xl:grid-cols-[minmax(0,1fr)_auto_auto_1rem] ${
           selecionado ? 'bg-pessego-tint hover:bg-pessego-tint' : ''
         }`}
       >

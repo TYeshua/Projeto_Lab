@@ -146,6 +146,7 @@ jobs:
       - name: Instalar dependências exatas
         run: npm ci
       - name: Instalar Chromium e WebKit do Playwright (WebKit para iPhone e iPad, Fase 1E)
+        timeout-minutes: 15
         run: npx playwright install --with-deps chromium webkit
       - name: Sincronizar motor Python
         run: npm run sync-engine
