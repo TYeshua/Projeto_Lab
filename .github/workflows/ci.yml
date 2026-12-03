@@ -145,8 +145,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Instalar dependências exatas
         run: npm ci
-      - name: Instalar navegador Chromium do Playwright
-        run: npx playwright install --with-deps chromium
+      - name: Instalar Chromium e WebKit do Playwright (WebKit para iPhone e iPad, Fase 1E)
+        run: npx playwright install --with-deps chromium webkit
       - name: Sincronizar motor Python
         run: npm run sync-engine
       - name: Banco de telas simuladas (Fase 1D) — shell, acessibilidade, reflow, movimento, proporção e regressão visual
