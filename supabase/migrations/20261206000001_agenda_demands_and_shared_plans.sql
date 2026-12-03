@@ -40,7 +40,7 @@ grant select on public.schedule_activity_assignees to authenticated;
 -- Helper: o usuário é responsável principal ou co-encarregado do plano?
 create or replace function public.is_plan_assignee(
   p_plan uuid,
-  p_user uuid default (select auth.uid())
+  p_user uuid default null
 )
 returns boolean
 language sql
@@ -49,25 +49,63 @@ security definer
 set search_path = ''
 as $$
   select
-    p_user is not null
+    coalesce(p_user, (select auth.uid())) is not null
     and (
       exists (
         select 1
         from public.work_plans wp
         where wp.id = p_plan
-          and wp.researcher_id = p_user
+          and wp.researcher_id = coalesce(p_user, (select auth.uid()))
       )
       or exists (
         select 1
         from public.work_plan_members wpm
         where wpm.plan_id = p_plan
-          and wpm.user_id = p_user
+          and wpm.user_id = coalesce(p_user, (select auth.uid()))
       )
     );
 $$;
 
 revoke all on function public.is_plan_assignee(uuid, uuid) from public, anon;
 grant execute on function public.is_plan_assignee(uuid, uuid) to authenticated;
+
+-- Auditoria: quem deixa de ser pesquisador ativo do projeto (removido, saiu ou virou revisor)
+-- deixa de ser co-encarregado dos planos desse projeto e das atividades deles.
+create or replace function public.cleanup_plan_members_on_membership_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if old.status = 'ACTIVE'::public.membership_status
+     and old.role = 'RESEARCHER'::public.member_role
+     and (new.status <> 'ACTIVE'::public.membership_status
+          or new.role <> 'RESEARCHER'::public.member_role) then
+    delete from public.schedule_activity_assignees saa
+    using public.schedule_activities sa, public.work_plans wp
+    where saa.activity_id = sa.id
+      and sa.plan_id = wp.id
+      and wp.project_id = new.project_id
+      and saa.user_id = new.user_id
+      and wp.researcher_id <> new.user_id;
+
+    delete from public.work_plan_members wpm
+    using public.work_plans wp
+    where wpm.plan_id = wp.id
+      and wp.project_id = new.project_id
+      and wpm.user_id = new.user_id;
+  end if;
+
+  return new;
+end;
+$$;
+
+revoke all on function public.cleanup_plan_members_on_membership_change() from public, anon, authenticated;
+
+create trigger cleanup_plan_members_on_membership_change
+  after update of status, role on public.memberships
+  for each row execute function public.cleanup_plan_members_on_membership_change();
 
 -- Atualiza supervisão, visualização e edição de planos para reconhecer co-encarregados
 create or replace function public.can_supervise_plan(p_plan uuid)
@@ -311,6 +349,7 @@ create policy report_reviews_insert on public.report_reviews
     and exists (
       select 1 from public.periodic_reports pr
       where pr.id = report_id
+        and pr.status = 'SUBMITTED'::public.report_status
         and pr.researcher_id <> (select auth.uid())
         and not public.is_plan_assignee(pr.plan_id, (select auth.uid()))
         and public.can_supervise_plan(pr.plan_id)
