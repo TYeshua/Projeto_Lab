@@ -1,5 +1,3 @@
-import imageCompression from 'browser-image-compression';
-
 export interface CompressionOptions {
   maxSizeMB: number;
   maxWidthOrHeight: number;
@@ -23,11 +21,14 @@ export interface CompressDependencies {
 const EXTENSOES_IMAGEM = /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i;
 const EXTENSOES_HEIC = /\.(heic|heif)$/i;
 
+export const TARGET_MAX_IMAGE_BYTES = 150 * 1024;
+export const FALLBACK_IMAGE_QUALITY = 0.6;
+
 export const IMAGE_COMPRESSION_DEFAULTS: CompressionOptions = {
-  maxSizeMB: 0.3,
-  maxWidthOrHeight: 1600,
+  maxSizeMB: 0.15,
+  maxWidthOrHeight: 1280,
   fileType: 'image/webp',
-  initialQuality: 0.8,
+  initialQuality: 0.75,
   useWebWorker: true,
 };
 
@@ -43,6 +44,12 @@ export function isSupportedImageFile(file: File): boolean {
   return false;
 }
 
+async function defaultCompressImage(file: File, options: CompressionOptions): Promise<Blob | File> {
+  const mod = await import('browser-image-compression');
+  const fn = mod.default as unknown as CompressFn;
+  return fn(file, options);
+}
+
 async function defaultConvertHeic(options: {
   blob: Blob;
   toType?: string;
@@ -54,8 +61,9 @@ async function defaultConvertHeic(options: {
 }
 
 /**
- * Converte HEIC/HEIF quando necessário e comprime a imagem no navegador para WebP
- * (lado maior <= 1600 px, qualidade 0,8, meta <= 300 KB). A reconversão descarta EXIF/GPS.
+ * C1: converte HEIC/HEIF quando necessário e comprime a imagem sob demanda no navegador para WebP
+ * (lado maior <= 1280 px, qualidade 0,75, meta <= 150 KB). Se a primeira tentativa passar de
+ * 150 KB, refaz uma vez com qualidade 0,6. A reconversão descarta EXIF/GPS.
  */
 export async function compressReportImage(
   file: File,
@@ -65,9 +73,7 @@ export async function compressReportImage(
     throw new Error('Selecione apenas arquivos de imagem (JPG, PNG, WebP ou HEIC).');
   }
 
-  const compressFn: CompressFn =
-    deps.compress ??
-    ((target, opts) => imageCompression(target, opts as Parameters<typeof imageCompression>[1]));
+  const compressFn: CompressFn = deps.compress ?? defaultCompressImage;
 
   let workingFile = file;
 
@@ -86,7 +92,14 @@ export async function compressReportImage(
     workingFile = new File([firstBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
   }
 
-  const compressedBlob = await compressFn(workingFile, IMAGE_COMPRESSION_DEFAULTS);
+  let compressedBlob = await compressFn(workingFile, IMAGE_COMPRESSION_DEFAULTS);
+  if (compressedBlob.size > TARGET_MAX_IMAGE_BYTES) {
+    compressedBlob = await compressFn(workingFile, {
+      ...IMAGE_COMPRESSION_DEFAULTS,
+      initialQuality: FALLBACK_IMAGE_QUALITY,
+    });
+  }
+
   const finalBase = workingFile.name.replace(/\.[^.]+$/, '') || 'evidencia';
   return new File([compressedBlob], `${finalBase}.webp`, { type: 'image/webp' });
 }

@@ -7,6 +7,7 @@ import { CommentsList } from './CommentsList';
 import { backupKey, clearBackup, readBackup } from './localBackup';
 import {
   savePlanDiff,
+  savePlanEditorLastTab,
   submitPlan,
   useComments,
   usePlan,
@@ -67,6 +68,13 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const [draft, setDraft] = useState<PlanDraft>(loaded.draft);
   const salvo = useRef<PlanDraft>(loaded.draft);
   const [aba, setAba] = useState(1);
+  const mudarAba = useCallback(
+    (proximaAba: number) => {
+      setAba(proximaAba);
+      void savePlanEditorLastTab(meta.id, proximaAba).catch(() => undefined);
+    },
+    [meta.id],
+  );
   const [envio, setEnvio] = useState<{ erros: ValidationItem[]; mensagem?: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [backupLocal, setBackupLocal] = useState(() => {
@@ -103,7 +111,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   }, [estado, envio]);
 
   const irPara = (item: ValidationItem) => {
-    setAba(item.aba);
+    mudarAba(item.aba);
     requestAnimationFrame(() => document.getElementById(`campo-${item.campo}`)?.focus());
   };
 
@@ -226,7 +234,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                     id={`aba-${t.n}`}
                     aria-selected={aba === t.n}
                     aria-controls="painel-aba"
-                    onClick={() => setAba(t.n)}
+                    onClick={() => mudarAba(t.n)}
                     className={`relative min-h-11 rounded-t-lg px-3 text-sm font-semibold whitespace-nowrap ${
                       aba === t.n
                         ? 'border-b-2 border-accent text-accent'
@@ -269,13 +277,13 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
             ) : null}
             <TabAtual draft={draft} onChange={setDraft} projectLabel={projectLabel} />
             <div className="mt-6 flex justify-between border-t border-line pt-4">
-              <Button variant="secondary" disabled={aba === 1} onClick={() => setAba((a) => a - 1)}>
+              <Button variant="secondary" disabled={aba === 1} onClick={() => mudarAba(aba - 1)}>
                 ← Aba anterior
               </Button>
               <Button
                 variant="secondary"
                 disabled={aba === TABS.length}
-                onClick={() => setAba((a) => a + 1)}
+                onClick={() => mudarAba(aba + 1)}
               >
                 Próxima aba →
               </Button>

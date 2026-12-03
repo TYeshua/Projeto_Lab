@@ -13,12 +13,22 @@ export type ReportStatus = 'SUBMITTED' | 'VALIDATED' | 'NEEDS_ADJUSTMENT' | 'SCO
 export type ReviewAction = 'VALIDATE' | 'REQUEST_ADJUSTMENT' | 'FLAG_SCOPE';
 export type EvidenceType = 'IMAGE' | 'EXTERNAL_LINK' | 'COMMIT';
 
+export interface ProfileRow {
+  id: string;
+  full_name: string;
+  academic_level: AcademicLevel | null;
+  lattes_url: string | null;
+  terms_version: string | null;
+  terms_accepted_at: string | null;
+}
+
 export interface Laboratory {
   id: string;
   name: string;
   institution: string | null;
   coordinator_id: string;
   vice_coordinator_id: string | null;
+  timezone: string;
 }
 
 export interface UmbrellaProject {
@@ -36,8 +46,10 @@ export interface MyMembership {
   project_title: string;
   lab_id: string;
   lab_name: string;
+  lab_timezone: string;
   role: MemberRole;
   status: MembershipStatus;
+  mentor_names: string[];
 }
 
 export interface MemberRow {
@@ -46,7 +58,12 @@ export interface MemberRow {
   status: MembershipStatus;
   created_at: string;
   user_id: string;
-  user: { full_name: string } | null;
+  user: { full_name: string; academic_level: AcademicLevel | null } | null;
+}
+
+export interface RemoveMemberResult {
+  ok: boolean;
+  planos_ativos: { id: string; title: string; status: PlanStatus }[];
 }
 
 export interface InviteRow {
@@ -56,6 +73,7 @@ export interface InviteRow {
   expires_at: string;
   max_uses: number;
   uses: number;
+  auto_approve: boolean;
   created_at: string;
 }
 
@@ -76,8 +94,26 @@ export interface MentorshipRow {
   id: string;
   mentor_id: string;
   mentee_id: string;
-  mentor: { full_name: string } | null;
-  mentee: { full_name: string } | null;
+  mentor: { full_name: string; academic_level: AcademicLevel | null } | null;
+  mentee: { full_name: string; academic_level: AcademicLevel | null } | null;
+}
+
+export interface MenteeSummary {
+  mentorship_id: string;
+  project_id: string;
+  project_code: string;
+  project_title: string;
+  lab_id: string;
+  lab_name: string;
+  lab_timezone: string;
+  mentee_id: string;
+  mentee_name: string;
+  mentee_level: AcademicLevel | null;
+  plan: {
+    id: string;
+    title: string;
+    status: PlanStatus;
+  } | null;
 }
 
 export interface PlanPermissions {
@@ -156,9 +192,13 @@ export interface PeriodicReportDetail {
     end_date: string | null;
     require_image: boolean;
     project_id: string;
-    project: { code: string; title: string } | null;
+    project: {
+      code: string;
+      title: string;
+      lab?: { id: string; name: string; timezone: string } | null;
+    } | null;
   } | null;
-  researcher: { full_name: string } | null;
+  researcher: { full_name: string; academic_level: AcademicLevel | null } | null;
   activities: ReportActivityRow[];
   evidences: ReportEvidenceRow[];
   reviews: ReportReviewRow[];
@@ -172,7 +212,22 @@ export interface ReviewQueueItem {
   status: ReportStatus;
   submitted_at: string;
   resubmitted_at: string | null;
+  is_late?: boolean;
   slot: { period_start: string; period_end: string; due_date: string } | null;
-  plan: { id: string; title: string } | null;
-  researcher: { full_name: string } | null;
+  plan: {
+    id?: string;
+    title: string;
+    project_id?: string;
+    project_code?: string;
+    project_title?: string;
+    lab_id?: string;
+    lab_name?: string;
+    lab_timezone?: string;
+  } | null;
+  researcher: { full_name: string; academic_level: AcademicLevel | null } | null;
+}
+
+export interface ReviewQueuePageResult {
+  total: number;
+  items: ReviewQueueItem[];
 }

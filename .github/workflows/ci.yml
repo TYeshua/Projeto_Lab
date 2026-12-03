@@ -24,9 +24,11 @@ jobs:
         run: ruff check --config engine/pyproject.toml engine scripts
       - name: Verificar tipagem estrita (mypy)
         run: mypy --config-file engine/pyproject.toml --strict engine scripts
-      - name: Executar testes com cobertura mínima de 90% (pytest)
+      - name: Executar testes do engine com cobertura mínima de 90% (pytest)
         working-directory: engine
         run: pytest -v
+      - name: Executar testes dos scripts operacionais (T-SCR-1C-C1)
+        run: pytest -v scripts/tests
 
   frontend:
     runs-on: ubuntu-latest
@@ -44,6 +46,8 @@ jobs:
         run: npm ci
       - name: Sincronizar motor Python
         run: npm run sync-engine
+      - name: Verificar formatação (Prettier)
+        run: npm run format:check
       - name: Verificar lint (ESLint)
         run: npm run lint
       - name: Verificar tipos TypeScript
@@ -64,8 +68,67 @@ jobs:
         run: supabase start
       - name: Resetar banco do zero e aplicar migrações + seed
         run: supabase db reset
-      - name: Executar suíte pgTAP
-        run: supabase test db
+      - name: Executar suíte pgTAP funcional
+        run: supabase test db supabase/tests/0*.sql
+
+  perf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "3.5.0"
+      - name: Iniciar stack Supabase local
+        run: supabase start
+      - name: Resetar banco e aplicar migrações
+        run: supabase db reset
+      - name: Gerar carga sintética de 150 bolsistas (scripts/carga/gerar_carga.sql)
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          DB_URL=$(grep -E '^DB_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/carga/gerar_carga.sql
+      - name: Executar testes de desempenho pgTAP (<= 150 ms) e capturar medianas
+        run: supabase test db supabase/tests/perf/001_carga.test.sql
+      - name: Registrar medianas e EXPLAIN (antes/depois dos índices) para o relatório
+        run: |
+          supabase status -o env > /tmp/supabase.env
+          DB_URL=$(grep -E '^DB_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          psql "$DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          begin;
+          create or replace function pg_temp.med(p_sql text) returns numeric language plpgsql as $$
+          declare t0 timestamptz; ms numeric; arr numeric[] := array[]::numeric[]; i int;
+          begin
+            execute p_sql;
+            for i in 1..5 loop
+              t0 := clock_timestamp(); execute p_sql;
+              arr := array_append(arr, extract(epoch from (clock_timestamp() - t0)) * 1000.0);
+            end loop;
+            select percentile_cont(0.5) within group (order by v) into ms from unnest(arr) v;
+            return round(ms, 2);
+          end $$;
+          set local role authenticated;
+          select set_config('request.jwt.claim.sub', '99000000-0000-0000-0000-000000000001', true);
+          select set_config('request.jwt.claim.role', 'authenticated', true);
+          \echo '=== MEDIANAS (5 execucoes, com indices) ==='
+          select
+            pg_temp.med($q$ select public.review_queue_page(null, 'IC'::public.academic_level, false, false, null, 20, 0) $q$) as review_queue_ms,
+            pg_temp.med($q$ select * from public.my_report_slots('99300000-0000-0000-0000-000000000001') $q$) as my_report_slots_ms,
+            pg_temp.med($q$ select * from public.supervised_plan_ids() $q$) as supervised_plan_ids_ms,
+            pg_temp.med($q$ select id, title, status from public.work_plans where id in (select public.supervised_plan_ids()) order by updated_at desc limit 50 $q$) as planos_acompanhados_ms,
+            pg_temp.med($q$ select public.pilot_facts('99100000-0000-0000-0000-000000000001', current_date - 28, current_date, null, null) $q$) as pilot_facts_ms,
+            pg_temp.med($q$ select * from public.activity_progress where plan_id = '99300000-0000-0000-0000-000000000001' $q$) as activity_progress_ms;
+          \echo '=== EXPLAIN COM INDICES (activity_progress) ==='
+          explain (analyze, costs off) select * from public.activity_progress where plan_id = '99300000-0000-0000-0000-000000000001';
+          \echo '=== EXPLAIN SEM INDICES (simulado via enable_indexscan=off) ==='
+          set local enable_indexscan = off;
+          set local enable_bitmapscan = off;
+          explain (analyze, costs off) select * from public.activity_progress where plan_id = '99300000-0000-0000-0000-000000000001';
+          set local enable_indexscan = on;
+          set local enable_bitmapscan = on;
+          select set_config('request.jwt.claim.sub', '99000000-0000-0000-0000-000000000099', true);
+          select pg_temp.med($q$ select public.platform_overview() $q$) as platform_overview_ms;
+          rollback;
+          SQL
 
   e2e:
     needs: frontend
@@ -87,17 +150,19 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: "3.5.0"
-      - name: Iniciar Supabase local para o fluxo completo (T-FE-1A-05 a 08)
+      - name: Iniciar Supabase local para o fluxo completo
         working-directory: .
         run: |
           supabase start
           supabase status -o env > /tmp/supabase.env
           URL=$(grep -E '^API_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
           KEY=$(grep -E '^(ANON_KEY|PUBLISHABLE_KEY)=' /tmp/supabase.env | head -1 | cut -d= -f2- | tr -d '"')
+          SRK=$(grep -E '^(SERVICE_ROLE_KEY|SECRET_KEY)=' /tmp/supabase.env | head -1 | cut -d= -f2- | tr -d '"')
           test -n "$URL" && test -n "$KEY"
           echo "VITE_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
           echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
-      - name: Build, vite preview e testes Playwright (fumaça, acessibilidade e fluxo completo)
+          echo "E2E_SERVICE_ROLE_KEY=$SRK" >> "$GITHUB_ENV"
+      - name: Build, vite preview e testes Playwright (fumaça, acessibilidade, CSP e fluxos completos)
         run: npx playwright test
       - name: Guardar relatório do Playwright em caso de falha
         if: failure()

@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { db, unwrap } from '../../lib/db';
 import type {
+  AcademicLevel,
   ActivityProgressRow,
   PeriodicReportDetail,
   ReportSlotRow,
   ReviewAction,
   ReviewQueueItem,
+  ReviewQueuePageResult,
 } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
 import { compressReportImage } from './imageCompression';
@@ -16,8 +18,8 @@ const SIGNED_URL_TTL_SECONDS = 3600;
 const REPORT_DETAIL_SELECT = `
   id, slot_id, plan_id, researcher_id, did_text, blocked_text, next_text, status, submitted_at, resubmitted_at, updated_at,
   slot:report_slots(id, period_start, period_end, due_date),
-  plan:work_plans(id, title, start_date, end_date, require_image, project_id, project:umbrella_projects(code, title)),
-  researcher:profiles!periodic_reports_researcher_id_fkey(full_name),
+  plan:work_plans(id, title, start_date, end_date, require_image, project_id, project:umbrella_projects(code, title, lab:laboratories(id, name, timezone))),
+  researcher:profiles!periodic_reports_researcher_id_fkey(full_name, academic_level),
   activities:report_activities(id, report_id, activity_id, is_out_of_scope, out_of_scope_title, reported_progress, activity:schedule_activities(title)),
   evidences:report_evidences(id, report_id, type, storage_path, url, caption, mime_type, created_at),
   reviews:report_reviews(id, report_id, reviewer_id, action, comment, created_at, reviewer:profiles!report_reviews_reviewer_id_fkey(full_name))
@@ -93,30 +95,61 @@ export function useReportDetail(reportId: string | undefined) {
   });
 }
 
+export interface ReviewQueueFilters {
+  projectId?: string | null;
+  level?: AcademicLevel | null;
+  onlyLate?: boolean;
+  onlyResubmitted?: boolean;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export function useReviewQueuePage(filters: ReviewQueueFilters = {}) {
+  const { user } = useAuth();
+  const limit = filters.limit ?? 50;
+  const offset = filters.offset ?? 0;
+  return useQuery({
+    queryKey: [
+      'review-queue-page',
+      user?.id,
+      filters.projectId ?? '',
+      filters.level ?? '',
+      Boolean(filters.onlyLate),
+      Boolean(filters.onlyResubmitted),
+      (filters.search ?? '').trim(),
+      limit,
+      offset,
+    ],
+    enabled: Boolean(user),
+    queryFn: async () =>
+      unwrap(
+        await db().rpc('review_queue_page', {
+          p_project: filters.projectId || null,
+          p_level: filters.level || null,
+          p_only_late: Boolean(filters.onlyLate),
+          p_only_resubmitted: Boolean(filters.onlyResubmitted),
+          p_search: (filters.search ?? '').trim() || null,
+          p_limit: limit,
+          p_offset: offset,
+        }),
+      ) as ReviewQueuePageResult,
+  });
+}
+
 export function useReviewQueue() {
   const { user } = useAuth();
   return useQuery({
     queryKey: ['review-queue', user?.id],
     enabled: Boolean(user),
     queryFn: async () => {
-      const planIds = unwrap(await db().rpc('supervised_plan_ids')) as string[];
-      if (planIds.length === 0) return [] as ReviewQueueItem[];
-      const rows = unwrap(
-        await db()
-          .from('periodic_reports')
-          .select(
-            `
-            id, slot_id, plan_id, researcher_id, status, submitted_at, resubmitted_at,
-            slot:report_slots(period_start, period_end, due_date),
-            plan:work_plans(id, title),
-            researcher:profiles!periodic_reports_researcher_id_fkey(full_name)
-          `,
-          )
-          .in('plan_id', planIds)
-          .eq('status', 'SUBMITTED')
-          .order('submitted_at', { ascending: true }),
-      ) as unknown as ReviewQueueItem[];
-      return rows;
+      const res = unwrap(
+        await db().rpc('review_queue_page', {
+          p_limit: 50,
+          p_offset: 0,
+        }),
+      ) as ReviewQueuePageResult;
+      return res.items as ReviewQueueItem[];
     },
   });
 }
@@ -143,6 +176,7 @@ export interface SubmitReportPayload {
   nextText: string;
   activities: ActivitySubmissionInput[];
   evidences: EvidenceSubmissionInput[];
+  composeSeconds?: number | null;
 }
 
 export function useSubmitReport(planId: string) {
@@ -158,12 +192,14 @@ export function useSubmitReport(planId: string) {
           p_next: input.nextText.trim() || null,
           p_activities: input.activities,
           p_evidences: input.evidences,
+          p_compose_seconds: input.composeSeconds ?? null,
         }),
       ) as string,
     onSuccess: (_id, vars) => {
       void qc.invalidateQueries({ queryKey: ['report-slots', planId] });
       void qc.invalidateQueries({ queryKey: ['report-by-slot', vars.slotId] });
       void qc.invalidateQueries({ queryKey: ['review-queue'] });
+      void qc.invalidateQueries({ queryKey: ['review-queue-page'] });
       void qc.invalidateQueries({ queryKey: ['activity-progress', planId] });
     },
   });
@@ -207,6 +243,7 @@ export function useResubmitReport(planId: string) {
       void qc.invalidateQueries({ queryKey: ['report-by-slot', vars.slotId] });
       void qc.invalidateQueries({ queryKey: ['report-detail', vars.reportId] });
       void qc.invalidateQueries({ queryKey: ['review-queue'] });
+      void qc.invalidateQueries({ queryKey: ['review-queue-page'] });
       void qc.invalidateQueries({ queryKey: ['activity-progress', planId] });
     },
   });
@@ -238,6 +275,7 @@ export function useReviewReport() {
     },
     onSuccess: (_void, vars) => {
       void qc.invalidateQueries({ queryKey: ['review-queue'] });
+      void qc.invalidateQueries({ queryKey: ['review-queue-page'] });
       void qc.invalidateQueries({ queryKey: ['report-detail', vars.reportId] });
       void qc.invalidateQueries({ queryKey: ['report-by-slot', vars.slotId] });
       void qc.invalidateQueries({ queryKey: ['report-slots', vars.planId] });

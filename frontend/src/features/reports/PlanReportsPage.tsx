@@ -24,7 +24,7 @@ export function PlanReportsPage() {
 
   const { meta, draft } = plano.data;
   const lista = slots.data ?? [];
-  const hoje = hojeIsoLocal();
+  const hoje = hojeIsoLocal(new Date(), meta.project?.lab?.timezone);
 
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">

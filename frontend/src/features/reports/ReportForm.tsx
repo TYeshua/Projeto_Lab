@@ -19,6 +19,7 @@ import {
   type UploadedEvidenceImage,
 } from './reportApi';
 import { atividadesDoPeriodo, formatarDataBr, formatarTamanhoKb } from './reportUtils';
+import { useComposeTimer } from './useComposeTimer';
 
 const MAX_IMAGES = 6;
 const MAX_LINKS = 5;
@@ -44,6 +45,7 @@ export interface ReportFormSubmitData {
   activities: ActivitySubmissionInput[];
   evidences: EvidenceSubmissionInput[];
   removedStoragePaths: string[];
+  composeSeconds: number;
 }
 
 export interface ReportFormProps {
@@ -171,6 +173,7 @@ export function ReportForm({
   const [pendingDraft, setPendingDraft] = useState<LocalReportDraft | null>(() =>
     readLocalReportDraft(planId, slotId),
   );
+  const { getElapsedSeconds, addDraftSeconds } = useComposeTimer(0);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imagesCountRef = useRef(images.length);
@@ -239,6 +242,7 @@ export function ReportForm({
         outOfScope,
         images: readyImages,
         links,
+        composeSeconds: getElapsedSeconds(),
       });
     }, 400);
 
@@ -254,6 +258,7 @@ export function ReportForm({
     outOfScope,
     images,
     links,
+    getElapsedSeconds,
   ]);
 
   const latestAdjustmentReview = useMemo(() => {
@@ -409,6 +414,9 @@ export function ReportForm({
       })),
     );
     setLinks(pendingDraft.links);
+    if (pendingDraft.composeSeconds && pendingDraft.composeSeconds > 0) {
+      addDraftSeconds(pendingDraft.composeSeconds);
+    }
     setPendingDraft(null);
   }
 
@@ -491,6 +499,7 @@ export function ReportForm({
       activities: activitiesPayload,
       evidences: evidencesPayload,
       removedStoragePaths,
+      composeSeconds: Math.max(1, getElapsedSeconds()),
     });
 
     clearLocalReportDraft(planId, slotId);

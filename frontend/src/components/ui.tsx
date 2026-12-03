@@ -6,7 +6,8 @@ import type {
   TextareaHTMLAttributes,
 } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
-import type { PlanStatus } from '../types/domain';
+import type { AcademicLevel, PlanStatus } from '../types/domain';
+import { ACADEMIC_LEVEL_LABEL } from '../lib/academicLevel';
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 
@@ -252,6 +253,15 @@ export function PlanStatusBadge({ status }: { status: PlanStatus }) {
     >
       <span aria-hidden="true">{style.icon}</span>
       {PLAN_STATUS_LABEL[status]}
+    </span>
+  );
+}
+
+export function AcademicLevelBadge({ level }: { level: AcademicLevel | null | undefined }) {
+  if (!level) return null;
+  return (
+    <span className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 whitespace-nowrap">
+      {ACADEMIC_LEVEL_LABEL[level]}
     </span>
   );
 }

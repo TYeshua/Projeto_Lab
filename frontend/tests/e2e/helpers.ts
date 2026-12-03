@@ -22,26 +22,37 @@ export function hasSupabaseEnvConfigured(): boolean {
   return false;
 }
 
-export async function cadastrar(page: Page, nome: string, email: string) {
+export async function cadastrar(
+  page: Page,
+  nome: string,
+  email: string,
+  nivel: 'IC' | 'MESTRADO' | 'DOUTORADO' | 'POSDOC' | 'OUTRO' = 'MESTRADO',
+) {
   if (!page.url().includes('/cadastro')) await page.goto('/cadastro');
   await page.getByLabel('Nome completo').fill(nome);
+  await page.getByLabel('Seu nível atual').selectOption(nivel);
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha', { exact: true }).fill(SENHA);
   await page.getByLabel('Repita a senha').fill(SENHA);
+  await page.getByLabel(/Li e aceito os/).check();
   await page.getByRole('button', { name: 'Criar conta' }).click();
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
-export async function entrar(page: Page, email: string) {
+export async function entrar(page: Page, email: string, senha: string = SENHA) {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha').fill(SENHA);
+  await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Sair', exact: true })).toBeVisible({
+    timeout: 20_000,
+  });
 }
 
 export async function sair(page: Page) {
-  await page.getByRole('button', { name: 'Sair' }).click();
+  await page.getByRole('button', { name: 'Sair', exact: true }).click();
   await expect(page).toHaveURL(/\/entrar/);
 }
 

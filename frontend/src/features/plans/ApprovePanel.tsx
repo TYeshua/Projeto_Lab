@@ -3,7 +3,7 @@ import { Alert, Button, SelectField, TextField } from '../../components/ui';
 import { engineClient, type EngineClient } from '../../lib/engineClient';
 import type { ReportFrequency } from '../../types/domain';
 import { isEngineError, type EngineSlotItem } from '../../types/engine';
-import { useApprovePlan } from './planApi';
+import { previewPlanSlots, useApprovePlan } from './planApi';
 
 const DIAS = [
   'Segunda-feira',
@@ -14,6 +14,8 @@ const DIAS = [
   'Sábado',
   'Domingo',
 ];
+
+const FALLBACK_DELAY_MS = 5_000;
 
 function dataBr(iso: string) {
   const [a, m, d] = iso.split('-');
@@ -43,6 +45,7 @@ export function ApprovePanel({
     chave: string;
     prazos: EngineSlotItem[] | null;
     erro: string | null;
+    origem: 'motor' | 'servidor';
   } | null>(null);
   const aprovar = useApprovePlan(planId);
   const engineStatus = useSyncExternalStore(
@@ -58,22 +61,61 @@ export function ApprovePanel({
   useEffect(() => {
     if (semDatas) return;
     let ativo = true;
+    let resolvido = false;
+    let fallbackIniciado = false;
     const chave = `${startDate}|${endDate}|${frequencia}|${diaCorte}`;
-    engine
-      .call('slots', { inicio: startDate, fim: endDate, frequencia, dia_corte: diaCorte })
-      .then((res) => {
-        if (!ativo) return;
-        if (isEngineError(res)) setCalculo({ chave, prazos: null, erro: res.erro.mensagem });
-        else setCalculo({ chave, prazos: res.slots, erro: null });
-      })
-      .catch((e: unknown) => {
-        if (ativo)
-          setCalculo({ chave, prazos: null, erro: e instanceof Error ? e.message : String(e) });
-      });
+
+    const buscarNoServidor = () => {
+      if (!ativo || resolvido || fallbackIniciado) return;
+      fallbackIniciado = true;
+      void previewPlanSlots(planId, frequencia, diaCorte)
+        .then((slots) => {
+          if (!ativo || resolvido) return;
+          resolvido = true;
+          setCalculo({ chave, prazos: slots, erro: null, origem: 'servidor' });
+        })
+        .catch((e: unknown) => {
+          if (!ativo || resolvido) return;
+          resolvido = true;
+          setCalculo({
+            chave,
+            prazos: null,
+            erro: e instanceof Error ? e.message : String(e),
+            origem: 'servidor',
+          });
+        });
+    };
+
+    const timer = window.setTimeout(buscarNoServidor, FALLBACK_DELAY_MS);
+
+    if (engine.status === 'error') {
+      window.clearTimeout(timer);
+      buscarNoServidor();
+    } else {
+      engine
+        .call('slots', { inicio: startDate, fim: endDate, frequencia, dia_corte: diaCorte })
+        .then((res) => {
+          if (!ativo || resolvido) return;
+          window.clearTimeout(timer);
+          if (isEngineError(res)) {
+            buscarNoServidor();
+          } else {
+            resolvido = true;
+            setCalculo({ chave, prazos: res.slots, erro: null, origem: 'motor' });
+          }
+        })
+        .catch(() => {
+          if (!ativo || resolvido) return;
+          window.clearTimeout(timer);
+          buscarNoServidor();
+        });
+    }
+
     return () => {
       ativo = false;
+      window.clearTimeout(timer);
     };
-  }, [engine, startDate, endDate, frequencia, diaCorte, semDatas]);
+  }, [engine, planId, startDate, endDate, frequencia, diaCorte, semDatas]);
 
   if (semDatas) {
     return (
@@ -88,14 +130,12 @@ export function ApprovePanel({
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!prazos) return;
         aprovar.mutate(
           {
             frequency: frequencia,
             dueWeekday: frequencia === 'MONTHLY' ? null : diaSemana,
             dueDay: frequencia === 'MONTHLY' ? diaMes : null,
             requireImage: exigirImagem,
-            slots: prazos,
           },
           { onSuccess: (res) => onAprovado(res.version_number) },
         );
@@ -158,11 +198,11 @@ export function ApprovePanel({
 
       <div aria-live="polite" className="rounded-lg bg-paper p-3 text-sm">
         {erroCalculo ? (
-          <p className="text-late-ink">Não foi possível calcular os prazos: {erroCalculo}</p>
+          <p className="text-late-ink">Não foi possível calcular a prévia: {erroCalculo}</p>
         ) : null}
         {!erroCalculo && !prazos ? (
           <p className="text-muted">
-            {engineStatus === 'ready' ? 'Calculando prazos…' : 'Preparando cálculo…'}
+            {engineStatus === 'ready' ? 'Calculando prazos…' : 'Preparando prévia dos prazos…'}
           </p>
         ) : null}
         {prazos ? (
@@ -178,12 +218,8 @@ export function ApprovePanel({
       </div>
 
       {aprovar.error ? <Alert tone="error">{aprovar.error.message}</Alert> : null}
-      <Button type="submit" disabled={!prazos || aprovar.isPending}>
-        {!prazos
-          ? 'Preparando cálculo…'
-          : aprovar.isPending
-            ? 'Homologando…'
-            : 'Confirmar homologação'}
+      <Button type="submit" disabled={aprovar.isPending}>
+        {aprovar.isPending ? 'Homologando…' : 'Confirmar homologação'}
       </Button>
     </form>
   );

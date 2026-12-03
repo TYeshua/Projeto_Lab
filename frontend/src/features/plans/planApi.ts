@@ -4,6 +4,7 @@ import type { FieldComment, PlanStatus, ReportFrequency } from '../../types/doma
 import type { EngineSlotItem } from '../../types/engine';
 import { useAuth } from '../auth/AuthContext';
 import { CHILD_KEYS, isEmptyDiff, type PlanDiff } from './planDiff';
+import { hojeIsoLocal } from '../reports/reportUtils';
 import {
   PLAN_FIELD_KEYS,
   type ActivityDraft,
@@ -17,10 +18,10 @@ import {
 } from './planTypes';
 
 const PLAN_SELECT = `
-  id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image,
+  id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image, editor_last_tab,
   title, call_notice, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
-  project:umbrella_projects(id, code, title, lab_id),
-  researcher:profiles(full_name),
+  project:umbrella_projects(id, code, title, lab_id, lab:laboratories(id, name, timezone)),
+  researcher:profiles(full_name, academic_level),
   objectives:plan_objectives(id, type, description, position),
   steps:methodology_steps(id, objective_id, title, description, position),
   activities:schedule_activities(id, step_id, title, category, start_month, end_month, position),
@@ -58,6 +59,7 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       due_weekday: row.due_weekday,
       due_day_of_month: row.due_day_of_month,
       require_image: row.require_image,
+      editor_last_tab: row.editor_last_tab ?? null,
       project: row.project,
       researcher: row.researcher,
     },
@@ -86,6 +88,12 @@ export function usePlan(id: string | undefined) {
     enabled: Boolean(id),
     queryFn: () => fetchPlan(id as string),
   });
+}
+
+/** B1: grava a última aba aberta no editor de plano para medir desistência por aba. */
+export async function savePlanEditorLastTab(planId: string, tab: number): Promise<void> {
+  if (tab < 1 || tab > 6) return;
+  await db().from('work_plans').update({ editor_last_tab: tab }).eq('id', planId);
 }
 
 /** Planos visíveis ao usuário (os próprios e os dos projetos que coordena ou revisa). */
@@ -219,7 +227,20 @@ export interface ApproveInput {
   dueWeekday: number | null;
   dueDay: number | null;
   requireImage: boolean;
-  slots: EngineSlotItem[];
+}
+
+export async function previewPlanSlots(
+  planId: string,
+  frequency: ReportFrequency,
+  cut: number,
+): Promise<EngineSlotItem[]> {
+  return unwrap(
+    await db().rpc('preview_plan_slots', {
+      p_plan: planId,
+      p_frequency: frequency,
+      p_cut: cut,
+    }),
+  ) as EngineSlotItem[];
 }
 
 export function useApprovePlan(planId: string) {
@@ -233,7 +254,6 @@ export function useApprovePlan(planId: string) {
           p_due_weekday: input.dueWeekday,
           p_due_day: input.dueDay,
           p_require_image: input.requireImage,
-          p_slots: input.slots,
         }),
       ) as { version_number: number; slots: number },
     onSuccess: () => {
@@ -249,7 +269,7 @@ export function useUpcomingSlots(planId: string, status: PlanStatus | undefined)
     queryKey: ['prazos', planId],
     enabled: status === 'APPROVED' || status === 'SUSPENDED' || status === 'COMPLETED',
     queryFn: async () => {
-      const hoje = new Date().toISOString().slice(0, 10);
+      const hoje = hojeIsoLocal();
       const [proximos, total] = await Promise.all([
         db()
           .from('report_slots')

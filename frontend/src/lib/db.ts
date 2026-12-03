@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { logClientError, shouldLogRpcError } from '../features/feedback/clientErrorLogger';
 import { supabase } from './supabase';
 
 /** Cliente Supabase garantido; lança um erro em português quando o .env não está configurado. */
@@ -19,6 +20,9 @@ interface PostgrestLikeError {
 /** Devolve `data` ou lança um Error com a mensagem do banco (já em português nas RPCs). */
 export function unwrap<T>(result: { data: T | null; error: PostgrestLikeError | null }): T {
   if (result.error) {
+    if (shouldLogRpcError(result.error)) {
+      void logClientError(result.error.message);
+    }
     throw new Error(traduzirErro(result.error));
   }
   return result.data as T;

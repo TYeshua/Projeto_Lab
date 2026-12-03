@@ -1,4 +1,5 @@
 import type {
+  AcademicLevel,
   ActivityCategory,
   ObjectiveType,
   PlanStatus,
@@ -81,8 +82,15 @@ export interface PlanMeta {
   due_weekday: number | null;
   due_day_of_month: number | null;
   require_image: boolean;
-  project: { id: string; code: string; title: string; lab_id: string } | null;
-  researcher: { full_name: string } | null;
+  editor_last_tab?: number | null;
+  project: {
+    id: string;
+    code: string;
+    title: string;
+    lab_id: string;
+    lab?: { id: string; name: string; timezone: string } | null;
+  } | null;
+  researcher: { full_name: string; academic_level: AcademicLevel | null } | null;
 }
 
 export const TABS = [

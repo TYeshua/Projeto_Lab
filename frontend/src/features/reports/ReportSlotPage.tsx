@@ -43,7 +43,7 @@ export function ReportSlotPage() {
   }
 
   const { meta, draft } = plano.data;
-  const hoje = hojeIsoLocal();
+  const hoje = hojeIsoLocal(new Date(), meta.project?.lab?.timezone);
   const situacao = situacaoDoPrazo(slot, hoje);
   const existing = relatorio.data ?? null;
 
@@ -81,6 +81,7 @@ export function ReportSlotPage() {
       nextText: data.nextText,
       activities: data.activities,
       evidences: data.evidences,
+      composeSeconds: data.composeSeconds,
     });
     navigate(`/planos/${id}/relatorios`, {
       replace: true,

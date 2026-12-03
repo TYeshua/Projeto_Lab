@@ -171,6 +171,7 @@ describe('Fase 0 — Testes de unidade do Frontend (T-FE-01 a T-FE-04)', () => {
         '__init__.py',
         'aderencia.py',
         'api.py',
+        'piloto.py',
         'prazos.py',
         'validacao.py',
       ]);
