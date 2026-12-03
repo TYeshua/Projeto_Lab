@@ -87,7 +87,15 @@ export function PilotMetricsPage() {
   const [avisoCopia, setAvisoCopia] = useState<string | null>(null);
 
   const calculo = useQuery({
-    queryKey: ['pilot-metrics-calc', labId, fromDate, toDate, projectId, level, fatos.dataUpdatedAt],
+    queryKey: [
+      'pilot-metrics-calc',
+      labId,
+      fromDate,
+      toDate,
+      projectId,
+      level,
+      fatos.dataUpdatedAt,
+    ],
     enabled: Boolean(fatos.data),
     retry: false,
     queryFn: async (): Promise<PilotMetricsResult> => {
@@ -108,9 +116,7 @@ export function PilotMetricsPage() {
     }
   }
 
-  const semPermissao =
-    fatos.error &&
-    /coordenação|permissão|42501/i.test(fatos.error.message);
+  const semPermissao = fatos.error && /coordenação|permissão|42501/i.test(fatos.error.message);
 
   if (semPermissao) {
     return (
@@ -211,10 +217,7 @@ export function PilotMetricsPage() {
           className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           {[1, 2, 3, 4].map((n) => (
-            <div
-              key={n}
-              className="h-36 animate-pulse rounded-xl border border-line bg-white p-5"
-            >
+            <div key={n} className="h-36 animate-pulse rounded-xl border border-line bg-white p-5">
               <div className="h-4 w-2/3 rounded bg-paper" />
               <div className="mt-4 h-8 w-1/2 rounded bg-paper" />
               <div className="mt-3 h-4 w-3/4 rounded bg-paper" />
@@ -226,8 +229,8 @@ export function PilotMetricsPage() {
       {calculo.error && fatos.data ? (
         <section className="mt-6 flex flex-col gap-4">
           <Alert tone="warning">
-            Não foi possível calcular as métricas agora. Abaixo estão os fatos brutos retornados pelo
-            banco ({fatos.data.prazos.length} prazo(s) e {fatos.data.planos.length} plano(s)).
+            Não foi possível calcular as métricas agora. Abaixo estão os fatos brutos retornados
+            pelo banco ({fatos.data.prazos.length} prazo(s) e {fatos.data.planos.length} plano(s)).
           </Alert>
           <Card>
             <h2 className="text-lg font-bold">Fatos brutos do período</h2>
@@ -263,7 +266,10 @@ export function PilotMetricsPage() {
 
       {metricas ? (
         <div className="mt-6 flex flex-col gap-6">
-          <section aria-label="Resumo das métricas" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <section
+            aria-label="Resumo das métricas"
+            className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
             <Card>
               <div className="flex items-start justify-between gap-2">
                 <h2 className="text-sm font-semibold text-muted">Entregues no prazo</h2>
@@ -273,8 +279,8 @@ export function PilotMetricsPage() {
                 {formatarNumero(metricas.entregues_no_prazo.valor, '%')}
               </p>
               <p className="mt-1 text-xs text-muted">
-                Meta: ≥ {metricas.entregues_no_prazo.meta}% · {metricas.entregues_no_prazo.no_prazo} de{' '}
-                {metricas.entregues_no_prazo.n} esperado(s)
+                Meta: ≥ {metricas.entregues_no_prazo.meta}% · {metricas.entregues_no_prazo.no_prazo}{' '}
+                de {metricas.entregues_no_prazo.n} esperado(s)
               </p>
             </Card>
 
@@ -288,7 +294,8 @@ export function PilotMetricsPage() {
               </p>
               <p className="mt-1 text-xs text-muted">
                 Meta: ≤ {metricas.tempo_preenchimento.meta} s · P75:{' '}
-                {formatarNumero(metricas.tempo_preenchimento.p75, ' s')} · n={metricas.tempo_preenchimento.n}
+                {formatarNumero(metricas.tempo_preenchimento.p75, ' s')} · n=
+                {metricas.tempo_preenchimento.n}
               </p>
             </Card>
 
@@ -301,8 +308,8 @@ export function PilotMetricsPage() {
                 {formatarNumero(metricas.tempo_revisao.valor, ' h')}
               </p>
               <p className="mt-1 text-xs text-muted">
-                Meta: ≤ {metricas.tempo_revisao.meta} h · n={metricas.tempo_revisao.n} · Pendentes &gt; 72 h:{' '}
-                <strong>{metricas.tempo_revisao.pendentes_72h}</strong>
+                Meta: ≤ {metricas.tempo_revisao.meta} h · n={metricas.tempo_revisao.n} · Pendentes
+                &gt; 72 h: <strong>{metricas.tempo_revisao.pendentes_72h}</strong>
               </p>
             </Card>
 
@@ -316,8 +323,8 @@ export function PilotMetricsPage() {
               </p>
               <p className="mt-1 text-xs text-muted">
                 Meta: nenhuma aba &gt; {metricas.desistencia_cadastro.meta}% ·{' '}
-                {metricas.desistencia_cadastro.parados_total} parado(s) de {metricas.desistencia_cadastro.n}{' '}
-                plano(s)
+                {metricas.desistencia_cadastro.parados_total} parado(s) de{' '}
+                {metricas.desistencia_cadastro.n} plano(s)
               </p>
             </Card>
           </section>
@@ -365,7 +372,9 @@ export function PilotMetricsPage() {
               </div>
             </div>
             {metricas.por_nivel.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Nenhum dado encontrado para os filtros atuais.</p>
+              <p className="mt-3 text-sm text-muted">
+                Nenhum dado encontrado para os filtros atuais.
+              </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full min-w-[680px] border-collapse text-left text-sm">
@@ -385,7 +394,11 @@ export function PilotMetricsPage() {
                     {metricas.por_nivel.map((row) => (
                       <tr key={row.nivel}>
                         <td className="py-2.5 pr-3">
-                          <AcademicLevelBadge level={row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)} />
+                          <AcademicLevelBadge
+                            level={
+                              row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)
+                            }
+                          />
                         </td>
                         <td className="py-2.5 pr-3">{row.esperados}</td>
                         <td className="py-2.5 pr-3">{row.no_prazo}</td>
@@ -465,7 +478,9 @@ export function PilotMetricsPage() {
                         <td className="py-2.5 pr-3 font-medium">{row.pesquisador_nome}</td>
                         <td className="py-2.5 pr-3">
                           <AcademicLevelBadge
-                            level={row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)}
+                            level={
+                              row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)
+                            }
                           />
                         </td>
                         <td className="py-2.5 pr-3">{row.esperados}</td>

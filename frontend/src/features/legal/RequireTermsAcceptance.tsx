@@ -39,8 +39,8 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
       <Card>
         <h1 className="text-xl font-bold text-ink">Aceite os Termos de uso e a Privacidade</h1>
         <p className="mt-2 text-sm text-muted">
-          Para continuar usando o lab-manager, leia e aceite a versão atual ({CURRENT_TERMS_VERSION})
-          dos nossos documentos.
+          Para continuar usando o lab-manager, leia e aceite a versão atual ({CURRENT_TERMS_VERSION}
+          ) dos nossos documentos.
         </p>
 
         <ul className="mt-4 flex flex-col gap-2 text-sm">
@@ -81,7 +81,9 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
               checked={concordou}
               onChange={(e) => setConcordou(e.target.checked)}
             />
-            <span>Li e aceito os Termos de uso e a Política de privacidade ({CURRENT_TERMS_VERSION}).</span>
+            <span>
+              Li e aceito os Termos de uso e a Política de privacidade ({CURRENT_TERMS_VERSION}).
+            </span>
           </label>
 
           {aceitar.error ? <Alert tone="error">{aceitar.error.message}</Alert> : null}

@@ -449,7 +449,15 @@ function InvitesTab({ projectId }: { projectId: string }) {
               id="convite-papel"
               label="Papel"
               value={role}
-              onChange={(e) => setRole(e.target.value as MemberRole)}
+              onChange={(e) => {
+                const novo = e.target.value as MemberRole;
+                setRole(novo);
+                // Revisor sempre passa pela aprovação e vale no máximo 10 usos (auditoria 1C, D1).
+                if (novo === 'REVIEWER') {
+                  setAutoApprove(false);
+                  setUsos((u) => Math.min(u, 10));
+                }
+              }}
             >
               <option value="RESEARCHER">{ROLE_LABEL.RESEARCHER}</option>
               <option value="REVIEWER">{ROLE_LABEL.REVIEWER}</option>
@@ -468,7 +476,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
               label="Usos"
               type="number"
               min={1}
-              max={500}
+              max={role === 'REVIEWER' ? 10 : 500}
               value={usos}
               onChange={(e) => setUsos(Number(e.target.value))}
             />
@@ -481,11 +489,14 @@ function InvitesTab({ projectId }: { projectId: string }) {
               type="checkbox"
               className="mt-1 h-4 w-4 accent-accent"
               checked={autoApprove}
+              disabled={role === 'REVIEWER'}
               onChange={(e) => setAutoApprove(e.target.checked)}
             />
             <span>
-              <strong className="font-semibold">Aprovação automática</strong> — Quem usar este link
-              entra direto, sem esperar sua aprovação.
+              <strong className="font-semibold">Aprovação automática</strong> —{' '}
+              {role === 'REVIEWER'
+                ? 'Não disponível para revisores: cada revisor vê todos os planos do projeto e precisa da sua aprovação.'
+                : 'Quem usar este link entra direto, sem esperar sua aprovação.'}
             </span>
           </label>
         </form>

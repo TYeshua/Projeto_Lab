@@ -9,12 +9,7 @@ import {
 import { ErrorBoundary } from '../feedback/ErrorBoundary';
 import { FeedbackDialog } from '../feedback/FeedbackDialog';
 import { MAX_COMPOSE_SECONDS, useComposeTimer } from '../reports/useComposeTimer';
-import {
-  LEVEL_TABLE_HEADERS,
-  UTF8_BOM,
-  buildPilotCsv,
-  levelRowsForExport,
-} from './pilotCsv';
+import { LEVEL_TABLE_HEADERS, UTF8_BOM, buildPilotCsv, levelRowsForExport } from './pilotCsv';
 
 describe('T-FE-1C-B1: cronômetro ativo de preenchimento de relatório', () => {
   afterEach(() => {

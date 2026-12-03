@@ -12,9 +12,7 @@ export function TermsPage() {
       />
 
       <div className="mb-6">
-        <Alert tone="info">
-          Modelo inicial, a ser revisado pela coordenação do laboratório.
-        </Alert>
+        <Alert tone="info">Modelo inicial, a ser revisado pela coordenação do laboratório.</Alert>
       </div>
 
       <Card>

@@ -85,7 +85,10 @@ export function AdminPage() {
         subtitle="Visão agregada do piloto, limites do plano gratuito, opiniões e registros técnicos de erro."
       />
 
-      <section aria-label="Uso de recursos e totais" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section
+        aria-label="Uso de recursos e totais"
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
         <Card>
           <div className="flex items-start justify-between gap-2">
             <h2 className="text-sm font-semibold text-muted">Banco de dados</h2>
@@ -117,10 +120,14 @@ export function AdminPage() {
         <Card>
           <h2 className="text-sm font-semibold text-muted">Último batimento do robô</h2>
           <p className="mt-3 text-lg font-bold text-ink">
-            {dados.ultimo_heartbeat ? formatDateTimeBr(dados.ultimo_heartbeat.criado_em) : 'Sem registro'}
+            {dados.ultimo_heartbeat
+              ? formatDateTimeBr(dados.ultimo_heartbeat.criado_em)
+              : 'Sem registro'}
           </p>
           <p className="mt-1 text-xs text-muted">
-            {dados.ultimo_heartbeat ? `Origem: ${dados.ultimo_heartbeat.origem}` : 'Aguardando execução'}
+            {dados.ultimo_heartbeat
+              ? `Origem: ${dados.ultimo_heartbeat.origem}`
+              : 'Aguardando execução'}
           </p>
         </Card>
       </section>
@@ -180,9 +187,7 @@ export function AdminPage() {
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">
-              Opiniões e pedidos ({feedback.data?.total ?? 0})
-            </h2>
+            <h2 className="text-lg font-bold">Opiniões e pedidos ({feedback.data?.total ?? 0})</h2>
           </div>
           {feedback.isLoading ? (
             <p className="mt-3 text-sm text-muted">Carregando mensagens…</p>
@@ -197,7 +202,9 @@ export function AdminPage() {
                       <span className="font-semibold text-ink">
                         {KIND_LABEL[item.kind] ?? item.kind} · {item.user_name ?? 'Usuário'}
                       </span>
-                      <span className="text-xs text-muted">{formatDateTimeBr(item.created_at)}</span>
+                      <span className="text-xs text-muted">
+                        {formatDateTimeBr(item.created_at)}
+                      </span>
                     </div>
                     <p className="mt-0.5 text-xs text-muted">
                       {item.lab_name ? `${item.lab_name} · ` : ''}Rota: {item.page}
@@ -233,9 +240,7 @@ export function AdminPage() {
 
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">
-              Erros de cliente ({errors.data?.total ?? 0})
-            </h2>
+            <h2 className="text-lg font-bold">Erros de cliente ({errors.data?.total ?? 0})</h2>
           </div>
           {errors.isLoading ? (
             <p className="mt-3 text-sm text-muted">Carregando registros…</p>
@@ -248,7 +253,9 @@ export function AdminPage() {
                   <li key={item.id} className="py-3 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold text-ink">{item.page}</span>
-                      <span className="text-xs text-muted">{formatDateTimeBr(item.created_at)}</span>
+                      <span className="text-xs text-muted">
+                        {formatDateTimeBr(item.created_at)}
+                      </span>
                     </div>
                     <p className="mt-1 break-words text-ink">{item.message}</p>
                     <p className="mt-1 text-xs text-muted">

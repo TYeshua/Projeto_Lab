@@ -108,8 +108,7 @@ export function installGlobalErrorHandlers(): void {
 
   window.addEventListener('unhandledrejection', (event) => {
     const reason = event.reason;
-    const msg =
-      reason instanceof Error ? reason.message : typeof reason === 'string' ? reason : '';
+    const msg = reason instanceof Error ? reason.message : typeof reason === 'string' ? reason : '';
     if (msg) {
       void logClientError(msg, { page: window.location.pathname });
     }

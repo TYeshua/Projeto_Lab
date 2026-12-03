@@ -69,7 +69,9 @@ async function adminPromoteUserToPlatformAdmin(email: string): Promise<void> {
     body: JSON.stringify({ user_id: target.id }),
   });
   if (!insResp.ok) {
-    throw new Error(`Falha ao promover platform_admin (${insResp.status}): ${await insResp.text()}`);
+    throw new Error(
+      `Falha ao promover platform_admin (${insResp.status}): ${await insResp.text()}`,
+    );
   }
 }
 
@@ -211,7 +213,9 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await preencherPlanoMinimo(page);
     await esperarSalvo(page);
     await page.getByRole('button', { name: 'Enviar para homologação' }).click();
-    await expect(page.getByText('Plano enviado para homologação.')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText('Plano enviado para homologação.')).toBeVisible({
+      timeout: 20_000,
+    });
     await sair(page);
 
     // 4. Coordenação homologa plano

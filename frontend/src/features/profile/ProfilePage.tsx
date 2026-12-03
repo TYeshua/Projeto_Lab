@@ -325,7 +325,8 @@ function AccountDeletionCard() {
                 {
                   kind: 'EXCLUSAO',
                   page: '/perfil',
-                  message: 'Solicitação de exclusão da conta registrada pelo usuário em Meu perfil.',
+                  message:
+                    'Solicitação de exclusão da conta registrada pelo usuário em Meu perfil.',
                 },
                 {
                   onSuccess: () => {

@@ -32,7 +32,9 @@ export function buildTsvTable(
 ): string {
   return [
     headers.join('\t'),
-    ...rows.map((row) => row.map((v) => (v === null || v === undefined ? '—' : String(v))).join('\t')),
+    ...rows.map((row) =>
+      row.map((v) => (v === null || v === undefined ? '—' : String(v))).join('\t'),
+    ),
   ].join('\n');
 }
 

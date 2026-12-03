@@ -127,7 +127,10 @@ export function App() {
                     <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
                     <Route path="/lab/:labId/piloto" element={protegida(<PilotMetricsPage />)} />
                     <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
-                    <Route path="/lab/projetos/:id" element={protegida(<LegacyProjectRedirect />)} />
+                    <Route
+                      path="/lab/projetos/:id"
+                      element={protegida(<LegacyProjectRedirect />)}
+                    />
                     <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
                     <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
                     <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />

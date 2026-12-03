@@ -1,12 +1,6 @@
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import {
-  cadastrar,
-  entrar,
-  esperarSalvo,
-  hasSupabaseEnvConfigured,
-  sair,
-} from './helpers';
+import { cadastrar, entrar, esperarSalvo, hasSupabaseEnvConfigured, sair } from './helpers';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SERVICE_ROLE_KEY = process.env.E2E_SERVICE_ROLE_KEY ?? '';
@@ -110,7 +104,9 @@ test('T-FE-1C-C2: cabeçalhos de segurança e zero erros de CSP em /, /diagnosti
   await page.getByLabel('Fim da vigência').fill(isoDiasOffset(45));
   await page.getByRole('tab', { name: /2\. Fundamentação/ }).click();
   await page.getByLabel('Título do plano').fill('Plano de trabalho validação CSP');
-  await page.getByLabel('Resumo').fill('Resumo mínimo para verificar CSP durante o upload de evidência.');
+  await page
+    .getByLabel('Resumo')
+    .fill('Resumo mínimo para verificar CSP durante o upload de evidência.');
   await page.getByRole('tab', { name: /3\. Escopo e metas/ }).click();
   await page.getByLabel('Objetivo geral').fill('Garantir CSP sem erros durante o piloto.');
   await page.getByRole('button', { name: '+ Adicionar objetivo' }).click();

@@ -46,6 +46,8 @@ jobs:
         run: npm ci
       - name: Sincronizar motor Python
         run: npm run sync-engine
+      - name: Verificar formatação (Prettier)
+        run: npm run format:check
       - name: Verificar lint (ESLint)
         run: npm run lint
       - name: Verificar tipos TypeScript

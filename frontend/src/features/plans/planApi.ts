@@ -4,6 +4,7 @@ import type { FieldComment, PlanStatus, ReportFrequency } from '../../types/doma
 import type { EngineSlotItem } from '../../types/engine';
 import { useAuth } from '../auth/AuthContext';
 import { CHILD_KEYS, isEmptyDiff, type PlanDiff } from './planDiff';
+import { hojeIsoLocal } from '../reports/reportUtils';
 import {
   PLAN_FIELD_KEYS,
   type ActivityDraft,
@@ -268,7 +269,7 @@ export function useUpcomingSlots(planId: string, status: PlanStatus | undefined)
     queryKey: ['prazos', planId],
     enabled: status === 'APPROVED' || status === 'SUSPENDED' || status === 'COMPLETED',
     queryFn: async () => {
-      const hoje = new Date().toISOString().slice(0, 10);
+      const hoje = hojeIsoLocal();
       const [proximos, total] = await Promise.all([
         db()
           .from('report_slots')
