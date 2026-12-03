@@ -177,17 +177,30 @@ function NovoProjeto({ labId, onCriado }: { labId: string; onCriado: () => void 
   const save = useSaveProject();
   const [codigo, setCodigo] = useState('');
   const [titulo, setTitulo] = useState('');
+  const [erros, setErros] = useState<{ codigo?: string; titulo?: string }>({});
   return (
     <form
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
+        const novos = {
+          codigo: codigo.trim() ? undefined : 'Informe o código do projeto.',
+          titulo: titulo.trim() ? undefined : 'Informe o título do projeto.',
+        };
+        setErros(novos);
+        if (novos.codigo || novos.titulo) {
+          document
+            .getElementById(novos.codigo ? `novo-codigo-${labId}` : `novo-titulo-${labId}`)
+            ?.focus();
+          return;
+        }
         save.mutate({ labId, code: codigo, title: titulo, active: true }, { onSuccess: onCriado });
       }}
     >
       <TextField
         id={`novo-codigo-${labId}`}
         label="Código"
+        error={erros.codigo}
         hint="Exemplo: PRO1234-2026"
         spellCheck={false}
         autoComplete="off"
@@ -197,6 +210,7 @@ function NovoProjeto({ labId, onCriado }: { labId: string; onCriado: () => void 
       <TextField
         id={`novo-titulo-${labId}`}
         label="Título do projeto"
+        error={erros.titulo}
         autoComplete="off"
         value={titulo}
         onChange={(e) => setTitulo(e.target.value)}
@@ -207,11 +221,7 @@ function NovoProjeto({ labId, onCriado }: { labId: string; onCriado: () => void 
         </Aviso>
       ) : null}
       <div className="flex justify-end">
-        <Button
-          type="submit"
-          disabled={!codigo.trim() || !titulo.trim()}
-          carregando={save.isPending}
-        >
+        <Button type="submit" carregando={save.isPending}>
           Adicionar projeto
         </Button>
       </div>
@@ -276,6 +286,7 @@ function ViceCoordenacao({ lab, projectIds }: { lab: Laboratory; projectIds: str
 function Configuracoes({ lab }: { lab: Laboratory }) {
   const updateLab = useUpdateLab();
   const [nome, setNome] = useState(lab.name);
+  const [erroNome, setErroNome] = useState<string | null>(null);
   const [instituicao, setInstituicao] = useState(lab.institution ?? '');
   const [timezone, setTimezone] = useState(lab.timezone);
   const [salvo, setSalvo] = useState(false);
@@ -286,6 +297,12 @@ function Configuracoes({ lab }: { lab: Laboratory }) {
         onSubmit={(e) => {
           e.preventDefault();
           setSalvo(false);
+          if (nome.trim().length < 3) {
+            setErroNome('Digite o nome do laboratório (pelo menos 3 caracteres).');
+            document.getElementById(`lab-nome-${lab.id}`)?.focus();
+            return;
+          }
+          setErroNome(null);
           updateLab.mutate(
             { id: lab.id, name: nome, institution: instituicao, timezone },
             { onSuccess: () => setSalvo(true) },
@@ -295,6 +312,7 @@ function Configuracoes({ lab }: { lab: Laboratory }) {
         <TextField
           id={`lab-nome-${lab.id}`}
           label="Nome"
+          error={erroNome ?? undefined}
           value={nome}
           onChange={(e) => setNome(e.target.value)}
           required
@@ -328,12 +346,7 @@ function Configuracoes({ lab }: { lab: Laboratory }) {
           </div>
         ) : null}
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
-          <Button
-            type="submit"
-            variante="secundario"
-            disabled={nome.trim().length < 3}
-            carregando={updateLab.isPending}
-          >
+          <Button type="submit" variante="secundario" carregando={updateLab.isPending}>
             Salvar configurações
           </Button>
           <p role="status" className="text-texto-meta text-tinta-suave">

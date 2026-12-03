@@ -37,6 +37,7 @@ export function PlanReviewPage() {
   const [texto, setTexto] = useState('');
   const [acao, setAcao] = useState<'nenhuma' | 'ajustes' | 'aprovar'>('nenhuma');
   const [motivo, setMotivo] = useState('');
+  const [erroMotivo, setErroMotivo] = useState<string | null>(null);
 
   if (plano.isLoading || papel.carregando)
     return <Carregando forma="pagina" rotulo="Carregando o plano…" />;
@@ -87,6 +88,12 @@ export function PlanReviewPage() {
               className="mt-2 flex flex-col gap-3"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (!motivo.trim()) {
+                  setErroMotivo('Escreva o que precisa ser ajustado para enviar.');
+                  document.getElementById('motivo-ajustes')?.focus();
+                  return;
+                }
+                setErroMotivo(null);
                 pedirAjustes.mutate(motivo, {
                   onSuccess: () =>
                     navigate(`/planos/${id}`, {
@@ -100,6 +107,7 @@ export function PlanReviewPage() {
                 label="O que precisa ser ajustado"
                 hint="Aparece para o pesquisador junto com os comentários por campo."
                 value={motivo}
+                error={erroMotivo ?? undefined}
                 onChange={(e) => setMotivo(e.target.value)}
                 maxLength={2000}
               />
@@ -111,19 +119,9 @@ export function PlanReviewPage() {
                   )}
                 </Aviso>
               ) : null}
-              <Button
-                type="submit"
-                disabled={!motivo.trim()}
-                carregando={pedirAjustes.isPending}
-                largo
-              >
+              <Button type="submit" carregando={pedirAjustes.isPending} largo>
                 Enviar pedido de ajustes
               </Button>
-              {!motivo.trim() ? (
-                <p className="text-texto-meta text-tinta-suave">
-                  Escreva o que precisa ser ajustado para enviar.
-                </p>
-              ) : null}
             </form>
           ) : null}
           {acao === 'aprovar' ? (

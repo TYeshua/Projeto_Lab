@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Aviso,
   Button,
   Carregando,
   Checkbox,
+  Confirmacao,
   CountBadge,
   DataTable,
   Dialog,
@@ -22,6 +23,7 @@ import {
   TextAreaField,
   TextField,
   useToast,
+  type PedidoDeConfirmacao,
 } from '../../components';
 import { classesDeBotao } from '../../components/estilos';
 import { Copy, DotsThree, QrCode } from '../../components/icones';
@@ -91,7 +93,12 @@ export function ProjectPage() {
   const { id = '', labId } = useParams();
   const projeto = useProject(id);
   const membros = useProjectMembers(id);
-  const [aba, setAba] = useState<IdDaAba>('membros');
+  // A aba fica na URL (?aba=convites) para poder ser compartilhada e voltar com o histórico.
+  const [busca, setBusca] = useSearchParams();
+  const abaDaUrl = busca.get('aba');
+  const aba: IdDaAba = abaDaUrl === 'orientacoes' || abaDaUrl === 'convites' ? abaDaUrl : 'membros';
+  const setAba = (nova: IdDaAba) =>
+    setBusca(nova === 'membros' ? {} : { aba: nova }, { replace: true });
   const [confirmarAtivo, setConfirmarAtivo] = useState(false);
 
   if (projeto.isLoading) return <Carregando forma="pagina" rotulo="Carregando o projeto…" />;
@@ -246,6 +253,7 @@ function MembersTab({ projectId }: { projectId: string }) {
   const [busca, setBusca] = useState('');
   const [filtroPapel, setFiltroPapel] = useState<MemberRole | ''>('');
   const [filtroNivel, setFiltroNivel] = useState<AcademicLevel | ''>('');
+  const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const [bloqueioRemocao, setBloqueioRemocao] = useState<{
     member: MemberRow;
     planos: RemoveMemberResult['planos_ativos'];
@@ -285,10 +293,24 @@ function MembersTab({ projectId }: { projectId: string }) {
     remover.error ??
     reativar.error;
 
-  async function tentarRemover(member: MemberRow) {
-    const res = await remover.mutateAsync(member.id).catch(() => null);
-    if (res && !res.ok) setBloqueioRemocao({ member, planos: res.planos_ativos });
-  }
+  const nomeDe = (m: MemberRow) => m.user?.full_name ?? 'este membro';
+  const pedirRemocao = (m: MemberRow) =>
+    setConfirmacao({
+      titulo: 'Remover do projeto?',
+      texto: `${nomeDe(m)} deixa de ver os planos e relatórios deste projeto. Você pode reativar depois.`,
+      rotulo: 'Remover do projeto',
+      acao: async () => {
+        const res = await remover.mutateAsync(m.id);
+        if (!res.ok) setBloqueioRemocao({ member: m, planos: res.planos_ativos });
+      },
+    });
+  const pedirRecusa = (m: MemberRow) =>
+    setConfirmacao({
+      titulo: 'Recusar o pedido?',
+      texto: `${nomeDe(m)} não entra no projeto. Para entrar depois, precisa de um novo pedido.`,
+      rotulo: 'Recusar pedido',
+      acao: () => recusar.mutateAsync(m.id),
+    });
 
   return (
     <div className="flex flex-col gap-8">
@@ -322,11 +344,7 @@ function MembersTab({ projectId }: { projectId: string }) {
                   <Button onClick={() => aprovar.mutate(m.id)} disabled={aprovar.isPending}>
                     Aprovar
                   </Button>
-                  <Button
-                    variante="secundario"
-                    onClick={() => recusar.mutate(m.id)}
-                    disabled={recusar.isPending}
-                  >
+                  <Button variante="secundario" onClick={() => pedirRecusa(m)}>
                     Recusar
                   </Button>
                 </div>
@@ -429,7 +447,7 @@ function MembersTab({ projectId }: { projectId: string }) {
                           {
                             rotulo: 'Remover do projeto',
                             perigo: true,
-                            aoEscolher: () => void tentarRemover(m),
+                            aoEscolher: () => pedirRemocao(m),
                           },
                         ]}
                       />
@@ -463,6 +481,20 @@ function MembersTab({ projectId }: { projectId: string }) {
           </ul>
         </section>
       ) : null}
+
+      <Confirmacao
+        pedido={confirmacao}
+        onFechar={() => setConfirmacao(null)}
+        carregando={remover.isPending || recusar.isPending}
+        erro={
+          remover.error || recusar.error
+            ? mensagemParaUsuario(
+                remover.error ?? recusar.error,
+                'Não foi possível concluir. Tente de novo.',
+              )
+            : null
+        }
+      />
 
       <Dialog
         aberto={bloqueioRemocao !== null}
@@ -538,7 +570,7 @@ function EncerrarPlanosERemover({
       <TextAreaField
         id="motivo-encerrar-remover"
         label="Motivo obrigatório"
-        placeholder="Ex.: Desligamento da bolsa"
+        placeholder="Ex.: Desligamento da bolsa…"
         rows={3}
         maxLength={2000}
         value={motivo}
@@ -594,6 +626,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
   const [autoApprove, setAutoApprove] = useState(false);
   const [ultimo, setUltimo] = useState<InviteRow | null>(null);
   const [qrAberto, setQrAberto] = useState<string | null>(null);
+  const [revogando, setRevogando] = useState<InviteRow | null>(null);
   const lista = convites.data ?? [];
 
   return (
@@ -635,6 +668,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
             </SelectField>
             <TextField
               id="convite-dias"
+              autoComplete="off"
               label="Validade (dias)"
               type="number"
               inputMode="numeric"
@@ -645,6 +679,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
             />
             <TextField
               id="convite-usos"
+              autoComplete="off"
               label="Usos"
               type="number"
               inputMode="numeric"
@@ -763,8 +798,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
                       <Button
                         variante="discreto"
                         className="text-atrasado-texto"
-                        disabled={revogar.isPending}
-                        onClick={() => revogar.mutate(c.id)}
+                        onClick={() => setRevogando(c)}
                       >
                         Revogar
                       </Button>
@@ -783,6 +817,37 @@ function InvitesTab({ projectId }: { projectId: string }) {
       >
         {qrAberto ? <ConviteGerado code={qrAberto} /> : null}
       </Dialog>
+
+      <Confirmacao
+        pedido={
+          revogando
+            ? {
+                titulo: 'Revogar este convite?',
+                texto: (
+                  <>
+                    O link do convite{' '}
+                    <span className="dado" translate="no">
+                      {revogando.code}
+                    </span>{' '}
+                    para de funcionar. Quem já entrou continua no projeto.
+                  </>
+                ),
+                rotulo: 'Revogar convite',
+                acao: () => revogar.mutateAsync(revogando.id),
+              }
+            : null
+        }
+        onFechar={() => setRevogando(null)}
+        carregando={revogar.isPending}
+        erro={
+          revogar.error
+            ? mensagemParaUsuario(
+                revogar.error,
+                'Não foi possível revogar o convite. Tente de novo.',
+              )
+            : null
+        }
+      />
     </div>
   );
 }
@@ -838,6 +903,7 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
   const orientacoes = useMentorships(projectId);
   const adicionar = useAddMentorship(projectId);
   const remover = useRemoveMentorship(projectId);
+  const [encerrando, setEncerrando] = useState<{ id: string; texto: string } | null>(null);
   const ativos = (membros.data ?? []).filter((m) => m.status === 'ACTIVE');
   const pesquisadores = ativos.filter((m) => m.role === 'RESEARCHER');
   const [orientando, setOrientando] = useState('');
@@ -994,8 +1060,12 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
                 <Button
                   variante="discreto"
                   className="text-atrasado-texto"
-                  onClick={() => remover.mutate(o.id)}
-                  disabled={remover.isPending}
+                  onClick={() =>
+                    setEncerrando({
+                      id: o.id,
+                      texto: `${o.mentor?.full_name ?? 'Quem orienta'} deixa de acompanhar os planos e relatórios de ${o.mentee?.full_name ?? 'quem é orientado'}.`,
+                    })
+                  }
                 >
                   Encerrar orientação
                 </Button>
@@ -1004,6 +1074,29 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
           </ul>
         )}
       </section>
+
+      <Confirmacao
+        pedido={
+          encerrando
+            ? {
+                titulo: 'Encerrar a orientação?',
+                texto: encerrando.texto,
+                rotulo: 'Encerrar orientação',
+                acao: () => remover.mutateAsync(encerrando.id),
+              }
+            : null
+        }
+        onFechar={() => setEncerrando(null)}
+        carregando={remover.isPending}
+        erro={
+          remover.error
+            ? mensagemParaUsuario(
+                remover.error,
+                'Não foi possível encerrar a orientação. Tente de novo.',
+              )
+            : null
+        }
+      />
     </div>
   );
 }

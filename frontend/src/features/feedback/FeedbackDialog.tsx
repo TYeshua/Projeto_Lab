@@ -98,7 +98,7 @@ function ConteudoDaOpiniao({
         label="Sua mensagem"
         rows={4}
         maxLength={2000}
-        placeholder="Conte o que podemos melhorar ou o que aconteceu nesta tela."
+        placeholder="Ex.: o botão de enviar não respondeu no celular…"
         value={message}
         error={erroCampo ?? undefined}
         onChange={(e) => setMessage(e.target.value)}

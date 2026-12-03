@@ -86,7 +86,7 @@ function PainelDeDecisao({
             hint="Opcional para validar; obrigatório para pedir ajuste ou sinalizar desvio de escopo."
             maxLength={2000}
             rows={4}
-            placeholder="Ex.: Detalhe os parâmetros usados ou adicione o gráfico da etapa 2."
+            placeholder="Ex.: Detalhe os parâmetros usados ou adicione o gráfico da etapa 2…"
             value={comment}
             error={erroLocal ?? undefined}
             onChange={(e) => setComment(e.target.value)}

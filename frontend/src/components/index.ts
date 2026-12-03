@@ -10,6 +10,7 @@ export { CountBadge } from './CountBadge';
 export { Data } from './Data';
 export { DataTable, type Coluna } from './DataTable';
 export { Dialog, Sheet } from './Dialog';
+export { Confirmacao, type PedidoDeConfirmacao } from './Confirmacao';
 export { EmptyState } from './EmptyState';
 export { ErrorState } from './ErrorState';
 export { ErrorSummary, type ErroDeCampo } from './ErrorSummary';
