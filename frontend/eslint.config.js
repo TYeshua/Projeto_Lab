@@ -6,7 +6,16 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'public/engine', 'playwright-report', 'test-results', 'node_modules'],
+    ignores: [
+      'dist',
+      'dist-telas',
+      'public/engine',
+      'playwright-report',
+      'test-results',
+      'node_modules',
+      'tests/visual/saida',
+      'tests/visual/linha-de-base',
+    ],
   },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
