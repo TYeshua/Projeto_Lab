@@ -85,13 +85,16 @@ export function LabDetailPage() {
         titulo="Projetos"
         descricao="Projetos guarda-chuva do laboratório. Abra um projeto para ver membros, orientações e convites."
         acao={
-          <Button
-            variante="secundario"
-            icone={<Plus size={16} />}
-            onClick={() => setNovoProjeto(true)}
-          >
-            Adicionar projeto
-          </Button>
+          // Sem projetos, a ação fica só no estado vazio (um único "Adicionar projeto").
+          lista.length > 0 ? (
+            <Button
+              variante="secundario"
+              icone={<Plus size={16} />}
+              onClick={() => setNovoProjeto(true)}
+            >
+              Adicionar projeto
+            </Button>
+          ) : null
         }
       >
         {projetos.isLoading ? (

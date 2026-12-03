@@ -77,7 +77,13 @@ export async function semViolacoesGraves(page: Page, contexto: string) {
     (v) => v.impact === 'serious' || v.impact === 'critical',
   );
   expect(
-    graves.map((v) => `${v.id}: ${v.help} (${v.nodes.length} elemento(s))`),
+    graves.map(
+      (v) =>
+        `${v.id}: ${v.help} (${v.nodes.length} elemento(s)) → ${v.nodes
+          .slice(0, 3)
+          .map((n) => n.target.join(' '))
+          .join(' | ')}`,
+    ),
     `Violações de acessibilidade em ${contexto}`,
   ).toEqual([]);
 }
