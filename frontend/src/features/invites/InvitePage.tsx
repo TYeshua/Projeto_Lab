@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Alert, Card, LinkButton, Loading } from '../../components/ui';
+import { Alert, Card, LinkButton, Loading } from '../../components';
 import { db, traduzirErro } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { clearPendingInvite, savePendingInvite } from './pendingInvite';

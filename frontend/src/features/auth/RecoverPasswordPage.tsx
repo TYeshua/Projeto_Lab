@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link } from 'react-router-dom';
-import { Alert, Button, TextField } from '../../components/ui';
+import { Alert, Button, TextField } from '../../components';
 import { db } from '../../lib/db';
 import { AuthLayout } from './AuthLayout';
 import { traduzirErroAuth } from './authErrors';

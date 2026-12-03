@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ProgressBar } from '../../components/ui';
+import { ProgressBar } from '../../components';
 import { mesesDaVigencia } from './cronograma';
 import { CATEGORIA_LABEL, type PlanDraft } from './planTypes';
 import { ScheduleGrid } from './ScheduleGrid';

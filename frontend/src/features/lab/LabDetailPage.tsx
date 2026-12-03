@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
-  AcademicLevelBadge,
   Alert,
   Button,
   Card,
+  LevelTag,
   LinkButton,
   Loading,
   PageHeader,
   SelectField,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import { BRAZIL_TIMEZONES } from '../../lib/academicLevel';
 import type { Laboratory, UmbrellaProject } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
@@ -296,7 +296,7 @@ function ViceCoordinatorCard({ lab, projectIds }: { lab: Laboratory; projectIds:
       ) : (
         <div className="mt-3 flex items-center gap-2 text-texto-pequeno font-semibold">
           <span>{lab.vice_coordinator_id ? (atual?.nome ?? 'Você') : 'Sem vice'}</span>
-          {atual?.level ? <AcademicLevelBadge level={atual.level} /> : null}
+          {atual?.level ? <LevelTag level={atual.level} /> : null}
         </div>
       )}
       {definir.error ? (

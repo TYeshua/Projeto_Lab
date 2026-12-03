@@ -1,4 +1,4 @@
-import { Alert, Card, ProgressBar } from '../../components/ui';
+import { Alert, Card, ProgressBar, StatusTag } from '../../components';
 import type { PeriodicReportDetail } from '../../types/domain';
 import { ImageGallery } from './ImageGallery';
 import {
@@ -7,7 +7,6 @@ import {
   REVIEW_ACTION_LABEL,
   situacaoDoPrazo,
 } from './reportUtils';
-import { SlotStatusBadge } from './SlotStatusBadge';
 import { formatarData } from '../../lib/formatos';
 
 export function ReportViewSection({ report }: { report: PeriodicReportDetail }) {
@@ -30,7 +29,7 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
-        <SlotStatusBadge situacao={situacao} />
+        <StatusTag prazo={situacao} />
         {report.resubmitted_at ? (
           <span className="inline-flex items-center rounded-pilula bg-ajuste-tint px-2.5 py-1 text-texto-meta font-semibold text-ajuste-texto">
             Reenviado em {formatarData(report.resubmitted_at)}

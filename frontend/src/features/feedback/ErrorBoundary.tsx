@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { Alert, Button, Card } from '../../components/ui';
+import { Button, Pagina, PodeVerDetalhesTecnicos } from '../../components';
 import { logClientError } from './clientErrorLogger';
 import { FeedbackDialog } from './FeedbackDialog';
 
@@ -7,6 +7,8 @@ interface ErrorBoundaryProps {
   children: ReactNode;
   logErrorFn?: (message: string, opts?: { page?: string }) => Promise<unknown>;
   sendFeedbackFn?: Parameters<typeof FeedbackDialog>[0]['sendFeedbackFn'];
+  /** Quando muda (ex.: a rota), a tela de erro some e o conteúdo volta a ser renderizado. */
+  chaveDeReinicio?: string;
 }
 
 interface ErrorBoundaryState {
@@ -56,6 +58,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
   }
 
+  componentDidUpdate(anterior: ErrorBoundaryProps) {
+    if (this.state.hasError && anterior.chaveDeReinicio !== this.props.chaveDeReinicio) {
+      this.setState({ hasError: false, errorMessage: '', dialogOpen: false });
+    }
+  }
+
+  static contextType = PodeVerDetalhesTecnicos;
+  declare context: boolean;
+
   componentDidCatch(error: Error) {
     const logger = this.props.logErrorFn ?? logClientError;
     const page = typeof window !== 'undefined' ? window.location.pathname : '/';
@@ -70,29 +81,37 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     const page = typeof window !== 'undefined' ? window.location.pathname : '/';
 
     return (
-      <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
-        <Card>
-          <h1 className="text-titulo-secao font-bold text-tinta">Algo deu errado nesta tela.</h1>
-          <p className="mt-2 text-texto-pequeno text-tinta-suave">
-            O erro já foi anotado para a equipe verificar. Você pode recarregar a página ou nos
-            contar o que estava fazendo.
-          </p>
-          <div className="mt-4">
-            <Alert tone="error">{this.state.errorMessage}</Alert>
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button type="button" onClick={() => window.location.reload()}>
-              Recarregar
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => this.setState({ dialogOpen: true })}
-            >
-              Contar o que aconteceu
-            </Button>
-          </div>
-        </Card>
+      <Pagina titulo="Algo deu errado nesta tela." largura="estreita">
+        <p className="medida text-texto text-tinta">
+          O erro já foi anotado para a equipe verificar. Tente de novo; se continuar, recarregue a
+          página ou conte o que você estava fazendo.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button
+            type="button"
+            onClick={() => this.setState({ hasError: false, errorMessage: '', dialogOpen: false })}
+          >
+            Tentar de novo
+          </Button>
+          <Button type="button" variante="secundario" onClick={() => window.location.reload()}>
+            Recarregar
+          </Button>
+          <Button
+            type="button"
+            variante="discreto"
+            onClick={() => this.setState({ dialogOpen: true })}
+          >
+            Contar o que aconteceu
+          </Button>
+        </div>
+        {this.context ? (
+          <details className="mt-6 text-texto-meta text-tinta-suave">
+            <summary className="cursor-pointer py-1 font-medium">Detalhes técnicos</summary>
+            <pre className="dado mt-1 rounded-selo bg-gelo-2 p-2 whitespace-pre-wrap text-tinta">
+              {this.state.errorMessage}
+            </pre>
+          </details>
+        ) : null}
 
         <FeedbackDialog
           open={this.state.dialogOpen}
@@ -102,7 +121,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           initialMessage={`Erro na tela (${page}): ${this.state.errorMessage}`}
           sendFeedbackFn={this.props.sendFeedbackFn}
         />
-      </main>
+      </Pagina>
     );
   }
 }

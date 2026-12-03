@@ -2,6 +2,12 @@
 // levar a biblioteca inteira ao bundle. Ícone decorativo: aria-hidden; ícone sozinho num
 // botão: use IconButton, que exige aria-label.
 
+export { ArrowClockwise } from '@phosphor-icons/react/ArrowClockwise';
+export { Check } from '@phosphor-icons/react/Check';
+export { FunnelSimple } from '@phosphor-icons/react/FunnelSimple';
+export { MagnifyingGlass } from '@phosphor-icons/react/MagnifyingGlass';
+export { PauseCircle } from '@phosphor-icons/react/PauseCircle';
+export { Prohibit } from '@phosphor-icons/react/Prohibit';
 export { ArrowLeft } from '@phosphor-icons/react/ArrowLeft';
 export { ArrowRight } from '@phosphor-icons/react/ArrowRight';
 export { CaretDown } from '@phosphor-icons/react/CaretDown';

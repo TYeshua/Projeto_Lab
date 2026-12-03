@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import {
-  AcademicLevelBadge,
   Alert,
   Button,
   Card,
+  LevelTag,
   LinkButton,
   PageHeader,
   SelectField,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL, academicLevelLabel } from '../../lib/academicLevel';
 import { engineClient } from '../../lib/engineClient';
 import type { AcademicLevel } from '../../types/domain';
@@ -406,7 +406,7 @@ export function PilotMetricsPage() {
                     {metricas.por_nivel.map((row) => (
                       <tr key={row.nivel}>
                         <td className="py-2.5 pr-3">
-                          <AcademicLevelBadge
+                          <LevelTag
                             level={
                               row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)
                             }
@@ -491,7 +491,7 @@ export function PilotMetricsPage() {
                       <tr key={row.pesquisador_id || row.pesquisador_nome}>
                         <td className="py-2.5 pr-3 font-medium">{row.pesquisador_nome}</td>
                         <td className="py-2.5 pr-3">
-                          <AcademicLevelBadge
+                          <LevelTag
                             level={
                               row.nivel === 'NAO_INFORMADO' ? null : (row.nivel as AcademicLevel)
                             }

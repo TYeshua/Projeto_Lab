@@ -1,12 +1,11 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { Alert, Card, LinkButton, Loading, PageHeader } from '../../components/ui';
+import { Alert, Card, LinkButton, Loading, PageHeader, StatusTag } from '../../components';
 import { usePlan } from '../plans/planApi';
 import { usePlanRole } from '../plans/usePlanRole';
 import { useReportBySlot, useReportSlots, useResubmitReport, useSubmitReport } from './reportApi';
 import { ReportForm, type ReportFormSubmitData } from './ReportForm';
 import { hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
 import { ReportViewSection } from './ReportViewSection';
-import { SlotStatusBadge } from './SlotStatusBadge';
 import { formatarData } from '../../lib/formatos';
 
 export function ReportSlotPage() {
@@ -140,7 +139,7 @@ export function ReportSlotPage() {
       ) : (
         <Card>
           <div className="flex flex-wrap items-center gap-3">
-            <SlotStatusBadge situacao={situacao} />
+            <StatusTag prazo={situacao} />
             <span className="text-texto-pequeno text-tinta-suave">
               Prazo: {formatarData(slot.due_date)}
             </span>

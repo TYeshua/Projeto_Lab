@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
-import { Alert, Button, Card, ProgressBar, TextAreaField, TextField } from '../../components/ui';
+import { Alert, Button, Card, ProgressBar, TextAreaField, TextField } from '../../components';
 import type { PeriodicReportDetail } from '../../types/domain';
 import type { ActivityDraft } from '../plans/planTypes';
 import {

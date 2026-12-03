@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button } from '../../components';
 import type { ReportEvidenceRow } from '../../types/domain';
 import { createSignedEvidenceUrl } from './reportApi';
 

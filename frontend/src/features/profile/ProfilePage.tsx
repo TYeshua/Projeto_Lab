@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import {
-  AcademicLevelBadge,
   Alert,
   Button,
   Card,
+  LevelTag,
   Loading,
   PageHeader,
   SelectField,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL, isValidLattesUrl } from '../../lib/academicLevel';
 import { db } from '../../lib/db';
 import type { AcademicLevel, MemberRole, MembershipStatus } from '../../types/domain';
@@ -90,7 +90,7 @@ function ProfileDataCard({
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-texto-destaque font-bold">Dados pessoais</h2>
-        <AcademicLevelBadge level={nivel} />
+        <LevelTag level={nivel} />
       </div>
       <form
         className="mt-4 flex flex-col gap-4"

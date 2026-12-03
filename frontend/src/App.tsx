@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppHeader } from './components/AppHeader';
-import { Loading } from './components/ui';
+import { Loading, PodeVerDetalhesTecnicos, ToastProvider } from './components';
+import { useIsPlatformAdmin } from './features/admin/adminApi';
 import { useAuth } from './features/auth/AuthContext';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { LoginPage } from './features/auth/LoginPage';
@@ -71,6 +72,27 @@ const ReportReviewPage = lazy(() =>
   import('./features/reports/ReportReviewPage').then((m) => ({ default: m.ReportReviewPage })),
 );
 
+// Página de componentes: só em desenvolvimento (fica fora do build de produção).
+const DesignPage = import.meta.env.DEV
+  ? lazy(() => import('./features/design/DesignPage').then((m) => ({ default: m.DesignPage })))
+  : null;
+
+/** Só administradores da plataforma veem detalhes técnicos de erros. */
+function ProvedorDetalhesTecnicos({ children }: { children: ReactNode }) {
+  const admin = useIsPlatformAdmin();
+  return (
+    <PodeVerDetalhesTecnicos.Provider value={admin.data === true}>
+      {children}
+    </PodeVerDetalhesTecnicos.Provider>
+  );
+}
+
+/** A tela de erro some quando a pessoa navega para outra rota. */
+function LimiteDeErroDaRota({ children }: { children: ReactNode }) {
+  const { pathname } = useLocation();
+  return <ErrorBoundary chaveDeReinicio={pathname}>{children}</ErrorBoundary>;
+}
+
 /** Começa a carregar o motor Python em segundo plano logo depois do login. */
 function EngineWarmup() {
   const { user } = useAuth();
@@ -98,55 +120,72 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BrowserRouter>
-          <EngineWarmup />
-          <div className="min-h-screen bg-gelo text-tinta">
-            <a
-              href="#conteudo"
-              className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-selo focus:bg-gelo-superficie focus:p-2"
-            >
-              Pular para o conteúdo
-            </a>
-            <AppHeader />
-            <div id="conteudo">
-              <ErrorBoundary>
-                <Suspense fallback={<Loading />}>
-                  <Routes>
-                    <Route path="/entrar" element={<LoginPage />} />
-                    <Route path="/cadastro" element={<SignupPage />} />
-                    <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
-                    <Route path="/nova-senha" element={<NewPasswordPage />} />
-                    <Route path="/convite/:codigo" element={<InvitePage />} />
-                    <Route path="/diagnostico" element={<DiagnosticoPage />} />
-                    <Route path="/termos" element={<TermsPage />} />
-                    <Route path="/privacidade" element={<PrivacyPage />} />
-                    <Route path="/" element={protegida(<HomePage />)} />
-                    <Route path="/comecar" element={protegida(<StartPage />)} />
-                    <Route path="/perfil" element={protegida(<ProfilePage />)} />
-                    <Route path="/admin" element={protegida(<AdminPage />)} />
-                    <Route path="/lab" element={protegida(<LabPage />)} />
-                    <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
-                    <Route path="/lab/:labId/piloto" element={protegida(<PilotMetricsPage />)} />
-                    <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
-                    <Route
-                      path="/lab/projetos/:id"
-                      element={protegida(<LegacyProjectRedirect />)}
-                    />
-                    <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
-                    <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
-                    <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
-                    <Route path="/planos/:id/relatorios" element={protegida(<PlanReportsPage />)} />
-                    <Route
-                      path="/planos/:id/relatorios/:slotId"
-                      element={protegida(<ReportSlotPage />)}
-                    />
-                    <Route path="/revisoes" element={protegida(<ReviewQueuePage />)} />
-                    <Route path="/revisoes/:reportId" element={protegida(<ReportReviewPage />)} />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </Routes>
-                </Suspense>
-              </ErrorBoundary>
-            </div>
-          </div>
+          <ProvedorDetalhesTecnicos>
+            <ToastProvider>
+              <EngineWarmup />
+              <div className="min-h-screen bg-gelo text-tinta">
+                <a
+                  href="#conteudo"
+                  className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-selo focus:bg-gelo-superficie focus:p-2"
+                >
+                  Pular para o conteúdo
+                </a>
+                <AppHeader />
+                <div id="conteudo">
+                  <LimiteDeErroDaRota>
+                    <Suspense fallback={<Loading />}>
+                      <Routes>
+                        <Route path="/entrar" element={<LoginPage />} />
+                        <Route path="/cadastro" element={<SignupPage />} />
+                        <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
+                        <Route path="/nova-senha" element={<NewPasswordPage />} />
+                        <Route path="/convite/:codigo" element={<InvitePage />} />
+                        <Route path="/diagnostico" element={<DiagnosticoPage />} />
+                        <Route path="/termos" element={<TermsPage />} />
+                        <Route path="/privacidade" element={<PrivacyPage />} />
+                        <Route path="/" element={protegida(<HomePage />)} />
+                        <Route path="/comecar" element={protegida(<StartPage />)} />
+                        <Route path="/perfil" element={protegida(<ProfilePage />)} />
+                        <Route path="/admin" element={protegida(<AdminPage />)} />
+                        <Route path="/lab" element={protegida(<LabPage />)} />
+                        <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
+                        <Route
+                          path="/lab/:labId/piloto"
+                          element={protegida(<PilotMetricsPage />)}
+                        />
+                        <Route
+                          path="/lab/:labId/projetos/:id"
+                          element={protegida(<ProjectPage />)}
+                        />
+                        <Route
+                          path="/lab/projetos/:id"
+                          element={protegida(<LegacyProjectRedirect />)}
+                        />
+                        <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
+                        <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
+                        <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
+                        <Route
+                          path="/planos/:id/relatorios"
+                          element={protegida(<PlanReportsPage />)}
+                        />
+                        <Route
+                          path="/planos/:id/relatorios/:slotId"
+                          element={protegida(<ReportSlotPage />)}
+                        />
+                        <Route path="/revisoes" element={protegida(<ReviewQueuePage />)} />
+                        <Route
+                          path="/revisoes/:reportId"
+                          element={protegida(<ReportReviewPage />)}
+                        />
+                        {DesignPage ? <Route path="/_design" element={<DesignPage />} /> : null}
+                        <Route path="*" element={<Navigate to="/" replace />} />
+                      </Routes>
+                    </Suspense>
+                  </LimiteDeErroDaRota>
+                </div>
+              </div>
+            </ToastProvider>
+          </ProvedorDetalhesTecnicos>
         </BrowserRouter>
       </AuthProvider>
     </QueryClientProvider>

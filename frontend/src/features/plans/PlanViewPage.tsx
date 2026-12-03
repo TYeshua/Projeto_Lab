@@ -1,8 +1,7 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { Alert, Card, LinkButton, Loading, PageHeader, PlanStatusBadge } from '../../components/ui';
+import { Alert, Card, LinkButton, Loading, PageHeader, StatusTag } from '../../components';
 import { useActivityProgress, useReportSlots } from '../reports/reportApi';
 import { hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
-import { SlotStatusBadge } from '../reports/SlotStatusBadge';
 import { usePlan, useUpcomingSlots } from './planApi';
 import { PlanView } from './PlanView';
 import { StatusChangeCard } from './StatusChangeCard';
@@ -77,7 +76,7 @@ export function PlanViewPage() {
         }
       />
       <div className="mb-6 flex flex-wrap items-center gap-3">
-        <PlanStatusBadge status={meta.status} />
+        <StatusTag plano={meta.status} />
       </div>
       {meta.report_frequency && prazos.data ? (
         <Card className="mb-6">
@@ -114,7 +113,7 @@ export function PlanViewPage() {
                   >
                     {formatarData(s.period_start)} a {formatarData(s.period_end)}
                   </Link>
-                  <SlotStatusBadge situacao={situacaoDoPrazo(s, hoje)} />
+                  <StatusTag prazo={situacaoDoPrazo(s, hoje)} />
                 </li>
               ))}
             </ul>

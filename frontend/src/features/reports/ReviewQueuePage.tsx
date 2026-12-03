@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
-  AcademicLevelBadge,
   Alert,
   Button,
   Card,
+  LevelTag,
   LinkButton,
   Loading,
   PageHeader,
   SelectField,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import type { AcademicLevel } from '../../types/domain';
 import { useVisiblePlans } from '../plans/planApi';
@@ -198,7 +198,7 @@ export function ReviewQueuePage() {
                           >
                             {item.researcher?.full_name ?? 'Pesquisador(a)'}
                           </Link>
-                          <AcademicLevelBadge level={item.researcher?.academic_level} />
+                          <LevelTag level={item.researcher?.academic_level} />
                           {item.resubmitted_at ? (
                             <span className="inline-flex items-center rounded-pilula bg-ajuste-tint px-2.5 py-0.5 text-texto-meta font-semibold text-ajuste-texto">
                               Reenviado

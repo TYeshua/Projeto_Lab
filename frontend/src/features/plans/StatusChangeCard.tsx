@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Alert, Button, Card, SelectField, TextAreaField } from '../../components/ui';
+import { Alert, Button, Card, SelectField, TextAreaField } from '../../components';
 import type { PlanStatus } from '../../types/domain';
 import { useSetPlanStatus } from './planApi';
 

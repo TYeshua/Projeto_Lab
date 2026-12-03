@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, SelectField, TextField } from '../../components/ui';
+import { Alert, Button, SelectField, TextField } from '../../components';
 import { useCreatePlan, type LoadedPlan } from '../plans/planApi';
 
 export function NewPlanForm({

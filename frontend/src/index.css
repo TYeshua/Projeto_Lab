@@ -169,6 +169,7 @@
   --text-numero-grande: 2rem;
   --text-numero-grande--line-height: 2.25rem;
 
+  --radius-quadrado: 1px;
   --radius-selo: 4px;
   --radius-controle: 6px;
   --radius-painel: 10px;
@@ -241,6 +242,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Atrasado na grade de prazos: hachura diagonal sobre o sólido (não depende só da cor). */
+@utility hachura {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 2px,
+    oklch(1 0 0 / 0.55) 2px 3.5px
+  );
+}
+
 /* Largura de leitura do texto corrido. */
 @utility medida {
   max-width: 68ch;
@@ -262,6 +272,22 @@
     color: var(--tinta);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  label,
+  summary {
+    touch-action: manipulation;
+  }
+
+  @media (pointer: fine) {
+    html {
+      overscroll-behavior: none;
+    }
   }
 
   h1,
@@ -291,4 +317,85 @@
       scroll-behavior: auto !important;
     }
   }
+}
+
+/* DataTable: abaixo de 768 px cada linha vira um bloco "chave: valor" (mesmo DOM). */
+@media (width < 48rem) {
+  .tabela-responsiva thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .tabela-responsiva tr {
+    display: block;
+    padding: 0.75rem 0;
+  }
+  .tabela-responsiva th[scope='row'],
+  .tabela-responsiva td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0.25rem;
+    text-align: right;
+  }
+  .tabela-responsiva th[scope='row'] {
+    text-align: left;
+    padding-bottom: 0.5rem;
+  }
+  .tabela-responsiva td::before {
+    content: attr(data-rotulo);
+    color: var(--tinta-suave);
+    font-family: var(--font-sans);
+    font-size: var(--text-texto-meta);
+    text-align: left;
+  }
+}
+
+/* Movimento (seção 4.5): só opacity e transform; prefers-reduced-motion zera tudo acima. */
+@keyframes entrar-dialogo {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes subir-folha {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes entrar-menu {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes entrar-fundo {
+  from {
+    opacity: 0;
+  }
+}
+.animacao-dialogo[open] {
+  animation: entrar-dialogo var(--duracao-lenta) var(--ease-padrao);
+}
+.animacao-dialogo[open]::backdrop,
+.animacao-folha[open]::backdrop {
+  animation: entrar-fundo var(--duracao-lenta) var(--ease-padrao);
+}
+@media (width < 64rem) {
+  .animacao-folha[open] {
+    animation: subir-folha var(--duracao-lenta) var(--ease-padrao);
+  }
+}
+@media (width >= 64rem) {
+  .animacao-folha[open] {
+    animation: entrar-dialogo var(--duracao-lenta) var(--ease-padrao);
+  }
+}
+.animacao-menu {
+  animation: entrar-menu var(--duracao-media) var(--ease-padrao);
+}
+.animacao-toast {
+  animation: entrar-menu var(--duracao-media) var(--ease-padrao);
 }

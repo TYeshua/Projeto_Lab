@@ -8,7 +8,7 @@ import {
   Loading,
   PageHeader,
   TextAreaField,
-} from '../../components/ui';
+} from '../../components';
 import type { ReviewAction } from '../../types/domain';
 import { useReportDetail, useReviewQueue, useReviewReport } from './reportApi';
 

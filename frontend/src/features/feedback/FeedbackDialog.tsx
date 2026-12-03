@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, TextAreaField } from '../../components/ui';
+import { Alert, Button, TextAreaField } from '../../components';
 import { sendFeedbackRpc, type FeedbackKind } from './feedbackApi';
 
 export interface FeedbackDialogProps {

@@ -1,9 +1,8 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { Alert, Card, LinkButton, Loading, PageHeader } from '../../components/ui';
+import { Alert, Card, LinkButton, Loading, PageHeader, StatusTag } from '../../components';
 import { usePlan } from '../plans/planApi';
 import { useReportSlots } from './reportApi';
 import { hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
-import { SlotStatusBadge } from './SlotStatusBadge';
 import { formatarData } from '../../lib/formatos';
 
 export function PlanReportsPage() {
@@ -87,7 +86,7 @@ export function PlanReportsPage() {
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <SlotStatusBadge situacao={situacao} />
+                    <StatusTag prazo={situacao} />
                     <LinkButton
                       variant={
                         situacao === 'aberto' || situacao === 'atrasado' || situacao === 'ajuste'

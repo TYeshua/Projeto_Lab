@@ -6,10 +6,10 @@ import {
   Card,
   Loading,
   PageHeader,
-  PlanStatusBadge,
   SelectField,
+  StatusTag,
   TextAreaField,
-} from '../../components/ui';
+} from '../../components';
 import { ApprovePanel } from './ApprovePanel';
 import { CommentsList } from './CommentsList';
 import { useAddComment, useComments, usePlan, useRequestRevision } from './planApi';
@@ -54,7 +54,7 @@ export function PlanReviewPage() {
         subtitle={`${meta.researcher?.full_name ?? ''} · ${projectLabel}`}
       />
       <div className="mb-6">
-        <PlanStatusBadge status={meta.status} />
+        <StatusTag plano={meta.status} />
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Card className="min-w-0">

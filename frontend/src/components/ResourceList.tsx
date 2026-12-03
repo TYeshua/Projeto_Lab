@@ -1,0 +1,82 @@
+import type { ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { CaretRight } from './icones';
+
+/** Lista de itens clicáveis, separados por divisórias de 1 px. */
+export function ResourceList({
+  rotulo,
+  children,
+  className = '',
+}: {
+  /** Nome acessível da lista. */
+  rotulo: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <ul aria-label={rotulo} className={`border-y border-linha ${className}`}>
+      {children}
+    </ul>
+  );
+}
+
+/**
+ * Linha inteira como link: principal (título e contexto), metadados em Mono e status à direita.
+ * Hover gelo-2, foco visível na linha, seta discreta. `destaque` marca o item que é
+ * "sua vez" (realce pêssego).
+ */
+export function ResourceRow({
+  para,
+  titulo,
+  aoLadoDoTitulo,
+  contexto,
+  meta,
+  status,
+  destaque = false,
+  rotulo,
+}: {
+  para: string;
+  titulo: ReactNode;
+  aoLadoDoTitulo?: ReactNode;
+  contexto?: ReactNode;
+  meta?: ReactNode;
+  status?: ReactNode;
+  destaque?: boolean;
+  /** Nome acessível do link, quando o texto da linha é longo demais. */
+  rotulo?: string;
+}) {
+  return (
+    <li className="border-b border-linha last:border-b-0">
+      <Link
+        to={para}
+        aria-label={rotulo}
+        className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-3 py-3.5 transition-colors duration-[var(--duracao-rapida)] hover:bg-gelo-2 focus-visible:-outline-offset-2 sm:px-4 lg:grid-cols-[minmax(0,1fr)_auto_auto_1rem] ${
+          destaque ? 'bg-pessego-tint hover:bg-pessego-tint' : ''
+        }`}
+      >
+        <span className="min-w-0">
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span className="font-medium text-tinta">{titulo}</span>
+            {aoLadoDoTitulo}
+          </span>
+          {contexto ? (
+            <span className="mt-0.5 block truncate text-texto-pequeno text-tinta-suave">
+              {contexto}
+            </span>
+          ) : null}
+        </span>
+        <span className="col-start-1 row-start-2 flex flex-wrap items-center gap-x-3 text-texto-meta text-tinta-suave lg:col-start-2 lg:row-start-1 lg:justify-end">
+          {meta}
+        </span>
+        <span className="col-start-2 row-span-2 row-start-1 flex justify-end lg:col-start-3 lg:row-span-1">
+          {status}
+        </span>
+        <CaretRight
+          size={16}
+          aria-hidden="true"
+          className="hidden text-tinta-suave transition-transform duration-[var(--duracao-rapida)] group-hover:translate-x-0.5 lg:block"
+        />
+      </Link>
+    </li>
+  );
+}

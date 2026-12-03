@@ -17,13 +17,57 @@ interface PostgrestLikeError {
   code?: string;
 }
 
-/** Devolve `data` ou lança um Error com a mensagem do banco (já em português nas RPCs). */
+/**
+ * Erro do app. `paraUsuario` indica que a mensagem já foi escrita para quem usa o app
+ * (mensagens das RPCs em português e as traduções abaixo); as demais são técnicas e a tela
+ * mostra um texto genérico, com o detalhe só para administradores (ErrorState).
+ */
+export class ErroDoApp extends Error {
+  readonly paraUsuario: boolean;
+  readonly detalhe: string;
+  constructor(mensagem: string, opcoes: { paraUsuario: boolean; detalhe?: string }) {
+    super(mensagem);
+    this.name = 'ErroDoApp';
+    this.paraUsuario = opcoes.paraUsuario;
+    this.detalhe = opcoes.detalhe ?? mensagem;
+  }
+}
+
+/** Códigos cujas mensagens vêm das RPCs em português (raise exception) ou são traduzidas aqui. */
+const CODIGOS_PARA_USUARIO = new Set(['P0001', '42501', '23505']);
+
+export function erroEhParaUsuario(error: PostgrestLikeError): boolean {
+  return CODIGOS_PARA_USUARIO.has(error.code ?? '') || isNetworkError(error.message);
+}
+
+/** Erro com mensagem escrita para quem usa o app. */
+export function erroParaUsuario(mensagem: string): ErroDoApp {
+  return new ErroDoApp(mensagem, { paraUsuario: true });
+}
+
+/** Converte um erro do PostgREST/Storage em ErroDoApp (traduzido quando possível). */
+export function erroDoBanco(error: PostgrestLikeError): ErroDoApp {
+  return new ErroDoApp(traduzirErro(error), {
+    paraUsuario: erroEhParaUsuario(error),
+    detalhe: [error.code, error.message].filter(Boolean).join(' · '),
+  });
+}
+
+/**
+ * Texto seguro para mostrar ao usuário: a mensagem quando ela foi escrita para ele,
+ * senão o texto padrão da tela.
+ */
+export function mensagemParaUsuario(err: unknown, padrao: string): string {
+  return err instanceof ErroDoApp && err.paraUsuario ? err.message : padrao;
+}
+
+/** Devolve `data` ou lança um ErroDoApp com a mensagem do banco (já em português nas RPCs). */
 export function unwrap<T>(result: { data: T | null; error: PostgrestLikeError | null }): T {
   if (result.error) {
     if (shouldLogRpcError(result.error)) {
       void logClientError(result.error.message);
     }
-    throw new Error(traduzirErro(result.error));
+    throw erroDoBanco(result.error);
   }
   return result.data as T;
 }

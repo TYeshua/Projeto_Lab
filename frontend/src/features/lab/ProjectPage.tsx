@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import {
-  AcademicLevelBadge,
   Alert,
   Button,
   Card,
+  LevelTag,
   LinkButton,
   Loading,
   PageHeader,
   SelectField,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_LEVEL_LABEL,
@@ -412,7 +412,7 @@ function MemberName({ member }: { member: MemberRow }) {
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <p className="font-semibold">{member.user?.full_name ?? 'Usuário'}</p>
-        <AcademicLevelBadge level={member.user?.academic_level} />
+        <LevelTag level={member.user?.academic_level} />
       </div>
       <p className="text-texto-pequeno text-tinta-suave">{ROLE_LABEL[member.role]}</p>
     </div>
@@ -728,10 +728,10 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div className="flex flex-wrap items-center gap-1.5 text-texto-pequeno">
                 <strong>{o.mentor?.full_name ?? 'Usuário'}</strong>
-                <AcademicLevelBadge level={o.mentor?.academic_level} />
+                <LevelTag level={o.mentor?.academic_level} />
                 <span>orienta</span>
                 <strong>{o.mentee?.full_name ?? 'Usuário'}</strong>
-                <AcademicLevelBadge level={o.mentee?.academic_level} />
+                <LevelTag level={o.mentee?.academic_level} />
               </div>
               <Button
                 variant="danger"

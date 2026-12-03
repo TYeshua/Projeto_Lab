@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { Alert, Button, SelectField, TextField } from '../../components/ui';
+import { Alert, Button, SelectField, TextField } from '../../components';
 import { engineClient, type EngineClient } from '../../lib/engineClient';
 import type { ReportFrequency } from '../../types/domain';
 import { isEngineError, type EngineSlotItem } from '../../types/engine';

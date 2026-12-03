@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button, SelectField, TextAreaField, TextField } from '../../components/ui';
+import { Button, SelectField, TextAreaField, TextField } from '../../components';
 import type { ActivityCategory, ObjectiveType } from '../../types/domain';
 import { mesesDaVigencia } from './cronograma';
 import { atualizarItem, moverItem, proximaPosicao, removerItem, renumerar } from './listas';

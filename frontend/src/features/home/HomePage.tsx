@@ -1,18 +1,18 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import {
-  AcademicLevelBadge,
   Alert,
   Button,
   Card,
+  LevelTag,
   LinkButton,
   Loading,
   PageHeader,
-  PlanStatusBadge,
   ProgressBar,
   SelectField,
+  StatusTag,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { engineClient } from '../../lib/engineClient';
 import type { AcademicLevel, MenteeSummary } from '../../types/domain';
@@ -22,7 +22,6 @@ import { useMyLabs, useMyMemberships, useMyMentees } from '../lab/labApi';
 import { useSupervisedPlanIds, useVisiblePlans, type LoadedPlan } from '../plans/planApi';
 import { useReportSlots } from '../reports/reportApi';
 import { escolherPrazoDaVez, hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
-import { SlotStatusBadge } from '../reports/SlotStatusBadge';
 import { agruparContextosPorLab, type LabHomeContext } from './homeGrouping';
 import { NewPlanForm } from './NewPlanForm';
 import { formatarData, formatarPercentual } from '../../lib/formatos';
@@ -359,7 +358,7 @@ function MenteeRow({ mentee }: { mentee: MenteeSummary }) {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-semibold text-tinta">{mentee.mentee_name}</span>
-          <AcademicLevelBadge level={mentee.mentee_level} />
+          <LevelTag level={mentee.mentee_level} />
         </div>
         <p className="mt-0.5 text-texto-pequeno text-tinta-suave">
           {mentee.project_code} ·{' '}
@@ -380,10 +379,10 @@ function MenteeRow({ mentee }: { mentee: MenteeSummary }) {
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        {mentee.plan ? <PlanStatusBadge status={mentee.plan.status} /> : null}
+        {mentee.plan ? <StatusTag plano={mentee.plan.status} /> : null}
         {situacaoDaVez && prazoDaVez && mentee.plan ? (
           <Link to={`/planos/${mentee.plan.id}/relatorios/${prazoDaVez.slot_id}`}>
-            <SlotStatusBadge situacao={situacaoDaVez} />
+            <StatusTag prazo={situacaoDaVez} />
           </Link>
         ) : null}
       </div>
@@ -402,11 +401,11 @@ function PlanTable({ planos, link }: { planos: LoadedPlan[]; link: (p: LoadedPla
             </Link>
             <div className="mt-0.5 flex flex-wrap items-center gap-2 text-texto-pequeno text-tinta-suave">
               <span>{p.meta.researcher?.full_name ?? ''}</span>
-              <AcademicLevelBadge level={p.meta.researcher?.academic_level} />
+              <LevelTag level={p.meta.researcher?.academic_level} />
               {p.meta.project ? <span>· {p.meta.project.code}</span> : null}
             </div>
           </div>
-          <PlanStatusBadge status={p.meta.status} />
+          <StatusTag plano={p.meta.status} />
         </li>
       ))}
     </ul>
@@ -488,7 +487,7 @@ function MyPlanCard({ plano }: { plano: LoadedPlan }) {
             {draft.title.trim() || 'Plano sem título'}
           </h4>
         </div>
-        <PlanStatusBadge status={meta.status} />
+        <StatusTag plano={meta.status} />
       </div>
       {editavel ? (
         <div className="mt-4">
@@ -511,7 +510,7 @@ function MyPlanCard({ plano }: { plano: LoadedPlan }) {
             <p className="text-texto-meta font-bold tracking-wide text-tinta-suave uppercase">
               Relatório da vez
             </p>
-            <SlotStatusBadge situacao={situacaoDaVez} />
+            <StatusTag prazo={situacaoDaVez} />
           </div>
           <p className="mt-1.5 text-texto-pequeno font-semibold text-tinta">
             Período {formatarData(prazoDaVez.period_start)} a {formatarData(prazoDaVez.period_end)}

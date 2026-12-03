@@ -1,4 +1,4 @@
-import { ProgressBar } from '../../components/ui';
+import { ProgressBar } from '../../components';
 import { TABS, type ValidationItem } from './planTypes';
 import type { ValidationState } from './useEngineValidation';
 import { formatarPercentual } from '../../lib/formatos';

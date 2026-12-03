@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { db, unwrap } from '../../lib/db';
+import { db, erroDoBanco, erroParaUsuario, unwrap } from '../../lib/db';
 import type {
   AcademicLevel,
   ActivityProgressRow,
@@ -64,7 +64,7 @@ export function useReportBySlot(slotId: string | undefined) {
         .select(REPORT_DETAIL_SELECT)
         .eq('slot_id', slotId as string)
         .maybeSingle();
-      if (error) throw new Error(error.message);
+      if (error) throw erroDoBanco(error);
       if (!data) return null;
       const detail = data as unknown as PeriodicReportDetail;
       detail.reviews = [...(detail.reviews ?? [])].sort((a, b) =>
@@ -260,7 +260,7 @@ export function useReviewReport() {
       action: ReviewAction;
       comment: string;
     }) => {
-      if (!user) throw new Error('Entre na sua conta para registrar a revisão.');
+      if (!user) throw erroParaUsuario('Entre na sua conta para registrar a revisão.');
       const trimmed = input.comment.trim();
       unwrap(
         await db()
@@ -289,7 +289,9 @@ export async function createSignedEvidenceUrl(storagePath: string): Promise<stri
     .storage.from(REPORT_BUCKET)
     .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
   if (error || !data?.signedUrl) {
-    throw new Error(error?.message ?? 'Não foi possível gerar link temporário da imagem.');
+    throw error
+      ? erroDoBanco(error)
+      : erroParaUsuario('Não foi possível gerar o link temporário da imagem.');
   }
   return data.signedUrl;
 }
@@ -316,7 +318,7 @@ export async function uploadCompressedEvidence(
     upsert: false,
   });
   if (error) {
-    throw new Error(error.message);
+    throw erroDoBanco(error);
   }
   onProgress?.(85);
   const signedUrl = await createSignedEvidenceUrl(objectName);

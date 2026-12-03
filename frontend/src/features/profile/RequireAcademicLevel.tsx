@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Alert, Button, Card, Loading, SelectField } from '../../components/ui';
+import { Alert, Button, Card, Loading, SelectField } from '../../components';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import type { AcademicLevel } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';

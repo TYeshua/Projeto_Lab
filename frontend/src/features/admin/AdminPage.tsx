@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Alert, Button, Card, Loading, PageHeader } from '../../components/ui';
+import { Alert, Button, Card, Loading, PageHeader } from '../../components';
 import {
   useIsPlatformAdmin,
   usePlatformErrors,

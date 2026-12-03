@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Alert, Button, Card, Loading } from '../../components/ui';
+import { Alert, Button, Card, Loading } from '../../components';
 import { db, unwrap } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { useMyProfile } from '../profile/profileApi';

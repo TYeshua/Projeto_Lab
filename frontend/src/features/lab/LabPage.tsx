@@ -9,7 +9,7 @@ import {
   PageHeader,
   SelectField,
   TextField,
-} from '../../components/ui';
+} from '../../components';
 import { BRAZIL_TIMEZONES } from '../../lib/academicLevel';
 import type { Laboratory } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';

@@ -1,4 +1,4 @@
-import { Button } from '../../components/ui';
+import { Button } from '../../components';
 import type { FieldComment } from '../../types/domain';
 import { rotuloDoCampo } from './planTypes';
 import { formatarData } from '../../lib/formatos';

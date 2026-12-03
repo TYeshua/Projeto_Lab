@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button } from '../../components/ui';
+import { Button } from '../../components';
 
 /**
  * A3: gera QR code SVG no navegador usando uqr carregada sob demanda, com botão para baixar.

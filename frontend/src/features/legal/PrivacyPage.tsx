@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Alert, Card, PageHeader } from '../../components/ui';
+import { Alert, Card, PageHeader } from '../../components';
 import { CURRENT_TERMS_VERSION } from './termsConfig';
 
 /** B4: Política de privacidade pública (versão 2026-12) em linguagem simples. */

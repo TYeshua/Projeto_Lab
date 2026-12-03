@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, Loading, PlanStatusBadge } from '../../components/ui';
+import { Alert, Button, Loading, StatusTag } from '../../components';
 import { useAuth } from '../auth/AuthContext';
 import { CommentsList } from './CommentsList';
 import { backupKey, clearBackup, readBackup } from './localBackup';
@@ -155,7 +155,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
             {draft.title.trim() || 'Plano sem título'}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <PlanStatusBadge status={meta.status} />
+            <StatusTag plano={meta.status} />
             <SaveIndicator
               status={autosave.status}
               lastSavedAt={autosave.lastSavedAt}
