@@ -1,0 +1,33 @@
+import {
+  ChartBar,
+  FileText,
+  Flask,
+  FolderSimple,
+  Gauge,
+  House,
+  Notebook,
+  Pulse,
+  Tray,
+  UserCircle,
+  UsersThree,
+} from '../components/icones';
+import type { NomeIconeNav } from './navegacao';
+
+const MAPA: Record<NomeIconeNav, typeof House> = {
+  House,
+  Notebook,
+  FileText,
+  Tray,
+  UsersThree,
+  Flask,
+  FolderSimple,
+  ChartBar,
+  Gauge,
+  Pulse,
+  UserCircle,
+};
+
+export function IconeNav({ nome, size = 20 }: { nome: NomeIconeNav; size?: number }) {
+  const Icone = MAPA[nome];
+  return <Icone size={size} aria-hidden="true" className="shrink-0" />;
+}

@@ -1,5 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
-import { cadastrar, entrar, esperarSalvo, hasSupabaseEnvConfigured, sair, SENHA } from './helpers';
+import {
+  cadastrar,
+  entrar,
+  esperarSalvo,
+  hasSupabaseEnvConfigured,
+  menuDaConta,
+  sair,
+  SENHA,
+} from './helpers';
 
 // Fase 1C — Bloco A: dois laboratórios, níveis acadêmicos, auto-aprovação + QR code,
 // homologação com Pyodide bloqueado (prévia por RPC), orientação e perfil no celular.
@@ -227,5 +235,5 @@ test('T-FE-1C-A4: cadastro com nível, Meu perfil e troca de senha em 360×740 s
 
   await sair(page);
   await entrar(page, usuarioCel.email, novaSenha);
-  await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
+  await expect(menuDaConta(page)).toBeVisible();
 });

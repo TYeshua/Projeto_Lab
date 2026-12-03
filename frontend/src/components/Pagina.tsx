@@ -19,7 +19,7 @@ export function Pagina({
   rodape?: ReactNode;
 }) {
   return (
-    <main id="conteudo" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
+    <main className="flex min-w-0 flex-1 flex-col">
       {semCabecalho ? null : <PageHeader largura={largura} {...cabecalho} />}
       <div className={`mx-auto w-full ${LARGURA[largura]} flex-1 px-4 pt-6 pb-16 lg:px-8 lg:pt-8`}>
         {children}

@@ -5,6 +5,7 @@ import {
   entrar,
   esperarSalvo,
   hasSupabaseEnvConfigured,
+  menuDaConta,
   sair,
   semViolacoesGraves,
 } from './helpers';
@@ -147,8 +148,8 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     // Acessibilidade na tela de aceite (parte de T-FE-1C-B6)
     await semViolacoesGraves(page, 'tela de aceite de termos');
 
-    // Botão Sair continua disponível
-    await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible();
+    // O menu da conta (com Sair) continua disponível
+    await expect(menuDaConta(page)).toBeVisible();
 
     // Aceita os termos e entra no app
     await page.getByLabel(/Li e aceito os Termos de uso/).check();

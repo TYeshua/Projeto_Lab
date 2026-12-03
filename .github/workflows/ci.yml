@@ -130,6 +130,37 @@ jobs:
           rollback;
           SQL
 
+  telas:
+    needs: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências exatas
+        run: npm ci
+      - name: Instalar navegador Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Sincronizar motor Python
+        run: npm run sync-engine
+      - name: Banco de telas simuladas (Fase 1D) — shell, acessibilidade, reflow, movimento, proporção e regressão visual
+        run: npx playwright test -c playwright.telas.config.ts --grep-invert "captura "
+      - name: Guardar relatório e diferenças visuais em caso de falha
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: telas-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
+
   e2e:
     needs: frontend
     runs-on: ubuntu-latest

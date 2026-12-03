@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { AppHeader } from './components/AppHeader';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { AppShell } from './shell/AppShell';
+import { NaoEncontradaPage } from './features/erros/NaoEncontradaPage';
 import { Loading, PodeVerDetalhesTecnicos, ToastProvider } from './components';
 import { useIsPlatformAdmin } from './features/admin/adminApi';
 import { useAuth } from './features/auth/AuthContext';
@@ -65,6 +66,20 @@ const PlanReportsPage = lazy(() =>
 const ReportSlotPage = lazy(() =>
   import('./features/reports/ReportSlotPage').then((m) => ({ default: m.ReportSlotPage })),
 );
+const MeusPlanosPage = lazy(() =>
+  import('./features/plans/MeusPlanosPage').then((m) => ({ default: m.MeusPlanosPage })),
+);
+const RelatorioDaVezRedirect = lazy(() =>
+  import('./features/reports/RelatorioDaVezRedirect').then((m) => ({
+    default: m.RelatorioDaVezRedirect,
+  })),
+);
+const OrientandosPage = lazy(() =>
+  import('./features/home/OrientandosPage').then((m) => ({ default: m.OrientandosPage })),
+);
+const LabProjectsPage = lazy(() =>
+  import('./features/lab/LabProjectsPage').then((m) => ({ default: m.LabProjectsPage })),
+);
 const ReviewQueuePage = lazy(() =>
   import('./features/reports/ReviewQueuePage').then((m) => ({ default: m.ReviewQueuePage })),
 );
@@ -123,15 +138,14 @@ export function App() {
           <ProvedorDetalhesTecnicos>
             <ToastProvider>
               <EngineWarmup />
-              <div className="min-h-screen bg-gelo text-tinta">
+              <div className="min-h-dvh bg-gelo text-tinta">
                 <a
                   href="#conteudo"
-                  className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-selo focus:bg-gelo-superficie focus:p-2"
+                  className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:rounded-controle focus:bg-pessego focus:px-4 focus:py-3 focus:font-semibold focus:text-sobre-pessego"
                 >
                   Pular para o conteúdo
                 </a>
-                <AppHeader />
-                <div id="conteudo">
+                <AppShell>
                   <LimiteDeErroDaRota>
                     <Suspense fallback={<Loading />}>
                       <Routes>
@@ -178,11 +192,21 @@ export function App() {
                           element={protegida(<ReportReviewPage />)}
                         />
                         {DesignPage ? <Route path="/_design" element={<DesignPage />} /> : null}
-                        <Route path="*" element={<Navigate to="/" replace />} />
+                        <Route path="/planos" element={protegida(<MeusPlanosPage />)} />
+                        <Route
+                          path="/relatorio-da-vez"
+                          element={protegida(<RelatorioDaVezRedirect />)}
+                        />
+                        <Route path="/orientandos" element={protegida(<OrientandosPage />)} />
+                        <Route
+                          path="/lab/:labId/projetos"
+                          element={protegida(<LabProjectsPage />)}
+                        />
+                        <Route path="*" element={<NaoEncontradaPage />} />
                       </Routes>
                     </Suspense>
                   </LimiteDeErroDaRota>
-                </div>
+                </AppShell>
               </div>
             </ToastProvider>
           </ProvedorDetalhesTecnicos>

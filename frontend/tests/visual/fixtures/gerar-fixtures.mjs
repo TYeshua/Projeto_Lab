@@ -826,7 +826,8 @@ function cenarioPesquisadorComAtraso() {
 function cenarioCoordenacao() {
   const c = novoCenario(P.helena, 'Coordenadora de um laboratório com 3 projetos e 40 bolsistas.');
   const r = prng(4040);
-  c.tabelas.laboratories.push(LAB_LASP, LAB_GEOMEC);
+  // Helena também é vice no GEOMEC: o seletor de laboratório aparece na barra lateral.
+  c.tabelas.laboratories.push(LAB_LASP, { ...LAB_GEOMEC, vice_coordinator_id: P.helena.id });
   c.tabelas.umbrella_projects.push(
     { ...PROJ.perf },
     { ...PROJ.reserv },

@@ -24,7 +24,9 @@ for (const [nome, viewport] of [
     const arquivo = join(SAIDA, `${prefixo}-${nome}-${tema === 'light' ? 'claro' : 'escuro'}.png`);
     await page.screenshot({ path: arquivo, fullPage: true });
     const larguraRolagem = await page.evaluate(() => document.documentElement.scrollWidth);
-    console.log(`${arquivo} · scrollWidth ${larguraRolagem}${erros.length ? ` · erros: ${erros.join(' | ')}` : ''}`);
+    console.log(
+      `${arquivo} · scrollWidth ${larguraRolagem}${erros.length ? ` · erros: ${erros.join(' | ')}` : ''}`,
+    );
     await ctx.close();
   }
 }
