@@ -422,7 +422,7 @@ function BarrasDoCelular({ onOpiniao }: { onOpiniao: () => void }) {
 
       <nav
         aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-faixa-borda bg-faixa-escura pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-faixa-borda bg-faixa-escura pb-[var(--sa-base)] lg:hidden"
       >
         <ul className="flex h-16">
           {destinos.map((d) => (
@@ -578,7 +578,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div
           id="conteudo"
           tabIndex={-1}
-          className="flex min-w-0 flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
+          className="flex min-w-0 flex-1 flex-col pb-[calc(4rem+var(--sa-base))] outline-none lg:pb-0"
         >
           {children}
         </div>

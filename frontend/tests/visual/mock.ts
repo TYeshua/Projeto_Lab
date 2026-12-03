@@ -224,6 +224,64 @@ const IMAGEM_EVIDENCIA = `<svg xmlns="http://www.w3.org/2000/svg" width="640" he
 export interface OpcoesMock {
   /** Sem sessão: telas públicas (entrar, cadastro, termos). */
   anonimo?: boolean;
+  /** Simula as áreas seguras do iPhone 16 Pro (Fase 1E, seção 8). */
+  areaSegura?: AreaSegura;
+}
+
+export type AreaSegura = 'iphone-retrato' | 'iphone-paisagem-esquerda' | 'iphone-paisagem-direita';
+
+interface MedidasDaAreaSegura {
+  topo: number;
+  base: number;
+  esquerda: number;
+  direita: number;
+  ilha: 'topo' | 'esquerda' | 'direita';
+}
+
+/** Áreas seguras do iPhone 16 Pro em CSS px e o lado da ilha dinâmica. */
+export const AREAS_SEGURAS: Record<AreaSegura, MedidasDaAreaSegura> = {
+  'iphone-retrato': { topo: 62, base: 34, esquerda: 0, direita: 0, ilha: 'topo' },
+  // Deitado, o iOS informa a mesma margem dos dois lados; a ilha fica só de um.
+  'iphone-paisagem-esquerda': { topo: 0, base: 20, esquerda: 62, direita: 62, ilha: 'esquerda' },
+  'iphone-paisagem-direita': { topo: 0, base: 20, esquerda: 62, direita: 62, ilha: 'direita' },
+};
+
+/**
+ * Sobrescreve as variáveis --sa-* e desenha, por cima de tudo e sem receber toque, a ilha
+ * dinâmica e o indicador da tela inicial (marcados com data-area-segura-faixa).
+ */
+async function simularAreaSegura(page: Page, area: AreaSegura) {
+  await page.addInitScript((a: MedidasDaAreaSegura) => {
+    const aplicar = () => {
+      const estilo = document.createElement('style');
+      estilo.textContent = [
+        `:root:root{--sa-topo:${a.topo}px;--sa-base:${a.base}px;`,
+        `--sa-esquerda:${a.esquerda}px;--sa-direita:${a.direita}px}`,
+        '[data-area-segura-faixa]{position:fixed;z-index:2147483647;pointer-events:none;',
+        'background:#000;border-radius:20px}',
+      ].join('');
+      document.head.appendChild(estilo);
+      const faixa = (nome: string, css: string) => {
+        const d = document.createElement('div');
+        d.dataset.areaSeguraFaixa = nome;
+        d.setAttribute('aria-hidden', 'true');
+        d.style.cssText = css;
+        document.body.appendChild(d);
+      };
+      if (a.ilha === 'topo')
+        faixa('ilha', 'top:11px;left:calc(50% - 63px);width:126px;height:37px');
+      if (a.ilha === 'esquerda')
+        faixa('ilha', 'left:11px;top:calc(50% - 63px);width:37px;height:126px');
+      if (a.ilha === 'direita')
+        faixa('ilha', 'right:11px;top:calc(50% - 63px);width:37px;height:126px');
+      faixa(
+        'indicador',
+        'bottom:8px;left:calc(50% - 67px);width:134px;height:5px;border-radius:3px',
+      );
+    };
+    if (document.body) aplicar();
+    else document.addEventListener('DOMContentLoaded', aplicar);
+  }, AREAS_SEGURAS[area]);
 }
 
 /**
@@ -246,6 +304,8 @@ export async function instalarMock(page: Page, cenario: Cenario, opcoes: OpcoesM
     },
     { chave: STORAGE_KEY, valor: JSON.stringify(sessao), anonimo: Boolean(opcoes.anonimo) },
   );
+
+  if (opcoes.areaSegura) await simularAreaSegura(page, opcoes.areaSegura);
 
   if (!process.env.TELAS_COM_MOTOR)
     await page.route('https://cdn.jsdelivr.net/**', (route) => route.abort());

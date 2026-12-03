@@ -182,7 +182,27 @@
   --duracao-media: 180ms;
   --duracao-lenta: 240ms;
 
+  /* Classes de tamanho (Fase 1E): compacta < 600 px, média 600–1023 px, expandida ≥ 1024 px.
+     O `sm` (640 px) do Tailwind continua para ajustes finos de grade. */
+  --breakpoint-md: 37.5rem;
   --breakpoint-lg: 64rem;
+}
+
+/* Altura baixa (celular deitado): prevalece sobre a largura. Ver useClasseDeTela. */
+@custom-variant baixa (@media (orientation: landscape) and (max-height: 31.25rem));
+/* Toque como entrada principal (dedo), para alvos e a grade de prazos. */
+@custom-variant toque (@media (pointer: coarse));
+/* Teclado virtual aberto: o shell marca <html data-teclado="aberto"> (useTecladoAberto). */
+@custom-variant teclado (&:where([data-teclado='aberto'] *));
+
+/* Áreas seguras (ilha dinâmica, cantos e indicador da tela inicial). Nenhum arquivo usa
+   env(safe-area-inset-*) direto: todos usam estas variáveis, que o banco de telas sobrescreve
+   para simular o iPhone. */
+:root {
+  --sa-topo: env(safe-area-inset-top, 0px);
+  --sa-base: env(safe-area-inset-bottom, 0px);
+  --sa-esquerda: env(safe-area-inset-left, 0px);
+  --sa-direita: env(safe-area-inset-right, 0px);
 }
 
 @theme inline {
@@ -261,14 +281,17 @@
 @layer base {
   html {
     background-color: var(--gelo);
+    /* O Safari não aumenta o texto sozinho ao deitar o aparelho. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     /* As barras fixas nunca cobrem o elemento com foco (WCAG 2.4.11). */
     scroll-padding-top: 4.5rem;
-    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(5rem + var(--sa-base));
   }
 
   /* Com a barra de ação fixa (formulário do relatório, revisões), soma a altura dela. */
   html:has(.barra-de-acao) {
-    scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(10rem + var(--sa-base));
   }
 
   body {

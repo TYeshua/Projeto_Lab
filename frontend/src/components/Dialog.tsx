@@ -125,7 +125,7 @@ export function Dialog({
             {children}
           </div>
           {rodape ? (
-            <div className="flex flex-wrap justify-end gap-2 border-t border-linha px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-linha px-5 py-3 pb-[max(0.75rem,var(--sa-base))]">
               {rodape}
             </div>
           ) : null}

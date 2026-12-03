@@ -16,7 +16,7 @@ import {
   type PedidoDeConfirmacao,
 } from '../../components';
 import { ArrowLeft, ArrowRight } from '../../components/icones';
-import { useTelaLarga } from '../../components/useTelaLarga';
+import { useClasseDeTela } from '../../components/useClasseDeTela';
 import { mensagemParaUsuario } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { CommentsList } from './CommentsList';
@@ -109,7 +109,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const salvo = useRef<PlanDraft>(loaded.draft);
   const [aba, setAba] = useState(1);
   const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
-  const larga = useTelaLarga();
+  const larga = useClasseDeTela() === 'expandida';
   const abasRef = useRef<Record<number, HTMLButtonElement | null>>({});
   const mudarAba = useCallback(
     (proximaAba: number) => {

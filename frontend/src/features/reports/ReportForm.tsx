@@ -955,7 +955,7 @@ export function ReportForm({
       {submitError ? <Aviso tom="erro">{submitError}</Aviso> : null}
 
       {/* Barra de ação fixa: estado do rascunho e "Enviar relatório" sempre à mão no celular. */}
-      <div className="barra-de-acao sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3 lg:bottom-0 lg:mx-0 lg:rounded-painel lg:border">
+      <div className="barra-de-acao sticky bottom-[calc(4rem+var(--sa-base))] z-30 -mx-4 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3 lg:bottom-0 lg:mx-0 lg:rounded-painel lg:border">
         <div className="min-w-0">
           {blockedByRequiredImage ? (
             <p className="text-texto-meta text-ajuste-texto">

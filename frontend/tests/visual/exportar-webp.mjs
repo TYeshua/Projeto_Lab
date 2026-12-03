@@ -1,5 +1,5 @@
-// Converte as 12 telas-chave (desktop e celular, tema claro) para WebP qualidade 70.
-// Uso: node tests/visual/exportar-webp.mjs antes|depois
+// Converte as 12 telas-chave (tema claro) para WebP qualidade 70.
+// Uso: node tests/visual/exportar-webp.mjs antes|depois|antes-1e|depois-1e
 // O Chromium do Playwright faz a conversão via canvas, sem dependência extra.
 
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -9,8 +9,9 @@ import { chromium } from '@playwright/test';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const destinoNome = process.argv[2];
-if (destinoNome !== 'antes' && destinoNome !== 'depois') {
-  console.error('Informe "antes" ou "depois".');
+const VALIDOS = ['antes', 'depois', 'antes-1e', 'depois-1e'];
+if (!VALIDOS.includes(destinoNome)) {
+  console.error(`Informe ${VALIDOS.join(', ')}.`);
   process.exit(1);
 }
 
@@ -28,7 +29,15 @@ const CHAVE = [
   'admin',
   'perfil',
 ];
-const LARGURAS = { 'desktop-claro': 'desktop', 'celular-claro': 'celular' };
+// Fase 1D: desktop e celular. Fase 1E (-1e): iPhone 16 Pro e iPad 11", em pé e deitados.
+const LARGURAS = destinoNome.endsWith('-1e')
+  ? {
+      'iphone16pro-retrato': 'iphone-retrato',
+      'iphone16pro-paisagem': 'iphone-paisagem',
+      'ipad11-retrato': 'ipad-retrato',
+      'ipad11-paisagem': 'ipad-paisagem',
+    }
+  : { 'desktop-claro': 'desktop', 'celular-claro': 'celular' };
 
 const destino = resolve(AQUI, '..', '..', '..', 'docs', 'design', destinoNome);
 mkdirSync(destino, { recursive: true });

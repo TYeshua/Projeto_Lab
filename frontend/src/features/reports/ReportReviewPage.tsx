@@ -12,7 +12,7 @@ import {
   TextAreaField,
 } from '../../components';
 import { ArrowRight } from '../../components/icones';
-import { useTelaLarga } from '../../components/useTelaLarga';
+import { useClasseDeTela } from '../../components/useClasseDeTela';
 import { mensagemParaUsuario } from '../../lib/db';
 import { formatarPeriodo } from '../../lib/formatos';
 import type { PeriodicReportDetail, ReviewAction } from '../../types/domain';
@@ -153,7 +153,7 @@ export function ReportReviewPage() {
   const { reportId = '' } = useParams();
   const relatorio = useReportDetail(reportId);
   const fila = useReviewQueue();
-  const larga = useTelaLarga();
+  const larga = useClasseDeTela() === 'expandida';
   const [folha, setFolha] = useState(false);
 
   if (relatorio.isLoading) return <Carregando forma="pagina" rotulo="Carregando o relatório…" />;
@@ -226,7 +226,7 @@ export function ReportReviewPage() {
       }
       rodape={
         larga ? null : (
-          <div className="barra-de-acao sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3">
+          <div className="barra-de-acao sticky bottom-[calc(4rem+var(--sa-base))] z-30 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3">
             <p className="text-texto-meta text-tinta-suave">
               {podeDecidir ? 'Aguardando sua decisão' : 'Revisão já registrada'}
             </p>
