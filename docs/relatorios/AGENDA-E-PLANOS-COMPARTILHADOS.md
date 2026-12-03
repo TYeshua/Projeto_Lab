@@ -68,3 +68,14 @@ Preparar o `lab-manager` para duas necessidades práticas da rotina de laborató
 1. **Commit e CI completo:** fazer commit/push para executar no GitHub Actions as suítes que dependem de Supabase/Docker (`database` com `011_agenda_and_shared_plans.test.sql`, `perf` e `e2e`).
 2. **Linha de base visual (`telas`):** como o item **Agenda** entrou na barra lateral, atualizar os snapshots em `frontend/tests/visual/linha-de-base/` gerados pelo job `telas` no CI (Linux).
 3. **Aplicação em homologação/produção:** após o merge, aplicar a migração `20261206000001_agenda_demands_and_shared_plans.sql` pelo fluxo assistido de `docs/PILOTO.md` (primeiro homologação, depois produção).
+
+---
+
+## 6. Ajustes depois da revisão (03/12/2026)
+
+- **Branch própria.** O trabalho saiu da `fase-1d` e foi para `agenda-planos-compartilhados`, rebaseada sobre a `fase-1e`. O rebase entrou sem conflito. O "Mais ações" do projeto ficou com os atalhos da agenda ao lado de "Desativar projeto", e o item "Agenda" é alcançável pela folha "Mais" no celular e no trilho do tablet.
+- **Rascunho compartilhado.** Um rascunho guardado no aparelho só é oferecido se for mais novo que a última versão do relatório no servidor (`resubmitted_at` ou `submitted_at`). Assim, um rascunho antigo de uma pessoa não apaga o que outra pessoa encarregada enviou ou reenviou depois. Há teste unitário em `localReportDraft.test.ts`.
+- **O banco já protege o envio duplo.** O `submit_report` recusa um segundo envio para o mesmo prazo, e o `resubmit_report` exige ajuste pedido.
+- **Tempo de preenchimento:** a ressalva não procede. O `compose_seconds` guarda só o tempo de quem envia, medido no aparelho dessa pessoa, e o reenvio não o altera.
+- **Linhas de base visuais.** As 24 do desktop foram removidas porque o item "Agenda" muda a barra lateral; o job `telas` gera de novo no Linux. As do celular ficaram. Se a interface de planos compartilhados mudar alguma, o CI aponta qual, e ela é gerada de novo da mesma forma.
+- **Verificação rápida** depois do rebase: `tsc`, `eslint`, `prettier` e `vitest` (155 testes). As suítes `database`, `e2e` e `telas` rodam no CI quando a branch for enviada.
