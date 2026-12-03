@@ -112,6 +112,7 @@ export function FilterBar({
               <input
                 id={busca.id}
                 type="search"
+                enterKeyHint="search"
                 autoComplete="off"
                 spellCheck={false}
                 placeholder={busca.placeholder}
@@ -124,12 +125,12 @@ export function FilterBar({
         ) : null}
         {filtros.length + alternancias.length > 0 ? (
           <>
-            <div className="hidden flex-wrap items-end gap-3 md:flex [&>*]:min-w-44">
+            <div className="hidden flex-wrap items-end gap-3 md:flex baixa:hidden [&>*]:min-w-44">
               {controles('')}
             </div>
             <Button
               variante="secundario"
-              className="md:hidden"
+              className="md:hidden baixa:inline-flex"
               icone={<FunnelSimple size={16} />}
               onClick={() => setFolha(true)}
               aria-haspopup="dialog"
@@ -149,7 +150,7 @@ export function FilterBar({
               type="button"
               onClick={a.limpar}
               aria-label={`Remover filtro ${a.texto}`}
-              className="inline-flex min-h-8 items-center gap-1.5 rounded-pilula border border-linha-forte bg-gelo-superficie px-3 text-texto-meta text-tinta hover:bg-gelo-2"
+              className="inline-flex min-h-8 items-center toque:min-h-11 gap-1.5 rounded-pilula border border-linha-forte bg-gelo-superficie px-3 text-texto-meta text-tinta hover:bg-gelo-2"
             >
               {a.texto}
               <X size={12} aria-hidden="true" />
@@ -158,7 +159,7 @@ export function FilterBar({
           <button
             type="button"
             onClick={limparTudo}
-            className="min-h-8 px-2 text-texto-meta font-medium text-petroleo-link underline-offset-2 hover:underline"
+            className="min-h-8 px-2 toque:min-h-11 text-texto-meta font-medium text-petroleo-link underline-offset-2 hover:underline"
           >
             Limpar filtros
           </button>

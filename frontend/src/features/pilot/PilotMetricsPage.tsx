@@ -97,18 +97,21 @@ const COLUNAS_NIVEL: Coluna<LinhaNivel>[] = [
   },
   {
     chave: 'revisao',
+    prioridade: 3,
     titulo: 'Revisão (mediana)',
     numerico: true,
     render: (r) => formatarHoras(r.tempo_revisao_mediana_h),
   },
   {
     chave: 'pend',
+    prioridade: 3,
     titulo: 'Pendentes > 72 h',
     numerico: true,
     render: (r) => formatarNumero(r.pendentes_72h),
   },
   {
     chave: 'planos',
+    prioridade: 3,
     titulo: 'Planos (parados)',
     numerico: true,
     render: (r) => `${formatarNumero(r.planos_criados)} (${formatarNumero(r.planos_parados_7d)})`,
@@ -144,12 +147,14 @@ const COLUNAS_PESQUISADOR: Coluna<LinhaPesquisador>[] = [
   },
   {
     chave: 'revisao',
+    prioridade: 3,
     titulo: 'Revisão (mediana)',
     numerico: true,
     render: (r) => formatarHoras(r.tempo_revisao_mediana_h),
   },
   {
     chave: 'pend',
+    prioridade: 3,
     titulo: 'Pendentes > 72 h',
     numerico: true,
     render: (r) => formatarNumero(r.pendentes_72h),

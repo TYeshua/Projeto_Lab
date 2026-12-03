@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { IconButton } from './Button';
 import { ToastContexto } from './contextos';
 import { CheckCircle, X } from './icones';
+import { useClasseDeTela } from './useClasseDeTela';
 
 interface ItemToast {
   id: number;
@@ -15,6 +16,7 @@ export const DURACAO_TOAST_MS = 6000;
  * saindo em 6 s, com botão Fechar. Fica acima da barra inferior no celular.
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const classe = useClasseDeTela();
   const [itens, setItens] = useState<ItemToast[]>([]);
   const proximo = useRef(1);
 
@@ -39,7 +41,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-relevant="additions"
-        className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+var(--sa-base))] z-[60] flex flex-col items-center gap-2 px-4 lg:right-6 lg:bottom-6 lg:left-auto lg:items-end"
+        className={`pointer-events-none fixed z-[60] flex flex-col gap-2 ${
+          classe === 'compacta'
+            ? // Acima da barra inferior, centralizado.
+              'inset-x-0 bottom-[calc(5rem+var(--sa-base))] items-center px-4'
+            : // Canto inferior direito, dentro das áreas seguras.
+              'right-[calc(1.5rem+var(--sa-direita))] bottom-[calc(1.5rem+var(--sa-base))] items-end'
+        }`}
       >
         {itens.map((t) => (
           <div

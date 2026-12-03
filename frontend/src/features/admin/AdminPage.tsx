@@ -237,9 +237,10 @@ export function AdminPage() {
           }
           colunas={[
             { chave: 'nome', titulo: 'Laboratório', principal: true, render: (l) => l.nome },
-            { chave: 'fuso', titulo: 'Fuso', render: (l) => nomeDoFuso(l.fuso) },
+            { chave: 'fuso', prioridade: 3, titulo: 'Fuso', render: (l) => nomeDoFuso(l.fuso) },
             {
               chave: 'membros',
+              prioridade: 2,
               titulo: 'Membros por nível',
               render: (l) => (
                 <span className="dado" title={tituloDosNiveis(l) || undefined}>
@@ -273,6 +274,7 @@ export function AdminPage() {
             },
             {
               chave: 'bucket',
+              prioridade: 3,
               titulo: 'Imagens (MB)',
               numerico: true,
               render: (l) => formatarNumero(l.bucket_mb),

@@ -320,6 +320,14 @@
     position: static;
   }
 
+  /* "Mais ações" do cabeçalho no celular: as ações feitas para a faixa petróleo (contorno
+     claro) aparecem com as cores do botão secundário dentro da folha. */
+  .acoes-na-folha :is(a, button).text-sobre-petroleo {
+    color: var(--tinta);
+    background-color: var(--gelo-superficie);
+    border-color: var(--linha-forte);
+  }
+
   /* Com a barra de ação fixa (formulário do relatório, revisões), soma a altura dela. */
   html:has(.barra-de-acao) {
     scroll-padding-bottom: calc(10rem + var(--sa-base));
@@ -381,8 +389,20 @@
   }
 }
 
-/* DataTable: abaixo de 768 px cada linha vira um bloco "chave: valor" (mesmo DOM). */
-@media (width < 48rem) {
+/* DataTable na classe média: as colunas de prioridade 3 somem. */
+@media (width >= 37.5rem) and (width < 64rem) {
+  .tabela-responsiva .prio-3 {
+    display: none;
+  }
+}
+
+/* DataTable na classe compacta e na altura baixa: cada linha vira um bloco "chave: valor"
+   (mesmo DOM), com todas as colunas. */
+@media (width < 37.5rem), (orientation: landscape) and (max-height: 31.25rem) {
+  .tabela-responsiva td.prio-3,
+  .tabela-responsiva th.prio-3[scope='row'] {
+    display: flex;
+  }
   /* Tudo em bloco: num display de tabela, width e overflow do thead não valem e ele vaza. */
   .tabela-responsiva table,
   .tabela-responsiva tbody {
@@ -451,15 +471,20 @@
 .animacao-folha[open]::backdrop {
   animation: entrar-fundo var(--duracao-lenta) var(--ease-padrao);
 }
-@media (width < 64rem) {
-  .animacao-folha[open] {
-    animation: subir-folha var(--duracao-lenta) var(--ease-padrao);
+/* A forma da folha é escolhida pela classe de tamanho (Dialog.tsx): ela sempre sobe de baixo. */
+.animacao-folha[open] {
+  animation: subir-folha var(--duracao-lenta) var(--ease-padrao);
+}
+@keyframes entrar-lateral {
+  from {
+    transform: translateX(100%);
   }
 }
-@media (width >= 64rem) {
-  .animacao-folha[open] {
-    animation: entrar-dialogo var(--duracao-lenta) var(--ease-padrao);
-  }
+.animacao-lateral[open] {
+  animation: entrar-lateral var(--duracao-lenta) var(--ease-padrao);
+}
+.animacao-lateral[open]::backdrop {
+  animation: entrar-fundo var(--duracao-lenta) var(--ease-padrao);
 }
 .animacao-menu {
   animation: entrar-menu var(--duracao-media) var(--ease-padrao);

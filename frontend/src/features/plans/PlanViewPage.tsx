@@ -90,7 +90,7 @@ export function PlanViewPage() {
           {meta.project?.title}
         </>
       }
-      acoes={
+      acaoPrincipal={
         <>
           {podeEditar ? (
             <LinkButton variante="vez" to={`/planos/${id}/editar`}>

@@ -30,7 +30,8 @@ export function PlanReviewPage() {
   const comentarios = useComments(id);
   const adicionar = useAddComment(id);
   const pedirAjustes = useRequestRevision(id);
-  const larga = useClasseDeTela() === 'expandida';
+  const classe = useClasseDeTela();
+  const larga = classe === 'expandida';
   const [folha, setFolha] = useState(false);
   const [aba, setAba] = useState(1);
   const [campo, setCampo] = useState('');
@@ -235,8 +236,19 @@ export function PlanReviewPage() {
         </LinkButton>
       }
       rodape={
-        larga ? null : (
-          <div className="barra-de-acao flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-pagina py-3">
+        larga ? null : classe === 'media' ? (
+          // Tablet em pé: só o botão, flutuando no canto inferior direito.
+          <div className="barra-de-acao pointer-events-none flex justify-end px-pagina pb-4">
+            <Button
+              variante={podeDecidir ? 'vez' : 'secundario'}
+              onClick={() => setFolha(true)}
+              className="pointer-events-auto shadow-flutuante"
+            >
+              {podeDecidir ? 'Decidir' : 'Comentar'}
+            </Button>
+          </div>
+        ) : (
+          <div className="barra-de-acao flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-pagina py-3 baixa:py-1.5">
             <p className="text-texto-meta text-tinta-suave">
               {podeDecidir ? 'Aguardando sua decisão' : 'Comentários do plano'}
             </p>
@@ -271,7 +283,12 @@ export function PlanReviewPage() {
         ) : null}
       </div>
       {larga ? null : (
-        <Sheet aberto={folha} onFechar={() => setFolha(false)} titulo="Decisão e comentários">
+        <Sheet
+          lateral
+          aberto={folha}
+          onFechar={() => setFolha(false)}
+          titulo="Decisão e comentários"
+        >
           {painel}
         </Sheet>
       )}

@@ -144,17 +144,17 @@ export function ReportSlotPage() {
           {draft.title.trim() || 'Plano sem título'}
         </>
       }
-      acoes={
-        <>
-          {papel.supervisiona && existing && existing.status === 'SUBMITTED' ? (
-            <LinkButton variante="vez" to={`/revisoes/${existing.id}`}>
-              Revisar relatório
-            </LinkButton>
-          ) : null}
-          <LinkButton variante="secundario" sobreFaixa to={`/planos/${id}/relatorios`}>
-            Todos os prazos
+      acaoPrincipal={
+        papel.supervisiona && existing && existing.status === 'SUBMITTED' ? (
+          <LinkButton variante="vez" to={`/revisoes/${existing.id}`}>
+            Revisar relatório
           </LinkButton>
-        </>
+        ) : undefined
+      }
+      acoes={
+        <LinkButton variante="secundario" sobreFaixa to={`/planos/${id}/relatorios`}>
+          Todos os prazos
+        </LinkButton>
       }
     >
       {mostrarFormulario ? (

@@ -22,7 +22,8 @@ export function ResourceList({
 
 /**
  * Linha inteira como link: principal (título e contexto), metadados em Mono e status à direita.
- * Hover gelo-2, foco visível na linha, seta discreta. `destaque` marca o item que é
+ * Colunas pela largura da própria linha (container query, Fase 1E): empilhada abaixo de
+ * 576 px, em colunas acima. Hover gelo-2, foco visível na linha, seta discreta. `destaque` marca o item que é
  * "sua vez" com o quadrado pêssego (o mesmo do prazo atual na grade), sem pintar a linha.
  */
 export function ResourceRow({
@@ -52,11 +53,11 @@ export function ResourceRow({
   rotulo?: string;
 }) {
   return (
-    <li className="border-b border-linha last:border-b-0">
+    <li className="@container border-b border-linha last:border-b-0">
       <Link
         to={para}
         aria-label={rotulo}
-        className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 px-3 py-3.5 transition-colors duration-[var(--duracao-rapida)] hover:bg-gelo-2 focus-visible:-outline-offset-2 sm:px-4 lg:grid-cols-[minmax(0,1fr)_auto_auto_1rem] ${
+        className={`group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1.5 min-h-14 px-3 py-3.5 transition-colors duration-[var(--duracao-rapida)] hover:bg-gelo-2 focus-visible:-outline-offset-2 baixa:py-2 @md:px-4 @xl:grid-cols-[minmax(0,1fr)_auto_auto_1rem] ${
           selecionado ? 'bg-pessego-tint hover:bg-pessego-tint' : ''
         }`}
       >
@@ -80,16 +81,16 @@ export function ResourceRow({
             </span>
           ) : null}
         </span>
-        <span className="col-start-1 row-start-2 flex flex-wrap items-center gap-x-3 text-texto-meta text-tinta-suave lg:col-start-2 lg:row-start-1 lg:justify-end">
+        <span className="col-start-1 row-start-2 flex flex-wrap items-center gap-x-3 text-texto-meta text-tinta-suave @xl:col-start-2 @xl:row-start-1 @xl:justify-end">
           {meta}
         </span>
-        <span className="col-start-2 row-span-2 row-start-1 flex justify-end lg:col-start-3 lg:row-span-1">
+        <span className="col-start-2 row-span-2 row-start-1 flex justify-end @xl:col-start-3 @xl:row-span-1">
           {status}
         </span>
         <CaretRight
           size={16}
           aria-hidden="true"
-          className="hidden text-tinta-suave transition-transform duration-[var(--duracao-rapida)] group-hover:translate-x-0.5 lg:block"
+          className="hidden text-tinta-suave transition-transform duration-[var(--duracao-rapida)] group-hover:translate-x-0.5 @xl:block"
         />
       </Link>
     </li>

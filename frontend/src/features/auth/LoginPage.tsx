@@ -67,6 +67,7 @@ export function LoginPage() {
           label="E-mail"
           type="email"
           inputMode="email"
+          enterKeyHint="next"
           autoComplete="email"
           spellCheck={false}
           error={erros.email}
@@ -77,6 +78,7 @@ export function LoginPage() {
           name="senha"
           label="Senha"
           type="password"
+          enterKeyHint="send"
           autoComplete="current-password"
           error={erros.senha}
         />

@@ -250,23 +250,23 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
         </div>
       }
       acoes={
-        <>
-          <Button
-            variante="secundario"
-            sobreFaixa
-            onClick={() => {
-              void autosave
-                .flush()
-                .then(() => qc.invalidateQueries({ queryKey: ['plano', meta.id] }))
-                .then(() => navigate(`/planos/${meta.id}`));
-            }}
-          >
-            Pré-visualizar
-          </Button>
-          <Button variante="vez" onClick={() => void enviar()} carregando={enviando}>
-            Enviar para homologação
-          </Button>
-        </>
+        <Button
+          variante="secundario"
+          sobreFaixa
+          onClick={() => {
+            void autosave
+              .flush()
+              .then(() => qc.invalidateQueries({ queryKey: ['plano', meta.id] }))
+              .then(() => navigate(`/planos/${meta.id}`));
+          }}
+        >
+          Pré-visualizar
+        </Button>
+      }
+      acaoPrincipal={
+        <Button variante="vez" onClick={() => void enviar()} carregando={enviando}>
+          Enviar para homologação
+        </Button>
       }
     >
       <ComentariosContexto.Provider value={contextoComentarios}>

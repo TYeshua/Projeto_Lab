@@ -38,3 +38,18 @@ function assinar(aviso: () => void): () => void {
 export function useClasseDeTela(): ClasseDeTela {
   return useSyncExternalStore(assinar, ler, () => 'expandida');
 }
+
+const CONSULTA_TOQUE = '(pointer: coarse)';
+
+/** Verdadeiro quando a entrada principal é o dedo (pointer: coarse). */
+export function useToque(): boolean {
+  return useSyncExternalStore(
+    (aviso) => {
+      const mq = window.matchMedia?.(CONSULTA_TOQUE);
+      mq?.addEventListener('change', aviso);
+      return () => mq?.removeEventListener('change', aviso);
+    },
+    () => window.matchMedia?.(CONSULTA_TOQUE).matches ?? false,
+    () => false,
+  );
+}

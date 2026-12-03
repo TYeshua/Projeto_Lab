@@ -673,7 +673,7 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
     setFoco(alvo);
     itens[alvo]?.focus();
   };
-  const altura = baixa ? 'min-h-13' : 'min-h-16';
+  const altura = baixa ? 'min-h-12' : 'min-h-16';
   const item =
     'relative flex w-full flex-col items-center justify-center gap-1 rounded-controle text-[0.75rem] leading-4 focus-visible:-outline-offset-2 focus-visible:outline-pessego';
 
@@ -684,7 +684,7 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
         baixa ? 'w-[calc(4.5rem+var(--sa-esquerda))]' : 'w-[calc(5rem+var(--sa-esquerda))]'
       }`}
     >
-      <div className={`flex justify-center ${baixa ? 'py-2' : 'py-3'}`}>
+      <div className={`flex justify-center ${baixa ? 'py-1' : 'py-3'}`}>
         <Link
           to="/"
           aria-label="lab-manager, ir para o início"
@@ -738,15 +738,18 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
         </ul>
       </nav>
       <div className="flex flex-col items-center gap-1 border-t border-faixa-borda px-1.5 py-2">
-        <button
-          type="button"
-          onClick={onOpiniao}
-          aria-label="Dar opinião"
-          title="Dar opinião"
-          className="inline-flex size-11 items-center justify-center rounded-controle text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo focus-visible:outline-pessego"
-        >
-          <ChatCircleText size={22} aria-hidden="true" />
-        </button>
+        {/* Na altura baixa "Dar opinião" fica só na folha "Mais", para caber tudo. */}
+        {baixa ? null : (
+          <button
+            type="button"
+            onClick={onOpiniao}
+            aria-label="Dar opinião"
+            title="Dar opinião"
+            className="inline-flex size-11 items-center justify-center rounded-controle text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo focus-visible:outline-pessego"
+          >
+            <ChatCircleText size={22} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           onClick={() => setFolha('conta')}

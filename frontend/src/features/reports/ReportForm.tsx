@@ -555,7 +555,11 @@ export function ReportForm({
   const tituloSecao = 'text-texto-destaque font-semibold text-tinta';
 
   return (
-    <form onSubmit={(e) => void handleSubmit(e)} noValidate className="flex flex-col gap-8">
+    <form
+      onSubmit={(e) => void handleSubmit(e)}
+      noValidate
+      className="flex flex-col gap-8 baixa:mx-auto baixa:w-full baixa:max-w-[40rem]"
+    >
       {latestAdjustmentReview ? (
         <Panel tom="ajuste" as="div">
           <p className="font-semibold text-ajuste-texto">
@@ -606,6 +610,7 @@ export function ReportForm({
         <div className="mt-4 flex flex-col gap-5">
           <TextAreaField
             id="relatorio-o-que-fiz"
+            autoCapitalize="sentences"
             label="O que fiz"
             required
             maxLength={LIMITE_FEITO}
@@ -618,6 +623,7 @@ export function ReportForm({
           />
           <TextAreaField
             id="relatorio-o-que-travou"
+            autoCapitalize="sentences"
             label="O que travou (opcional)"
             maxLength={LIMITE_OUTROS}
             rows={3}
@@ -628,6 +634,7 @@ export function ReportForm({
           />
           <TextAreaField
             id="relatorio-proximo-passo"
+            autoCapitalize="sentences"
             label="Próximo passo (opcional)"
             maxLength={LIMITE_OUTROS}
             rows={3}
@@ -816,7 +823,7 @@ export function ReportForm({
 
         {images.length > 0 ? (
           <>
-            <ul className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+            <ul className="mt-4 grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-4">
               {images.map((item, idx) => (
                 <li key={item.localId} className="relative">
                   <div className="aspect-square overflow-hidden rounded-controle border border-linha bg-gelo-3">
@@ -955,7 +962,7 @@ export function ReportForm({
       {submitError ? <Aviso tom="erro">{submitError}</Aviso> : null}
 
       {/* Barra de ação fixa: estado do rascunho e "Enviar relatório" sempre à mão no celular. */}
-      <div className="barra-de-acao -mx-4 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3 md:mx-0 md:rounded-painel md:border">
+      <div className="barra-de-acao -mx-4 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3 baixa:py-1.5 md:mx-0 md:rounded-painel md:border">
         <div className="min-w-0">
           {blockedByRequiredImage ? (
             <p className="text-texto-meta text-ajuste-texto">
