@@ -189,10 +189,13 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
     await expect(page).toHaveURL(/\/lab\/[0-9a-f-]+$/);
     const labId = page.url().split('/').pop() as string;
 
-    await page.getByLabel('Código').fill(`PIL-${id.slice(-4)}`);
-    await page.getByLabel('Título do projeto').fill('Projeto Piloto B');
+    // Fase 1D: "Adicionar projeto" abre um diálogo; o projeto abre pela linha da lista.
     await page.getByRole('button', { name: 'Adicionar projeto' }).click();
-    await page.getByRole('link', { name: 'Membros e convites' }).click();
+    const novoProjeto = page.getByRole('dialog', { name: 'Adicionar projeto' });
+    await novoProjeto.getByLabel('Código').fill(`PIL-${id.slice(-4)}`);
+    await novoProjeto.getByLabel('Título do projeto').fill('Projeto Piloto B');
+    await novoProjeto.getByRole('button', { name: 'Adicionar projeto' }).click();
+    await page.getByRole('link', { name: /Projeto Piloto B/ }).click();
     await page.getByRole('tab', { name: 'Convites' }).click();
     await page.getByLabel(/Aprovação automática/).check();
     await page.getByRole('button', { name: 'Gerar link' }).click();

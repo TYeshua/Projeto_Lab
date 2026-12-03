@@ -4,12 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { abrirTela, TELAS } from './telas';
 
-// Telas refeitas na etapa 7 (supervisão e coordenação); até lá ficam pendentes.
-const PENDENTES_ETAPA_7 = new Set(['revisar-plano', 'projeto', 'metricas', 'admin', 'diagnostico']);
-
 for (const tela of TELAS) {
   test(`axe ${tela.nome} (${tela.cenario})`, async ({ page }) => {
-    test.fixme(PENDENTES_ETAPA_7.has(tela.nome), 'Tela refeita na etapa 7');
     await abrirTela(page, tela);
     const resultado = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Alert, Button, SelectField, TextField } from '../../components';
+import { Aviso, Button, SelectField, TextField } from '../../components';
+import { mensagemParaUsuario } from '../../lib/db';
 import { useCreatePlan, type LoadedPlan } from '../plans/planApi';
 
 export function NewPlanForm({
@@ -91,7 +92,11 @@ export function NewPlanForm({
           ))}
         </SelectField>
       )}
-      {criar.error ? <Alert tone="error">{criar.error.message}</Alert> : null}
+      {criar.error ? (
+        <Aviso tom="erro">
+          {mensagemParaUsuario(criar.error, 'Não foi possível criar o plano. Tente de novo.')}
+        </Aviso>
+      ) : null}
       <Button type="submit" disabled={criar.isPending || !projeto}>
         {criar.isPending ? 'Criando…' : 'Criar plano'}
       </Button>

@@ -1,29 +1,45 @@
 import { useMemo, useState } from 'react';
 import { Navigate, useParams } from 'react-router-dom';
 import {
-  Alert,
+  Aviso,
   Button,
-  Card,
+  Carregando,
+  Checkbox,
+  CountBadge,
+  DataTable,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  FilterBar,
   LevelTag,
   LinkButton,
-  Loading,
-  PageHeader,
+  Menu,
+  Pagina,
+  Panel,
   SelectField,
+  StatusTag,
+  Tabs,
+  TextAreaField,
   TextField,
+  useToast,
 } from '../../components';
+import { classesDeBotao } from '../../components/estilos';
+import { Copy, DotsThree, QrCode } from '../../components/icones';
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_LEVEL_LABEL,
   AVISO_NIVEL_ORIENTACAO,
   precisaAvisoNivelOrientacao,
 } from '../../lib/academicLevel';
-import { db, unwrap } from '../../lib/db';
+import { db, mensagemParaUsuario, unwrap } from '../../lib/db';
+import { formatarData } from '../../lib/formatos';
 import type {
   AcademicLevel,
   InviteRow,
   MemberRole,
   MemberRow,
   RemoveMemberResult,
+  UmbrellaProject,
 } from '../../types/domain';
 import { InviteQrCode } from './InviteQrCode';
 import {
@@ -41,25 +57,31 @@ import {
   useRemoveMember,
   useRemoveMentorship,
   useRevokeInvite,
+  useSaveProject,
   useSetMemberRole,
 } from './labApi';
-import { formatarData } from '../../lib/formatos';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
   REVIEWER: 'Revisor(a)',
 };
 
+type IdDaAba = 'membros' | 'orientacoes' | 'convites';
+
 /** Redireciona a rota antiga /lab/projetos/:id para /lab/:labId/projetos/:id (A2). */
 export function LegacyProjectRedirect() {
   const { id = '' } = useParams();
   const projeto = useProject(id);
-  if (projeto.isLoading) return <Loading />;
+  if (projeto.isLoading) return <Carregando forma="pagina" rotulo="Abrindo o projeto…" />;
   if (projeto.error || !projeto.data) {
     return (
-      <main className="p-6">
-        <Alert tone="error">{projeto.error?.message ?? 'Projeto não encontrado.'}</Alert>
-      </main>
+      <Pagina titulo="Projeto">
+        <ErrorState
+          titulo="Não foi possível abrir este projeto."
+          erro={projeto.error}
+          onRetry={() => void projeto.refetch()}
+        />
+      </Pagina>
     );
   }
   return <Navigate to={`/lab/${projeto.data.lab_id}/projetos/${projeto.data.id}`} replace />;
@@ -68,58 +90,149 @@ export function LegacyProjectRedirect() {
 export function ProjectPage() {
   const { id = '', labId } = useParams();
   const projeto = useProject(id);
-  const [aba, setAba] = useState<'membros' | 'orientacoes' | 'convites'>('membros');
+  const membros = useProjectMembers(id);
+  const [aba, setAba] = useState<IdDaAba>('membros');
+  const [confirmarAtivo, setConfirmarAtivo] = useState(false);
 
-  if (projeto.isLoading) return <Loading />;
+  if (projeto.isLoading) return <Carregando forma="pagina" rotulo="Carregando o projeto…" />;
   if (projeto.error || !projeto.data) {
     return (
-      <main className="p-6">
-        <Alert tone="error">{projeto.error?.message ?? 'Projeto não encontrado.'}</Alert>
-      </main>
+      <Pagina
+        titulo="Projeto"
+        trilha={[{ rotulo: 'Laboratórios', para: '/lab' }, { rotulo: 'Projeto' }]}
+      >
+        <ErrorState
+          titulo="Não foi possível abrir este projeto."
+          erro={projeto.error}
+          onRetry={() => void projeto.refetch()}
+          acao={
+            <LinkButton variante="discreto" to="/lab">
+              Voltar aos laboratórios
+            </LinkButton>
+          }
+        />
+      </Pagina>
     );
   }
 
-  const effectiveLabId = labId ?? projeto.data.lab_id;
+  const p = projeto.data;
+  const effectiveLabId = labId ?? p.lab_id;
+  const pendentes = (membros.data ?? []).filter((m) => m.status === 'PENDING').length;
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <PageHeader
-        title={projeto.data.code}
-        subtitle={`${projeto.data.title} · ${projeto.data.lab?.name ?? ''}`}
-        actions={
-          <LinkButton variant="secondary" to={`/lab/${effectiveLabId}`}>
-            Voltar ao laboratório
-          </LinkButton>
-        }
-      />
-      <div role="tablist" aria-label="Seções do projeto" className="mb-4 flex flex-wrap gap-2">
-        {(['membros', 'orientacoes', 'convites'] as const).map((key) => (
-          <button
-            key={key}
-            role="tab"
-            type="button"
-            id={`aba-${key}`}
-            aria-selected={aba === key}
-            aria-controls={`painel-${key}`}
-            onClick={() => setAba(key)}
-            className={`min-h-11 rounded-controle px-4 text-texto-pequeno font-semibold ${
-              aba === key
-                ? 'bg-petroleo text-sobre-petroleo'
-                : 'border border-linha-forte bg-gelo-superficie text-tinta'
-            }`}
-          >
-            {{ membros: 'Membros', orientacoes: 'Orientações', convites: 'Convites' }[key]}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id={`painel-${aba}`} aria-labelledby={`aba-${aba}`}>
+    <Pagina
+      titulo={p.code}
+      tituloDaAba={`Projeto ${p.code}`}
+      trilha={[
+        { rotulo: 'Laboratórios', para: '/lab' },
+        { rotulo: p.lab?.name ?? 'Laboratório', para: `/lab/${effectiveLabId}` },
+        { rotulo: p.code },
+      ]}
+      aoLado={
+        p.active ? null : <StatusTag situacao="neutro" rotulo="Desativado" icone="Prohibit" />
+      }
+      contexto={
+        <>
+          {p.title}
+          {p.lab?.name ? ` · ${p.lab.name}` : ''}
+        </>
+      }
+      acoes={
+        <Button variante="secundario" sobreFaixa onClick={() => setConfirmarAtivo(true)}>
+          {p.active ? 'Desativar projeto' : 'Ativar projeto'}
+        </Button>
+      }
+    >
+      <Tabs
+        rotulo="Seções do projeto"
+        idBase="projeto"
+        ativa={aba}
+        onMudar={(a) => setAba(a as IdDaAba)}
+        abas={[
+          {
+            id: 'membros',
+            rotulo: 'Membros',
+            extra:
+              pendentes > 0 ? (
+                <CountBadge
+                  valor={pendentes}
+                  tom="navegacao"
+                  rotulo={pendentes === 1 ? 'pedido de entrada' : 'pedidos de entrada'}
+                />
+              ) : null,
+          },
+          { id: 'orientacoes', rotulo: 'Orientações' },
+          { id: 'convites', rotulo: 'Convites' },
+        ]}
+      >
         {aba === 'membros' ? <MembersTab projectId={id} /> : null}
         {aba === 'orientacoes' ? <MentorshipsTab projectId={id} /> : null}
         {aba === 'convites' ? <InvitesTab projectId={id} /> : null}
-      </div>
-    </main>
+      </Tabs>
+
+      <Dialog
+        aberto={confirmarAtivo}
+        onFechar={() => setConfirmarAtivo(false)}
+        titulo={p.active ? 'Desativar este projeto?' : 'Ativar este projeto?'}
+      >
+        <AtivacaoDoProjeto project={p} onPronto={() => setConfirmarAtivo(false)} />
+      </Dialog>
+    </Pagina>
   );
 }
+
+function AtivacaoDoProjeto({
+  project,
+  onPronto,
+}: {
+  project: UmbrellaProject;
+  onPronto: () => void;
+}) {
+  const save = useSaveProject();
+  const desativar = project.active;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="medida text-texto text-tinta">
+        {desativar
+          ? 'O projeto sai da lista de projetos ativos do laboratório. Membros, planos e relatórios continuam guardados, e você pode ativá-lo de novo quando quiser.'
+          : 'O projeto volta para a lista de projetos ativos do laboratório.'}
+      </p>
+      {save.error ? (
+        <Aviso tom="erro">
+          {mensagemParaUsuario(
+            save.error,
+            'Não foi possível mudar a situação do projeto. Tente de novo.',
+          )}
+        </Aviso>
+      ) : null}
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button variante="secundario" onClick={onPronto}>
+          Cancelar
+        </Button>
+        <Button
+          variante={desativar ? 'perigo' : 'principal'}
+          carregando={save.isPending}
+          onClick={() =>
+            save.mutate(
+              {
+                id: project.id,
+                labId: project.lab_id,
+                code: project.code,
+                title: project.title,
+                active: !project.active,
+              },
+              { onSuccess: onPronto },
+            )
+          }
+        >
+          {desativar ? 'Desativar projeto' : 'Ativar projeto'}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- membros
 
 function MembersTab({ projectId }: { projectId: string }) {
   const membros = useProjectMembers(projectId);
@@ -137,13 +250,10 @@ function MembersTab({ projectId }: { projectId: string }) {
     member: MemberRow;
     planos: RemoveMemberResult['planos_ativos'];
   } | null>(null);
-  const [motivoEncerramento, setMotivoEncerramento] = useState('');
-  const [erroEncerramento, setErroEncerramento] = useState<string | null>(null);
-  const [encerrando, setEncerrando] = useState(false);
 
-  const lista = membros.data ?? [];
+  const lista = useMemo(() => membros.data ?? [], [membros.data]);
   const pendentes = lista.filter((m) => m.status === 'PENDING');
-  const ativos = lista.filter((m) => m.status === 'ACTIVE');
+  const ativos = useMemo(() => lista.filter((m) => m.status === 'ACTIVE'), [lista]);
   const removidos = lista.filter((m) => m.status === 'REMOVED');
 
   const ativosFiltrados = useMemo(() => {
@@ -156,8 +266,16 @@ function MembersTab({ projectId }: { projectId: string }) {
     });
   }, [ativos, busca, filtroPapel, filtroNivel]);
 
-  if (membros.isLoading) return <Loading />;
-  if (membros.error) return <Alert tone="error">{membros.error.message}</Alert>;
+  if (membros.isLoading) return <Carregando rotulo="Carregando membros…" linhas={4} />;
+  if (membros.error) {
+    return (
+      <ErrorState
+        titulo="Não foi possível carregar os membros."
+        erro={membros.error}
+        onRetry={() => void membros.refetch()}
+      />
+    );
+  }
 
   const erroMutacao =
     aprovar.error ??
@@ -168,231 +286,173 @@ function MembersTab({ projectId }: { projectId: string }) {
     reativar.error;
 
   async function tentarRemover(member: MemberRow) {
-    setErroEncerramento(null);
-    const res = await remover.mutateAsync(member.id);
-    if (!res.ok) {
-      setBloqueioRemocao({ member, planos: res.planos_ativos });
-      setMotivoEncerramento('');
-    }
-  }
-
-  async function encerrarPlanosERemover(destino: 'SUSPENDED' | 'CANCELLED') {
-    if (!bloqueioRemocao) return;
-    const motivo = motivoEncerramento.trim();
-    if (!motivo) {
-      setErroEncerramento('Informe o motivo para suspender ou cancelar o(s) plano(s).');
-      return;
-    }
-    setEncerrando(true);
-    setErroEncerramento(null);
-    try {
-      for (const p of bloqueioRemocao.planos) {
-        if (p.status === 'APPROVED') {
-          unwrap(
-            await db().rpc('set_plan_status', {
-              p_plan: p.id,
-              p_status: destino,
-              p_reason: motivo,
-            }),
-          );
-        } else if (p.status === 'SUBMITTED') {
-          unwrap(
-            await db().rpc('request_plan_revision', {
-              p_plan: p.id,
-              p_comment: motivo,
-            }),
-          );
-        }
-      }
-      const res = await remover.mutateAsync(bloqueioRemocao.member.id);
-      if (res.ok) {
-        setBloqueioRemocao(null);
-        setMotivoEncerramento('');
-      } else {
-        setErroEncerramento('Ainda há planos ativos impedindo a remoção.');
-      }
-    } catch (e) {
-      setErroEncerramento(e instanceof Error ? e.message : String(e));
-    } finally {
-      setEncerrando(false);
-    }
+    const res = await remover.mutateAsync(member.id).catch(() => null);
+    if (res && !res.ok) setBloqueioRemocao({ member, planos: res.planos_ativos });
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {erroMutacao ? <Alert tone="error">{erroMutacao.message}</Alert> : null}
+    <div className="flex flex-col gap-8">
+      {erroMutacao ? (
+        <Aviso tom="erro">
+          {mensagemParaUsuario(erroMutacao, 'Não foi possível concluir a ação. Tente de novo.')}
+        </Aviso>
+      ) : null}
 
-      {bloqueioRemocao ? (
-        <Card className="border-ajuste-texto bg-ajuste-tint">
-          <h2 className="text-texto font-bold text-ajuste-texto">
-            {bloqueioRemocao.member.user?.full_name ?? 'Este membro'} possui plano(s) ativo(s)
-          </h2>
-          <ul className="mt-2 list-disc pl-5 text-texto-pequeno">
-            {bloqueioRemocao.planos.map((p) => (
-              <li key={p.id}>
-                {p.title || 'Plano sem título'} ({p.status})
+      {pendentes.length > 0 ? (
+        <Panel tom="vez" aria-labelledby="pedidos-pendentes">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="pedidos-pendentes" className="text-titulo-secao font-semibold text-tinta">
+              Pedidos pendentes ({pendentes.length})
+            </h2>
+            {pendentes.length > 1 ? (
+              <Button
+                variante="secundario"
+                carregando={aprovarTodos.isPending}
+                onClick={() => aprovarTodos.mutate()}
+              >
+                Aprovar todos os pendentes
+              </Button>
+            ) : null}
+          </div>
+          <ul className="mt-3 divide-y divide-linha">
+            {pendentes.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <NomeDoMembro member={m} />
+                <div className="flex gap-2">
+                  <Button onClick={() => aprovar.mutate(m.id)} disabled={aprovar.isPending}>
+                    Aprovar
+                  </Button>
+                  <Button
+                    variante="secundario"
+                    onClick={() => recusar.mutate(m.id)}
+                    disabled={recusar.isPending}
+                  >
+                    Recusar
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
-          <div className="mt-3">
-            <TextField
-              id="motivo-encerrar-remover"
-              label="Motivo obrigatório"
-              value={motivoEncerramento}
-              onChange={(e) => setMotivoEncerramento(e.target.value)}
-              placeholder="Ex.: Desligamento da bolsa"
-            />
-          </div>
-          {erroEncerramento ? (
-            <div className="mt-3">
-              <Alert tone="error">{erroEncerramento}</Alert>
-            </div>
-          ) : null}
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button
-              variant="secondary"
-              disabled={encerrando}
-              onClick={() => void encerrarPlanosERemover('SUSPENDED')}
-            >
-              Suspender o plano e remover
-            </Button>
-            <Button
-              variant="danger"
-              disabled={encerrando}
-              onClick={() => void encerrarPlanosERemover('CANCELLED')}
-            >
-              Cancelar o plano e remover
-            </Button>
-            <Button variant="ghost" onClick={() => setBloqueioRemocao(null)}>
-              Voltar
-            </Button>
-          </div>
-        </Card>
+        </Panel>
       ) : null}
 
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-texto-destaque font-bold">Pedidos pendentes ({pendentes.length})</h2>
-          {pendentes.length > 0 ? (
-            <Button
-              variant="secondary"
-              disabled={aprovarTodos.isPending}
-              onClick={() => aprovarTodos.mutate()}
-            >
-              {aprovarTodos.isPending ? 'Aprovando…' : 'Aprovar todos os pendentes'}
-            </Button>
-          ) : null}
-        </div>
-        {pendentes.length === 0 ? (
-          <p className="mt-2 text-texto-pequeno text-tinta-suave">Nenhum pedido aguardando.</p>
-        ) : null}
-        <ul className="mt-3 divide-y divide-linha">
-          {pendentes.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <MemberName member={m} />
-              <div className="flex gap-2">
-                <Button onClick={() => aprovar.mutate(m.id)} disabled={aprovar.isPending}>
-                  Aprovar
-                </Button>
-                <Button
-                  variant="danger"
-                  onClick={() => recusar.mutate(m.id)}
-                  disabled={recusar.isPending}
-                >
-                  Recusar
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
-
-      <Card>
-        <h2 className="text-texto-destaque font-bold">Membros ativos ({ativos.length})</h2>
-        {ativos.length > 0 ? (
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <TextField
-              id="filtro-membro-busca"
-              label="Buscar por nome"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-              placeholder="Nome do membro"
-            />
-            <SelectField
-              id="filtro-membro-papel"
-              label="Filtrar por papel"
-              value={filtroPapel}
-              onChange={(e) => setFiltroPapel(e.target.value as MemberRole | '')}
-            >
-              <option value="">Todos os papéis</option>
-              <option value="RESEARCHER">{ROLE_LABEL.RESEARCHER}</option>
-              <option value="REVIEWER">{ROLE_LABEL.REVIEWER}</option>
-            </SelectField>
-            <SelectField
-              id="filtro-membro-nivel"
-              label="Filtrar por nível"
-              value={filtroNivel}
-              onChange={(e) => setFiltroNivel(e.target.value as AcademicLevel | '')}
-            >
-              <option value="">Todos os níveis</option>
-              {ACADEMIC_LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl}>
-                  {ACADEMIC_LEVEL_LABEL[lvl]}
-                </option>
-              ))}
-            </SelectField>
-          </div>
-        ) : null}
+      <section aria-labelledby="membros-ativos">
+        <h2 id="membros-ativos" className="mb-4 text-titulo-secao font-semibold text-tinta">
+          Membros ativos ({ativos.length})
+        </h2>
         {ativos.length === 0 ? (
-          <p className="mt-2 text-texto-pequeno text-tinta-suave">Ninguém ativo ainda.</p>
-        ) : ativosFiltrados.length === 0 ? (
-          <p className="mt-4 text-texto-pequeno text-tinta-suave">
-            Nenhum membro corresponde aos filtros.
-          </p>
-        ) : null}
-        <ul className="mt-3 divide-y divide-linha">
-          {ativosFiltrados.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <MemberName member={m} />
-              <div className="flex flex-wrap items-end gap-2">
-                <div className="w-44">
-                  <SelectField
-                    id={`papel-${m.id}`}
-                    label="Papel"
-                    value={m.role}
-                    onChange={(e) =>
-                      mudarPapel.mutate({
-                        membershipId: m.id,
-                        role: e.target.value as MemberRole,
-                      })
-                    }
-                  >
-                    <option value="RESEARCHER">{ROLE_LABEL.RESEARCHER}</option>
-                    <option value="REVIEWER">{ROLE_LABEL.REVIEWER}</option>
-                  </SelectField>
-                </div>
-                <Button
-                  variant="danger"
-                  onClick={() => void tentarRemover(m)}
-                  disabled={remover.isPending}
-                >
-                  Remover
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </Card>
+          <EmptyState
+            titulo="Ninguém ativo ainda."
+            descricao={
+              pendentes.length > 0
+                ? 'Aprove os pedidos acima para que entrem no projeto.'
+                : 'Gere um link na aba Convites e envie para a equipe.'
+            }
+          />
+        ) : (
+          <>
+            <FilterBar
+              busca={{
+                id: 'filtro-membro-busca',
+                rotulo: 'Buscar por nome',
+                placeholder: 'Nome do membro',
+                valor: busca,
+                onChange: setBusca,
+              }}
+              filtros={[
+                {
+                  id: 'filtro-membro-papel',
+                  rotulo: 'Papel',
+                  todos: 'Todos os papéis',
+                  valor: filtroPapel,
+                  opcoes: (['RESEARCHER', 'REVIEWER'] as const).map((r) => ({
+                    valor: r,
+                    rotulo: ROLE_LABEL[r],
+                  })),
+                  onChange: (v) => setFiltroPapel(v as MemberRole | ''),
+                },
+                {
+                  id: 'filtro-membro-nivel',
+                  rotulo: 'Nível',
+                  todos: 'Todos os níveis',
+                  valor: filtroNivel,
+                  opcoes: ACADEMIC_LEVELS.map((l) => ({
+                    valor: l,
+                    rotulo: ACADEMIC_LEVEL_LABEL[l],
+                  })),
+                  onChange: (v) => setFiltroNivel(v as AcademicLevel | ''),
+                },
+              ]}
+            />
+            <div className="mt-4">
+              <DataTable
+                legenda="Membros ativos do projeto"
+                linhas={ativosFiltrados}
+                chave={(m) => m.id}
+                vazio={
+                  <p className="py-6 text-texto-pequeno text-tinta-suave">
+                    Nenhum membro corresponde aos filtros.
+                  </p>
+                }
+                colunas={[
+                  {
+                    chave: 'nome',
+                    titulo: 'Nome',
+                    principal: true,
+                    render: (m) => (
+                      <span className="inline-flex flex-wrap items-center gap-2">
+                        {m.user?.full_name ?? 'Usuário'}
+                        <LevelTag level={m.user?.academic_level} />
+                      </span>
+                    ),
+                  },
+                  { chave: 'papel', titulo: 'Papel', render: (m) => ROLE_LABEL[m.role] },
+                  {
+                    chave: 'acoes',
+                    titulo: 'Ações',
+                    render: (m) => (
+                      <Menu
+                        rotulo={`Ações para ${m.user?.full_name ?? 'este membro'}`}
+                        classeBotao={classesDeBotao({ variante: 'discreto', className: 'px-3' })}
+                        conteudoDoBotao={<DotsThree size={20} aria-hidden="true" />}
+                        itens={[
+                          { tipo: 'grupo', rotulo: 'Papel no projeto' },
+                          ...(['RESEARCHER', 'REVIEWER'] as const).map((r) => ({
+                            tipo: 'radio' as const,
+                            rotulo: ROLE_LABEL[r],
+                            marcado: m.role === r,
+                            aoEscolher: () => {
+                              if (m.role !== r) mudarPapel.mutate({ membershipId: m.id, role: r });
+                            },
+                          })),
+                          { tipo: 'separador' },
+                          {
+                            rotulo: 'Remover do projeto',
+                            perigo: true,
+                            aoEscolher: () => void tentarRemover(m),
+                          },
+                        ]}
+                      />
+                    ),
+                  },
+                ]}
+              />
+            </div>
+          </>
+        )}
+      </section>
 
       {removidos.length > 0 ? (
-        <Card>
-          <h2 className="text-texto-destaque font-bold">Membros removidos ({removidos.length})</h2>
-          <ul className="mt-3 divide-y divide-linha">
+        <section aria-labelledby="membros-removidos" className="border-t border-linha pt-6">
+          <h2 id="membros-removidos" className="mb-3 text-texto font-semibold text-tinta">
+            Membros removidos ({removidos.length})
+          </h2>
+          <ul className="divide-y divide-linha">
             {removidos.map((m) => (
               <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <MemberName member={m} />
+                <NomeDoMembro member={m} />
                 <Button
-                  variant="secondary"
+                  variante="secundario"
                   disabled={reativar.isPending}
                   onClick={() => reativar.mutate(m.id)}
                 >
@@ -401,23 +461,128 @@ function MembersTab({ projectId }: { projectId: string }) {
               </li>
             ))}
           </ul>
-        </Card>
+        </section>
       ) : null}
+
+      <Dialog
+        aberto={bloqueioRemocao !== null}
+        onFechar={() => setBloqueioRemocao(null)}
+        titulo={`${bloqueioRemocao?.member.user?.full_name ?? 'Este membro'} tem plano ativo`}
+        descricao="Para remover, suspenda ou cancele o(s) plano(s) abaixo. O motivo fica registrado no histórico."
+      >
+        {bloqueioRemocao ? (
+          <EncerrarPlanosERemover
+            key={bloqueioRemocao.member.id}
+            bloqueio={bloqueioRemocao}
+            remover={(id) => remover.mutateAsync(id)}
+            onPronto={() => setBloqueioRemocao(null)}
+          />
+        ) : null}
+      </Dialog>
     </div>
   );
 }
 
-function MemberName({ member }: { member: MemberRow }) {
+function EncerrarPlanosERemover({
+  bloqueio,
+  remover,
+  onPronto,
+}: {
+  bloqueio: { member: MemberRow; planos: RemoveMemberResult['planos_ativos'] };
+  remover: (membershipId: string) => Promise<RemoveMemberResult>;
+  onPronto: () => void;
+}) {
+  const [motivo, setMotivo] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
+  const [emCurso, setEmCurso] = useState<'SUSPENDED' | 'CANCELLED' | null>(null);
+
+  async function encerrar(destino: 'SUSPENDED' | 'CANCELLED') {
+    const texto = motivo.trim();
+    if (!texto) {
+      setErro('Informe o motivo para suspender ou cancelar o(s) plano(s).');
+      document.getElementById('motivo-encerrar-remover')?.focus();
+      return;
+    }
+    setEmCurso(destino);
+    setErro(null);
+    try {
+      for (const p of bloqueio.planos) {
+        if (p.status === 'APPROVED') {
+          unwrap(
+            await db().rpc('set_plan_status', { p_plan: p.id, p_status: destino, p_reason: texto }),
+          );
+        } else if (p.status === 'SUBMITTED') {
+          unwrap(await db().rpc('request_plan_revision', { p_plan: p.id, p_comment: texto }));
+        }
+      }
+      const res = await remover(bloqueio.member.id);
+      if (res.ok) onPronto();
+      else setErro('Ainda há planos ativos impedindo a remoção.');
+    } catch (e) {
+      setErro(mensagemParaUsuario(e, 'Não foi possível encerrar o plano. Tente de novo.'));
+    } finally {
+      setEmCurso(null);
+    }
+  }
+
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <p className="font-semibold">{member.user?.full_name ?? 'Usuário'}</p>
-        <LevelTag level={member.user?.academic_level} />
+    <div className="flex flex-col gap-4">
+      <ul className="flex flex-col gap-1 text-texto-pequeno">
+        {bloqueio.planos.map((p) => (
+          <li key={p.id} className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-tinta">{p.title || 'Plano sem título'}</span>
+            <StatusTag plano={p.status} />
+          </li>
+        ))}
+      </ul>
+      <TextAreaField
+        id="motivo-encerrar-remover"
+        label="Motivo obrigatório"
+        placeholder="Ex.: Desligamento da bolsa"
+        rows={3}
+        maxLength={2000}
+        value={motivo}
+        error={erro ?? undefined}
+        onChange={(e) => setMotivo(e.target.value)}
+      />
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button variante="discreto" onClick={onPronto}>
+          Voltar
+        </Button>
+        <Button
+          variante="secundario"
+          disabled={emCurso !== null}
+          carregando={emCurso === 'SUSPENDED'}
+          onClick={() => void encerrar('SUSPENDED')}
+        >
+          Suspender o plano e remover
+        </Button>
+        <Button
+          variante="perigo"
+          disabled={emCurso !== null}
+          carregando={emCurso === 'CANCELLED'}
+          onClick={() => void encerrar('CANCELLED')}
+        >
+          Cancelar o plano e remover
+        </Button>
       </div>
-      <p className="text-texto-pequeno text-tinta-suave">{ROLE_LABEL[member.role]}</p>
     </div>
   );
 }
+
+function NomeDoMembro({ member }: { member: MemberRow }) {
+  return (
+    <div className="min-w-0">
+      <p className="flex flex-wrap items-center gap-2 font-medium text-tinta">
+        {member.user?.full_name ?? 'Usuário'}
+        <LevelTag level={member.user?.academic_level} />
+      </p>
+      <p className="text-texto-meta text-tinta-suave">{ROLE_LABEL[member.role]}</p>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- convites
 
 function InvitesTab({ projectId }: { projectId: string }) {
   const convites = useProjectInvites(projectId);
@@ -429,27 +594,28 @@ function InvitesTab({ projectId }: { projectId: string }) {
   const [autoApprove, setAutoApprove] = useState(false);
   const [ultimo, setUltimo] = useState<InviteRow | null>(null);
   const [qrAberto, setQrAberto] = useState<string | null>(null);
+  const lista = convites.data ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <h2 className="text-texto-destaque font-bold">Gerar convite</h2>
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="gerar-convite">
+        <h2 id="gerar-convite" className="text-titulo-secao font-semibold text-tinta">
+          Gerar convite
+        </h2>
+        <p className="medida mt-1 text-texto-pequeno text-tinta-suave">
+          Quem abre o link cria a conta e entra no projeto com o papel escolhido.
+        </p>
         <form
-          className="mt-4 flex flex-col gap-4"
+          className="mt-4 flex flex-col gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             criar.mutate(
               { role, days: dias, maxUses: usos, autoApprove },
-              {
-                onSuccess: (inv) => {
-                  setUltimo(inv);
-                  setQrAberto(inv.code);
-                },
-              },
+              { onSuccess: (inv) => setUltimo(inv) },
             );
           }}
         >
-          <div className="grid gap-4 sm:grid-cols-4 sm:items-end">
+          <div className="grid gap-4 sm:grid-cols-3">
             <SelectField
               id="convite-papel"
               label="Papel"
@@ -471,6 +637,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
               id="convite-dias"
               label="Validade (dias)"
               type="number"
+              inputMode="numeric"
               min={1}
               max={90}
               value={dias}
@@ -480,136 +647,191 @@ function InvitesTab({ projectId }: { projectId: string }) {
               id="convite-usos"
               label="Usos"
               type="number"
+              inputMode="numeric"
               min={1}
               max={role === 'REVIEWER' ? 10 : 500}
               value={usos}
               onChange={(e) => setUsos(Number(e.target.value))}
             />
-            <Button type="submit" disabled={criar.isPending}>
-              {criar.isPending ? 'Gerando…' : 'Gerar link'}
+          </div>
+          <Checkbox
+            id="convite-auto"
+            label="Aprovação automática"
+            hint={
+              role === 'REVIEWER'
+                ? 'Não disponível para revisores: cada revisor vê todos os planos do projeto e precisa da sua aprovação.'
+                : 'Quem usar este link entra direto, sem esperar sua aprovação.'
+            }
+            checked={autoApprove}
+            disabled={role === 'REVIEWER'}
+            onChange={(e) => setAutoApprove(e.target.checked)}
+          />
+          {criar.error ? (
+            <Aviso tom="erro">
+              {mensagemParaUsuario(criar.error, 'Não foi possível gerar o convite. Tente de novo.')}
+            </Aviso>
+          ) : null}
+          <div>
+            <Button type="submit" icone={<QrCode size={16} />} carregando={criar.isPending}>
+              Gerar link
             </Button>
           </div>
-          <label className="flex min-h-11 items-start gap-2 text-texto-pequeno">
-            <input
-              type="checkbox"
-              className="mt-1 h-4 w-4 accent-petroleo"
-              checked={autoApprove}
-              disabled={role === 'REVIEWER'}
-              onChange={(e) => setAutoApprove(e.target.checked)}
-            />
-            <span>
-              <strong className="font-semibold">Aprovação automática</strong> —{' '}
-              {role === 'REVIEWER'
-                ? 'Não disponível para revisores: cada revisor vê todos os planos do projeto e precisa da sua aprovação.'
-                : 'Quem usar este link entra direto, sem esperar sua aprovação.'}
-            </span>
-          </label>
         </form>
-        {criar.error ? (
-          <div className="mt-4">
-            <Alert tone="error">{criar.error.message}</Alert>
-          </div>
+        {ultimo ? (
+          <Panel tom="superficie" className="mt-6" aria-label="Convite gerado">
+            <ConviteGerado code={ultimo.code} />
+          </Panel>
         ) : null}
-        {ultimo ? <InviteLinkBox code={ultimo.code} showQr /> : null}
-      </Card>
-      <Card>
-        <h2 className="text-texto-destaque font-bold">Convites gerados</h2>
+      </section>
+
+      <section aria-labelledby="convites-gerados" className="border-t border-linha pt-6">
+        <h2 id="convites-gerados" className="mb-4 text-titulo-secao font-semibold text-tinta">
+          Convites gerados
+        </h2>
         {revogar.error ? (
-          <div className="mt-3">
-            <Alert tone="error">{revogar.error.message}</Alert>
+          <div className="mb-3">
+            <Aviso tom="erro">
+              {mensagemParaUsuario(
+                revogar.error,
+                'Não foi possível revogar o convite. Tente de novo.',
+              )}
+            </Aviso>
           </div>
         ) : null}
-        {convites.isLoading ? <Loading /> : null}
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-texto-pequeno">
-            <thead className="text-tinta-suave">
-              <tr>
-                <th className="py-2 pr-4 font-semibold">Código</th>
-                <th className="py-2 pr-4 font-semibold">Papel</th>
-                <th className="py-2 pr-4 font-semibold">Entrada</th>
-                <th className="py-2 pr-4 font-semibold">Usos</th>
-                <th className="py-2 pr-4 font-semibold">Válido até</th>
-                <th className="py-2 pr-4 font-semibold">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(convites.data ?? []).map((c) => {
-                const expirado = new Date(c.expires_at) <= new Date() || c.uses >= c.max_uses;
-                return (
-                  <tr key={c.id} className="border-t border-linha">
-                    <td className="py-2 pr-4 font-mono">{c.code}</td>
-                    <td className="py-2 pr-4">{ROLE_LABEL[c.role]}</td>
-                    <td className="py-2 pr-4">{c.auto_approve ? 'Automática' : 'Com aprovação'}</td>
-                    <td className="py-2 pr-4">
-                      {c.uses} de {c.max_uses}
-                    </td>
-                    <td className="py-2 pr-4">
-                      {formatarData(c.expires_at)}
-                      {expirado ? (
-                        <span className="ml-2 font-semibold text-atrasado-texto">(encerrado)</span>
-                      ) : null}
-                    </td>
-                    <td className="py-2 pr-4">
-                      <div className="flex flex-wrap gap-2">
-                        {!expirado ? (
-                          <>
-                            <Button
-                              variant="ghost"
-                              onClick={() => setQrAberto((cur) => (cur === c.code ? null : c.code))}
-                            >
-                              QR code
-                            </Button>
-                            <Button
-                              variant="danger"
-                              disabled={revogar.isPending}
-                              onClick={() => revogar.mutate(c.id)}
-                            >
-                              Revogar
-                            </Button>
-                          </>
-                        ) : null}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        {qrAberto && qrAberto !== ultimo?.code ? <InviteLinkBox code={qrAberto} showQr /> : null}
-      </Card>
+        {convites.isLoading ? (
+          <Carregando rotulo="Carregando convites…" linhas={3} />
+        ) : convites.error ? (
+          <ErrorState
+            titulo="Não foi possível carregar os convites."
+            erro={convites.error}
+            onRetry={() => void convites.refetch()}
+          />
+        ) : (
+          <DataTable
+            legenda="Convites gerados para o projeto"
+            linhas={lista}
+            chave={(c) => c.id}
+            vazio={
+              <p className="text-texto-pequeno text-tinta-suave">Nenhum convite gerado ainda.</p>
+            }
+            colunas={[
+              {
+                chave: 'codigo',
+                titulo: 'Código',
+                principal: true,
+                render: (c) => (
+                  <span className="dado" translate="no">
+                    {c.code}
+                  </span>
+                ),
+              },
+              { chave: 'papel', titulo: 'Papel', render: (c) => ROLE_LABEL[c.role] },
+              {
+                chave: 'entrada',
+                titulo: 'Entrada',
+                render: (c) => (c.auto_approve ? 'Automática' : 'Com aprovação'),
+              },
+              {
+                chave: 'usos',
+                titulo: 'Usos',
+                numerico: true,
+                render: (c) => `${c.uses} de ${c.max_uses}`,
+              },
+              {
+                chave: 'validade',
+                titulo: 'Válido até',
+                render: (c) =>
+                  encerrado(c) ? (
+                    <StatusTag situacao="neutro" rotulo="Encerrado" icone="Prohibit" />
+                  ) : (
+                    formatarData(c.expires_at)
+                  ),
+              },
+              {
+                chave: 'acoes',
+                titulo: 'Ações',
+                render: (c) =>
+                  encerrado(c) ? null : (
+                    <div className="flex flex-wrap gap-1">
+                      <Button
+                        variante="discreto"
+                        icone={<QrCode size={16} />}
+                        onClick={() => setQrAberto(c.code)}
+                      >
+                        QR code
+                      </Button>
+                      <Button
+                        variante="discreto"
+                        className="text-atrasado-texto"
+                        disabled={revogar.isPending}
+                        onClick={() => revogar.mutate(c.id)}
+                      >
+                        Revogar
+                      </Button>
+                    </div>
+                  ),
+              },
+            ]}
+          />
+        )}
+      </section>
+
+      <Dialog
+        aberto={qrAberto !== null}
+        onFechar={() => setQrAberto(null)}
+        titulo="Convite do projeto"
+      >
+        {qrAberto ? <ConviteGerado code={qrAberto} /> : null}
+      </Dialog>
     </div>
   );
 }
 
-function InviteLinkBox({ code, showQr = false }: { code: string; showQr?: boolean }) {
+function encerrado(c: InviteRow): boolean {
+  return new Date(c.expires_at) <= new Date() || c.uses >= c.max_uses;
+}
+
+function ConviteGerado({ code }: { code: string }) {
   const link = inviteLink(code);
-  const [copiado, setCopiado] = useState(false);
+  const toast = useToast();
   return (
-    <div className="mt-5 rounded-controle border border-linha bg-petroleo-tint p-4">
-      <p className="text-texto-pequeno font-semibold">
-        Envie este link para quem vai entrar no projeto:
-      </p>
-      <div className="mt-2 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 break-all rounded-selo bg-gelo-superficie px-3 py-2 text-texto-pequeno">
-          {link}
-        </code>
-        <Button
-          variant="secondary"
-          onClick={() => {
-            void navigator.clipboard.writeText(link).then(() => setCopiado(true));
-          }}
-        >
-          {copiado ? 'Copiado' : 'Copiar'}
-        </Button>
+    <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_16rem] sm:items-start">
+      <div className="flex min-w-0 flex-col gap-3">
+        <p className="text-texto font-semibold text-tinta">
+          Envie este link para quem vai entrar no projeto
+        </p>
+        <p className="rounded-controle border border-linha bg-gelo px-3 py-2 text-texto-pequeno break-all">
+          <code className="dado" translate="no">
+            {link}
+          </code>
+        </p>
+        <p className="text-texto-meta text-tinta-suave">
+          Código:{' '}
+          <span className="dado font-mono text-texto-pequeno text-tinta" translate="no">
+            {code}
+          </span>
+        </p>
+        <div>
+          <Button
+            variante="secundario"
+            icone={<Copy size={16} />}
+            onClick={() => {
+              void navigator.clipboard
+                .writeText(link)
+                .then(() => toast.mostrar('Link copiado.'))
+                .catch(() => toast.mostrar('Não foi possível copiar. Selecione o link e copie.'));
+            }}
+          >
+            Copiar link
+          </Button>
+        </div>
       </div>
-      <p className="mt-2 text-texto-meta text-tinta-suave" aria-live="polite">
-        Código: <span className="font-mono">{code}</span>
-      </p>
-      {showQr ? <InviteQrCode url={link} code={code} /> : null}
+      <InviteQrCode url={link} code={code} />
     </div>
   );
 }
+
+// ---------------------------------------------------------------- orientações
 
 function MentorshipsTab({ projectId }: { projectId: string }) {
   const membros = useProjectMembers(projectId);
@@ -629,13 +851,31 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
     membroOrientando?.user?.academic_level,
   );
 
-  if (membros.isLoading || orientacoes.isLoading) return <Loading />;
+  if (membros.isLoading || orientacoes.isLoading) {
+    return <Carregando rotulo="Carregando orientações…" linhas={3} />;
+  }
+  const erroCarga = membros.error ?? orientacoes.error;
+  if (erroCarga) {
+    return (
+      <ErrorState
+        titulo="Não foi possível carregar as orientações."
+        erro={erroCarga}
+        onRetry={() => {
+          void membros.refetch();
+          void orientacoes.refetch();
+        }}
+      />
+    );
+  }
+  const lista = orientacoes.data ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <h2 className="text-texto-destaque font-bold">Designar orientação</h2>
-        <p className="mt-1 text-texto-pequeno text-tinta-suave">
+    <div className="flex flex-col gap-8">
+      <section aria-labelledby="designar-orientacao">
+        <h2 id="designar-orientacao" className="text-titulo-secao font-semibold text-tinta">
+          Designar orientação
+        </h2>
+        <p className="medida mt-1 text-texto-pequeno text-tinta-suave">
           Quem orienta passa a acompanhar os planos e relatórios do(a) orientando(a) com os mesmos
           poderes de revisão da coordenação: comentar, pedir ajustes, homologar e validar
           relatórios. Exemplo: um pós-doc orientando um bolsista de IC.
@@ -702,48 +942,68 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
                   </option>
                 ))}
             </SelectField>
-            <Button type="submit" disabled={!orientando || !orientador || adicionar.isPending}>
+            <Button
+              type="submit"
+              disabled={!orientando || !orientador}
+              carregando={adicionar.isPending}
+            >
               {precisaAviso && confirmouAviso ? 'Confirmar designação' : 'Designar'}
             </Button>
           </div>
-          {precisaAviso ? <Alert tone="warning">{AVISO_NIVEL_ORIENTACAO}</Alert> : null}
+          {precisaAviso ? <Aviso tom="atencao">{AVISO_NIVEL_ORIENTACAO}</Aviso> : null}
+          {adicionar.error ? (
+            <Aviso tom="erro">
+              {mensagemParaUsuario(
+                adicionar.error,
+                'Não foi possível designar a orientação. Tente de novo.',
+              )}
+            </Aviso>
+          ) : null}
         </form>
-        {adicionar.error ? (
-          <div className="mt-4">
-            <Alert tone="error">{adicionar.error.message}</Alert>
+      </section>
+
+      <section aria-labelledby="orientacoes-ativas" className="border-t border-linha pt-6">
+        <h2 id="orientacoes-ativas" className="mb-3 text-titulo-secao font-semibold text-tinta">
+          Orientações ativas ({lista.length})
+        </h2>
+        {remover.error ? (
+          <div className="mb-3">
+            <Aviso tom="erro">
+              {mensagemParaUsuario(
+                remover.error,
+                'Não foi possível encerrar a orientação. Tente de novo.',
+              )}
+            </Aviso>
           </div>
         ) : null}
-      </Card>
-      <Card>
-        <h2 className="text-texto-destaque font-bold">
-          Orientações ativas ({(orientacoes.data ?? []).length})
-        </h2>
-        {(orientacoes.data ?? []).length === 0 ? (
-          <p className="mt-2 text-texto-pequeno text-tinta-suave">
+        {lista.length === 0 ? (
+          <p className="text-texto-pequeno text-tinta-suave">
             Nenhuma orientação designada neste projeto.
           </p>
-        ) : null}
-        <ul className="mt-3 divide-y divide-linha">
-          {(orientacoes.data ?? []).map((o) => (
-            <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div className="flex flex-wrap items-center gap-1.5 text-texto-pequeno">
-                <strong>{o.mentor?.full_name ?? 'Usuário'}</strong>
-                <LevelTag level={o.mentor?.academic_level} />
-                <span>orienta</span>
-                <strong>{o.mentee?.full_name ?? 'Usuário'}</strong>
-                <LevelTag level={o.mentee?.academic_level} />
-              </div>
-              <Button
-                variant="danger"
-                onClick={() => remover.mutate(o.id)}
-                disabled={remover.isPending}
-              >
-                Encerrar orientação
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </Card>
+        ) : (
+          <ul className="divide-y divide-linha">
+            {lista.map((o) => (
+              <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <p className="flex flex-wrap items-center gap-1.5 text-texto-pequeno text-tinta">
+                  <span className="font-medium">{o.mentor?.full_name ?? 'Usuário'}</span>
+                  <LevelTag level={o.mentor?.academic_level} />
+                  <span className="text-tinta-suave">orienta</span>
+                  <span className="font-medium">{o.mentee?.full_name ?? 'Usuário'}</span>
+                  <LevelTag level={o.mentee?.academic_level} />
+                </p>
+                <Button
+                  variante="discreto"
+                  className="text-atrasado-texto"
+                  onClick={() => remover.mutate(o.id)}
+                  disabled={remover.isPending}
+                >
+                  Encerrar orientação
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

@@ -1,261 +1,225 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
-  Alert,
+  Aviso,
   Button,
-  Card,
+  Carregando,
+  Dialog,
+  EmptyState,
+  ErrorState,
   LevelTag,
   LinkButton,
-  Loading,
-  PageHeader,
+  Pagina,
+  ResourceList,
+  ResourceRow,
+  Section,
   SelectField,
+  StatusTag,
   TextField,
 } from '../../components';
+import { Plus } from '../../components/icones';
 import { BRAZIL_TIMEZONES } from '../../lib/academicLevel';
+import { mensagemParaUsuario } from '../../lib/db';
+import { nomeDoFuso } from '../../lib/formatos';
 import type { Laboratory, UmbrellaProject } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
 import {
   useLab,
   useLabPeople,
   useLabProjects,
+  useProjectMembers,
   useSaveProject,
   useSetViceCoordinator,
   useUpdateLab,
 } from './labApi';
 
 /**
- * A2 & A9: detalhes do laboratório em /lab/:labId (edição, fuso horário, vice-coordenação e projetos).
+ * A2 & A9: detalhes do laboratório em /lab/:labId (projetos, vice-coordenação e configurações).
  */
 export function LabDetailPage() {
   const { labId = '' } = useParams();
   const lab = useLab(labId);
   const projetos = useLabProjects(labId);
+  const [novoProjeto, setNovoProjeto] = useState(false);
 
-  if (lab.isLoading) return <Loading />;
+  if (lab.isLoading) return <Carregando forma="pagina" rotulo="Carregando o laboratório…" />;
   if (lab.error || !lab.data) {
     return (
-      <main className="mx-auto max-w-4xl p-6">
-        <Alert tone="error">{lab.error?.message ?? 'Laboratório não encontrado.'}</Alert>
-        <div className="mt-4">
-          <LinkButton variant="secondary" to="/lab">
-            Voltar aos laboratórios
-          </LinkButton>
-        </div>
-      </main>
+      <Pagina
+        titulo="Laboratório"
+        trilha={[{ rotulo: 'Laboratórios', para: '/lab' }, { rotulo: 'Laboratório' }]}
+      >
+        <ErrorState
+          titulo="Não foi possível abrir este laboratório."
+          erro={lab.error}
+          onRetry={() => void lab.refetch()}
+          acao={
+            <LinkButton variante="discreto" to="/lab">
+              Voltar aos laboratórios
+            </LinkButton>
+          }
+        />
+      </Pagina>
     );
   }
+  const l = lab.data;
+  const lista = projetos.data ?? [];
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
-      <LabSection
-        lab={lab.data}
-        projetos={projetos.data ?? []}
-        loadingProjects={projetos.isLoading}
-      />
-    </main>
-  );
-}
-
-function LabSection({
-  lab,
-  projetos,
-  loadingProjects,
-}: {
-  lab: Laboratory;
-  projetos: UmbrellaProject[];
-  loadingProjects: boolean;
-}) {
-  const updateLab = useUpdateLab();
-  const [editando, setEditando] = useState(false);
-  const [nome, setNome] = useState(lab.name);
-  const [instituicao, setInstituicao] = useState(lab.institution ?? '');
-  const [timezone, setTimezone] = useState(lab.timezone);
-
-  return (
-    <section className="flex flex-col gap-6">
-      <PageHeader
-        title={lab.name}
-        subtitle={`${lab.institution ?? 'Instituição não informada'} · Fuso: ${lab.timezone}`}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            <LinkButton variant="secondary" to={`/lab/${lab.id}/piloto`}>
-              Métricas do piloto
-            </LinkButton>
-            <LinkButton variant="secondary" to="/lab">
-              Todos os laboratórios
-            </LinkButton>
-            <Button
-              variant="secondary"
-              onClick={() => setEditando((v) => !v)}
-              aria-expanded={editando}
-            >
-              {editando ? 'Fechar edição' : 'Editar laboratório'}
-            </Button>
-          </div>
-        }
-      />
-
-      {editando ? (
-        <Card>
-          <form
-            className="grid gap-4 sm:grid-cols-2"
-            onSubmit={(e) => {
-              e.preventDefault();
-              updateLab.mutate(
-                { id: lab.id, name: nome, institution: instituicao, timezone },
-                { onSuccess: () => setEditando(false) },
-              );
-            }}
-          >
-            <TextField
-              id={`lab-nome-${lab.id}`}
-              label="Nome"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-              required
-            />
-            <TextField
-              id={`lab-inst-${lab.id}`}
-              label="Instituição"
-              value={instituicao}
-              onChange={(e) => setInstituicao(e.target.value)}
-            />
-            <div className="sm:col-span-2">
-              <SelectField
-                id={`lab-fuso-${lab.id}`}
-                label="Fuso horário do laboratório"
-                hint="As datas de prazo e atraso dos relatórios seguem este calendário local."
-                value={timezone}
-                onChange={(e) => setTimezone(e.target.value)}
-              >
-                {BRAZIL_TIMEZONES.map((tz) => (
-                  <option key={tz.iana} value={tz.iana}>
-                    {tz.label}
-                  </option>
-                ))}
-              </SelectField>
-            </div>
-            {updateLab.error ? (
-              <div className="sm:col-span-2">
-                <Alert tone="error">{updateLab.error.message}</Alert>
-              </div>
-            ) : null}
-            <div className="sm:col-span-2">
-              <Button type="submit" disabled={updateLab.isPending || nome.trim().length < 3}>
-                Salvar
-              </Button>
-            </div>
-          </form>
-        </Card>
-      ) : null}
-
-      <ViceCoordinatorCard lab={lab} projectIds={projetos.map((p) => p.id)} />
-
-      <Card>
-        <h2 className="text-texto-destaque font-bold">Projetos guarda-chuva</h2>
-        {loadingProjects ? <Loading /> : null}
-        <ul className="mt-4 divide-y divide-linha">
-          {projetos.map((p) => (
-            <ProjectRow key={p.id} project={p} />
-          ))}
-        </ul>
-        {!loadingProjects && projetos.length === 0 ? (
-          <p className="mt-2 text-texto-pequeno text-tinta-suave">
-            Nenhum projeto ainda. Cadastre o primeiro abaixo.
-          </p>
-        ) : null}
-        <NewProjectForm labId={lab.id} />
-      </Card>
-    </section>
-  );
-}
-
-function ProjectRow({ project }: { project: UmbrellaProject }) {
-  const save = useSaveProject();
-  const projectPath = `/lab/${project.lab_id}/projetos/${project.id}`;
-  return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-3">
-      <div className="min-w-0">
-        <Link to={projectPath} className="font-semibold text-petroleo-link hover:underline">
-          {project.code}
-        </Link>
-        <p className="text-texto-pequeno text-tinta-suave">{project.title}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <span
-          className={`text-texto-meta font-semibold ${project.active ? 'text-petroleo-link' : 'text-tinta-suave'}`}
-        >
-          {project.active ? '● Ativo' : '○ Inativo'}
-        </span>
-        <Button
-          variant="secondary"
-          disabled={save.isPending}
-          onClick={() =>
-            save.mutate({
-              id: project.id,
-              labId: project.lab_id,
-              code: project.code,
-              title: project.title,
-              active: !project.active,
-            })
-          }
-        >
-          {project.active ? 'Desativar' : 'Ativar'}
-        </Button>
-        <LinkButton variant="ghost" to={projectPath}>
-          Membros e convites
+    <Pagina
+      titulo={l.name}
+      trilha={[{ rotulo: 'Laboratórios', para: '/lab' }, { rotulo: l.name }]}
+      contexto={
+        <>
+          {l.institution ?? 'Instituição não informada'} · {nomeDoFuso(l.timezone)}
+        </>
+      }
+      acoes={
+        <LinkButton variante="secundario" sobreFaixa to={`/lab/${l.id}/piloto`}>
+          Métricas do piloto
         </LinkButton>
-      </div>
-    </li>
+      }
+    >
+      <Section
+        primeira
+        titulo="Projetos"
+        descricao="Projetos guarda-chuva do laboratório. Abra um projeto para ver membros, orientações e convites."
+        acao={
+          <Button
+            variante="secundario"
+            icone={<Plus size={16} />}
+            onClick={() => setNovoProjeto(true)}
+          >
+            Adicionar projeto
+          </Button>
+        }
+      >
+        {projetos.isLoading ? (
+          <Carregando rotulo="Carregando projetos…" linhas={3} />
+        ) : projetos.error ? (
+          <ErrorState
+            titulo="Não foi possível carregar os projetos."
+            erro={projetos.error}
+            onRetry={() => void projetos.refetch()}
+          />
+        ) : lista.length === 0 ? (
+          <EmptyState
+            titulo="Nenhum projeto ainda."
+            descricao="Cadastre o primeiro projeto para gerar convites e receber planos."
+            acao={
+              <Button icone={<Plus size={16} />} onClick={() => setNovoProjeto(true)}>
+                Adicionar projeto
+              </Button>
+            }
+          />
+        ) : (
+          <ResourceList rotulo="Projetos do laboratório">
+            {lista.map((p) => (
+              <LinhaDoProjeto key={p.id} project={p} />
+            ))}
+          </ResourceList>
+        )}
+      </Section>
+
+      <ViceCoordenacao lab={l} projectIds={lista.map((p) => p.id)} />
+      <Configuracoes key={`${l.name}-${l.timezone}`} lab={l} />
+
+      <Dialog
+        aberto={novoProjeto}
+        onFechar={() => setNovoProjeto(false)}
+        titulo="Adicionar projeto"
+      >
+        <NovoProjeto labId={l.id} onCriado={() => setNovoProjeto(false)} />
+      </Dialog>
+    </Pagina>
   );
 }
 
-function NewProjectForm({ labId }: { labId: string }) {
+function LinhaDoProjeto({ project }: { project: UmbrellaProject }) {
+  const membros = useProjectMembers(project.id);
+  const ativos = (membros.data ?? []).filter((m) => m.status === 'ACTIVE').length;
+  const pendentes = (membros.data ?? []).filter((m) => m.status === 'PENDING').length;
+  return (
+    <ResourceRow
+      para={`/lab/${project.lab_id}/projetos/${project.id}`}
+      destaque={pendentes > 0}
+      titulo={
+        <>
+          <span className="dado" translate="no">
+            {project.code}
+          </span>{' '}
+          {project.title}
+        </>
+      }
+      meta={
+        membros.data ? (
+          <>
+            <span>
+              <span className="dado">{ativos}</span> {ativos === 1 ? 'membro' : 'membros'}
+            </span>
+            {pendentes > 0 ? (
+              <span>
+                <span className="dado">{pendentes}</span> {pendentes === 1 ? 'pedido' : 'pedidos'}{' '}
+                de entrada
+              </span>
+            ) : null}
+          </>
+        ) : null
+      }
+      status={
+        project.active ? null : <StatusTag situacao="neutro" rotulo="Desativado" icone="Prohibit" />
+      }
+    />
+  );
+}
+
+function NovoProjeto({ labId, onCriado }: { labId: string; onCriado: () => void }) {
   const save = useSaveProject();
   const [codigo, setCodigo] = useState('');
   const [titulo, setTitulo] = useState('');
   return (
     <form
-      className="mt-6 grid gap-4 border-t border-linha pt-5 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
+      className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        save.mutate(
-          { labId, code: codigo, title: titulo, active: true },
-          {
-            onSuccess: () => {
-              setCodigo('');
-              setTitulo('');
-            },
-          },
-        );
+        save.mutate({ labId, code: codigo, title: titulo, active: true }, { onSuccess: onCriado });
       }}
     >
       <TextField
         id={`novo-codigo-${labId}`}
         label="Código"
         hint="Exemplo: PRO1234-2026"
+        spellCheck={false}
+        autoComplete="off"
         value={codigo}
         onChange={(e) => setCodigo(e.target.value)}
       />
       <TextField
         id={`novo-titulo-${labId}`}
         label="Título do projeto"
+        autoComplete="off"
         value={titulo}
         onChange={(e) => setTitulo(e.target.value)}
       />
-      <Button type="submit" disabled={save.isPending || !codigo.trim() || !titulo.trim()}>
-        Adicionar projeto
-      </Button>
       {save.error ? (
-        <div className="sm:col-span-3">
-          <Alert tone="error">{save.error.message}</Alert>
-        </div>
+        <Aviso tom="erro">
+          {mensagemParaUsuario(save.error, 'Não foi possível adicionar o projeto. Tente de novo.')}
+        </Aviso>
       ) : null}
+      <div className="flex justify-end">
+        <Button
+          type="submit"
+          disabled={!codigo.trim() || !titulo.trim()}
+          carregando={save.isPending}
+        >
+          Adicionar projeto
+        </Button>
+      </div>
     </form>
   );
 }
 
-function ViceCoordinatorCard({ lab, projectIds }: { lab: Laboratory; projectIds: string[] }) {
+function ViceCoordenacao({ lab, projectIds }: { lab: Laboratory; projectIds: string[] }) {
   const { user } = useAuth();
   const titular = user?.id === lab.coordinator_id;
   const pessoas = useLabPeople(lab.id, projectIds);
@@ -264,15 +228,14 @@ function ViceCoordinatorCard({ lab, projectIds }: { lab: Laboratory; projectIds:
   const atual = candidatos.find((p) => p.id === lab.vice_coordinator_id);
 
   return (
-    <Card>
-      <h2 className="text-texto-destaque font-bold">Vice-coordenação</h2>
-      <p className="mt-1 text-texto-pequeno text-tinta-suave">
-        A vice-coordenação tem os mesmos poderes da coordenação: projetos, convites, membros, fuso e
-        planos.
-        {titular ? '' : ' Só a coordenação titular pode alterar.'}
-      </p>
+    <Section
+      titulo="Vice-coordenação"
+      descricao={`A vice-coordenação tem os mesmos poderes da coordenação: projetos, convites, membros, fuso e planos.${
+        titular ? '' : ' Só a coordenação titular pode alterar.'
+      }`}
+    >
       {titular ? (
-        <div className="mt-4 max-w-md">
+        <div className="max-w-md">
           <SelectField
             id={`vice-${lab.id}`}
             label="Vice-coordenador(a)"
@@ -294,16 +257,90 @@ function ViceCoordinatorCard({ lab, projectIds }: { lab: Laboratory; projectIds:
           </SelectField>
         </div>
       ) : (
-        <div className="mt-3 flex items-center gap-2 text-texto-pequeno font-semibold">
-          <span>{lab.vice_coordinator_id ? (atual?.nome ?? 'Você') : 'Sem vice'}</span>
+        <p className="flex items-center gap-2 text-texto font-medium text-tinta">
+          {lab.vice_coordinator_id ? (atual?.nome ?? 'Você') : 'Sem vice'}
           {atual?.level ? <LevelTag level={atual.level} /> : null}
-        </div>
+        </p>
       )}
       {definir.error ? (
         <div className="mt-3">
-          <Alert tone="error">{definir.error.message}</Alert>
+          <Aviso tom="erro">
+            {mensagemParaUsuario(definir.error, 'Não foi possível alterar a vice-coordenação.')}
+          </Aviso>
         </div>
       ) : null}
-    </Card>
+    </Section>
+  );
+}
+
+function Configuracoes({ lab }: { lab: Laboratory }) {
+  const updateLab = useUpdateLab();
+  const [nome, setNome] = useState(lab.name);
+  const [instituicao, setInstituicao] = useState(lab.institution ?? '');
+  const [timezone, setTimezone] = useState(lab.timezone);
+  const [salvo, setSalvo] = useState(false);
+  return (
+    <Section titulo="Configurações" descricao="Nome, instituição e fuso horário usados nos prazos.">
+      <form
+        className="grid max-w-2xl gap-4 sm:grid-cols-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          setSalvo(false);
+          updateLab.mutate(
+            { id: lab.id, name: nome, institution: instituicao, timezone },
+            { onSuccess: () => setSalvo(true) },
+          );
+        }}
+      >
+        <TextField
+          id={`lab-nome-${lab.id}`}
+          label="Nome"
+          value={nome}
+          onChange={(e) => setNome(e.target.value)}
+          required
+        />
+        <TextField
+          id={`lab-inst-${lab.id}`}
+          label="Instituição"
+          value={instituicao}
+          onChange={(e) => setInstituicao(e.target.value)}
+        />
+        <div className="sm:col-span-2">
+          <SelectField
+            id={`lab-fuso-${lab.id}`}
+            label="Fuso horário do laboratório"
+            hint="As datas de prazo e atraso dos relatórios seguem este calendário local."
+            value={timezone}
+            onChange={(e) => setTimezone(e.target.value)}
+          >
+            {BRAZIL_TIMEZONES.map((tz) => (
+              <option key={tz.iana} value={tz.iana}>
+                {nomeDoFuso(tz.iana)}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+        {updateLab.error ? (
+          <div className="sm:col-span-2">
+            <Aviso tom="erro">
+              {mensagemParaUsuario(updateLab.error, 'Não foi possível salvar. Tente de novo.')}
+            </Aviso>
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+          <Button
+            type="submit"
+            variante="secundario"
+            disabled={nome.trim().length < 3}
+            carregando={updateLab.isPending}
+          >
+            Salvar configurações
+          </Button>
+          <p role="status" className="text-texto-meta text-tinta-suave">
+            {salvo ? 'Configurações salvas.' : ''}
+          </p>
+        </div>
+      </form>
+    </Section>
   );
 }

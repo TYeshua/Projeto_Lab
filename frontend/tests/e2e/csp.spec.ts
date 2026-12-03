@@ -77,10 +77,13 @@ test('T-FE-1C-C2: cabeçalhos de segurança e zero erros de CSP em /, /diagnosti
   await page.getByLabel('Nome do laboratório').fill(`Lab CSP ${id}`);
   await page.getByRole('button', { name: 'Criar laboratório' }).click();
   await page.getByRole('link', { name: 'Gerenciar laboratório' }).click();
-  await page.getByLabel('Código').fill(`CSP-${id.slice(-4)}`);
-  await page.getByLabel('Título do projeto').fill('Projeto CSP');
+  // Fase 1D: "Adicionar projeto" abre um diálogo; o projeto abre pela linha da lista.
   await page.getByRole('button', { name: 'Adicionar projeto' }).click();
-  await page.getByRole('link', { name: 'Membros e convites' }).click();
+  const novoProjeto = page.getByRole('dialog', { name: 'Adicionar projeto' });
+  await novoProjeto.getByLabel('Código').fill(`CSP-${id.slice(-4)}`);
+  await novoProjeto.getByLabel('Título do projeto').fill('Projeto CSP');
+  await novoProjeto.getByRole('button', { name: 'Adicionar projeto' }).click();
+  await page.getByRole('link', { name: /Projeto CSP/ }).click();
   await page.getByRole('tab', { name: 'Convites' }).click();
   await page.getByLabel(/Aprovação automática/).check();
   await page.getByRole('button', { name: 'Gerar link' }).click();

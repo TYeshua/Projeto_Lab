@@ -103,7 +103,8 @@ describe('T-FE-1C-B2: FeedbackDialog, ErrorBoundary e sanitização de log_clien
       labId: 'lab-1',
     });
 
-    fireEvent.keyDown(document, { key: 'Escape' });
+    // Fase 1D: o diálogo nativo prende o foco, então o Esc chega pelo próprio diálogo.
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });
 

@@ -158,7 +158,11 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   await expect(page.getByText('Iniciação científica').first()).toBeVisible();
   await page.getByRole('link', { name: /Fila de revisão/ }).click();
   await expect(page).toHaveURL(/\/revisoes$/);
-  await page.getByRole('link', { name: 'Revisar' }).first().click();
+  await page
+    .getByRole('list', { name: 'Relatórios aguardando revisão' })
+    .getByRole('link')
+    .first()
+    .click();
   await page.getByRole('button', { name: 'Validar' }).click();
   await expect(page.getByText('Fila vazia', { exact: true })).toBeVisible({ timeout: 20_000 });
   await sair(page);

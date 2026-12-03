@@ -25,7 +25,7 @@ import { ArrowRight, Plus } from '../../components/icones';
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { engineClient } from '../../lib/engineClient';
 import { formatarPercentual, formatarPeriodo, hojeNoFuso } from '../../lib/formatos';
-import type { AcademicLevel, ReviewQueueItem } from '../../types/domain';
+import type { AcademicLevel } from '../../types/domain';
 import { isEngineError } from '../../types/engine';
 import { useAuth } from '../auth/AuthContext';
 import {
@@ -40,6 +40,7 @@ import { CATEGORIA_LABEL } from '../plans/planTypes';
 import { useActivityProgress, useReportSlots, useReviewQueuePage } from '../reports/reportApi';
 import { escolherPrazoDaVez, hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
 import { agruparContextosPorLab, type LabHomeContext } from './homeGrouping';
+import { LinhaDaFila } from '../reports/LinhaDaFila';
 import { NewPlanForm } from './NewPlanForm';
 import { LinhaDeOrientando } from './OrientandosPage';
 
@@ -248,52 +249,6 @@ function PlanoEmEdicao({ plano }: { plano: LoadedPlan }) {
 }
 
 // ---------------------------------------------------------------- fila (supervisão)
-
-export function LinhaDaFila({
-  item,
-  destaque = false,
-}: {
-  item: ReviewQueueItem;
-  destaque?: boolean;
-}) {
-  return (
-    <ResourceRow
-      para={`/revisoes/${item.id}`}
-      destaque={destaque}
-      titulo={item.researcher?.full_name ?? 'Pesquisador(a)'}
-      aoLadoDoTitulo={<LevelTag level={item.researcher?.academic_level} />}
-      contexto={
-        <>
-          <span className="dado" translate="no">
-            {item.plan?.project_code}
-          </span>{' '}
-          · {item.plan?.title}
-        </>
-      }
-      meta={
-        <>
-          {item.slot ? (
-            <span className="dado">
-              {formatarPeriodo(item.slot.period_start, item.slot.period_end)}
-            </span>
-          ) : null}
-          <span>
-            enviado <Data valor={item.resubmitted_at ?? item.submitted_at} formato="relativa" />
-          </span>
-        </>
-      }
-      status={
-        item.resubmitted_at ? (
-          <StatusTag situacao="aguardando" rotulo="Reenviado" icone="HourglassMedium" />
-        ) : item.is_late ? (
-          <StatusTag situacao="atrasado" rotulo="Enviado com atraso" />
-        ) : (
-          <StatusTag relatorio="SUBMITTED" />
-        )
-      }
-    />
-  );
-}
 
 function ResumoDaFila() {
   const fila = useReviewQueuePage({ limit: 50, offset: 0 });

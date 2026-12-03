@@ -136,12 +136,15 @@ export function ImageGallery({
                 aria-label={
                   item.caption ? `Ampliar imagem: ${item.caption}` : `Ampliar imagem ${index + 1}`
                 }
-                className="group relative block aspect-4/3 w-full overflow-hidden bg-gelo-3 focus-visible:outline-3 focus-visible:outline-foco"
+                className="group relative block aspect-4/3 w-full overflow-hidden bg-gelo-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foco"
               >
                 <img
                   src={item.url}
                   alt={item.caption || `Evidência ${index + 1}`}
-                  className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                  width={320}
+                  height={240}
+                  loading="lazy"
+                  className="h-full w-full object-cover transition-transform duration-(--duracao-rapida) group-hover:scale-[1.03]"
                 />
               </button>
             ) : item.error ? (
@@ -164,7 +167,7 @@ export function ImageGallery({
 
       {activeItem && activeItem.url ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-tinta/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-tinta/80 p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveIndex(null);
           }}
@@ -174,7 +177,7 @@ export function ImageGallery({
             role="dialog"
             aria-modal="true"
             aria-labelledby="galeria-modal-titulo"
-            className="flex max-h-[90vh] w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-painel bg-gelo-superficie p-4 shadow-flutuante sm:p-6"
+            className="flex max-h-[90dvh] w-full max-w-4xl flex-col gap-4 overflow-hidden rounded-painel bg-gelo-superficie p-4 shadow-flutuante sm:p-6"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-linha pb-3">
               <h2 id="galeria-modal-titulo" className="text-texto font-bold text-tinta">
@@ -217,7 +220,7 @@ export function ImageGallery({
               <img
                 src={activeItem.url}
                 alt={activeItem.caption || `Evidência ${(activeIndex ?? 0) + 1}`}
-                className="max-h-[70vh] w-auto max-w-full rounded-controle object-contain"
+                className="max-h-[70dvh] w-auto max-w-full rounded-controle object-contain"
               />
             </div>
           </div>

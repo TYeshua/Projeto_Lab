@@ -159,7 +159,11 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   await expect(page).toHaveURL(/\/revisoes$/);
   await semViolacoesGraves(page, 'fila de revisão (/revisoes)');
 
-  await page.getByRole('link', { name: 'Revisar' }).first().click();
+  await page
+    .getByRole('list', { name: 'Relatórios aguardando revisão' })
+    .getByRole('link')
+    .first()
+    .click();
   await expect(page).toHaveURL(/\/revisoes\/.+/);
   await expect(page.getByAltText(/Evidência 1/)).toBeVisible({ timeout: 20_000 });
   await semViolacoesGraves(page, 'tela de revisão do relatório');
@@ -197,7 +201,11 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   await entrar(page, coord.email);
   await page.goto('/revisoes');
   await expect(page.getByText('Reenviado', { exact: true })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('link', { name: 'Revisar' }).first().click();
+  await page
+    .getByRole('list', { name: 'Relatórios aguardando revisão' })
+    .getByRole('link')
+    .first()
+    .click();
   await page.getByRole('button', { name: 'Validar' }).click();
   await expect(page.getByText('Fila vazia', { exact: true })).toBeVisible({ timeout: 20_000 });
   await sair(page);

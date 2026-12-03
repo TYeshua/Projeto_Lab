@@ -188,6 +188,8 @@
 @theme inline {
   --color-gelo: var(--gelo);
   --color-gelo-superficie: var(--gelo-superficie);
+  /* Fundo do QR code: branco nos dois temas, para a câmera ler com contraste máximo. */
+  --color-papel: #ffffff;
   --color-gelo-2: var(--gelo-2);
   --color-gelo-3: var(--gelo-3);
   --color-linha: var(--linha);
