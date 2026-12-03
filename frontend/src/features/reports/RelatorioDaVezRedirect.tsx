@@ -19,14 +19,14 @@ export function RelatorioDaVezRedirect() {
 
   if (planos.isLoading || (meu && prazos.isLoading)) {
     return (
-      <div className="px-4 py-8 lg:px-8">
+      <div className="px-pagina py-8">
         <Carregando rotulo="Abrindo o relatório da vez…" />
       </div>
     );
   }
   if (planos.error || prazos.error) {
     return (
-      <div className="px-4 py-8 lg:px-8">
+      <div className="px-pagina py-8">
         <ErrorState
           titulo="Não foi possível abrir o relatório da vez."
           erro={planos.error ?? prazos.error}

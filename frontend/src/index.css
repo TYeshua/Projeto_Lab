@@ -273,6 +273,22 @@
   );
 }
 
+/* Margem lateral do conteúdo (Fase 1E, seção 5.3): 16 px no celular, 24 px no tablet e 32 px
+   no desktop, sempre mais a área segura do lado que não tem barra nem trilho (--recuo-*,
+   definido pelo shell). */
+@utility px-pagina {
+  padding-left: max(1rem, var(--recuo-esq, 0px));
+  padding-right: max(1rem, var(--recuo-dir, 0px));
+  @media (width >= 37.5rem) {
+    padding-left: calc(1.5rem + var(--recuo-esq, 0px));
+    padding-right: calc(1.5rem + var(--recuo-dir, 0px));
+  }
+  @media (width >= 64rem) {
+    padding-left: calc(2rem + var(--recuo-esq, 0px));
+    padding-right: calc(2rem + var(--recuo-dir, 0px));
+  }
+}
+
 /* Largura de leitura do texto corrido. */
 @utility medida {
   max-width: 68ch;
@@ -287,6 +303,21 @@
     /* As barras fixas nunca cobrem o elemento com foco (WCAG 2.4.11). */
     scroll-padding-top: 4.5rem;
     scroll-padding-bottom: calc(5rem + var(--sa-base));
+  }
+
+  /* Barra de ação fixa (formulário do relatório e revisões): presa ao pé da tela, acima da
+     barra inferior só na classe compacta; com o teclado virtual aberto ela deixa de ser fixa e
+     fica no fim do conteúdo (Fase 1E, seção 5.4). */
+  .barra-de-acao {
+    position: sticky;
+    z-index: 30;
+    bottom: var(--sa-base);
+  }
+  html[data-classe='compacta'] .barra-de-acao {
+    bottom: calc(4rem + var(--sa-base));
+  }
+  html[data-teclado='aberto'] .barra-de-acao {
+    position: static;
   }
 
   /* Com a barra de ação fixa (formulário do relatório, revisões), soma a altura dela. */

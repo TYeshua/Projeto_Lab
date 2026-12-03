@@ -236,7 +236,7 @@ export function PlanReviewPage() {
       }
       rodape={
         larga ? null : (
-          <div className="barra-de-acao sticky bottom-[calc(4rem+var(--sa-base))] z-30 flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-4 py-3">
+          <div className="barra-de-acao flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-pagina py-3">
             <p className="text-texto-meta text-tinta-suave">
               {podeDecidir ? 'Aguardando sua decisão' : 'Comentários do plano'}
             </p>

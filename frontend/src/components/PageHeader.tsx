@@ -70,7 +70,7 @@ export function PageHeader({
   usePageTitle(tituloDaAba ?? t);
   return (
     <header className="bg-faixa text-sobre-petroleo">
-      <div className={`mx-auto w-full ${LARGURA[largura]} px-4 pt-5 pb-5 lg:px-8 lg:pt-8 lg:pb-7`}>
+      <div className={`mx-auto w-full ${LARGURA[largura]} px-pagina pt-5 pb-5 lg:pt-8 lg:pb-7`}>
         {trilha && trilha.length > 0 ? <Trilha itens={trilha} /> : null}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">

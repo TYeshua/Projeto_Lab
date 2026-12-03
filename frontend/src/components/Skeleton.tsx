@@ -21,11 +21,11 @@ export function Carregando({
       <span className="sr-only">{rotulo}</span>
       {forma === 'pagina' ? (
         <div aria-hidden="true">
-          <div className="bg-faixa px-4 py-6 lg:px-8 lg:py-8">
+          <div className="bg-faixa px-pagina py-6 lg:py-8">
             <Skeleton className="h-3 w-40 bg-sobre-petroleo-suave/30" />
             <Skeleton className="mt-3 h-8 w-72 max-w-full bg-sobre-petroleo-suave/30" />
           </div>
-          <div className="mx-auto max-w-[1200px] px-4 pt-8 lg:px-8">
+          <div className="mx-auto max-w-[1200px] px-pagina pt-8">
             <ListaFalsa linhas={linhas} />
           </div>
         </div>
