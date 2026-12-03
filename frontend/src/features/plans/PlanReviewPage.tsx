@@ -75,7 +75,7 @@ export function PlanReviewPage() {
         <div className="flex flex-col gap-6 lg:sticky lg:top-4 lg:self-start">
           {podeDecidir ? (
             <Card>
-              <h2 className="text-base font-bold">Decisão sobre o plano</h2>
+              <h2 className="text-texto font-bold">Decisão sobre o plano</h2>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button
                   variant={acao === 'ajustes' ? 'primary' : 'secondary'}
@@ -140,7 +140,7 @@ export function PlanReviewPage() {
 
           {podeComentar ? (
             <Card>
-              <h2 className="text-base font-bold">Comentar um campo</h2>
+              <h2 className="text-texto font-bold">Comentar um campo</h2>
               <form
                 className="mt-3 flex flex-col gap-3"
                 onSubmit={(e) => {

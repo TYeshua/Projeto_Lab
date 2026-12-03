@@ -142,7 +142,7 @@ export function ApprovePanel({
       }}
     >
       <fieldset className="flex flex-col gap-2">
-        <legend className="text-sm font-semibold">Frequência dos relatórios</legend>
+        <legend className="text-texto-pequeno font-semibold">Frequência dos relatórios</legend>
         {(
           [
             ['WEEKLY', 'Semanal'],
@@ -150,7 +150,7 @@ export function ApprovePanel({
             ['MONTHLY', 'Mensal'],
           ] as const
         ).map(([valor, rotulo]) => (
-          <label key={valor} className="flex min-h-11 items-center gap-2 text-sm">
+          <label key={valor} className="flex min-h-11 items-center gap-2 text-texto-pequeno">
             <input
               type="radio"
               name="frequencia"
@@ -187,7 +187,7 @@ export function ApprovePanel({
           ))}
         </SelectField>
       )}
-      <label className="flex min-h-11 items-center gap-2 text-sm">
+      <label className="flex min-h-11 items-center gap-2 text-texto-pequeno">
         <input
           type="checkbox"
           checked={exigirImagem}
@@ -196,12 +196,12 @@ export function ApprovePanel({
         Exigir imagem nos relatórios
       </label>
 
-      <div aria-live="polite" className="rounded-lg bg-paper p-3 text-sm">
+      <div aria-live="polite" className="rounded-controle bg-gelo p-3 text-texto-pequeno">
         {erroCalculo ? (
-          <p className="text-late-ink">Não foi possível calcular a prévia: {erroCalculo}</p>
+          <p className="text-atrasado-texto">Não foi possível calcular a prévia: {erroCalculo}</p>
         ) : null}
         {!erroCalculo && !prazos ? (
-          <p className="text-muted">
+          <p className="text-tinta-suave">
             {engineStatus === 'ready' ? 'Calculando prazos…' : 'Preparando prévia dos prazos…'}
           </p>
         ) : null}

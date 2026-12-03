@@ -45,8 +45,8 @@ export function StartPage() {
       />
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
-          <h2 className="text-lg font-bold">Sou coordenador(a): criar laboratório</h2>
-          <p className="mt-1 text-sm text-muted">
+          <h2 className="text-texto-destaque font-bold">Sou coordenador(a): criar laboratório</h2>
+          <p className="mt-1 text-texto-pequeno text-tinta-suave">
             Você cadastra o laboratório e os projetos guarda-chuva e depois convida os bolsistas.
           </p>
           <form
@@ -88,8 +88,8 @@ export function StartPage() {
         </Card>
 
         <Card>
-          <h2 className="text-lg font-bold">Tenho um código de convite</h2>
-          <p className="mt-1 text-sm text-muted">
+          <h2 className="text-texto-destaque font-bold">Tenho um código de convite</h2>
+          <p className="mt-1 text-texto-pequeno text-tinta-suave">
             O coordenador do seu laboratório envia um link ou um código. Depois que você entrar, ele
             aprova seu pedido.
           </p>

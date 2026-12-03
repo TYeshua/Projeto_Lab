@@ -37,19 +37,21 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
   return (
     <main className="mx-auto flex min-h-[70vh] w-full max-w-xl items-center px-4 py-10 sm:px-6">
       <Card>
-        <h1 className="text-xl font-bold text-ink">Aceite os Termos de uso e a Privacidade</h1>
-        <p className="mt-2 text-sm text-muted">
+        <h1 className="text-titulo-secao font-bold text-tinta">
+          Aceite os Termos de uso e a Privacidade
+        </h1>
+        <p className="mt-2 text-texto-pequeno text-tinta-suave">
           Para continuar usando o lab-manager, leia e aceite a versão atual ({CURRENT_TERMS_VERSION}
           ) dos nossos documentos.
         </p>
 
-        <ul className="mt-4 flex flex-col gap-2 text-sm">
+        <ul className="mt-4 flex flex-col gap-2 text-texto-pequeno">
           <li>
             <Link
               to="/termos"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-accent underline"
+              className="font-semibold text-petroleo-link underline"
             >
               Ler Termos de uso (abre em nova aba)
             </Link>
@@ -59,7 +61,7 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
               to="/privacidade"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-accent underline"
+              className="font-semibold text-petroleo-link underline"
             >
               Ler Política de privacidade (abre em nova aba)
             </Link>
@@ -74,7 +76,7 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
             aceitar.mutate();
           }}
         >
-          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm text-ink">
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-texto-pequeno text-tinta">
             <input
               type="checkbox"
               className="mt-1 h-4 w-4"
@@ -91,7 +93,7 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
               type="button"
-              className="inline-flex min-h-11 items-center rounded-lg border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-paper"
+              className="inline-flex min-h-11 items-center rounded-controle border border-linha bg-gelo-superficie px-4 text-texto-pequeno font-semibold text-tinta hover:bg-gelo"
               onClick={() => {
                 void signOut().then(() => navigate('/entrar', { replace: true }));
               }}

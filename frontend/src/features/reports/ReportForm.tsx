@@ -18,8 +18,9 @@ import {
   type EvidenceSubmissionInput,
   type UploadedEvidenceImage,
 } from './reportApi';
-import { atividadesDoPeriodo, formatarDataBr, formatarTamanhoKb } from './reportUtils';
+import { atividadesDoPeriodo } from './reportUtils';
 import { useComposeTimer } from './useComposeTimer';
+import { formatarData, formatarTamanho } from '../../lib/formatos';
 
 const MAX_IMAGES = 6;
 const MAX_LINKS = 5;
@@ -521,7 +522,7 @@ export function ReportForm({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p>
               Encontramos um rascunho salvo neste aparelho para o período{' '}
-              {formatarDataBr(periodStart)} a {formatarDataBr(periodEnd)}.
+              {formatarData(periodStart)} a {formatarData(periodEnd)}.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button variant="primary" onClick={restoreDraft}>
@@ -536,10 +537,10 @@ export function ReportForm({
       ) : null}
 
       <Card>
-        <h2 className="text-lg font-bold">Relato do período</h2>
-        <p className="mt-1 text-sm text-muted">
-          Período de {formatarDataBr(periodStart)} a {formatarDataBr(periodEnd)} · Prazo:{' '}
-          {formatarDataBr(dueDate)}
+        <h2 className="text-texto-destaque font-bold">Relato do período</h2>
+        <p className="mt-1 text-texto-pequeno text-tinta-suave">
+          Período de {formatarData(periodStart)} a {formatarData(periodEnd)} · Prazo:{' '}
+          {formatarData(dueDate)}
         </p>
 
         <div className="mt-4 flex flex-col gap-4">
@@ -577,8 +578,8 @@ export function ReportForm({
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold">Atividades do período</h2>
-            <p className="mt-0.5 text-sm text-muted">
+            <h2 className="text-texto-destaque font-bold">Atividades do período</h2>
+            <p className="mt-0.5 text-texto-pequeno text-tinta-suave">
               As atividades previstas para este mês já vêm marcadas. Ajuste o progresso de cada uma.
             </p>
           </div>
@@ -591,7 +592,7 @@ export function ReportForm({
           </Button>
         </div>
 
-        <ul className="mt-4 divide-y divide-line">
+        <ul className="mt-4 divide-y divide-linha">
           {scheduleActivities.map((act) => {
             const checked = act.id in selectedActivities;
             const currentProgress = selectedActivities[act.id] ?? 0;
@@ -604,18 +605,18 @@ export function ReportForm({
               >
                 <label
                   htmlFor={checkboxId}
-                  className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 text-sm"
+                  className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 text-texto-pequeno"
                 >
                   <input
                     id={checkboxId}
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleActivity(act.id)}
-                    className="h-5 w-5 shrink-0 accent-accent"
+                    className="h-5 w-5 shrink-0 accent-petroleo"
                   />
                   <span className="min-w-0 break-words">
-                    <span className="font-semibold text-ink">{act.title}</span>{' '}
-                    <span className="text-xs text-muted">
+                    <span className="font-semibold text-tinta">{act.title}</span>{' '}
+                    <span className="text-texto-meta text-tinta-suave">
                       (
                       {act.start_month === act.end_month
                         ? `mês ${act.start_month}`
@@ -627,7 +628,10 @@ export function ReportForm({
 
                 {checked ? (
                   <div className="flex items-center gap-2 pl-8 sm:pl-0">
-                    <label htmlFor={selectId} className="text-xs font-semibold text-muted">
+                    <label
+                      htmlFor={selectId}
+                      className="text-texto-meta font-semibold text-tinta-suave"
+                    >
                       Progresso
                     </label>
                     <select
@@ -637,7 +641,7 @@ export function ReportForm({
                         const val = e.target.value === '' ? null : Number(e.target.value);
                         setSelectedActivities((prev) => ({ ...prev, [act.id]: val }));
                       }}
-                      className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-ink"
+                      className="min-h-11 rounded-controle border border-linha-forte bg-gelo-superficie px-3 text-texto-pequeno text-tinta"
                     >
                       {PROGRESS_OPTIONS.map((pct) => (
                         <option key={pct} value={pct}>
@@ -653,13 +657,13 @@ export function ReportForm({
         </ul>
 
         {outOfScope.length > 0 ? (
-          <div className="mt-4 border-t border-line pt-4">
-            <h3 className="text-sm font-bold text-ink">Atividades fora do plano</h3>
+          <div className="mt-4 border-t border-linha pt-4">
+            <h3 className="text-texto-pequeno font-bold text-tinta">Atividades fora do plano</h3>
             <ul className="mt-2 flex flex-col gap-2">
               {outOfScope.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-controle border border-linha bg-gelo px-3 py-2 text-texto-pequeno"
                 >
                   <span className="min-w-0 flex-1 font-medium break-words">{item.title}</span>
                   <Button
@@ -675,7 +679,7 @@ export function ReportForm({
         ) : null}
 
         {showOutOfScopeInput ? (
-          <div className="mt-4 flex flex-col gap-3 rounded-xl border border-line bg-paper p-4 sm:flex-row sm:items-end">
+          <div className="mt-4 flex flex-col gap-3 rounded-painel border border-linha bg-gelo p-4 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
               <TextField
                 id="atividade-fora-titulo"
@@ -696,16 +700,16 @@ export function ReportForm({
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold">
+            <h2 className="text-texto-destaque font-bold">
               Imagens ({images.length}/{MAX_IMAGES})
             </h2>
-            <p className="mt-0.5 text-sm text-muted">
+            <p className="mt-0.5 text-texto-pequeno text-tinta-suave">
               Comprimidas automaticamente no navegador (WebP, até 1600 px). Você pode escolher,
               arrastar ou colar com Ctrl+V.
             </p>
           </div>
           {requireImage ? (
-            <span className="rounded-full bg-warn-soft px-2.5 py-1 text-xs font-semibold text-warn-ink">
+            <span className="rounded-pilula bg-ajuste-tint px-2.5 py-1 text-texto-meta font-semibold text-ajuste-texto">
               Imagem obrigatória
             </span>
           ) : null}
@@ -722,8 +726,8 @@ export function ReportForm({
           onDrop={handleDrop}
           tabIndex={0}
           aria-label="Área para soltar ou colar imagens de evidência"
-          className={`relative mt-4 flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
-            dragging ? 'border-accent bg-accent-soft/50' : 'border-slate-300 bg-paper'
+          className={`relative mt-4 flex flex-col items-center justify-center gap-3 rounded-painel border-2 border-dashed p-5 text-center transition-colors ${
+            dragging ? 'border-petroleo bg-petroleo-tint' : 'border-linha-forte bg-gelo'
           }`}
         >
           <input
@@ -748,7 +752,7 @@ export function ReportForm({
           >
             Tirar foto ou escolher imagem
           </Button>
-          <p className="text-xs text-muted">
+          <p className="text-texto-meta text-tinta-suave">
             Arraste imagens para cá ou pressione <kbd className="font-mono">Ctrl+V</kbd> para colar
             um print.
           </p>
@@ -763,10 +767,10 @@ export function ReportForm({
             {images.map((item, idx) => (
               <li
                 key={item.localId}
-                className="flex flex-col gap-3 rounded-xl border border-line bg-paper p-3"
+                className="flex flex-col gap-3 rounded-painel border border-linha bg-gelo p-3"
               >
                 <div className="flex items-start gap-3">
-                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-lg bg-slate-200">
+                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-controle bg-gelo-3">
                     {item.previewUrl ? (
                       <img
                         src={item.previewUrl}
@@ -774,17 +778,17 @@ export function ReportForm({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-xs text-muted">
+                      <div className="flex h-full items-center justify-center text-texto-meta text-tinta-suave">
                         Imagem
                       </div>
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-ink">
+                    <p className="text-texto-meta font-semibold text-tinta">
                       {item.status === 'uploading'
                         ? 'Comprimindo e enviando…'
                         : item.sizeBytes !== null
-                          ? `Enviada · ${formatarTamanhoKb(item.sizeBytes)}`
+                          ? `Enviada · ${formatarTamanho(item.sizeBytes)}`
                           : 'Imagem anexada'}
                     </p>
                     {item.status === 'uploading' ? (
@@ -831,10 +835,10 @@ export function ReportForm({
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-bold">
+            <h2 className="text-texto-destaque font-bold">
               Links externos ({links.length}/{MAX_LINKS})
             </h2>
-            <p className="mt-0.5 text-sm text-muted">
+            <p className="mt-0.5 text-texto-pequeno text-tinta-suave">
               Opcional. Informe apenas endereços seguros iniciados por <code>https://</code>.
             </p>
           </div>
@@ -854,7 +858,7 @@ export function ReportForm({
             {links.map((item, idx) => (
               <li
                 key={item.id}
-                className="flex flex-col gap-3 rounded-xl border border-line bg-paper p-3"
+                className="flex flex-col gap-3 rounded-painel border border-linha bg-gelo p-3"
               >
                 <TextField
                   id={`link-url-${item.id}`}

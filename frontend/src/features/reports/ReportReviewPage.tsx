@@ -11,8 +11,9 @@ import {
 } from '../../components/ui';
 import type { ReviewAction } from '../../types/domain';
 import { useReportDetail, useReviewQueue, useReviewReport } from './reportApi';
-import { formatarDataBr } from './reportUtils';
+
 import { ReportViewSection } from './ReportViewSection';
+import { formatarData } from '../../lib/formatos';
 
 export function ReportReviewPage() {
   const { reportId = '' } = useParams();
@@ -83,7 +84,7 @@ export function ReportReviewPage() {
             {report.researcher?.full_name ?? 'Pesquisador(a)'} ·{' '}
             {report.plan?.title ?? 'Plano de trabalho'}
             {report.slot
-              ? ` · ${formatarDataBr(report.slot.period_start)} a ${formatarDataBr(report.slot.period_end)}`
+              ? ` · ${formatarData(report.slot.period_start)} a ${formatarData(report.slot.period_end)}`
               : ''}
           </>
         }
@@ -104,8 +105,8 @@ export function ReportReviewPage() {
 
         {podeDecidir ? (
           <Card>
-            <h2 className="text-lg font-bold">Decisão da revisão</h2>
-            <p className="mt-1 text-sm text-muted">
+            <h2 className="text-texto-destaque font-bold">Decisão da revisão</h2>
+            <p className="mt-1 text-texto-pequeno text-tinta-suave">
               O comentário é opcional para validar e obrigatório para pedir ajuste ou sinalizar
               desvio de escopo.
             </p>

@@ -85,8 +85,8 @@ export function SignupPage() {
           Enviamos um link de confirmação para <strong>{aguardandoEmail}</strong>. Abra o link e
           depois entre com sua senha{convite ? '; o convite será aceito automaticamente' : ''}.
         </Alert>
-        <p className="mt-6 text-sm">
-          <Link to="/entrar" className="font-semibold text-accent">
+        <p className="mt-6 text-texto-pequeno">
+          <Link to="/entrar" className="font-semibold text-petroleo-link">
             Ir para a tela de entrada
           </Link>
         </p>
@@ -150,7 +150,7 @@ export function SignupPage() {
           {...register('confirm')}
         />
         <div>
-          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-sm text-ink">
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5 text-texto-pequeno text-tinta">
             <input
               id="aceitar-termos"
               type="checkbox"
@@ -163,7 +163,7 @@ export function SignupPage() {
                 to="/termos"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-accent underline"
+                className="font-semibold text-petroleo-link underline"
               >
                 Termos de uso
               </Link>{' '}
@@ -172,7 +172,7 @@ export function SignupPage() {
                 to="/privacidade"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-accent underline"
+                className="font-semibold text-petroleo-link underline"
               >
                 Política de privacidade
               </Link>
@@ -180,7 +180,7 @@ export function SignupPage() {
             </span>
           </label>
           {errors.acceptedTerms?.message ? (
-            <p className="mt-1 text-xs font-medium text-late-ink" role="alert">
+            <p className="mt-1 text-texto-meta font-medium text-atrasado-texto" role="alert">
               {errors.acceptedTerms.message}
             </p>
           ) : null}
@@ -189,9 +189,9 @@ export function SignupPage() {
           {isSubmitting ? 'Criando conta…' : 'Criar conta'}
         </Button>
       </form>
-      <p className="mt-6 text-sm text-muted">
+      <p className="mt-6 text-texto-pequeno text-tinta-suave">
         Já tem conta?{' '}
-        <Link to="/entrar" state={location.state} className="font-semibold text-accent">
+        <Link to="/entrar" state={location.state} className="font-semibold text-petroleo-link">
           Entrar
         </Link>
       </p>

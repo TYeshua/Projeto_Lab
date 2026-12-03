@@ -4,9 +4,10 @@ import { usePlan } from '../plans/planApi';
 import { usePlanRole } from '../plans/usePlanRole';
 import { useReportBySlot, useReportSlots, useResubmitReport, useSubmitReport } from './reportApi';
 import { ReportForm, type ReportFormSubmitData } from './ReportForm';
-import { formatarDataBr, hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
+import { hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
 import { ReportViewSection } from './ReportViewSection';
 import { SlotStatusBadge } from './SlotStatusBadge';
+import { formatarData } from '../../lib/formatos';
 
 export function ReportSlotPage() {
   const { id = '', slotId = '' } = useParams();
@@ -103,8 +104,8 @@ export function ReportSlotPage() {
         }
         subtitle={
           <>
-            {draft.title.trim() || 'Plano sem título'} · Período {formatarDataBr(slot.period_start)}{' '}
-            a {formatarDataBr(slot.period_end)}
+            {draft.title.trim() || 'Plano sem título'} · Período {formatarData(slot.period_start)} a{' '}
+            {formatarData(slot.period_end)}
           </>
         }
         actions={
@@ -140,11 +141,13 @@ export function ReportSlotPage() {
         <Card>
           <div className="flex flex-wrap items-center gap-3">
             <SlotStatusBadge situacao={situacao} />
-            <span className="text-sm text-muted">Prazo: {formatarDataBr(slot.due_date)}</span>
+            <span className="text-texto-pequeno text-tinta-suave">
+              Prazo: {formatarData(slot.due_date)}
+            </span>
           </div>
-          <p className="mt-3 text-sm text-ink">
+          <p className="mt-3 text-texto-pequeno text-tinta">
             {situacao === 'futuro'
-              ? `Este período começa em ${formatarDataBr(slot.period_start)}. O envio será liberado a partir dessa data.`
+              ? `Este período começa em ${formatarData(slot.period_start)}. O envio será liberado a partir dessa data.`
               : 'Ainda não há relatório enviado para este prazo.'}
           </p>
         </Card>

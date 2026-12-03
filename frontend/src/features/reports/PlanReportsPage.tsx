@@ -2,8 +2,9 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert, Card, LinkButton, Loading, PageHeader } from '../../components/ui';
 import { usePlan } from '../plans/planApi';
 import { useReportSlots } from './reportApi';
-import { formatarDataBr, hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
+import { hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
 import { SlotStatusBadge } from './SlotStatusBadge';
+import { formatarData } from '../../lib/formatos';
 
 export function PlanReportsPage() {
   const { id = '' } = useParams();
@@ -50,13 +51,13 @@ export function PlanReportsPage() {
       />
 
       <Card>
-        <h2 className="text-lg font-bold">Calendário de entregas ({lista.length})</h2>
+        <h2 className="text-texto-destaque font-bold">Calendário de entregas ({lista.length})</h2>
         {lista.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">
             Nenhum prazo gerado para este plano ainda. Os prazos são criados na homologação.
           </p>
         ) : (
-          <ul className="mt-3 divide-y divide-line">
+          <ul className="mt-3 divide-y divide-linha">
             {lista.map((slot) => {
               const situacao = situacaoDoPrazo(slot, hoje);
               const acao =
@@ -75,16 +76,13 @@ export function PlanReportsPage() {
                   <div className="min-w-0">
                     <Link
                       to={`/planos/${id}/relatorios/${slot.slot_id}`}
-                      className="text-sm font-semibold text-accent hover:underline"
+                      className="text-texto-pequeno font-semibold text-petroleo-link hover:underline"
                     >
-                      Período {formatarDataBr(slot.period_start)} a{' '}
-                      {formatarDataBr(slot.period_end)}
+                      Período {formatarData(slot.period_start)} a {formatarData(slot.period_end)}
                     </Link>
-                    <p className="mt-0.5 text-xs text-muted">
-                      Prazo: {formatarDataBr(slot.due_date)}
-                      {slot.submitted_at
-                        ? ` · Enviado em ${formatarDataBr(slot.submitted_at)}`
-                        : ''}
+                    <p className="mt-0.5 text-texto-meta text-tinta-suave">
+                      Prazo: {formatarData(slot.due_date)}
+                      {slot.submitted_at ? ` · Enviado em ${formatarData(slot.submitted_at)}` : ''}
                     </p>
                   </div>
 

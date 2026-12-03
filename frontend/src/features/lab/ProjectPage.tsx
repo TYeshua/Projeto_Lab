@@ -43,6 +43,7 @@ import {
   useRevokeInvite,
   useSetMemberRole,
 } from './labApi';
+import { formatarData } from '../../lib/formatos';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
@@ -101,8 +102,10 @@ export function ProjectPage() {
             aria-selected={aba === key}
             aria-controls={`painel-${key}`}
             onClick={() => setAba(key)}
-            className={`min-h-11 rounded-lg px-4 text-sm font-semibold ${
-              aba === key ? 'bg-ink text-white' : 'border border-slate-300 bg-white text-ink'
+            className={`min-h-11 rounded-controle px-4 text-texto-pequeno font-semibold ${
+              aba === key
+                ? 'bg-petroleo text-sobre-petroleo'
+                : 'border border-linha-forte bg-gelo-superficie text-tinta'
             }`}
           >
             {{ membros: 'Membros', orientacoes: 'Orientações', convites: 'Convites' }[key]}
@@ -220,11 +223,11 @@ function MembersTab({ projectId }: { projectId: string }) {
       {erroMutacao ? <Alert tone="error">{erroMutacao.message}</Alert> : null}
 
       {bloqueioRemocao ? (
-        <Card className="border-warn bg-warn-soft/30">
-          <h2 className="text-base font-bold text-warn-ink">
+        <Card className="border-ajuste-texto bg-ajuste-tint">
+          <h2 className="text-texto font-bold text-ajuste-texto">
             {bloqueioRemocao.member.user?.full_name ?? 'Este membro'} possui plano(s) ativo(s)
           </h2>
-          <ul className="mt-2 list-disc pl-5 text-sm">
+          <ul className="mt-2 list-disc pl-5 text-texto-pequeno">
             {bloqueioRemocao.planos.map((p) => (
               <li key={p.id}>
                 {p.title || 'Plano sem título'} ({p.status})
@@ -269,7 +272,7 @@ function MembersTab({ projectId }: { projectId: string }) {
 
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">Pedidos pendentes ({pendentes.length})</h2>
+          <h2 className="text-texto-destaque font-bold">Pedidos pendentes ({pendentes.length})</h2>
           {pendentes.length > 0 ? (
             <Button
               variant="secondary"
@@ -281,9 +284,9 @@ function MembersTab({ projectId }: { projectId: string }) {
           ) : null}
         </div>
         {pendentes.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Nenhum pedido aguardando.</p>
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">Nenhum pedido aguardando.</p>
         ) : null}
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="mt-3 divide-y divide-linha">
           {pendentes.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <MemberName member={m} />
@@ -305,7 +308,7 @@ function MembersTab({ projectId }: { projectId: string }) {
       </Card>
 
       <Card>
-        <h2 className="text-lg font-bold">Membros ativos ({ativos.length})</h2>
+        <h2 className="text-texto-destaque font-bold">Membros ativos ({ativos.length})</h2>
         {ativos.length > 0 ? (
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <TextField
@@ -341,11 +344,13 @@ function MembersTab({ projectId }: { projectId: string }) {
           </div>
         ) : null}
         {ativos.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Ninguém ativo ainda.</p>
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">Ninguém ativo ainda.</p>
         ) : ativosFiltrados.length === 0 ? (
-          <p className="mt-4 text-sm text-muted">Nenhum membro corresponde aos filtros.</p>
+          <p className="mt-4 text-texto-pequeno text-tinta-suave">
+            Nenhum membro corresponde aos filtros.
+          </p>
         ) : null}
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="mt-3 divide-y divide-linha">
           {ativosFiltrados.map((m) => (
             <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <MemberName member={m} />
@@ -381,8 +386,8 @@ function MembersTab({ projectId }: { projectId: string }) {
 
       {removidos.length > 0 ? (
         <Card>
-          <h2 className="text-lg font-bold">Membros removidos ({removidos.length})</h2>
-          <ul className="mt-3 divide-y divide-line">
+          <h2 className="text-texto-destaque font-bold">Membros removidos ({removidos.length})</h2>
+          <ul className="mt-3 divide-y divide-linha">
             {removidos.map((m) => (
               <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <MemberName member={m} />
@@ -409,7 +414,7 @@ function MemberName({ member }: { member: MemberRow }) {
         <p className="font-semibold">{member.user?.full_name ?? 'Usuário'}</p>
         <AcademicLevelBadge level={member.user?.academic_level} />
       </div>
-      <p className="text-sm text-muted">{ROLE_LABEL[member.role]}</p>
+      <p className="text-texto-pequeno text-tinta-suave">{ROLE_LABEL[member.role]}</p>
     </div>
   );
 }
@@ -428,7 +433,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <Card>
-        <h2 className="text-lg font-bold">Gerar convite</h2>
+        <h2 className="text-texto-destaque font-bold">Gerar convite</h2>
         <form
           className="mt-4 flex flex-col gap-4"
           onSubmit={(e) => {
@@ -484,10 +489,10 @@ function InvitesTab({ projectId }: { projectId: string }) {
               {criar.isPending ? 'Gerando…' : 'Gerar link'}
             </Button>
           </div>
-          <label className="flex min-h-11 items-start gap-2 text-sm">
+          <label className="flex min-h-11 items-start gap-2 text-texto-pequeno">
             <input
               type="checkbox"
-              className="mt-1 h-4 w-4 accent-accent"
+              className="mt-1 h-4 w-4 accent-petroleo"
               checked={autoApprove}
               disabled={role === 'REVIEWER'}
               onChange={(e) => setAutoApprove(e.target.checked)}
@@ -508,7 +513,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
         {ultimo ? <InviteLinkBox code={ultimo.code} showQr /> : null}
       </Card>
       <Card>
-        <h2 className="text-lg font-bold">Convites gerados</h2>
+        <h2 className="text-texto-destaque font-bold">Convites gerados</h2>
         {revogar.error ? (
           <div className="mt-3">
             <Alert tone="error">{revogar.error.message}</Alert>
@@ -516,8 +521,8 @@ function InvitesTab({ projectId }: { projectId: string }) {
         ) : null}
         {convites.isLoading ? <Loading /> : null}
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-sm">
-            <thead className="text-muted">
+          <table className="w-full min-w-[640px] text-left text-texto-pequeno">
+            <thead className="text-tinta-suave">
               <tr>
                 <th className="py-2 pr-4 font-semibold">Código</th>
                 <th className="py-2 pr-4 font-semibold">Papel</th>
@@ -531,7 +536,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
               {(convites.data ?? []).map((c) => {
                 const expirado = new Date(c.expires_at) <= new Date() || c.uses >= c.max_uses;
                 return (
-                  <tr key={c.id} className="border-t border-line">
+                  <tr key={c.id} className="border-t border-linha">
                     <td className="py-2 pr-4 font-mono">{c.code}</td>
                     <td className="py-2 pr-4">{ROLE_LABEL[c.role]}</td>
                     <td className="py-2 pr-4">{c.auto_approve ? 'Automática' : 'Com aprovação'}</td>
@@ -539,9 +544,9 @@ function InvitesTab({ projectId }: { projectId: string }) {
                       {c.uses} de {c.max_uses}
                     </td>
                     <td className="py-2 pr-4">
-                      {new Date(c.expires_at).toLocaleDateString('pt-BR')}
+                      {formatarData(c.expires_at)}
                       {expirado ? (
-                        <span className="ml-2 font-semibold text-late-ink">(encerrado)</span>
+                        <span className="ml-2 font-semibold text-atrasado-texto">(encerrado)</span>
                       ) : null}
                     </td>
                     <td className="py-2 pr-4">
@@ -581,10 +586,14 @@ function InviteLinkBox({ code, showQr = false }: { code: string; showQr?: boolea
   const link = inviteLink(code);
   const [copiado, setCopiado] = useState(false);
   return (
-    <div className="mt-5 rounded-lg border border-accent-soft bg-accent-soft/40 p-4">
-      <p className="text-sm font-semibold">Envie este link para quem vai entrar no projeto:</p>
+    <div className="mt-5 rounded-controle border border-linha bg-petroleo-tint p-4">
+      <p className="text-texto-pequeno font-semibold">
+        Envie este link para quem vai entrar no projeto:
+      </p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <code className="min-w-0 flex-1 break-all rounded bg-white px-3 py-2 text-sm">{link}</code>
+        <code className="min-w-0 flex-1 break-all rounded-selo bg-gelo-superficie px-3 py-2 text-texto-pequeno">
+          {link}
+        </code>
         <Button
           variant="secondary"
           onClick={() => {
@@ -594,7 +603,7 @@ function InviteLinkBox({ code, showQr = false }: { code: string; showQr?: boolea
           {copiado ? 'Copiado' : 'Copiar'}
         </Button>
       </div>
-      <p className="mt-2 text-xs text-muted" aria-live="polite">
+      <p className="mt-2 text-texto-meta text-tinta-suave" aria-live="polite">
         Código: <span className="font-mono">{code}</span>
       </p>
       {showQr ? <InviteQrCode url={link} code={code} /> : null}
@@ -625,8 +634,8 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
   return (
     <div className="flex flex-col gap-6">
       <Card>
-        <h2 className="text-lg font-bold">Designar orientação</h2>
-        <p className="mt-1 text-sm text-muted">
+        <h2 className="text-texto-destaque font-bold">Designar orientação</h2>
+        <p className="mt-1 text-texto-pequeno text-tinta-suave">
           Quem orienta passa a acompanhar os planos e relatórios do(a) orientando(a) com os mesmos
           poderes de revisão da coordenação: comentar, pedir ajustes, homologar e validar
           relatórios. Exemplo: um pós-doc orientando um bolsista de IC.
@@ -706,16 +715,18 @@ function MentorshipsTab({ projectId }: { projectId: string }) {
         ) : null}
       </Card>
       <Card>
-        <h2 className="text-lg font-bold">
+        <h2 className="text-texto-destaque font-bold">
           Orientações ativas ({(orientacoes.data ?? []).length})
         </h2>
         {(orientacoes.data ?? []).length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Nenhuma orientação designada neste projeto.</p>
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">
+            Nenhuma orientação designada neste projeto.
+          </p>
         ) : null}
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="mt-3 divide-y divide-linha">
           {(orientacoes.data ?? []).map((o) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-              <div className="flex flex-wrap items-center gap-1.5 text-sm">
+              <div className="flex flex-wrap items-center gap-1.5 text-texto-pequeno">
                 <strong>{o.mentor?.full_name ?? 'Usuário'}</strong>
                 <AcademicLevelBadge level={o.mentor?.academic_level} />
                 <span>orienta</span>

@@ -23,8 +23,8 @@ export function RequireAcademicLevel({ children }: { children: ReactNode }) {
     return (
       <main className="mx-auto w-full max-w-lg px-4 py-10">
         <Card>
-          <h1 className="text-2xl font-bold">Antes de continuar</h1>
-          <p className="mt-2 text-sm text-muted">
+          <h1 className="text-titulo-secao font-bold">Antes de continuar</h1>
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">
             Informe seu nível acadêmico atual. Ele aparece ao lado do seu nome nas listas do
             laboratório e pode ser atualizado depois em &ldquo;Meu perfil&rdquo;.
           </p>

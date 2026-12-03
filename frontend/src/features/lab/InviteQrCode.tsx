@@ -37,19 +37,19 @@ export function InviteQrCode({ url, code }: { url: string; code: string }) {
     URL.revokeObjectURL(blobUrl);
   }
 
-  if (erro) return <p className="text-xs text-late-ink">{erro}</p>;
-  if (!svg) return <p className="text-xs text-muted">Gerando QR code…</p>;
+  if (erro) return <p className="text-texto-meta text-atrasado-texto">{erro}</p>;
+  if (!svg) return <p className="text-texto-meta text-tinta-suave">Gerando QR code…</p>;
 
   return (
     <div className="mt-4 flex flex-wrap items-center gap-4">
       <div
         role="img"
         aria-label={`QR code do convite ${code}`}
-        className="h-36 w-36 shrink-0 overflow-hidden rounded-lg border border-line bg-white p-2 [&_svg]:h-full [&_svg]:w-full"
+        className="h-36 w-36 shrink-0 overflow-hidden rounded-controle border border-linha bg-gelo-superficie p-2 [&_svg]:h-full [&_svg]:w-full"
         dangerouslySetInnerHTML={{ __html: svg }}
       />
       <div className="flex flex-col items-start gap-2">
-        <p className="text-xs text-muted">
+        <p className="text-texto-meta text-tinta-suave">
           Projete ou imprima o QR code para cadastrar uma turma pelo celular.
         </p>
         <Button variant="secondary" onClick={baixarSvg}>

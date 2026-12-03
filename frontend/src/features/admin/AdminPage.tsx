@@ -7,6 +7,7 @@ import {
   usePlatformFeedback,
   usePlatformOverview,
 } from './adminApi';
+import { formatarDataHora } from '../../lib/formatos';
 
 const PAGE_SIZE = 20;
 
@@ -19,33 +20,23 @@ const KIND_LABEL: Record<string, string> = {
 function UsageStatus({ pct }: { pct: number }) {
   if (pct > 90) {
     return (
-      <span className="inline-flex items-center rounded-full bg-late-soft px-2.5 py-0.5 text-xs font-semibold text-late-ink">
+      <span className="inline-flex items-center rounded-pilula bg-atrasado-tint px-2.5 py-0.5 text-texto-meta font-semibold text-atrasado-texto">
         ■ Crítico
       </span>
     );
   }
   if (pct >= 70) {
     return (
-      <span className="inline-flex items-center rounded-full bg-warn px-2.5 py-0.5 text-xs font-semibold text-warn-ink">
+      <span className="inline-flex items-center rounded-pilula bg-ajuste-solido px-2.5 py-0.5 text-texto-meta font-semibold text-ajuste-texto">
         ▲ Atenção
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok-ink">
+    <span className="inline-flex items-center rounded-pilula bg-petroleo-tint px-2.5 py-0.5 text-texto-meta font-semibold text-petroleo-link">
       ● Normal
     </span>
   );
-}
-
-function formatDateTimeBr(iso: string | null | undefined): string {
-  if (!iso) return '—';
-  const dt = new Date(iso);
-  if (Number.isNaN(dt.getTime())) return iso;
-  return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  }).format(dt);
 }
 
 export function AdminPage() {
@@ -91,40 +82,52 @@ export function AdminPage() {
       >
         <Card>
           <div className="flex items-start justify-between gap-2">
-            <h2 className="text-sm font-semibold text-muted">Banco de dados</h2>
+            <h2 className="text-texto-pequeno font-semibold text-tinta-suave">Banco de dados</h2>
             <UsageStatus pct={dados.totais.banco_pct} />
           </div>
-          <p className="mt-3 text-2xl font-bold text-ink">
+          <p className="mt-3 text-titulo-secao font-bold text-tinta">
             {dados.totais.banco_mb} MB / {dbLimitMb} MB
           </p>
-          <p className="mt-1 text-xs text-muted">{dados.totais.banco_pct}% do limite gratuito</p>
+          <p className="mt-1 text-texto-meta text-tinta-suave">
+            {dados.totais.banco_pct}% do limite gratuito
+          </p>
         </Card>
 
         <Card>
           <div className="flex items-start justify-between gap-2">
-            <h2 className="text-sm font-semibold text-muted">Bucket de imagens</h2>
+            <h2 className="text-texto-pequeno font-semibold text-tinta-suave">Bucket de imagens</h2>
             <UsageStatus pct={dados.totais.bucket_pct} />
           </div>
-          <p className="mt-3 text-2xl font-bold text-ink">
+          <p className="mt-3 text-titulo-secao font-bold text-tinta">
             {dados.totais.bucket_mb} MB / {bucketLimitMb} MB
           </p>
-          <p className="mt-1 text-xs text-muted">{dados.totais.bucket_pct}% do limite gratuito</p>
+          <p className="mt-1 text-texto-meta text-tinta-suave">
+            {dados.totais.bucket_pct}% do limite gratuito
+          </p>
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-muted">Usuários e laboratórios</h2>
-          <p className="mt-3 text-2xl font-bold text-ink">{dados.totais.usuarios} usuário(s)</p>
-          <p className="mt-1 text-xs text-muted">{dados.totais.laboratorios} laboratório(s)</p>
+          <h2 className="text-texto-pequeno font-semibold text-tinta-suave">
+            Usuários e laboratórios
+          </h2>
+          <p className="mt-3 text-titulo-secao font-bold text-tinta">
+            {dados.totais.usuarios} usuário(s)
+          </p>
+          <p className="mt-1 text-texto-meta text-tinta-suave">
+            {dados.totais.laboratorios} laboratório(s)
+          </p>
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-muted">Último batimento do robô</h2>
-          <p className="mt-3 text-lg font-bold text-ink">
+          <h2 className="text-texto-pequeno font-semibold text-tinta-suave">
+            Último batimento do robô
+          </h2>
+          <p className="mt-3 text-texto-destaque font-bold text-tinta">
             {dados.ultimo_heartbeat
-              ? formatDateTimeBr(dados.ultimo_heartbeat.criado_em)
+              ? formatarDataHora(dados.ultimo_heartbeat.criado_em)
               : 'Sem registro'}
           </p>
-          <p className="mt-1 text-xs text-muted">
+          <p className="mt-1 text-texto-meta text-tinta-suave">
             {dados.ultimo_heartbeat
               ? `Origem: ${dados.ultimo_heartbeat.origem}`
               : 'Aguardando execução'}
@@ -134,14 +137,18 @@ export function AdminPage() {
 
       <section className="mt-6">
         <Card>
-          <h2 className="text-lg font-bold">Laboratórios ({dados.laboratorios.length})</h2>
+          <h2 className="text-texto-destaque font-bold">
+            Laboratórios ({dados.laboratorios.length})
+          </h2>
           {dados.laboratorios.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Nenhum laboratório cadastrado ainda.</p>
+            <p className="mt-3 text-texto-pequeno text-tinta-suave">
+              Nenhum laboratório cadastrado ainda.
+            </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[760px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[760px] border-collapse text-left text-texto-pequeno">
                 <thead>
-                  <tr className="border-b border-line text-muted">
+                  <tr className="border-b border-linha text-tinta-suave">
                     <th className="py-2 pr-3">Laboratório</th>
                     <th className="py-2 pr-3">Fuso</th>
                     <th className="py-2 pr-3">Membros (nível)</th>
@@ -151,7 +158,7 @@ export function AdminPage() {
                     <th className="py-2">Bucket (MB)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-linha">
                   {dados.laboratorios.map((lab) => {
                     const n = lab.membros_por_nivel;
                     const resumoNiveis = [
@@ -166,8 +173,8 @@ export function AdminPage() {
                     return (
                       <tr key={lab.id}>
                         <td className="py-2.5 pr-3 font-semibold">{lab.nome}</td>
-                        <td className="py-2.5 pr-3 text-xs text-muted">{lab.fuso}</td>
-                        <td className="py-2.5 pr-3 text-xs">{resumoNiveis || '0'}</td>
+                        <td className="py-2.5 pr-3 text-texto-meta text-tinta-suave">{lab.fuso}</td>
+                        <td className="py-2.5 pr-3 text-texto-meta">{resumoNiveis || '0'}</td>
                         <td className="py-2.5 pr-3">{lab.planos_por_status.APPROVED ?? 0}</td>
                         <td className="py-2.5 pr-3">
                           {lab.prazos_4s_no_prazo} / {lab.prazos_4s_vencidos}
@@ -187,29 +194,31 @@ export function AdminPage() {
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Opiniões e pedidos ({feedback.data?.total ?? 0})</h2>
+            <h2 className="text-texto-destaque font-bold">
+              Opiniões e pedidos ({feedback.data?.total ?? 0})
+            </h2>
           </div>
           {feedback.isLoading ? (
-            <p className="mt-3 text-sm text-muted">Carregando mensagens…</p>
+            <p className="mt-3 text-texto-pequeno text-tinta-suave">Carregando mensagens…</p>
           ) : (feedback.data?.items ?? []).length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Nenhuma mensagem registrada.</p>
+            <p className="mt-3 text-texto-pequeno text-tinta-suave">Nenhuma mensagem registrada.</p>
           ) : (
             <>
-              <ul className="mt-3 divide-y divide-line">
+              <ul className="mt-3 divide-y divide-linha">
                 {(feedback.data?.items ?? []).map((item) => (
-                  <li key={item.id} className="py-3 text-sm">
+                  <li key={item.id} className="py-3 text-texto-pequeno">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">
+                      <span className="font-semibold text-tinta">
                         {KIND_LABEL[item.kind] ?? item.kind} · {item.user_name ?? 'Usuário'}
                       </span>
-                      <span className="text-xs text-muted">
-                        {formatDateTimeBr(item.created_at)}
+                      <span className="text-texto-meta text-tinta-suave">
+                        {formatarDataHora(item.created_at)}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-xs text-muted">
+                    <p className="mt-0.5 text-texto-meta text-tinta-suave">
                       {item.lab_name ? `${item.lab_name} · ` : ''}Rota: {item.page}
                     </p>
-                    <p className="mt-1.5 whitespace-pre-wrap text-ink">{item.message}</p>
+                    <p className="mt-1.5 whitespace-pre-wrap text-tinta">{item.message}</p>
                   </li>
                 ))}
               </ul>
@@ -221,7 +230,7 @@ export function AdminPage() {
                 >
                   Anterior
                 </Button>
-                <span className="text-xs text-muted">
+                <span className="text-texto-meta text-tinta-suave">
                   Mostrando {feedbackOffset + 1}–
                   {Math.min(feedbackOffset + PAGE_SIZE, feedback.data?.total ?? 0)} de{' '}
                   {feedback.data?.total ?? 0}
@@ -240,25 +249,27 @@ export function AdminPage() {
 
         <Card>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-lg font-bold">Erros de cliente ({errors.data?.total ?? 0})</h2>
+            <h2 className="text-texto-destaque font-bold">
+              Erros de cliente ({errors.data?.total ?? 0})
+            </h2>
           </div>
           {errors.isLoading ? (
-            <p className="mt-3 text-sm text-muted">Carregando registros…</p>
+            <p className="mt-3 text-texto-pequeno text-tinta-suave">Carregando registros…</p>
           ) : (errors.data?.items ?? []).length === 0 ? (
-            <p className="mt-3 text-sm text-muted">Nenhum erro registrado.</p>
+            <p className="mt-3 text-texto-pequeno text-tinta-suave">Nenhum erro registrado.</p>
           ) : (
             <>
-              <ul className="mt-3 divide-y divide-line">
+              <ul className="mt-3 divide-y divide-linha">
                 {(errors.data?.items ?? []).map((item) => (
-                  <li key={item.id} className="py-3 text-sm">
+                  <li key={item.id} className="py-3 text-texto-pequeno">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">{item.page}</span>
-                      <span className="text-xs text-muted">
-                        {formatDateTimeBr(item.created_at)}
+                      <span className="font-semibold text-tinta">{item.page}</span>
+                      <span className="text-texto-meta text-tinta-suave">
+                        {formatarDataHora(item.created_at)}
                       </span>
                     </div>
-                    <p className="mt-1 break-words text-ink">{item.message}</p>
-                    <p className="mt-1 text-xs text-muted">
+                    <p className="mt-1 break-words text-tinta">{item.message}</p>
+                    <p className="mt-1 text-texto-meta text-tinta-suave">
                       Versão: {item.app_version || '—'} · {item.user_agent.slice(0, 80)}
                     </p>
                   </li>
@@ -272,7 +283,7 @@ export function AdminPage() {
                 >
                   Anterior
                 </Button>
-                <span className="text-xs text-muted">
+                <span className="text-texto-meta text-tinta-suave">
                   Mostrando {errorsOffset + 1}–
                   {Math.min(errorsOffset + PAGE_SIZE, errors.data?.total ?? 0)} de{' '}
                   {errors.data?.total ?? 0}

@@ -27,6 +27,7 @@ import {
   levelRowsForExport,
   researcherRowsForExport,
 } from './pilotCsv';
+import { formatarDuracao, formatarHoras, formatarPercentual } from '../../lib/formatos';
 
 function isoDiasAtras(baseIso: string, dias: number): string {
   const [y, m, d] = baseIso.split('-').map(Number);
@@ -38,28 +39,23 @@ function isoDiasAtras(baseIso: string, dias: number): string {
 function StatusMeta({ atingiu }: { atingiu: boolean | null }) {
   if (atingiu === true) {
     return (
-      <span className="inline-flex items-center rounded-full bg-ok-soft px-2.5 py-0.5 text-xs font-semibold text-ok-ink">
+      <span className="inline-flex items-center rounded-pilula bg-petroleo-tint px-2.5 py-0.5 text-texto-meta font-semibold text-petroleo-link">
         ✓ Meta atingida
       </span>
     );
   }
   if (atingiu === false) {
     return (
-      <span className="inline-flex items-center rounded-full bg-warn px-2.5 py-0.5 text-xs font-semibold text-warn-ink">
+      <span className="inline-flex items-center rounded-pilula bg-ajuste-solido px-2.5 py-0.5 text-texto-meta font-semibold text-ajuste-texto">
         ▲ Abaixo da meta
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded-full bg-paper px-2.5 py-0.5 text-xs font-semibold text-muted">
+    <span className="inline-flex items-center rounded-pilula bg-gelo px-2.5 py-0.5 text-texto-meta font-semibold text-tinta-suave">
       — Poucos dados
     </span>
   );
-}
-
-function formatarNumero(v: number | null, sufixo = ''): string {
-  if (v === null || v === undefined) return '—';
-  return `${String(v).replace('.', ',')}${sufixo}`;
 }
 
 export function PilotMetricsPage() {
@@ -217,10 +213,13 @@ export function PilotMetricsPage() {
           className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
           {[1, 2, 3, 4].map((n) => (
-            <div key={n} className="h-36 animate-pulse rounded-xl border border-line bg-white p-5">
-              <div className="h-4 w-2/3 rounded bg-paper" />
-              <div className="mt-4 h-8 w-1/2 rounded bg-paper" />
-              <div className="mt-3 h-4 w-3/4 rounded bg-paper" />
+            <div
+              key={n}
+              className="h-36 animate-pulse rounded-painel border border-linha bg-gelo-superficie p-5"
+            >
+              <div className="h-4 w-2/3 rounded-selo bg-gelo" />
+              <div className="mt-4 h-8 w-1/2 rounded-selo bg-gelo" />
+              <div className="mt-3 h-4 w-3/4 rounded-selo bg-gelo" />
             </div>
           ))}
         </section>
@@ -233,11 +232,11 @@ export function PilotMetricsPage() {
             pelo banco ({fatos.data.prazos.length} prazo(s) e {fatos.data.planos.length} plano(s)).
           </Alert>
           <Card>
-            <h2 className="text-lg font-bold">Fatos brutos do período</h2>
+            <h2 className="text-texto-destaque font-bold">Fatos brutos do período</h2>
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+              <table className="w-full min-w-[600px] border-collapse text-left text-texto-pequeno">
                 <thead>
-                  <tr className="border-b border-line text-muted">
+                  <tr className="border-b border-linha text-tinta-suave">
                     <th className="py-2 pr-3">Pesquisador</th>
                     <th className="py-2 pr-3">Nível</th>
                     <th className="py-2 pr-3">Vencimento</th>
@@ -246,7 +245,7 @@ export function PilotMetricsPage() {
                     <th className="py-2">Tempo (s)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-linha">
                   {fatos.data.prazos.map((p) => (
                     <tr key={p.slot_id}>
                       <td className="py-2 pr-3 font-medium">{p.pesquisador_nome}</td>
@@ -272,13 +271,15 @@ export function PilotMetricsPage() {
           >
             <Card>
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Entregues no prazo</h2>
+                <h2 className="text-texto-pequeno font-semibold text-tinta-suave">
+                  Entregues no prazo
+                </h2>
                 <StatusMeta atingiu={metricas.entregues_no_prazo.atingiu} />
               </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.entregues_no_prazo.valor, '%')}
+              <p className="mt-3 text-titulo-pagina font-bold text-tinta">
+                {formatarPercentual(metricas.entregues_no_prazo.valor, 1)}
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-1 text-texto-meta text-tinta-suave">
                 Meta: ≥ {metricas.entregues_no_prazo.meta}% · {metricas.entregues_no_prazo.no_prazo}{' '}
                 de {metricas.entregues_no_prazo.n} esperado(s)
               </p>
@@ -286,28 +287,32 @@ export function PilotMetricsPage() {
 
             <Card>
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Tempo de preenchimento</h2>
+                <h2 className="text-texto-pequeno font-semibold text-tinta-suave">
+                  Tempo de preenchimento
+                </h2>
                 <StatusMeta atingiu={metricas.tempo_preenchimento.atingiu} />
               </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.tempo_preenchimento.valor, ' s')}
+              <p className="mt-3 text-titulo-pagina font-bold text-tinta">
+                {formatarDuracao(metricas.tempo_preenchimento.valor)}
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-1 text-texto-meta text-tinta-suave">
                 Meta: ≤ {metricas.tempo_preenchimento.meta} s · P75:{' '}
-                {formatarNumero(metricas.tempo_preenchimento.p75, ' s')} · n=
+                {formatarDuracao(metricas.tempo_preenchimento.p75)} · n=
                 {metricas.tempo_preenchimento.n}
               </p>
             </Card>
 
             <Card>
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Tempo de revisão</h2>
+                <h2 className="text-texto-pequeno font-semibold text-tinta-suave">
+                  Tempo de revisão
+                </h2>
                 <StatusMeta atingiu={metricas.tempo_revisao.atingiu} />
               </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.tempo_revisao.valor, ' h')}
+              <p className="mt-3 text-titulo-pagina font-bold text-tinta">
+                {formatarHoras(metricas.tempo_revisao.valor)}
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-1 text-texto-meta text-tinta-suave">
                 Meta: ≤ {metricas.tempo_revisao.meta} h · n={metricas.tempo_revisao.n} · Pendentes
                 &gt; 72 h: <strong>{metricas.tempo_revisao.pendentes_72h}</strong>
               </p>
@@ -315,13 +320,15 @@ export function PilotMetricsPage() {
 
             <Card>
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-sm font-semibold text-muted">Desistência no cadastro</h2>
+                <h2 className="text-texto-pequeno font-semibold text-tinta-suave">
+                  Desistência no cadastro
+                </h2>
                 <StatusMeta atingiu={metricas.desistencia_cadastro.atingiu} />
               </div>
-              <p className="mt-3 text-3xl font-bold text-ink">
-                {formatarNumero(metricas.desistencia_cadastro.valor, '%')}
+              <p className="mt-3 text-titulo-pagina font-bold text-tinta">
+                {formatarPercentual(metricas.desistencia_cadastro.valor, 1)}
               </p>
-              <p className="mt-1 text-xs text-muted">
+              <p className="mt-1 text-texto-meta text-tinta-suave">
                 Meta: nenhuma aba &gt; {metricas.desistencia_cadastro.meta}% ·{' '}
                 {metricas.desistencia_cadastro.parados_total} parado(s) de{' '}
                 {metricas.desistencia_cadastro.n} plano(s)
@@ -330,13 +337,18 @@ export function PilotMetricsPage() {
           </section>
 
           <Card>
-            <h2 className="text-base font-bold">Rascunhos parados há 7 dias ou mais por aba</h2>
+            <h2 className="text-texto font-bold">Rascunhos parados há 7 dias ou mais por aba</h2>
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {metricas.desistencia_cadastro.por_aba.map((a) => (
-                <div key={a.aba} className="rounded-lg border border-line bg-paper p-3 text-sm">
-                  <p className="font-semibold text-ink">Aba {a.aba}</p>
-                  <p className="mt-1 text-lg font-bold">{formatarNumero(a.pct, '%')}</p>
-                  <p className="text-xs text-muted">{a.parados} parado(s)</p>
+                <div
+                  key={a.aba}
+                  className="rounded-controle border border-linha bg-gelo p-3 text-texto-pequeno"
+                >
+                  <p className="font-semibold text-tinta">Aba {a.aba}</p>
+                  <p className="mt-1 text-texto-destaque font-bold">
+                    {formatarPercentual(a.pct, 1)}
+                  </p>
+                  <p className="text-texto-meta text-tinta-suave">{a.parados} parado(s)</p>
                 </div>
               ))}
             </div>
@@ -344,7 +356,7 @@ export function PilotMetricsPage() {
 
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">Por nível acadêmico</h2>
+              <h2 className="text-texto-destaque font-bold">Por nível acadêmico</h2>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
@@ -372,14 +384,14 @@ export function PilotMetricsPage() {
               </div>
             </div>
             {metricas.por_nivel.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">
+              <p className="mt-3 text-texto-pequeno text-tinta-suave">
                 Nenhum dado encontrado para os filtros atuais.
               </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[680px] border-collapse text-left text-texto-pequeno">
                   <thead>
-                    <tr className="border-b border-line text-muted">
+                    <tr className="border-b border-linha text-tinta-suave">
                       <th className="py-2 pr-3">Nível</th>
                       <th className="py-2 pr-3">Esperados</th>
                       <th className="py-2 pr-3">No prazo</th>
@@ -390,7 +402,7 @@ export function PilotMetricsPage() {
                       <th className="py-2">Planos (parados)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-line">
+                  <tbody className="divide-y divide-linha">
                     {metricas.por_nivel.map((row) => (
                       <tr key={row.nivel}>
                         <td className="py-2.5 pr-3">
@@ -403,13 +415,13 @@ export function PilotMetricsPage() {
                         <td className="py-2.5 pr-3">{row.esperados}</td>
                         <td className="py-2.5 pr-3">{row.no_prazo}</td>
                         <td className="py-2.5 pr-3 font-semibold">
-                          {formatarNumero(row.entregues_no_prazo_pct, '%')}
+                          {formatarPercentual(row.entregues_no_prazo_pct, 1)}
                         </td>
                         <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_preenchimento_mediana_s, ' s')}
+                          {formatarDuracao(row.tempo_preenchimento_mediana_s)}
                         </td>
                         <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_revisao_mediana_h, ' h')}
+                          {formatarHoras(row.tempo_revisao_mediana_h)}
                         </td>
                         <td className="py-2.5 pr-3">{row.pendentes_72h}</td>
                         <td className="py-2.5">
@@ -425,7 +437,7 @@ export function PilotMetricsPage() {
 
           <Card>
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">Por pesquisador(a)</h2>
+              <h2 className="text-texto-destaque font-bold">Por pesquisador(a)</h2>
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
@@ -456,12 +468,14 @@ export function PilotMetricsPage() {
               </div>
             </div>
             {metricas.por_pesquisador.length === 0 ? (
-              <p className="mt-3 text-sm text-muted">Nenhum prazo encontrado no período.</p>
+              <p className="mt-3 text-texto-pequeno text-tinta-suave">
+                Nenhum prazo encontrado no período.
+              </p>
             ) : (
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[680px] border-collapse text-left text-texto-pequeno">
                   <thead>
-                    <tr className="border-b border-line text-muted">
+                    <tr className="border-b border-linha text-tinta-suave">
                       <th className="py-2 pr-3">Pesquisador(a)</th>
                       <th className="py-2 pr-3">Nível</th>
                       <th className="py-2 pr-3">Esperados</th>
@@ -472,7 +486,7 @@ export function PilotMetricsPage() {
                       <th className="py-2">Pend. &gt; 72h</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-line">
+                  <tbody className="divide-y divide-linha">
                     {metricas.por_pesquisador.map((row) => (
                       <tr key={row.pesquisador_id || row.pesquisador_nome}>
                         <td className="py-2.5 pr-3 font-medium">{row.pesquisador_nome}</td>
@@ -486,13 +500,13 @@ export function PilotMetricsPage() {
                         <td className="py-2.5 pr-3">{row.esperados}</td>
                         <td className="py-2.5 pr-3">{row.no_prazo}</td>
                         <td className="py-2.5 pr-3 font-semibold">
-                          {formatarNumero(row.entregues_no_prazo_pct, '%')}
+                          {formatarPercentual(row.entregues_no_prazo_pct, 1)}
                         </td>
                         <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_preenchimento_mediana_s, ' s')}
+                          {formatarDuracao(row.tempo_preenchimento_mediana_s)}
                         </td>
                         <td className="py-2.5 pr-3">
-                          {formatarNumero(row.tempo_revisao_mediana_h, ' h')}
+                          {formatarHoras(row.tempo_revisao_mediana_h)}
                         </td>
                         <td className="py-2.5">{row.pendentes_72h}</td>
                       </tr>

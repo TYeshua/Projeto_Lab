@@ -57,7 +57,7 @@ export function InvitePage() {
   return (
     <main className="mx-auto w-full max-w-lg px-4 py-10">
       <Card>
-        <h1 className="text-2xl font-bold">Convite</h1>
+        <h1 className="text-titulo-secao font-bold">Convite</h1>
         <div className="mt-4" aria-live="polite">
           {estado.kind === 'aceitando' ? <Loading label="Enviando seu pedido…" /> : null}
           {estado.kind === 'ok' ? (
@@ -79,7 +79,10 @@ export function InvitePage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <LinkButton to="/">Ir para o início</LinkButton>
             {estado.kind === 'erro' ? (
-              <Link to="/comecar" className="self-center text-sm font-semibold text-accent">
+              <Link
+                to="/comecar"
+                className="self-center text-texto-pequeno font-semibold text-petroleo-link"
+              >
                 Tentar outro código
               </Link>
             ) : null}

@@ -35,9 +35,11 @@ export function NewPasswordPage() {
   if (!user) {
     return (
       <AuthLayout title="Link inválido ou expirado">
-        <p className="text-sm text-muted">Peça um novo link de recuperação de senha.</p>
-        <p className="mt-6 text-sm">
-          <Link to="/recuperar-senha" className="font-semibold text-accent">
+        <p className="text-texto-pequeno text-tinta-suave">
+          Peça um novo link de recuperação de senha.
+        </p>
+        <p className="mt-6 text-texto-pequeno">
+          <Link to="/recuperar-senha" className="font-semibold text-petroleo-link">
             Pedir novo link
           </Link>
         </p>

@@ -72,8 +72,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     return (
       <main className="mx-auto w-full max-w-2xl px-4 py-12 sm:px-6">
         <Card>
-          <h1 className="text-xl font-bold text-ink">Algo deu errado nesta tela.</h1>
-          <p className="mt-2 text-sm text-muted">
+          <h1 className="text-titulo-secao font-bold text-tinta">Algo deu errado nesta tela.</h1>
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">
             O erro já foi anotado para a equipe verificar. Você pode recarregar a página ou nos
             contar o que estava fazendo.
           </p>

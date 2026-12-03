@@ -150,8 +150,8 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
     <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6">
       <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-sm text-muted">{projectLabel}</p>
-          <h1 className="text-2xl font-bold break-words">
+          <p className="text-texto-pequeno text-tinta-suave">{projectLabel}</p>
+          <h1 className="text-titulo-secao font-bold break-words">
             {draft.title.trim() || 'Plano sem título'}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -222,7 +222,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0">
           <nav aria-label="Abas do plano" className="relative mb-4 overflow-x-auto">
-            <div role="tablist" className="flex min-w-max gap-1 border-b border-line">
+            <div role="tablist" className="flex min-w-max gap-1 border-b border-linha">
               {TABS.map((t) => {
                 const nErros = errosPorAba.get(t.n) ?? 0;
                 const nComent = pendentesPorAba.get(t.n) ?? 0;
@@ -235,21 +235,21 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                     aria-selected={aba === t.n}
                     aria-controls="painel-aba"
                     onClick={() => mudarAba(t.n)}
-                    className={`relative min-h-11 rounded-t-lg px-3 text-sm font-semibold whitespace-nowrap ${
+                    className={`relative min-h-11 rounded-t-controle px-3 text-texto-pequeno font-semibold whitespace-nowrap ${
                       aba === t.n
-                        ? 'border-b-2 border-accent text-accent'
-                        : 'text-muted hover:text-ink'
+                        ? 'border-b-2 border-petroleo text-petroleo-link'
+                        : 'text-tinta-suave hover:text-tinta'
                     }`}
                   >
                     {t.n}. {t.titulo}
                     {nErros > 0 ? (
-                      <span className="ml-1.5 rounded-full bg-late-soft px-1.5 text-xs text-late-ink">
+                      <span className="ml-1.5 rounded-pilula bg-atrasado-tint px-1.5 text-texto-meta text-atrasado-texto">
                         <span className="sr-only">, pendências: </span>
                         {nErros}
                       </span>
                     ) : null}
                     {nComent > 0 ? (
-                      <span className="ml-1.5 rounded-full bg-warn px-1.5 text-xs text-warn-ink">
+                      <span className="ml-1.5 rounded-pilula bg-ajuste-solido px-1.5 text-texto-meta text-ajuste-texto">
                         <span className="sr-only">, comentários: </span>
                         {nComent}
                       </span>
@@ -263,11 +263,13 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
             id="painel-aba"
             role="tabpanel"
             aria-labelledby={`aba-${aba}`}
-            className="rounded-2xl border border-line bg-white p-5 sm:p-6"
+            className="rounded-painel border border-linha bg-gelo-superficie p-5 sm:p-6"
           >
             {comentariosDaAba.length > 0 ? (
               <div className="mb-5">
-                <h2 className="mb-2 text-sm font-bold">Comentários do revisor nesta aba</h2>
+                <h2 className="mb-2 text-texto-pequeno font-bold">
+                  Comentários do revisor nesta aba
+                </h2>
                 <CommentsList
                   comentarios={comentariosDaAba}
                   podeResolver
@@ -276,7 +278,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
               </div>
             ) : null}
             <TabAtual draft={draft} onChange={setDraft} projectLabel={projectLabel} />
-            <div className="mt-6 flex justify-between border-t border-line pt-4">
+            <div className="mt-6 flex justify-between border-t border-linha pt-4">
               <Button variant="secondary" disabled={aba === 1} onClick={() => mudarAba(aba - 1)}>
                 ← Aba anterior
               </Button>
@@ -323,7 +325,7 @@ function SaveIndicator({
     <span
       role="status"
       aria-live="polite"
-      className={`text-sm ${status === 'error' || status === 'offline' ? 'font-semibold text-late-ink' : 'text-muted'}`}
+      className={`text-texto-pequeno ${status === 'error' || status === 'offline' ? 'font-semibold text-atrasado-texto' : 'text-tinta-suave'}`}
     >
       {texto}
     </span>

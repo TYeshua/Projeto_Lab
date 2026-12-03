@@ -15,7 +15,8 @@ import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import type { AcademicLevel } from '../../types/domain';
 import { useVisiblePlans } from '../plans/planApi';
 import { useReviewQueuePage } from './reportApi';
-import { diasDesde, enviadoComAtraso, formatarDataBr } from './reportUtils';
+import { enviadoComAtraso } from './reportUtils';
+import { diasDesde, formatarData } from '../../lib/formatos';
 
 const PAGE_SIZE = 50;
 
@@ -116,10 +117,10 @@ export function ReviewQueuePage() {
           </SelectField>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-4">
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-texto-pequeno">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-accent"
+              className="h-4 w-4 accent-petroleo"
               checked={onlyLate}
               onChange={(e) => {
                 setOnlyLate(e.target.checked);
@@ -128,10 +129,10 @@ export function ReviewQueuePage() {
             />
             Só atrasados
           </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
+          <label className="flex min-h-11 items-center gap-2 text-texto-pequeno">
             <input
               type="checkbox"
-              className="h-4 w-4 accent-accent"
+              className="h-4 w-4 accent-petroleo"
               checked={onlyResubmitted}
               onChange={(e) => {
                 setOnlyResubmitted(e.target.checked);
@@ -165,8 +166,8 @@ export function ReviewQueuePage() {
         <Card>
           {itens.length === 0 ? (
             <div className="py-6 text-center">
-              <p className="text-lg font-bold text-ink">Fila vazia</p>
-              <p className="mt-1 text-sm text-muted">
+              <p className="text-texto-destaque font-bold text-tinta">Fila vazia</p>
+              <p className="mt-1 text-texto-pequeno text-tinta-suave">
                 {temFiltros
                   ? 'Nenhum relatório pendente corresponde aos filtros selecionados.'
                   : 'Não há relatórios aguardando revisão no momento.'}
@@ -174,7 +175,7 @@ export function ReviewQueuePage() {
             </div>
           ) : (
             <>
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-linha">
                 {itens.map((item) => {
                   const dias = diasDesde(item.submitted_at);
                   const atrasado =
@@ -193,29 +194,29 @@ export function ReviewQueuePage() {
                         <div className="flex flex-wrap items-center gap-2">
                           <Link
                             to={`/revisoes/${item.id}`}
-                            className="text-base font-bold text-accent hover:underline"
+                            className="text-texto font-bold text-petroleo-link hover:underline"
                           >
                             {item.researcher?.full_name ?? 'Pesquisador(a)'}
                           </Link>
                           <AcademicLevelBadge level={item.researcher?.academic_level} />
                           {item.resubmitted_at ? (
-                            <span className="inline-flex items-center rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-semibold text-warn-ink">
+                            <span className="inline-flex items-center rounded-pilula bg-ajuste-tint px-2.5 py-0.5 text-texto-meta font-semibold text-ajuste-texto">
                               Reenviado
                             </span>
                           ) : null}
                           {atrasado ? (
-                            <span className="inline-flex items-center rounded-full bg-[#C2410C] px-2.5 py-0.5 text-xs font-semibold text-white">
+                            <span className="inline-flex items-center rounded-pilula bg-atrasado-solido px-2.5 py-0.5 text-texto-meta font-semibold text-sobre-petroleo">
                               × Atrasado
                             </span>
                           ) : null}
                         </div>
-                        <p className="mt-0.5 text-sm text-ink break-words">
+                        <p className="mt-0.5 text-texto-pequeno text-tinta break-words">
                           {item.plan?.project_code ? `${item.plan.project_code} · ` : ''}
                           {item.plan?.title ?? 'Plano de trabalho'}
                         </p>
-                        <p className="mt-0.5 text-xs text-muted">
+                        <p className="mt-0.5 text-texto-meta text-tinta-suave">
                           {item.slot
-                            ? `Período ${formatarDataBr(item.slot.period_start)} a ${formatarDataBr(item.slot.period_end)} · `
+                            ? `Período ${formatarData(item.slot.period_start)} a ${formatarData(item.slot.period_end)} · `
                             : ''}
                           {dias === 0
                             ? 'Enviado hoje'
@@ -231,8 +232,8 @@ export function ReviewQueuePage() {
                 })}
               </ul>
               {total > PAGE_SIZE ? (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-sm">
-                  <span className="text-muted">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-linha pt-4 text-texto-pequeno">
+                  <span className="text-tinta-suave">
                     Página {page + 1} de {totalPages} · {total} relatórios
                   </span>
                   <div className="flex gap-2">

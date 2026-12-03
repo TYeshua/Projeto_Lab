@@ -36,10 +36,10 @@ function Secao({
       className="flex flex-col gap-3"
     >
       <div>
-        <h3 id={`titulo-${campo}`} className="text-base font-bold">
+        <h3 id={`titulo-${campo}`} className="text-texto font-bold">
           {titulo}
         </h3>
-        {dica ? <p className="text-xs text-muted">{dica}</p> : null}
+        {dica ? <p className="text-texto-meta text-tinta-suave">{dica}</p> : null}
       </div>
       {children}
     </section>
@@ -77,7 +77,7 @@ function BotoesItem({
       </Button>
       <Button
         variant="ghost"
-        className="px-2 text-late-ink"
+        className="px-2 text-atrasado-texto"
         aria-label={`Remover ${rotulo}`}
         onClick={onRemover}
       >
@@ -93,8 +93,8 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <p className="text-sm font-semibold">Projeto guarda-chuva</p>
-        <p className="mt-1 rounded-lg bg-paper px-3 py-2 text-sm">{projectLabel}</p>
+        <p className="text-texto-pequeno font-semibold">Projeto guarda-chuva</p>
+        <p className="mt-1 rounded-controle bg-gelo px-3 py-2 text-texto-pequeno">{projectLabel}</p>
       </div>
       <TextField
         id="campo-call_notice"
@@ -207,12 +207,14 @@ export function TabEscopo({ draft, onChange }: TabProps) {
     rotuloItem: string,
   ) => (
     <Secao campo={campo} titulo={titulo} dica={dica}>
-      {lista(tipo).length === 0 ? <p className="text-sm text-muted">Nenhum item ainda.</p> : null}
+      {lista(tipo).length === 0 ? (
+        <p className="text-texto-pequeno text-tinta-suave">Nenhum item ainda.</p>
+      ) : null}
       <ol className="flex flex-col gap-3">
         {lista(tipo).map((o, i) => (
           <li
             key={o.id}
-            className="flex flex-col gap-2 rounded-lg border border-line p-3 sm:flex-row sm:items-start"
+            className="flex flex-col gap-2 rounded-controle border border-linha p-3 sm:flex-row sm:items-start"
           >
             <div className="flex-1">
               <TextAreaField
@@ -289,12 +291,14 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
       titulo="Etapas da metodologia"
       dica="Cada etapa explica como um objetivo específico será alcançado."
     >
-      {draft.steps.length === 0 ? <p className="text-sm text-muted">Nenhuma etapa ainda.</p> : null}
+      {draft.steps.length === 0 ? (
+        <p className="text-texto-pequeno text-tinta-suave">Nenhuma etapa ainda.</p>
+      ) : null}
       <ol className="flex flex-col gap-3">
         {draft.steps.map((s, i) => (
-          <li key={s.id} className="flex flex-col gap-3 rounded-lg border border-line p-3">
+          <li key={s.id} className="flex flex-col gap-3 rounded-controle border border-linha p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="text-sm font-bold">Etapa {i + 1}</p>
+              <p className="text-texto-pequeno font-bold">Etapa {i + 1}</p>
               <BotoesItem
                 rotulo={`etapa ${i + 1}`}
                 onSubir={() => onChange({ ...draft, steps: moverItem(draft.steps, s.id, -1) })}
@@ -394,9 +398,9 @@ export function TabCronograma({ draft, onChange }: TabProps) {
       <ScheduleGrid meses={meses} atividades={draft.activities} onChange={atualizar} />
       <ol className="flex flex-col gap-3">
         {draft.activities.map((a, i) => (
-          <li key={a.id} className="flex flex-col gap-3 rounded-lg border border-line p-3">
+          <li key={a.id} className="flex flex-col gap-3 rounded-controle border border-linha p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="text-sm font-bold">Atividade {i + 1}</p>
+              <p className="text-texto-pequeno font-bold">Atividade {i + 1}</p>
               <BotoesItem
                 rotulo={`atividade ${i + 1}`}
                 onSubir={() =>
@@ -536,13 +540,13 @@ export function TabReferencias({ draft, onChange }: TabProps) {
       dica="Uma referência por item, no formato que o edital pede (ex.: ABNT)."
     >
       {draft.references.length === 0 ? (
-        <p className="text-sm text-muted">Nenhuma referência ainda.</p>
+        <p className="text-texto-pequeno text-tinta-suave">Nenhuma referência ainda.</p>
       ) : null}
       <ol className="flex flex-col gap-3">
         {draft.references.map((r, i) => (
           <li
             key={r.id}
-            className="flex flex-col gap-2 rounded-lg border border-line p-3 sm:flex-row sm:items-start"
+            className="flex flex-col gap-2 rounded-controle border border-linha p-3 sm:flex-row sm:items-start"
           >
             <div className="flex-1">
               <TextAreaField

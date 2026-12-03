@@ -3,23 +3,22 @@ import { ProgressBar } from '../../components/ui';
 import { mesesDaVigencia } from './cronograma';
 import { CATEGORIA_LABEL, type PlanDraft } from './planTypes';
 import { ScheduleGrid } from './ScheduleGrid';
+import { formatarData } from '../../lib/formatos';
 
-function formatarData(iso: string): string {
-  if (!iso) return 'não informado';
-  const [a, m, d] = iso.split('-');
-  return `${d}/${m}/${a}`;
+function dataOuPendente(iso: string): string {
+  return iso ? formatarData(iso) : 'não informado';
 }
 
 function Bloco({ n, titulo, children }: { n: number; titulo: string; children: ReactNode }) {
   return (
     <section
       aria-labelledby={`ver-aba-${n}`}
-      className="border-t border-line pt-5 first:border-t-0 first:pt-0"
+      className="border-t border-linha pt-5 first:border-t-0 first:pt-0"
     >
-      <h2 id={`ver-aba-${n}`} className="text-lg font-bold">
+      <h2 id={`ver-aba-${n}`} className="text-texto-destaque font-bold">
         {n}. {titulo}
       </h2>
-      <div className="mt-3 flex flex-col gap-3 text-sm leading-relaxed">{children}</div>
+      <div className="mt-3 flex flex-col gap-3 text-texto-pequeno leading-relaxed">{children}</div>
     </section>
   );
 }
@@ -27,9 +26,11 @@ function Bloco({ n, titulo, children }: { n: number; titulo: string; children: R
 function Campo({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
     <div>
-      <p className="text-xs font-semibold tracking-wide text-muted uppercase">{rotulo}</p>
+      <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
+        {rotulo}
+      </p>
       <p className="mt-0.5 whitespace-pre-line">
-        {valor.trim() || <span className="text-muted">Não preenchido</span>}
+        {valor.trim() || <span className="text-tinta-suave">Não preenchido</span>}
       </p>
     </div>
   );
@@ -62,7 +63,7 @@ export function PlanView({
           <Campo rotulo="Grande área" valor={draft.knowledge_area} />
           <Campo
             rotulo="Vigência"
-            valor={`${formatarData(draft.start_date)} a ${formatarData(draft.end_date)}`}
+            valor={`${dataOuPendente(draft.start_date)} a ${dataOuPendente(draft.end_date)}`}
           />
         </div>
         {extraPorAba?.(1)}
@@ -77,7 +78,7 @@ export function PlanView({
       <Bloco n={3} titulo="Escopo e metas">
         <Campo rotulo="Objetivo geral" valor={draft.general_objective} />
         <div>
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+          <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
             Objetivos específicos
           </p>
           <ol className="mt-1 list-decimal pl-5">
@@ -87,7 +88,7 @@ export function PlanView({
           </ol>
         </div>
         <div>
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+          <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
             Resultados esperados
           </p>
           <ul className="mt-1 list-disc pl-5">
@@ -105,7 +106,7 @@ export function PlanView({
               <p className="font-semibold">
                 Etapa {i + 1}: {s.title}
                 {objetivoDe(s.objective_id) >= 0 ? (
-                  <span className="font-normal text-muted">
+                  <span className="font-normal text-tinta-suave">
                     {' '}
                     (objetivo {objetivoDe(s.objective_id) + 1})
                   </span>
@@ -127,7 +128,7 @@ export function PlanView({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[480px] text-left">
             <caption className="sr-only">Atividades do cronograma</caption>
-            <thead className="text-xs text-muted">
+            <thead className="text-texto-meta text-tinta-suave">
               <tr>
                 <th className="py-1 pr-3">Atividade</th>
                 <th className="py-1 pr-3">Categoria</th>
@@ -139,7 +140,7 @@ export function PlanView({
               {draft.activities.map((a) => {
                 const pct = progressoPorAtividade?.[a.id] ?? 0;
                 return (
-                  <tr key={a.id} className="border-t border-line">
+                  <tr key={a.id} className="border-t border-linha">
                     <td className="py-2 pr-3">{a.title}</td>
                     <td className="py-2 pr-3">{CATEGORIA_LABEL[a.category]}</td>
                     <td className="py-2 pr-3">
@@ -153,7 +154,9 @@ export function PlanView({
                           <div className="flex-1">
                             <ProgressBar value={pct} label={`Progresso validado de ${a.title}`} />
                           </div>
-                          <span className="font-mono text-xs font-semibold text-ink">{pct}%</span>
+                          <span className="font-mono text-texto-meta font-semibold text-tinta">
+                            {pct}%
+                          </span>
                         </div>
                       </td>
                     ) : null}

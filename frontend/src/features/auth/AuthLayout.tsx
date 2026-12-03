@@ -11,9 +11,9 @@ export function AuthLayout({
 }) {
   return (
     <main className="mx-auto flex w-full max-w-md flex-col px-4 py-10 sm:py-16">
-      <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
-        {subtitle ? <p className="mt-1 text-sm text-muted">{subtitle}</p> : null}
+      <div className="rounded-painel border border-linha bg-gelo-superficie p-6 sm:p-8">
+        <h1 className="text-titulo-secao font-bold tracking-tight">{title}</h1>
+        {subtitle ? <p className="mt-1 text-texto-pequeno text-tinta-suave">{subtitle}</p> : null}
         <div className="mt-6">{children}</div>
       </div>
     </main>

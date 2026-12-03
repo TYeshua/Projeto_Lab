@@ -3,12 +3,12 @@ import type { PeriodicReportDetail } from '../../types/domain';
 import { ImageGallery } from './ImageGallery';
 import {
   enviadoComAtraso,
-  formatarDataBr,
   hojeIsoLocal,
   REVIEW_ACTION_LABEL,
   situacaoDoPrazo,
 } from './reportUtils';
 import { SlotStatusBadge } from './SlotStatusBadge';
+import { formatarData } from '../../lib/formatos';
 
 export function ReportViewSection({ report }: { report: PeriodicReportDetail }) {
   const labTz = report.plan?.project?.lab?.timezone;
@@ -32,31 +32,33 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
       <div className="flex flex-wrap items-center gap-2">
         <SlotStatusBadge situacao={situacao} />
         {report.resubmitted_at ? (
-          <span className="inline-flex items-center rounded-full bg-warn-soft px-2.5 py-1 text-xs font-semibold text-warn-ink">
-            Reenviado em {formatarDataBr(report.resubmitted_at)}
+          <span className="inline-flex items-center rounded-pilula bg-ajuste-tint px-2.5 py-1 text-texto-meta font-semibold text-ajuste-texto">
+            Reenviado em {formatarData(report.resubmitted_at)}
           </span>
         ) : null}
         {atrasado ? (
-          <span className="inline-flex items-center rounded-full bg-[#C2410C] px-2.5 py-1 text-xs font-semibold text-white">
-            × Enviado após o prazo ({formatarDataBr(report.submitted_at)})
+          <span className="inline-flex items-center rounded-pilula bg-atrasado-solido px-2.5 py-1 text-texto-meta font-semibold text-sobre-petroleo">
+            × Enviado após o prazo ({formatarData(report.submitted_at)})
           </span>
         ) : (
-          <span className="text-xs text-muted">
-            Enviado em {formatarDataBr(report.submitted_at)}
+          <span className="text-texto-meta text-tinta-suave">
+            Enviado em {formatarData(report.submitted_at)}
           </span>
         )}
       </div>
 
       <Card>
-        <h2 className="text-lg font-bold">Relato do período</h2>
-        <div className="mt-4 flex flex-col gap-4 text-sm leading-relaxed">
+        <h2 className="text-texto-destaque font-bold">Relato do período</h2>
+        <div className="mt-4 flex flex-col gap-4 text-texto-pequeno leading-relaxed">
           <div>
-            <p className="text-xs font-semibold tracking-wide text-muted uppercase">O que fiz</p>
+            <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
+              O que fiz
+            </p>
             <p className="mt-1 whitespace-pre-line break-words">{report.did_text}</p>
           </div>
           {report.blocked_text ? (
             <div>
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+              <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
                 O que travou
               </p>
               <p className="mt-1 whitespace-pre-line break-words">{report.blocked_text}</p>
@@ -64,7 +66,7 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
           ) : null}
           {report.next_text ? (
             <div>
-              <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+              <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
                 Próximo passo
               </p>
               <p className="mt-1 whitespace-pre-line break-words">{report.next_text}</p>
@@ -74,8 +76,10 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
       </Card>
 
       <Card>
-        <h2 className="text-lg font-bold">Atividades relatadas ({report.activities.length})</h2>
-        <ul className="mt-3 divide-y divide-line">
+        <h2 className="text-texto-destaque font-bold">
+          Atividades relatadas ({report.activities.length})
+        </h2>
+        <ul className="mt-3 divide-y divide-linha">
           {report.activities.map((a) => {
             const titulo = a.is_out_of_scope
               ? (a.out_of_scope_title ?? 'Atividade fora do plano')
@@ -84,14 +88,14 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
               <li key={a.id} className="flex flex-col gap-2 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold break-words">{titulo}</p>
+                    <p className="text-texto-pequeno font-semibold break-words">{titulo}</p>
                     {a.is_out_of_scope ? (
-                      <span className="mt-0.5 inline-block rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn-ink">
+                      <span className="mt-0.5 inline-block rounded-pilula bg-ajuste-tint px-2 py-0.5 text-texto-meta font-semibold text-ajuste-texto">
                         Fora do plano
                       </span>
                     ) : null}
                   </div>
-                  <span className="font-mono text-sm font-semibold text-ink">
+                  <span className="font-mono text-texto-pequeno font-semibold text-tinta">
                     {a.reported_progress !== null ? `${a.reported_progress}%` : 'Sem %'}
                   </span>
                 </div>
@@ -106,29 +110,36 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
 
       {images.length > 0 || links.length > 0 ? (
         <Card>
-          <h2 className="text-lg font-bold">Evidências</h2>
+          <h2 className="text-texto-destaque font-bold">Evidências</h2>
           {images.length > 0 ? (
             <div className="mt-4">
-              <h3 className="mb-2 text-sm font-semibold text-muted">Imagens ({images.length})</h3>
+              <h3 className="mb-2 text-texto-pequeno font-semibold text-tinta-suave">
+                Imagens ({images.length})
+              </h3>
               <ImageGallery evidences={images} />
             </div>
           ) : null}
           {links.length > 0 ? (
             <div className="mt-5">
-              <h3 className="mb-2 text-sm font-semibold text-muted">Links ({links.length})</h3>
+              <h3 className="mb-2 text-texto-pequeno font-semibold text-tinta-suave">
+                Links ({links.length})
+              </h3>
               <ul className="flex flex-col gap-2">
                 {links.map((link) => (
-                  <li key={link.id} className="rounded-lg border border-line bg-paper px-3 py-2">
+                  <li
+                    key={link.id}
+                    className="rounded-controle border border-linha bg-gelo px-3 py-2"
+                  >
                     <a
                       href={link.url as string}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm font-semibold text-accent underline break-all"
+                      className="text-texto-pequeno font-semibold text-petroleo-link underline break-all"
                     >
                       {link.caption || link.url}
                     </a>
                     {link.caption ? (
-                      <p className="text-xs text-muted break-all">{link.url}</p>
+                      <p className="text-texto-meta text-tinta-suave break-all">{link.url}</p>
                     ) : null}
                   </li>
                 ))}
@@ -139,9 +150,13 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
       ) : null}
 
       <Card>
-        <h2 className="text-lg font-bold">Histórico de revisões ({report.reviews.length})</h2>
+        <h2 className="text-texto-destaque font-bold">
+          Histórico de revisões ({report.reviews.length})
+        </h2>
         {report.reviews.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Nenhuma revisão registrada ainda.</p>
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">
+            Nenhuma revisão registrada ainda.
+          </p>
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {report.reviews.map((rev) => (
@@ -157,8 +172,8 @@ export function ReportViewSection({ report }: { report: PeriodicReportDetail }) 
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <strong>{REVIEW_ACTION_LABEL[rev.action]}</strong>
-                    <span className="text-xs">
-                      {rev.reviewer?.full_name ?? 'Revisor'} · {formatarDataBr(rev.created_at)}
+                    <span className="text-texto-meta">
+                      {rev.reviewer?.full_name ?? 'Revisor'} · {formatarData(rev.created_at)}
                     </span>
                   </div>
                   {rev.comment ? (

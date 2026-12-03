@@ -99,10 +99,10 @@ export function App() {
       <AuthProvider>
         <BrowserRouter>
           <EngineWarmup />
-          <div className="min-h-screen bg-paper text-ink">
+          <div className="min-h-screen bg-gelo text-tinta">
             <a
               href="#conteudo"
-              className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-white focus:p-2"
+              className="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-selo focus:bg-gelo-superficie focus:p-2"
             >
               Pular para o conteúdo
             </a>

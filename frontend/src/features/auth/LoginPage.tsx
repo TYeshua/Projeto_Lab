@@ -70,13 +70,13 @@ export function LoginPage() {
           {isSubmitting ? 'Entrando…' : 'Entrar'}
         </Button>
       </form>
-      <div className="mt-6 flex flex-col gap-2 text-sm">
-        <Link to="/recuperar-senha" className="font-semibold text-accent">
+      <div className="mt-6 flex flex-col gap-2 text-texto-pequeno">
+        <Link to="/recuperar-senha" className="font-semibold text-petroleo-link">
           Esqueci minha senha
         </Link>
-        <p className="text-muted">
+        <p className="text-tinta-suave">
           Ainda não tem conta?{' '}
-          <Link to="/cadastro" state={location.state} className="font-semibold text-accent">
+          <Link to="/cadastro" state={location.state} className="font-semibold text-petroleo-link">
             Criar conta
           </Link>
         </p>

@@ -40,7 +40,7 @@ export function LabPage() {
       <main className="mx-auto w-full max-w-3xl px-4 py-8">
         <PageHeader title="Laboratórios" />
         <Card>
-          <p className="text-muted">Você ainda não coordena nenhum laboratório.</p>
+          <p className="text-tinta-suave">Você ainda não coordena nenhum laboratório.</p>
           <LinkButton to="/comecar" className="mt-4">
             Criar laboratório
           </LinkButton>
@@ -88,34 +88,38 @@ function LabSelectorCard({ lab, isTitular }: { lab: Laboratory; isTitular: boole
       <div>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold break-words">{lab.name}</h2>
-            <p className="text-sm text-muted">
+            <h2 className="text-texto-destaque font-bold break-words">{lab.name}</h2>
+            <p className="text-texto-pequeno text-tinta-suave">
               {lab.institution ?? 'Instituição não informada'} · {lab.timezone}
             </p>
           </div>
-          <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent-dark whitespace-nowrap">
+          <span className="inline-flex items-center rounded-pilula bg-petroleo-tint px-2.5 py-0.5 text-texto-meta font-semibold text-petroleo-link whitespace-nowrap">
             {isTitular ? 'Coordenação' : 'Vice-coordenação'}
           </span>
         </div>
 
-        <div className="mt-4 border-t border-line pt-3">
-          <p className="text-xs font-semibold tracking-wide text-muted uppercase">
+        <div className="mt-4 border-t border-linha pt-3">
+          <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
             Projetos guarda-chuva
           </p>
-          {projetos.isLoading ? <p className="mt-1 text-xs text-muted">Carregando…</p> : null}
+          {projetos.isLoading ? (
+            <p className="mt-1 text-texto-meta text-tinta-suave">Carregando…</p>
+          ) : null}
           {!projetos.isLoading && (projetos.data ?? []).length === 0 ? (
-            <p className="mt-1 text-sm text-muted">Nenhum projeto cadastrado ainda.</p>
+            <p className="mt-1 text-texto-pequeno text-tinta-suave">
+              Nenhum projeto cadastrado ainda.
+            </p>
           ) : null}
           <ul className="mt-2 flex flex-col gap-1.5">
             {(projetos.data ?? []).map((p) => (
-              <li key={p.id} className="flex items-center justify-between gap-2 text-sm">
+              <li key={p.id} className="flex items-center justify-between gap-2 text-texto-pequeno">
                 <Link
                   to={`/lab/${lab.id}/projetos/${p.id}`}
-                  className="font-semibold text-accent hover:underline"
+                  className="font-semibold text-petroleo-link hover:underline"
                 >
                   {p.code}
                 </Link>
-                <span className="truncate text-xs text-muted">{p.title}</span>
+                <span className="truncate text-texto-meta text-tinta-suave">{p.title}</span>
               </li>
             ))}
           </ul>
@@ -141,7 +145,7 @@ function CreateAnotherLabCard({ onClose }: { onClose: () => void }) {
 
   return (
     <Card>
-      <h2 className="text-lg font-bold">Criar outro laboratório</h2>
+      <h2 className="text-texto-destaque font-bold">Criar outro laboratório</h2>
       <form
         className="mt-4 grid gap-4 sm:grid-cols-2"
         onSubmit={async (e) => {

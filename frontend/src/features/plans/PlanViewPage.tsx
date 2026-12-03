@@ -1,12 +1,13 @@
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { Alert, Card, LinkButton, Loading, PageHeader, PlanStatusBadge } from '../../components/ui';
 import { useActivityProgress, useReportSlots } from '../reports/reportApi';
-import { formatarDataBr, hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
+import { hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
 import { SlotStatusBadge } from '../reports/SlotStatusBadge';
 import { usePlan, useUpcomingSlots } from './planApi';
 import { PlanView } from './PlanView';
 import { StatusChangeCard } from './StatusChangeCard';
 import { usePlanRole } from './usePlanRole';
+import { formatarData } from '../../lib/formatos';
 
 const FREQUENCIA: Record<string, string> = {
   WEEKLY: 'semanal',
@@ -81,12 +82,12 @@ export function PlanViewPage() {
       {meta.report_frequency && prazos.data ? (
         <Card className="mb-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-base font-bold">Relatórios</h2>
+            <h2 className="text-texto font-bold">Relatórios</h2>
             <LinkButton variant="secondary" to={`/planos/${id}/relatorios`}>
               Ver todos os prazos
             </LinkButton>
           </div>
-          <p className="mt-1 text-sm">
+          <p className="mt-1 text-texto-pequeno">
             Frequência {FREQUENCIA[meta.report_frequency]}
             {meta.due_weekday !== null ? `, prazo na ${DIAS[meta.due_weekday]}` : ''}
             {meta.due_day_of_month !== null ? `, prazo no dia ${meta.due_day_of_month}` : ''}
@@ -94,31 +95,33 @@ export function PlanViewPage() {
             previstos.
           </p>
           {prazos.data.proximos.length > 0 ? (
-            <p className="mt-1 text-sm text-muted">
+            <p className="mt-1 text-texto-pequeno text-tinta-suave">
               Próximos prazos:{' '}
-              {prazos.data.proximos.map((p) => formatarDataBr(p.due_date)).join(', ')}
+              {prazos.data.proximos.map((p) => formatarData(p.due_date)).join(', ')}
             </p>
           ) : null}
 
           {enviados.length > 0 ? (
-            <ul className="mt-4 divide-y divide-line border-t border-line">
+            <ul className="mt-4 divide-y divide-linha border-t border-linha">
               {enviados.map((s) => (
                 <li
                   key={s.slot_id}
-                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-texto-pequeno"
                 >
                   <Link
                     to={`/planos/${id}/relatorios/${s.slot_id}`}
-                    className="font-semibold text-accent hover:underline"
+                    className="font-semibold text-petroleo-link hover:underline"
                   >
-                    {formatarDataBr(s.period_start)} a {formatarDataBr(s.period_end)}
+                    {formatarData(s.period_start)} a {formatarData(s.period_end)}
                   </Link>
                   <SlotStatusBadge situacao={situacaoDoPrazo(s, hoje)} />
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-muted">Nenhum relatório enviado ainda.</p>
+            <p className="mt-3 text-texto-pequeno text-tinta-suave">
+              Nenhum relatório enviado ainda.
+            </p>
           )}
         </Card>
       ) : null}

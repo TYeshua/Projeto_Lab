@@ -24,7 +24,7 @@ export function StatusChangeCard({ planId, status }: { planId: string; status: P
 
   return (
     <Card className="mb-6">
-      <h2 className="text-base font-bold">Mudar a situação do plano</h2>
+      <h2 className="text-texto font-bold">Mudar a situação do plano</h2>
       <form
         className="mt-3 grid gap-3 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
         onSubmit={(e) => {

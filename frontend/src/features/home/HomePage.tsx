@@ -21,15 +21,11 @@ import { displayName, useAuth } from '../auth/AuthContext';
 import { useMyLabs, useMyMemberships, useMyMentees } from '../lab/labApi';
 import { useSupervisedPlanIds, useVisiblePlans, type LoadedPlan } from '../plans/planApi';
 import { useReportSlots } from '../reports/reportApi';
-import {
-  escolherPrazoDaVez,
-  formatarDataBr,
-  hojeIsoLocal,
-  situacaoDoPrazo,
-} from '../reports/reportUtils';
+import { escolherPrazoDaVez, hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
 import { SlotStatusBadge } from '../reports/SlotStatusBadge';
 import { agruparContextosPorLab, type LabHomeContext } from './homeGrouping';
 import { NewPlanForm } from './NewPlanForm';
+import { formatarData, formatarPercentual } from '../../lib/formatos';
 
 export function HomePage() {
   const { user } = useAuth();
@@ -86,14 +82,17 @@ export function HomePage() {
             <section
               key={grupo.labId}
               aria-labelledby={`lab-titulo-${grupo.labId}`}
-              className="rounded-2xl border border-line bg-white/70 p-4 sm:p-6"
+              className="rounded-painel border border-linha bg-gelo-superficie p-4 sm:p-6"
             >
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-linha pb-3">
                 <div>
-                  <h2 id={`lab-titulo-${grupo.labId}`} className="text-xl font-bold text-ink">
+                  <h2
+                    id={`lab-titulo-${grupo.labId}`}
+                    className="text-titulo-secao font-bold text-tinta"
+                  >
                     {grupo.labName}
                   </h2>
-                  <p className="text-xs text-muted">
+                  <p className="text-texto-meta text-tinta-suave">
                     {descreverPapeisNoLab(grupo)} · Fuso: {grupo.labTimezone}
                   </p>
                 </div>
@@ -190,16 +189,20 @@ function CoordinatorSection({
     <section aria-label="Coordenação" className="flex flex-col gap-6">
       {!ocultarBotaoGerenciar ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-xl font-bold">Coordenação</h2>
+          <h2 className="text-titulo-secao font-bold">Coordenação</h2>
           <LinkButton variant="secondary" to={`/lab/${labId}`}>
             Gerenciar laboratório
           </LinkButton>
         </div>
       ) : null}
       <Card>
-        <h3 className="text-lg font-bold">Aguardando homologação ({aguardando.length})</h3>
+        <h3 className="text-texto-destaque font-bold">
+          Aguardando homologação ({aguardando.length})
+        </h3>
         {aguardando.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">Nenhum plano esperando sua decisão.</p>
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">
+            Nenhum plano esperando sua decisão.
+          </p>
         ) : (
           <PlanTable planos={aguardando} link={(p) => `/planos/${p.meta.id}/revisar`} />
         )}
@@ -265,8 +268,8 @@ function SupervisedPlansSection({
 
   return (
     <Card>
-      <h3 className="text-lg font-bold">{title}</h3>
-      <p className="mt-1 text-sm text-muted">{subtitle}</p>
+      <h3 className="text-texto-destaque font-bold">{title}</h3>
+      <p className="mt-1 text-texto-pequeno text-tinta-suave">{subtitle}</p>
 
       {planos.length > 0 ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-4">
@@ -316,9 +319,11 @@ function SupervisedPlansSection({
       ) : null}
 
       {planos.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">{emptyText}</p>
+        <p className="mt-3 text-texto-pequeno text-tinta-suave">{emptyText}</p>
       ) : filtrados.length === 0 ? (
-        <p className="mt-3 text-sm text-muted">Nenhum plano corresponde aos filtros.</p>
+        <p className="mt-3 text-texto-pequeno text-tinta-suave">
+          Nenhum plano corresponde aos filtros.
+        </p>
       ) : (
         <PlanTable planos={filtrados} link={link} />
       )}
@@ -329,11 +334,11 @@ function SupervisedPlansSection({
 function MenteesSection({ orientandos }: { orientandos: MenteeSummary[] }) {
   return (
     <Card>
-      <h3 className="text-lg font-bold">Meus orientandos ({orientandos.length})</h3>
-      <p className="mt-1 text-sm text-muted">
+      <h3 className="text-texto-destaque font-bold">Meus orientandos ({orientandos.length})</h3>
+      <p className="mt-1 text-texto-pequeno text-tinta-suave">
         Acompanhe o plano e a situação do relatório da vez de quem você orienta.
       </p>
-      <ul className="mt-3 divide-y divide-line">
+      <ul className="mt-3 divide-y divide-linha">
         {orientandos.map((m) => (
           <MenteeRow key={m.mentorship_id} mentee={m} />
         ))}
@@ -353,10 +358,10 @@ function MenteeRow({ mentee }: { mentee: MenteeSummary }) {
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-semibold text-ink">{mentee.mentee_name}</span>
+          <span className="font-semibold text-tinta">{mentee.mentee_name}</span>
           <AcademicLevelBadge level={mentee.mentee_level} />
         </div>
-        <p className="mt-0.5 text-sm text-muted">
+        <p className="mt-0.5 text-texto-pequeno text-tinta-suave">
           {mentee.project_code} ·{' '}
           {mentee.plan ? (
             <Link
@@ -365,7 +370,7 @@ function MenteeRow({ mentee }: { mentee: MenteeSummary }) {
                   ? `/planos/${mentee.plan.id}/revisar`
                   : `/planos/${mentee.plan.id}`
               }
-              className="font-semibold text-accent hover:underline"
+              className="font-semibold text-petroleo-link hover:underline"
             >
               {mentee.plan.title.trim() || 'Plano sem título'}
             </Link>
@@ -388,14 +393,14 @@ function MenteeRow({ mentee }: { mentee: MenteeSummary }) {
 
 function PlanTable({ planos, link }: { planos: LoadedPlan[]; link: (p: LoadedPlan) => string }) {
   return (
-    <ul className="mt-3 divide-y divide-line">
+    <ul className="mt-3 divide-y divide-linha">
       {planos.map((p) => (
         <li key={p.meta.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
           <div className="min-w-0">
-            <Link to={link(p)} className="font-semibold text-accent hover:underline">
+            <Link to={link(p)} className="font-semibold text-petroleo-link hover:underline">
               {p.draft.title.trim() || 'Plano sem título'}
             </Link>
-            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <div className="mt-0.5 flex flex-wrap items-center gap-2 text-texto-pequeno text-tinta-suave">
               <span>{p.meta.researcher?.full_name ?? ''}</span>
               <AcademicLevelBadge level={p.meta.researcher?.academic_level} />
               {p.meta.project ? <span>· {p.meta.project.code}</span> : null}
@@ -419,7 +424,7 @@ function ResearcherSection({
   return (
     <section aria-label="Meus planos" className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-xl font-bold">Meus planos</h3>
+        <h3 className="text-titulo-secao font-bold">Meus planos</h3>
         {projetos.length > 0 ? (
           <Button onClick={() => setNovo((v) => !v)} aria-expanded={novo}>
             {novo ? 'Cancelar' : 'Novo plano'}
@@ -432,7 +437,7 @@ function ResearcherSection({
         </Card>
       ) : null}
       {planos.length === 0 && !novo ? (
-        <p className="text-sm text-muted">
+        <p className="text-texto-pequeno text-tinta-suave">
           Você ainda não tem planos. Clique em &ldquo;Novo plano&rdquo;.
         </p>
       ) : null}
@@ -478,8 +483,8 @@ function MyPlanCard({ plano }: { plano: LoadedPlan }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-xs text-muted">{meta.project?.code}</p>
-          <h4 className="text-base font-bold break-words">
+          <p className="text-texto-meta text-tinta-suave">{meta.project?.code}</p>
+          <h4 className="text-texto font-bold break-words">
             {draft.title.trim() || 'Plano sem título'}
           </h4>
         </div>
@@ -487,30 +492,33 @@ function MyPlanCard({ plano }: { plano: LoadedPlan }) {
       </div>
       {editavel ? (
         <div className="mt-4">
-          <div className="mb-1 flex justify-between text-xs text-muted">
+          <div className="mb-1 flex justify-between text-texto-meta text-tinta-suave">
             <span>Completude</span>
             <span>
               {completude === null
                 ? engineStatus === 'error'
                   ? '—'
                   : 'calculando…'
-                : `${completude.toLocaleString('pt-BR')}%`}
+                : formatarPercentual(completude)}
             </span>
           </div>
           <ProgressBar value={completude ?? 0} label={`Completude do plano ${draft.title}`} />
         </div>
       ) : null}
       {aprovado && prazoDaVez && situacaoDaVez ? (
-        <div className="mt-4 rounded-xl border border-line bg-paper p-3.5">
+        <div className="mt-4 rounded-painel border border-linha bg-gelo p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs font-bold tracking-wide text-muted uppercase">Relatório da vez</p>
+            <p className="text-texto-meta font-bold tracking-wide text-tinta-suave uppercase">
+              Relatório da vez
+            </p>
             <SlotStatusBadge situacao={situacaoDaVez} />
           </div>
-          <p className="mt-1.5 text-sm font-semibold text-ink">
-            Período {formatarDataBr(prazoDaVez.period_start)} a{' '}
-            {formatarDataBr(prazoDaVez.period_end)}
+          <p className="mt-1.5 text-texto-pequeno font-semibold text-tinta">
+            Período {formatarData(prazoDaVez.period_start)} a {formatarData(prazoDaVez.period_end)}
           </p>
-          <p className="text-xs text-muted">Prazo: {formatarDataBr(prazoDaVez.due_date)}</p>
+          <p className="text-texto-meta text-tinta-suave">
+            Prazo: {formatarData(prazoDaVez.due_date)}
+          </p>
           <div className="mt-3 flex flex-wrap gap-2">
             {situacaoDaVez === 'aberto' ||
             situacaoDaVez === 'atrasado' ||

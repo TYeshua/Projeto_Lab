@@ -107,7 +107,7 @@ function FeedbackDialogContent({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-tinta/50 p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -117,17 +117,17 @@ function FeedbackDialogContent({
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialogo-opiniao-titulo"
-        className="w-full max-w-lg rounded-xl border border-line bg-white p-6 shadow-xl"
+        className="w-full max-w-lg rounded-painel border border-linha bg-gelo-superficie p-6 shadow-flutuante"
       >
         <div className="flex items-start justify-between gap-4">
-          <h2 id="dialogo-opiniao-titulo" className="text-lg font-bold text-ink">
+          <h2 id="dialogo-opiniao-titulo" className="text-texto-destaque font-bold text-tinta">
             Dar opinião
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar janela de opinião"
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-sm font-semibold text-muted hover:bg-paper hover:text-ink"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-controle text-texto-pequeno font-semibold text-tinta-suave hover:bg-gelo hover:text-tinta"
           >
             ✕
           </button>
@@ -145,10 +145,10 @@ function FeedbackDialogContent({
         ) : (
           <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
             <fieldset className="flex flex-col gap-2">
-              <legend className="text-sm font-semibold text-ink">
+              <legend className="text-texto-pequeno font-semibold text-tinta">
                 Sobre o que você quer falar?
               </legend>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-controle border border-linha px-3 py-2 text-texto-pequeno">
                 <input
                   type="radio"
                   name="feedback-kind"
@@ -158,7 +158,7 @@ function FeedbackDialogContent({
                 />
                 <span>Sugestão ou opinião</span>
               </label>
-              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
+              <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-controle border border-linha px-3 py-2 text-texto-pequeno">
                 <input
                   type="radio"
                   name="feedback-kind"

@@ -89,7 +89,7 @@ function ProfileDataCard({
   return (
     <Card>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold">Dados pessoais</h2>
+        <h2 className="text-texto-destaque font-bold">Dados pessoais</h2>
         <AcademicLevelBadge level={nivel} />
       </div>
       <form
@@ -164,7 +164,7 @@ function PasswordChangeCard() {
 
   return (
     <Card>
-      <h2 className="text-lg font-bold">Trocar senha</h2>
+      <h2 className="text-texto-destaque font-bold">Trocar senha</h2>
       <form
         className="mt-4 flex flex-col gap-4"
         onSubmit={async (e) => {
@@ -233,18 +233,18 @@ function MyMembershipsCard() {
 
   return (
     <Card>
-      <h2 className="text-lg font-bold">Meus vínculos ({lista.length})</h2>
+      <h2 className="text-texto-destaque font-bold">Meus vínculos ({lista.length})</h2>
       {sair.error ? (
         <div className="mt-3">
           <Alert tone="error">{sair.error.message}</Alert>
         </div>
       ) : null}
       {lista.length === 0 ? (
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2 text-texto-pequeno text-tinta-suave">
           Você não tem vínculos como pesquisador(a) ou revisor(a) em projetos no momento.
         </p>
       ) : (
-        <ul className="mt-3 divide-y divide-line">
+        <ul className="mt-3 divide-y divide-linha">
           {lista.map((v) => (
             <li
               key={v.membership_id}
@@ -254,7 +254,7 @@ function MyMembershipsCard() {
                 <p className="font-semibold break-words">
                   {v.lab_name} · {v.project_code} — {v.project_title}
                 </p>
-                <p className="text-sm text-muted">
+                <p className="text-texto-pequeno text-tinta-suave">
                   {ROLE_LABEL[v.role]} · {STATUS_LABEL[v.status]}
                   {v.mentor_names && v.mentor_names.length > 0
                     ? ` · Orientação: ${v.mentor_names.join(', ')}`
@@ -298,8 +298,8 @@ function AccountDeletionCard() {
 
   return (
     <Card>
-      <h2 className="text-lg font-bold">Pedir exclusão da conta</h2>
-      <p className="mt-1 text-sm text-muted">
+      <h2 className="text-texto-destaque font-bold">Pedir exclusão da conta</h2>
+      <p className="mt-1 text-texto-pequeno text-tinta-suave">
         Durante o piloto, a exclusão da conta é atendida manualmente pela equipe responsável,
         respeitando as regras de retenção dos relatórios do laboratório.
       </p>

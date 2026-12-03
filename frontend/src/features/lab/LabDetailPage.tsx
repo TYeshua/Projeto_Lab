@@ -152,15 +152,15 @@ function LabSection({
       <ViceCoordinatorCard lab={lab} projectIds={projetos.map((p) => p.id)} />
 
       <Card>
-        <h2 className="text-lg font-bold">Projetos guarda-chuva</h2>
+        <h2 className="text-texto-destaque font-bold">Projetos guarda-chuva</h2>
         {loadingProjects ? <Loading /> : null}
-        <ul className="mt-4 divide-y divide-line">
+        <ul className="mt-4 divide-y divide-linha">
           {projetos.map((p) => (
             <ProjectRow key={p.id} project={p} />
           ))}
         </ul>
         {!loadingProjects && projetos.length === 0 ? (
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 text-texto-pequeno text-tinta-suave">
             Nenhum projeto ainda. Cadastre o primeiro abaixo.
           </p>
         ) : null}
@@ -176,14 +176,14 @@ function ProjectRow({ project }: { project: UmbrellaProject }) {
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 py-3">
       <div className="min-w-0">
-        <Link to={projectPath} className="font-semibold text-accent hover:underline">
+        <Link to={projectPath} className="font-semibold text-petroleo-link hover:underline">
           {project.code}
         </Link>
-        <p className="text-sm text-muted">{project.title}</p>
+        <p className="text-texto-pequeno text-tinta-suave">{project.title}</p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <span
-          className={`text-xs font-semibold ${project.active ? 'text-accent-dark' : 'text-muted'}`}
+          className={`text-texto-meta font-semibold ${project.active ? 'text-petroleo-link' : 'text-tinta-suave'}`}
         >
           {project.active ? '● Ativo' : '○ Inativo'}
         </span>
@@ -216,7 +216,7 @@ function NewProjectForm({ labId }: { labId: string }) {
   const [titulo, setTitulo] = useState('');
   return (
     <form
-      className="mt-6 grid gap-4 border-t border-line pt-5 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
+      className="mt-6 grid gap-4 border-t border-linha pt-5 sm:grid-cols-[1fr_2fr_auto] sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
         save.mutate(
@@ -265,8 +265,8 @@ function ViceCoordinatorCard({ lab, projectIds }: { lab: Laboratory; projectIds:
 
   return (
     <Card>
-      <h2 className="text-lg font-bold">Vice-coordenação</h2>
-      <p className="mt-1 text-sm text-muted">
+      <h2 className="text-texto-destaque font-bold">Vice-coordenação</h2>
+      <p className="mt-1 text-texto-pequeno text-tinta-suave">
         A vice-coordenação tem os mesmos poderes da coordenação: projetos, convites, membros, fuso e
         planos.
         {titular ? '' : ' Só a coordenação titular pode alterar.'}
@@ -294,7 +294,7 @@ function ViceCoordinatorCard({ lab, projectIds }: { lab: Laboratory; projectIds:
           </SelectField>
         </div>
       ) : (
-        <div className="mt-3 flex items-center gap-2 text-sm font-semibold">
+        <div className="mt-3 flex items-center gap-2 text-texto-pequeno font-semibold">
           <span>{lab.vice_coordinator_id ? (atual?.nome ?? 'Você') : 'Sem vice'}</span>
           {atual?.level ? <AcademicLevelBadge level={atual.level} /> : null}
         </div>

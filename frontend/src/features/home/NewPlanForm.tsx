@@ -45,8 +45,8 @@ export function NewPlanForm({
         ))}
       </SelectField>
       <fieldset className="flex flex-col gap-1">
-        <legend className="text-sm font-semibold">Como começar</legend>
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+        <legend className="text-texto-pequeno font-semibold">Como começar</legend>
+        <label className="flex min-h-11 items-center gap-2 text-texto-pequeno">
           <input
             type="radio"
             name="modo"
@@ -55,7 +55,7 @@ export function NewPlanForm({
           />{' '}
           Começar do zero
         </label>
-        <label className="flex min-h-11 items-center gap-2 text-sm">
+        <label className="flex min-h-11 items-center gap-2 text-texto-pequeno">
           <input
             type="radio"
             name="modo"

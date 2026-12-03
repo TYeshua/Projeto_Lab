@@ -16,18 +16,18 @@ export function TermsPage() {
       </div>
 
       <Card>
-        <div className="flex flex-col gap-5 text-sm leading-relaxed text-ink">
+        <div className="flex flex-col gap-5 text-texto-pequeno leading-relaxed text-tinta">
           <section>
-            <h2 className="text-base font-bold">1. Para que serve o aplicativo</h2>
-            <p className="mt-1 text-muted">
+            <h2 className="text-texto font-bold">1. Para que serve o aplicativo</h2>
+            <p className="mt-1 text-tinta-suave">
               O lab-manager apoia o acompanhamento de planos de trabalho e relatórios periódicos de
               bolsistas, orientadores, revisores e coordenações de laboratório durante o piloto.
             </p>
           </section>
 
           <section>
-            <h2 className="text-base font-bold">2. Quais dados são guardados</h2>
-            <p className="mt-1 text-muted">
+            <h2 className="text-texto font-bold">2. Quais dados são guardados</h2>
+            <p className="mt-1 text-tinta-suave">
               Ao usar o sistema, ficam registrados seu nome, e-mail, nível acadêmico, link do Lattes
               (se informado), seus planos de trabalho, os relatórios periódicos enviados e as
               imagens ou links anexados como evidência.
@@ -35,8 +35,8 @@ export function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-bold">3. Quem vê cada dado</h2>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-muted">
+            <h2 className="text-texto font-bold">3. Quem vê cada dado</h2>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-tinta-suave">
               <li>
                 <strong>Você (pesquisador/a):</strong> vê seus próprios planos, relatórios,
                 evidências e revisões.
@@ -63,8 +63,8 @@ export function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-bold">4. Onde os dados ficam e por quanto tempo</h2>
-            <p className="mt-1 text-muted">
+            <h2 className="text-texto font-bold">4. Onde os dados ficam e por quanto tempo</h2>
+            <p className="mt-1 text-tinta-suave">
               Os dados e as imagens ficam armazenados na infraestrutura do Supabase, com acesso
               protegido por autenticação e regras por papel. O prazo de guarda previsto é de até 5
               anos depois do fim da bolsa (valor provisório para confirmar com a coordenação).
@@ -72,14 +72,14 @@ export function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-base font-bold">5. Como pedir exclusão</h2>
-            <p className="mt-1 text-muted">
+            <h2 className="text-texto font-bold">5. Como pedir exclusão</h2>
+            <p className="mt-1 text-tinta-suave">
               Você pode solicitar a exclusão da sua conta a qualquer momento pela página{' '}
-              <Link to="/perfil" className="font-semibold text-accent underline">
+              <Link to="/perfil" className="font-semibold text-petroleo-link underline">
                 Meu perfil
               </Link>
               , no botão &ldquo;Solicitar exclusão da conta&rdquo;. Veja mais detalhes na{' '}
-              <Link to="/privacidade" className="font-semibold text-accent underline">
+              <Link to="/privacidade" className="font-semibold text-petroleo-link underline">
                 Política de privacidade
               </Link>
               .

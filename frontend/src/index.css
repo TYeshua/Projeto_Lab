@@ -1,43 +1,294 @@
 @import 'tailwindcss';
+@import './fontes.css';
+
+/*
+ * Fase 1D · "caderno de laboratório de precisão".
+ * Três cores na proporção 60/30/10: branco gelo (fundo), petróleo profundo (estrutura, texto
+ * e ações) e pêssego suave ("sua vez"). Valores em OKLCH conferidos pelo T-UI-01 (contraste).
+ * Nenhuma cor, raio, sombra ou tamanho fora destes tokens: as paletas padrão do Tailwind
+ * são removidas abaixo e o T-UI-02 barra classes soltas nos .tsx.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Branco gelo (60%) */
+  --gelo: oklch(0.975 0.007 215);
+  --gelo-superficie: oklch(0.995 0.003 215);
+  --gelo-2: oklch(0.955 0.009 215);
+  --gelo-3: oklch(0.93 0.011 215);
+  --linha: oklch(0.885 0.012 215);
+  --linha-forte: oklch(0.58 0.018 215);
+
+  /* Petróleo profundo (30%) */
+  --petroleo: oklch(0.33 0.058 222);
+  --petroleo-escuro: oklch(0.27 0.05 222);
+  --petroleo-hover: oklch(0.29 0.055 222);
+  --tinta: oklch(0.22 0.035 222);
+  --tinta-suave: oklch(0.45 0.03 222);
+  --petroleo-link: oklch(0.4 0.075 222);
+  --petroleo-tint: oklch(0.94 0.02 215);
+  --sobre-petroleo: oklch(0.975 0.007 215);
+  --sobre-petroleo-suave: oklch(0.8 0.025 215);
+  /* Estrutura: faixa do cabeçalho e barra superior (petróleo) e barras laterais/inferiores. */
+  --faixa: var(--petroleo);
+  --faixa-escura: var(--petroleo-escuro);
+  --faixa-borda: var(--petroleo-escuro);
+  /* Texto sobre o botão principal (no escuro o botão fica claro). */
+  --sobre-acao: oklch(0.975 0.007 215);
+
+  /* Pêssego suave (10%): "sua vez" */
+  --pessego: oklch(0.85 0.07 50);
+  --pessego-tint: oklch(0.955 0.025 55);
+  /* Texto sobre o pêssego: sempre tinta escura, nos dois temas. */
+  --sobre-pessego: oklch(0.22 0.035 222);
+
+  /* Status (sempre com ícone e texto; pêssego nunca é status) */
+  --aguardando-tint: oklch(0.95 0.025 245);
+  --aguardando-texto: oklch(0.42 0.1 248);
+  --aguardando-solido: oklch(0.6 0.12 245);
+  --ajuste-tint: oklch(0.96 0.05 92);
+  --ajuste-texto: oklch(0.4 0.09 65);
+  --ajuste-solido: oklch(0.86 0.14 88);
+  --atrasado-tint: oklch(0.95 0.03 22);
+  --atrasado-texto: oklch(0.46 0.17 28);
+  --atrasado-solido: oklch(0.53 0.19 30);
+  --desvio-tint: oklch(0.95 0.025 330);
+  --desvio-texto: oklch(0.42 0.11 330);
+  --desvio-solido: oklch(0.48 0.12 330);
+
+  /* Foco: anel de 2 px (petróleo no claro, pêssego no escuro) */
+  --foco: var(--petroleo);
+
+  --sombra-flutuante: 0 8px 24px oklch(0.22 0.035 222 / 0.14);
+}
+
+/* Tema escuro: segue o sistema, salvo escolha manual em "Meu perfil" (data-tema claro/escuro).
+   Os dois blocos têm os mesmos valores; o T-UI-01 confere que continuam iguais. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+    --gelo: oklch(0.17 0.02 222);
+    --gelo-superficie: oklch(0.205 0.025 222);
+    --gelo-2: oklch(0.23 0.027 222);
+    --gelo-3: oklch(0.26 0.03 222);
+    --linha: oklch(0.31 0.03 222);
+    --linha-forte: oklch(0.53 0.03 220);
+    --tinta: oklch(0.955 0.008 215);
+    --tinta-suave: oklch(0.76 0.02 215);
+    --petroleo: oklch(0.74 0.07 210);
+    --petroleo-hover: oklch(0.8 0.07 210);
+    --petroleo-escuro: oklch(0.14 0.02 222);
+    --petroleo-link: oklch(0.8 0.07 210);
+    --petroleo-tint: oklch(0.28 0.04 220);
+    --sobre-petroleo: oklch(0.955 0.008 215);
+    --sobre-petroleo-suave: oklch(0.76 0.02 215);
+    --faixa: oklch(0.14 0.02 222);
+    --faixa-escura: oklch(0.14 0.02 222);
+    --faixa-borda: oklch(0.31 0.03 222);
+    --sobre-acao: oklch(0.17 0.02 222);
+    --pessego-tint: oklch(0.3 0.045 50);
+    --sobre-pessego: oklch(0.17 0.02 222);
+    --aguardando-tint: #152839;
+    --aguardando-texto: #9ecaef;
+    --ajuste-tint: #3b2b0d;
+    --ajuste-texto: #f6d480;
+    --atrasado-tint: #481b17;
+    --atrasado-texto: #ffa191;
+    --desvio-tint: #392237;
+    --desvio-texto: #e9b8e4;
+    --foco: var(--pessego);
+    --sombra-flutuante: 0 8px 24px oklch(0 0 0 / 0.45);
+  }
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --gelo: oklch(0.17 0.02 222);
+  --gelo-superficie: oklch(0.205 0.025 222);
+  --gelo-2: oklch(0.23 0.027 222);
+  --gelo-3: oklch(0.26 0.03 222);
+  --linha: oklch(0.31 0.03 222);
+  --linha-forte: oklch(0.53 0.03 220);
+  --tinta: oklch(0.955 0.008 215);
+  --tinta-suave: oklch(0.76 0.02 215);
+  --petroleo: oklch(0.74 0.07 210);
+  --petroleo-hover: oklch(0.8 0.07 210);
+  --petroleo-escuro: oklch(0.14 0.02 222);
+  --petroleo-link: oklch(0.8 0.07 210);
+  --petroleo-tint: oklch(0.28 0.04 220);
+  --sobre-petroleo: oklch(0.955 0.008 215);
+  --sobre-petroleo-suave: oklch(0.76 0.02 215);
+  --faixa: oklch(0.14 0.02 222);
+  --faixa-escura: oklch(0.14 0.02 222);
+  --faixa-borda: oklch(0.31 0.03 222);
+  --sobre-acao: oklch(0.17 0.02 222);
+  --pessego-tint: oklch(0.3 0.045 50);
+  --sobre-pessego: oklch(0.17 0.02 222);
+  --aguardando-tint: #152839;
+  --aguardando-texto: #9ecaef;
+  --ajuste-tint: #3b2b0d;
+  --ajuste-texto: #f6d480;
+  --atrasado-tint: #481b17;
+  --atrasado-texto: #ffa191;
+  --desvio-tint: #392237;
+  --desvio-texto: #e9b8e4;
+  --foco: var(--pessego);
+  --sombra-flutuante: 0 8px 24px oklch(0 0 0 / 0.45);
+}
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --color-ink: #12161d;
-  --color-paper: #f5f6f8;
-  --color-line: #e3e6eb;
-  --color-muted: #4b5563;
-  --color-accent: #1d4ed8;
-  --color-accent-dark: #1e3a8a;
-  --color-accent-soft: #dbe6fe;
-  --color-warn: #fcd34d;
-  --color-warn-soft: #fef3c7;
-  --color-warn-ink: #78350f;
-  --color-late: #c2410c;
-  --color-late-soft: #ffedd5;
-  --color-late-ink: #9a3412;
+  /* Remove paletas, raios, sombras e tamanhos padrão: só os tokens abaixo existem. */
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+
+  --font-sans: 'IBM Plex Sans Variable', 'Plex Sans Reserva', ui-sans-serif, sans-serif;
+  --font-serif: 'IBM Plex Serif', 'Plex Serif Reserva', ui-serif, serif;
+  --font-mono: 'IBM Plex Mono', 'Plex Mono Reserva', ui-monospace, monospace;
+
+  /* Escala tipográfica (base 16 px; nada abaixo de 13 px) */
+  --text-texto-meta: 0.8125rem;
+  --text-texto-meta--line-height: 1.125rem;
+  --text-texto-pequeno: 0.875rem;
+  --text-texto-pequeno--line-height: 1.25rem;
+  --text-texto: 1rem;
+  --text-texto--line-height: 1.5rem;
+  --text-texto-destaque: 1.125rem;
+  --text-texto-destaque--line-height: 1.625rem;
+  --text-titulo-secao: 1.25rem;
+  --text-titulo-secao--line-height: 1.75rem;
+  --text-titulo-pagina: 1.75rem;
+  --text-titulo-pagina--line-height: 2.125rem;
+  --text-titulo-pagina-lg: 2.125rem;
+  --text-titulo-pagina-lg--line-height: 2.5rem;
+  --text-numero-grande: 2rem;
+  --text-numero-grande--line-height: 2.25rem;
+
+  --radius-selo: 4px;
+  --radius-controle: 6px;
+  --radius-painel: 10px;
+  --radius-pilula: 9999px;
+
+  --shadow-flutuante: var(--sombra-flutuante);
+
+  --ease-padrao: cubic-bezier(0.2, 0, 0, 1);
+  --duracao-rapida: 120ms;
+  --duracao-media: 180ms;
+  --duracao-lenta: 240ms;
+
+  --breakpoint-lg: 64rem;
+}
+
+@theme inline {
+  --color-gelo: var(--gelo);
+  --color-gelo-superficie: var(--gelo-superficie);
+  --color-gelo-2: var(--gelo-2);
+  --color-gelo-3: var(--gelo-3);
+  --color-linha: var(--linha);
+  --color-linha-forte: var(--linha-forte);
+  --color-petroleo: var(--petroleo);
+  --color-petroleo-escuro: var(--petroleo-escuro);
+  --color-petroleo-hover: var(--petroleo-hover);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-petroleo-link: var(--petroleo-link);
+  --color-petroleo-tint: var(--petroleo-tint);
+  --color-sobre-petroleo: var(--sobre-petroleo);
+  --color-sobre-petroleo-suave: var(--sobre-petroleo-suave);
+  --color-faixa: var(--faixa);
+  --color-faixa-escura: var(--faixa-escura);
+  --color-faixa-borda: var(--faixa-borda);
+  --color-sobre-acao: var(--sobre-acao);
+  --color-pessego: var(--pessego);
+  --color-pessego-tint: var(--pessego-tint);
+  --color-sobre-pessego: var(--sobre-pessego);
+  --color-aguardando-tint: var(--aguardando-tint);
+  --color-aguardando-texto: var(--aguardando-texto);
+  --color-aguardando-solido: var(--aguardando-solido);
+  --color-ajuste-tint: var(--ajuste-tint);
+  --color-ajuste-texto: var(--ajuste-texto);
+  --color-ajuste-solido: var(--ajuste-solido);
+  --color-atrasado-tint: var(--atrasado-tint);
+  --color-atrasado-texto: var(--atrasado-texto);
+  --color-atrasado-solido: var(--atrasado-solido);
+  --color-desvio-tint: var(--desvio-tint);
+  --color-desvio-texto: var(--desvio-texto);
+  --color-desvio-solido: var(--desvio-solido);
+  --color-foco: var(--foco);
+}
+
+/* Título de página: Serif 500, 28/34 no celular e 34/40 a partir de 1024 px. */
+@utility titulo-pagina {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--text-titulo-pagina);
+  line-height: var(--text-titulo-pagina--line-height);
+  letter-spacing: -0.01em;
+  @media (width >= 64rem) {
+    font-size: var(--text-titulo-pagina-lg);
+    line-height: var(--text-titulo-pagina-lg--line-height);
+  }
+}
+
+/* Dados: datas, prazos, códigos, contagens e tempos. */
+@utility dado {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Largura de leitura do texto corrido. */
+@utility medida {
+  max-width: 68ch;
 }
 
 @layer base {
-  :root {
-    color-scheme: light;
+  html {
+    background-color: var(--gelo);
+    /* As barras fixas nunca cobrem o elemento com foco (WCAG 2.4.11). */
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-paper);
-    color: var(--color-ink);
+    font-size: var(--text-texto);
+    line-height: var(--text-texto--line-height);
+    background-color: var(--gelo);
+    color: var(--tinta);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-accent);
+    outline: 2px solid var(--foco);
     outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--petroleo-tint);
+    color: var(--tinta);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0s !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0s !important;
+      scroll-behavior: auto !important;
+    }
   }
 }

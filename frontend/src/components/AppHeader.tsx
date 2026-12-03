@@ -8,8 +8,8 @@ import { useSupervisedPlanIds } from '../features/plans/planApi';
 import { useReviewQueuePage } from '../features/reports/reportApi';
 
 const linkClasses = ({ isActive }: { isActive: boolean }) =>
-  `inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold ${
-    isActive ? 'bg-ink text-white' : 'text-ink hover:bg-paper'
+  `inline-flex min-h-11 items-center gap-1.5 rounded-controle px-3 text-texto-pequeno font-semibold ${
+    isActive ? 'bg-petroleo text-sobre-petroleo' : 'text-tinta hover:bg-gelo'
   }`;
 
 export function AppHeader() {
@@ -36,20 +36,20 @@ export function AppHeader() {
   const focusedLab = useLab(focusedLabId);
 
   return (
-    <header className="border-b border-line bg-white">
+    <header className="border-b border-linha bg-gelo-superficie">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-3">
           <NavLink to="/" className="flex items-center gap-2">
             <span
               aria-hidden="true"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-ink font-display text-sm font-bold text-white"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-controle bg-petroleo text-texto-pequeno font-bold text-sobre-petroleo"
             >
               LM
             </span>
-            <span className="font-display text-lg font-bold">lab-manager</span>
+            <span className="text-texto-destaque font-bold">lab-manager</span>
           </NavLink>
           {focusedLab.data ? (
-            <span className="inline-flex items-center rounded-full bg-paper px-3 py-1 text-xs font-semibold text-ink">
+            <span className="inline-flex items-center rounded-pilula bg-gelo px-3 py-1 text-texto-meta font-semibold text-tinta">
               {focusedLab.data.name}
             </span>
           ) : null}
@@ -68,7 +68,7 @@ export function AppHeader() {
               {supervisiona ? (
                 <NavLink to="/revisoes" className={linkClasses}>
                   Fila de revisão
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-xs font-bold text-white">
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-pilula bg-petroleo px-1.5 py-0.5 text-texto-meta font-bold text-sobre-petroleo">
                     {pendentesRevisao}
                   </span>
                 </NavLink>
@@ -86,15 +86,17 @@ export function AppHeader() {
               </NavLink>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper"
+                className="inline-flex min-h-11 items-center rounded-controle px-3 text-texto-pequeno font-semibold text-tinta hover:bg-gelo"
                 onClick={() => setFeedbackOpen(true)}
               >
                 Dar opinião
               </button>
-              <span className="hidden px-2 text-sm text-muted md:inline">{displayName(user)}</span>
+              <span className="hidden px-2 text-texto-pequeno text-tinta-suave md:inline">
+                {displayName(user)}
+              </span>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-ink hover:bg-paper"
+                className="inline-flex min-h-11 items-center rounded-controle px-3 text-texto-pequeno font-semibold text-tinta hover:bg-gelo"
                 onClick={() => {
                   void signOut().then(() => {
                     navigate('/entrar', { replace: true, state: null });
