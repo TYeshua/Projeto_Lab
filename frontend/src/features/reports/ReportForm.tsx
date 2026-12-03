@@ -19,6 +19,7 @@ import type { PeriodicReportDetail, PlanTeamMember } from '../../types/domain';
 import type { ActivityDraft } from '../plans/planTypes';
 import {
   clearLocalReportDraft,
+  rascunhoAindaValido,
   readLocalReportDraft,
   saveLocalReportDraft,
   type LocalDraftLink,
@@ -207,9 +208,22 @@ export function ReportForm({
   const [dragging, setDragging] = useState(false);
   const [rascunhoSalvoEm, setRascunhoSalvoEm] = useState<Date | null>(null);
   const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
-  const [pendingDraft, setPendingDraft] = useState<LocalReportDraft | null>(() =>
-    readLocalReportDraft(planId, slotId),
-  );
+  // Rascunho do aparelho só se for mais novo que a última versão enviada (plano compartilhado:
+  // outra pessoa pode ter reenviado depois). O velho é descartado no efeito abaixo.
+  const ultimaVersaoNoServidor = existingReport
+    ? (existingReport.resubmitted_at ?? existingReport.submitted_at)
+    : null;
+  const [rascunhoVencido] = useState<boolean>(() => {
+    const lido = readLocalReportDraft(planId, slotId);
+    return Boolean(lido && !rascunhoAindaValido(lido, ultimaVersaoNoServidor));
+  });
+  const [pendingDraft, setPendingDraft] = useState<LocalReportDraft | null>(() => {
+    const lido = readLocalReportDraft(planId, slotId);
+    return lido && rascunhoAindaValido(lido, ultimaVersaoNoServidor) ? lido : null;
+  });
+  useEffect(() => {
+    if (rascunhoVencido) clearLocalReportDraft(planId, slotId);
+  }, [rascunhoVencido, planId, slotId]);
   const { getElapsedSeconds, addDraftSeconds } = useComposeTimer(0);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
