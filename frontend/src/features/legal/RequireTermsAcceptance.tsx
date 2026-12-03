@@ -31,7 +31,7 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
   if (!user) return <>{children}</>;
   if (perfil.isLoading) {
     return (
-      <div className="px-4 py-8 lg:px-8">
+      <div className="px-pagina py-8">
         <Carregando rotulo="Verificando seus termos…" forma="painel" />
       </div>
     );

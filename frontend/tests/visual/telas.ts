@@ -1,6 +1,6 @@
 // Matriz de telas da seção 7 da Fase 1D: cada rota com os cenários relevantes.
 import { expect, type Page } from '@playwright/test';
-import { carregarCenario, instalarMock, type Cenario } from './mock';
+import { carregarCenario, instalarMock, type AreaSegura, type Cenario } from './mock';
 
 export interface Tela {
   /** Nome do arquivo (sem extensão). */
@@ -108,9 +108,24 @@ export function resolverRota(tela: Tela): string {
   return rota;
 }
 
+/** Projetos da Fase 1E (WebKit): iPhone 16 Pro e iPad 11", em pé e deitados. */
+export const PROJETOS_APARELHOS: readonly string[] = [
+  'iphone16pro-retrato',
+  'iphone16pro-paisagem',
+  'ipad11-retrato',
+  'ipad11-paisagem',
+];
+
+/** Área segura simulada de cada projeto de aparelho (o iPad fica sem simulação). */
+export function areaSeguraDoProjeto(projeto: string): AreaSegura | undefined {
+  if (projeto === 'iphone16pro-retrato') return 'iphone-retrato';
+  if (projeto === 'iphone16pro-paisagem') return 'iphone-paisagem-esquerda';
+  return undefined;
+}
+
 /** Abre a tela com o mock e espera os dados e as fontes carregarem. */
-export async function abrirTela(page: Page, tela: Tela) {
-  await instalarMock(page, tela.cenario, { anonimo: tela.anonimo });
+export async function abrirTela(page: Page, tela: Tela, opcoes: { areaSegura?: AreaSegura } = {}) {
+  await instalarMock(page, tela.cenario, { anonimo: tela.anonimo, areaSegura: opcoes.areaSegura });
   await page.goto(resolverRota(tela));
   await page.waitForLoadState('networkidle');
   await expect(page.getByText(/^Carregando|^Verificando seus termos/)).toHaveCount(0, {

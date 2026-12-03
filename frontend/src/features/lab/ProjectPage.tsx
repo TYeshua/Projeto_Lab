@@ -779,6 +779,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
               { chave: 'papel', titulo: 'Papel', render: (c) => ROLE_LABEL[c.role] },
               {
                 chave: 'entrada',
+                prioridade: 3,
                 titulo: 'Entrada',
                 render: (c) => (c.auto_approve ? 'Automática' : 'Com aprovação'),
               },

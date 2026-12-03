@@ -22,7 +22,7 @@ for (const projeto of ['desktop-claro', 'celular-claro']) {
     const caminho = join(pasta, projeto, `${tela}.png`);
     if (!existsSync(caminho)) continue;
     const pct = medir(caminho);
-    const fora = foraDaFaixa(pct);
+    const fora = foraDaFaixa(pct, tela);
     if (fora.length) falhas++;
     linhas.push({ projeto, tela, ...pct, fora });
   }

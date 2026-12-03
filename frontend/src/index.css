@@ -182,7 +182,27 @@
   --duracao-media: 180ms;
   --duracao-lenta: 240ms;
 
+  /* Classes de tamanho (Fase 1E): compacta < 600 px, média 600–1023 px, expandida ≥ 1024 px.
+     O `sm` (640 px) do Tailwind continua para ajustes finos de grade. */
+  --breakpoint-md: 37.5rem;
   --breakpoint-lg: 64rem;
+}
+
+/* Altura baixa (celular deitado): prevalece sobre a largura. Ver useClasseDeTela. */
+@custom-variant baixa (@media (orientation: landscape) and (max-height: 31.25rem));
+/* Toque como entrada principal (dedo), para alvos e a grade de prazos. */
+@custom-variant toque (@media (pointer: coarse));
+/* Teclado virtual aberto: o shell marca <html data-teclado="aberto"> (useTecladoAberto). */
+@custom-variant teclado (&:where([data-teclado='aberto'] *));
+
+/* Áreas seguras (ilha dinâmica, cantos e indicador da tela inicial). Nenhum arquivo usa
+   env(safe-area-inset-*) direto: todos usam estas variáveis, que o banco de telas sobrescreve
+   para simular o iPhone. */
+:root {
+  --sa-topo: env(safe-area-inset-top, 0px);
+  --sa-base: env(safe-area-inset-bottom, 0px);
+  --sa-esquerda: env(safe-area-inset-left, 0px);
+  --sa-direita: env(safe-area-inset-right, 0px);
 }
 
 @theme inline {
@@ -253,6 +273,22 @@
   );
 }
 
+/* Margem lateral do conteúdo (Fase 1E, seção 5.3): 16 px no celular, 24 px no tablet e 32 px
+   no desktop, sempre mais a área segura do lado que não tem barra nem trilho (--recuo-*,
+   definido pelo shell). */
+@utility px-pagina {
+  padding-left: max(1rem, var(--recuo-esq, 0px));
+  padding-right: max(1rem, var(--recuo-dir, 0px));
+  @media (width >= 37.5rem) {
+    padding-left: calc(1.5rem + var(--recuo-esq, 0px));
+    padding-right: calc(1.5rem + var(--recuo-dir, 0px));
+  }
+  @media (width >= 64rem) {
+    padding-left: calc(2rem + var(--recuo-esq, 0px));
+    padding-right: calc(2rem + var(--recuo-dir, 0px));
+  }
+}
+
 /* Largura de leitura do texto corrido. */
 @utility medida {
   max-width: 68ch;
@@ -261,14 +297,40 @@
 @layer base {
   html {
     background-color: var(--gelo);
+    /* O Safari não aumenta o texto sozinho ao deitar o aparelho. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     /* As barras fixas nunca cobrem o elemento com foco (WCAG 2.4.11). */
     scroll-padding-top: 4.5rem;
-    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(5rem + var(--sa-base));
+  }
+
+  /* Barra de ação fixa (formulário do relatório e revisões): presa ao pé da tela, acima da
+     barra inferior só na classe compacta; com o teclado virtual aberto ela deixa de ser fixa e
+     fica no fim do conteúdo (Fase 1E, seção 5.4). */
+  .barra-de-acao {
+    position: sticky;
+    z-index: 30;
+    bottom: var(--sa-base);
+  }
+  html[data-classe='compacta'] .barra-de-acao {
+    bottom: calc(3.5rem + var(--sa-base));
+  }
+  html[data-teclado='aberto'] .barra-de-acao {
+    position: static;
+  }
+
+  /* "Mais ações" do cabeçalho no celular: as ações feitas para a faixa petróleo (contorno
+     claro) aparecem com as cores do botão secundário dentro da folha. */
+  .acoes-na-folha :is(a, button).text-sobre-petroleo {
+    color: var(--tinta);
+    background-color: var(--gelo-superficie);
+    border-color: var(--linha-forte);
   }
 
   /* Com a barra de ação fixa (formulário do relatório, revisões), soma a altura dela. */
   html:has(.barra-de-acao) {
-    scroll-padding-bottom: calc(10rem + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(10rem + var(--sa-base));
   }
 
   body {
@@ -327,8 +389,20 @@
   }
 }
 
-/* DataTable: abaixo de 768 px cada linha vira um bloco "chave: valor" (mesmo DOM). */
-@media (width < 48rem) {
+/* DataTable na classe média: as colunas de prioridade 3 somem. */
+@media (width >= 37.5rem) and (width < 64rem) {
+  .tabela-responsiva .prio-3 {
+    display: none;
+  }
+}
+
+/* DataTable na classe compacta e na altura baixa: cada linha vira um bloco "chave: valor"
+   (mesmo DOM), com todas as colunas. */
+@media (width < 37.5rem), (orientation: landscape) and (max-height: 31.25rem) {
+  .tabela-responsiva td.prio-3,
+  .tabela-responsiva th.prio-3[scope='row'] {
+    display: flex;
+  }
   /* Tudo em bloco: num display de tabela, width e overflow do thead não valem e ele vaza. */
   .tabela-responsiva table,
   .tabela-responsiva tbody {
@@ -397,15 +471,20 @@
 .animacao-folha[open]::backdrop {
   animation: entrar-fundo var(--duracao-lenta) var(--ease-padrao);
 }
-@media (width < 64rem) {
-  .animacao-folha[open] {
-    animation: subir-folha var(--duracao-lenta) var(--ease-padrao);
+/* A forma da folha é escolhida pela classe de tamanho (Dialog.tsx): ela sempre sobe de baixo. */
+.animacao-folha[open] {
+  animation: subir-folha var(--duracao-lenta) var(--ease-padrao);
+}
+@keyframes entrar-lateral {
+  from {
+    transform: translateX(100%);
   }
 }
-@media (width >= 64rem) {
-  .animacao-folha[open] {
-    animation: entrar-dialogo var(--duracao-lenta) var(--ease-padrao);
-  }
+.animacao-lateral[open] {
+  animation: entrar-lateral var(--duracao-lenta) var(--ease-padrao);
+}
+.animacao-lateral[open]::backdrop {
+  animation: entrar-fundo var(--duracao-lenta) var(--ease-padrao);
 }
 .animacao-menu {
   animation: entrar-menu var(--duracao-media) var(--ease-padrao);

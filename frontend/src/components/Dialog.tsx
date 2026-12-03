@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { IconButton } from './Button';
 import { focaveis, prenderTab } from './focaveis';
 import { X } from './icones';
+import { useClasseDeTela } from './useClasseDeTela';
 
 export interface DialogProps {
   aberto: boolean;
@@ -14,6 +15,8 @@ export interface DialogProps {
   largura?: 'estreita' | 'media' | 'larga';
   /** No celular, sobe de baixo com alça (Sheet). */
   folha?: boolean;
+  /** Na classe média, a folha entra pela direita com 360 px (decisão da revisão). */
+  lateral?: boolean;
   /** Elemento que recebe o foco ao abrir (padrão: primeiro focável). */
   focoInicial?: () => HTMLElement | null;
 }
@@ -33,8 +36,10 @@ export function Dialog({
   rodape,
   largura = 'media',
   folha = false,
+  lateral = false,
   focoInicial,
 }: DialogProps) {
+  const classe = useClasseDeTela();
   const ref = useRef<HTMLDialogElement>(null);
   const anterior = useRef<HTMLElement | null>(null);
   const tituloId = useId();
@@ -70,9 +75,25 @@ export function Dialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto]);
 
-  const forma = folha
-    ? 'max-lg:mt-auto max-lg:mb-0 max-lg:max-h-[90dvh] max-lg:w-full max-lg:max-w-none max-lg:rounded-t-painel max-lg:rounded-b-none animacao-folha'
-    : 'max-lg:w-[calc(100%-2rem)] animacao-dialogo';
+  // Forma por classe de tamanho (Fase 1E, seção 6.5).
+  const modo =
+    classe === 'baixa'
+      ? 'tela-cheia'
+      : lateral && classe === 'media'
+        ? 'lateral'
+        : classe === 'compacta' || (folha && classe === 'media')
+          ? 'folha'
+          : 'centro';
+  const forma = {
+    // Celular deitado: tela cheia, cabeçalho fixo e conteúdo rolando, dentro das áreas seguras.
+    'tela-cheia':
+      'm-0 h-dvh max-h-dvh max-w-none rounded-none border-0 pt-[var(--sa-topo)] pr-[var(--sa-direita)] pl-[var(--sa-esquerda)] animacao-dialogo',
+    lateral:
+      'my-0 mr-0 ml-auto h-dvh max-h-dvh w-[calc(22.5rem+var(--sa-direita))] max-w-full rounded-none rounded-l-painel border-y-0 border-r-0 pr-[var(--sa-direita)] animacao-lateral',
+    folha:
+      'mx-0 mt-auto mb-0 max-h-[90dvh] max-w-none rounded-t-painel rounded-b-none border-x-0 border-b-0 pr-[var(--sa-direita)] pl-[var(--sa-esquerda)] animacao-folha',
+    centro: `w-[calc(100%-2rem)] ${classe === 'media' ? 'max-w-[35rem]' : LARGURAS[largura]} animacao-dialogo`,
+  }[modo];
 
   return (
     <dialog
@@ -92,11 +113,13 @@ export function Dialog({
         // Clique no fundo (fora da caixa) fecha.
         if (e.target === ref.current) onFechar();
       }}
-      className={`m-auto max-h-[85dvh] w-full overflow-hidden rounded-painel border border-linha bg-gelo-superficie p-0 text-tinta shadow-flutuante backdrop:bg-tinta/45 ${LARGURAS[largura]} ${forma}`}
+      className={`m-auto max-h-[85dvh] w-full overflow-hidden rounded-painel border border-linha bg-gelo-superficie p-0 text-tinta shadow-flutuante backdrop:bg-tinta/45 ${forma}`}
     >
       {aberto ? (
-        <div className="flex max-h-[inherit] flex-col">
-          {folha ? (
+        <div
+          className={`flex flex-col ${modo === 'tela-cheia' || modo === 'lateral' ? 'h-full' : 'max-h-[inherit]'}`}
+        >
+          {modo === 'folha' ? (
             <span
               aria-hidden="true"
               className="mx-auto mt-2 block h-1 w-10 rounded-pilula bg-linha-forte lg:hidden"
@@ -121,11 +144,15 @@ export function Dialog({
               className="-mr-2"
             />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4">
+          <div
+            className={`min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-4 ${
+              rodape ? 'pb-4' : 'pb-[max(1rem,var(--sa-base))]'
+            }`}
+          >
             {children}
           </div>
           {rodape ? (
-            <div className="flex flex-wrap justify-end gap-2 border-t border-linha px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            <div className="flex flex-wrap justify-end gap-2 border-t border-linha px-5 py-3 pb-[max(0.75rem,var(--sa-base))]">
               {rodape}
             </div>
           ) : null}

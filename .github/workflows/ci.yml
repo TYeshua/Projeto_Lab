@@ -145,8 +145,16 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - name: Instalar dependências exatas
         run: npm ci
-      - name: Instalar navegador Chromium do Playwright
-        run: npx playwright install --with-deps chromium
+      - name: Instalar Chromium e WebKit do Playwright (WebKit para iPhone e iPad, Fase 1E)
+        # O espelho apt às vezes fica muito lento: até 3 tentativas de 10 minutos, cada uma
+        # aproveitando o que a anterior já baixou.
+        timeout-minutes: 35
+        run: |
+          for tentativa in 1 2 3; do
+            timeout 600 npx playwright install --with-deps chromium webkit && exit 0
+            echo "Tentativa $tentativa de instalar os navegadores não terminou; tentando de novo."
+          done
+          exit 1
       - name: Sincronizar motor Python
         run: npm run sync-engine
       - name: Banco de telas simuladas (Fase 1D) — shell, acessibilidade, reflow, movimento, proporção e regressão visual

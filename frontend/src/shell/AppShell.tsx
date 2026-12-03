@@ -1,4 +1,11 @@
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { Link, matchPath, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Button, CountBadge, Logo, Menu, Sheet, type ItemMenu } from '../components';
 import {
@@ -14,6 +21,8 @@ import {
   Sun,
   UserCircle,
 } from '../components/icones';
+import { useClasseDeTela } from '../components/useClasseDeTela';
+import { useTecladoAberto } from '../components/useTecladoAberto';
 import { displayName, useAuth } from '../features/auth/AuthContext';
 import { FeedbackDialog } from '../features/feedback/FeedbackDialog';
 import { useMyMemberships } from '../features/lab/labApi';
@@ -211,7 +220,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
   return (
     <aside
       aria-label="Barra lateral"
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-faixa-borda bg-faixa-escura text-sobre-petroleo lg:flex ${
+      className={`sticky top-0 flex h-dvh shrink-0 flex-col border-r border-faixa-borda bg-faixa-escura pl-[var(--sa-esquerda)] text-sobre-petroleo ${
         recolhida ? 'w-16' : 'w-62'
       }`}
     >
@@ -308,7 +317,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
   );
 }
 
-// ------------------------------------------------------------ celular
+// ------------------------------------------------------------ folhas (celular e trilho)
 
 function OpcaoDeTema({
   tema,
@@ -362,111 +371,52 @@ function LinkDaFolha({ item, onIr }: { item: ItemNav; onIr: () => void }) {
   );
 }
 
-function BarrasDoCelular({ onOpiniao }: { onOpiniao: () => void }) {
+type Folha = 'mais' | 'conta' | 'labs' | null;
+
+/** Destinos fixos (barra inferior ou trilho) e o resto, que vai para a folha "Mais". */
+function useNavegacaoCompacta() {
   const papeis = usePapeis();
   const labEmFoco = useLabEmFoco(papeis.labs);
-  const conta = useConta();
-  const navegar = useNavigate();
-  const [folha, setFolha] = useState<'mais' | 'conta' | 'labs' | null>(null);
-  const vinculos = useMyMemberships();
-  const labDoVinculo = vinculos.data?.find((v) => v.status === 'ACTIVE')?.lab_name ?? null;
   const destinos = destinosDaBarraInferior(papeis, labEmFoco);
   const naBarra = new Set(destinos.map((d) => d.para));
   const secoes = montarSecoes(papeis, labEmFoco)
     .map((s) => ({ ...s, itens: s.itens.filter((i) => !naBarra.has(i.para)) }))
     .filter((s) => s.itens.length > 0);
+  return { papeis, labEmFoco, destinos, secoes };
+}
+
+/** Folhas "Mais", conta e laboratório em foco, iguais no celular e no trilho. */
+function FolhasDaNavegacao({
+  folha,
+  setFolha,
+  onOpiniao,
+}: {
+  folha: Folha;
+  setFolha: (f: Folha) => void;
+  onOpiniao: () => void;
+}) {
+  const { papeis, labEmFoco, secoes } = useNavegacaoCompacta();
+  const conta = useConta();
+  const navegar = useNavigate();
   const fechar = () => setFolha(null);
 
   return (
     <>
-      <header className="sticky top-0 z-40 flex h-14 items-center gap-2 bg-faixa px-2 text-sobre-petroleo lg:hidden">
-        <Link
-          to="/"
-          aria-label="lab-manager, ir para o início"
-          className="rounded-controle p-2 focus-visible:outline-pessego"
-        >
-          <Logo soIcone />
-        </Link>
-        {labEmFoco ? (
-          <button
-            type="button"
-            onClick={() => setFolha('labs')}
-            aria-haspopup="dialog"
-            className="flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-controle px-2 text-left text-texto-pequeno font-medium focus-visible:outline-pessego"
-          >
-            <span className="sr-only">Laboratório em foco: </span>
-            <span className="truncate">{labEmFoco.name}</span>
-            <CaretDown
-              size={14}
-              aria-hidden="true"
-              className="shrink-0 text-sobre-petroleo-suave"
-            />
-          </button>
-        ) : labDoVinculo ? (
-          <span className="min-w-0 flex-1 truncate px-2 text-texto-pequeno font-medium">
-            {labDoVinculo}
-          </span>
-        ) : (
-          <span className="flex-1" />
-        )}
-        <button
-          type="button"
-          onClick={() => setFolha('conta')}
-          aria-haspopup="dialog"
-          className="inline-flex size-11 items-center justify-center rounded-pilula focus-visible:outline-pessego"
-        >
-          <span className="sr-only">Menu da conta</span>
-          <Avatar nome={conta.nome} tom="petroleo" />
-        </button>
-      </header>
-
-      <nav
-        aria-label="Navegação principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-faixa-borda bg-faixa-escura pb-[env(safe-area-inset-bottom)] lg:hidden"
-      >
-        <ul className="flex h-16">
-          {destinos.map((d) => (
-            <li key={d.id} className="flex-1">
-              <NavLink
-                to={d.para}
-                end={d.exato}
-                className={({ isActive }) =>
-                  `relative flex h-full flex-col items-center justify-center gap-0.5 text-texto-meta focus-visible:-outline-offset-4 focus-visible:outline-pessego ${
-                    isActive
-                      ? 'font-semibold text-sobre-petroleo before:absolute before:top-0 before:h-0.5 before:w-10 before:rounded-pilula before:bg-pessego'
-                      : 'text-sobre-petroleo-suave'
-                  }`
-                }
-              >
-                <span className="relative">
-                  <IconeNav nome={d.icone} size={22} />
-                  {d.contador ? (
-                    <span className="dado absolute -top-1.5 -right-3 inline-flex min-w-5 items-center justify-center rounded-pilula bg-pessego px-1 text-texto-meta leading-4 text-sobre-pessego">
-                      <span aria-hidden="true">{d.contador}</span>
-                      <span className="sr-only">{d.rotuloContador}</span>
-                    </span>
-                  ) : null}
-                </span>
-                {d.rotulo}
-              </NavLink>
-            </li>
-          ))}
-          <li className="flex-1">
-            <button
-              type="button"
-              onClick={() => setFolha('mais')}
-              aria-haspopup="dialog"
-              className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-texto-meta text-sobre-petroleo-suave focus-visible:-outline-offset-4 focus-visible:outline-pessego"
-            >
-              <DotsThree size={22} aria-hidden="true" />
-              Mais
-            </button>
-          </li>
-        </ul>
-      </nav>
-
       <Sheet aberto={folha === 'mais'} onFechar={fechar} titulo="Mais">
         <nav aria-label="Mais destinos" className="flex flex-col gap-4">
+          {papeis.labs.length > 1 && labEmFoco ? (
+            <button
+              type="button"
+              onClick={() => setFolha('labs')}
+              className="flex min-h-12 items-center gap-3 rounded-controle border border-linha px-3 text-left text-texto text-tinta hover:bg-gelo-2"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block text-texto-meta text-tinta-suave">Laboratório em foco</span>
+                <span className="block truncate font-medium">{labEmFoco.name}</span>
+              </span>
+              <CaretDown size={16} aria-hidden="true" className="shrink-0 text-tinta-suave" />
+            </button>
+          ) : null}
           {secoes.map((s) => (
             <div key={s.id}>
               {s.titulo ? (
@@ -564,24 +514,301 @@ function BarrasDoCelular({ onOpiniao }: { onOpiniao: () => void }) {
   );
 }
 
+/** Contador pêssego sobre o ícone (barra inferior e trilho). */
+function ContadorNoIcone({ item }: { item: ItemNav }) {
+  if (!item.contador) return null;
+  return (
+    <span className="dado absolute -top-1.5 -right-3 inline-flex min-w-5 items-center justify-center rounded-pilula bg-pessego px-1 text-texto-meta leading-4 text-sobre-pessego">
+      <span aria-hidden="true">{item.contador}</span>
+      <span className="sr-only">{item.rotuloContador}</span>
+    </span>
+  );
+}
+
+// ------------------------------------------------------------ celular em pé (compacta)
+
+function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclado: boolean }) {
+  const { labEmFoco, destinos } = useNavegacaoCompacta();
+  const conta = useConta();
+  const [folha, setFolha] = useState<Folha>(null);
+  const vinculos = useMyMemberships();
+  const labDoVinculo = vinculos.data?.find((v) => v.status === 'ACTIVE')?.lab_name ?? null;
+
+  return (
+    <>
+      {/* No app instalado (standalone) a barra soma a área segura do topo. */}
+      <header className="sticky top-0 z-40 flex h-[calc(3rem+var(--sa-topo))] items-center gap-2 bg-faixa pt-[var(--sa-topo)] pr-[max(0.5rem,var(--sa-direita))] pl-[max(0.5rem,var(--sa-esquerda))] text-sobre-petroleo">
+        <Link
+          to="/"
+          aria-label="lab-manager, ir para o início"
+          className="rounded-controle p-2 focus-visible:outline-pessego"
+        >
+          <Logo soIcone />
+        </Link>
+        {labEmFoco ? (
+          <button
+            type="button"
+            onClick={() => setFolha('labs')}
+            aria-haspopup="dialog"
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-controle px-2 text-left text-texto-pequeno font-medium focus-visible:outline-pessego"
+          >
+            <span className="sr-only">Laboratório em foco: </span>
+            <span className="truncate">{labEmFoco.name}</span>
+            <CaretDown
+              size={14}
+              aria-hidden="true"
+              className="shrink-0 text-sobre-petroleo-suave"
+            />
+          </button>
+        ) : labDoVinculo ? (
+          <span className="min-w-0 flex-1 truncate px-2 text-texto-pequeno font-medium">
+            {labDoVinculo}
+          </span>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <button
+          type="button"
+          onClick={() => setFolha('conta')}
+          aria-haspopup="dialog"
+          className="inline-flex size-11 items-center justify-center rounded-pilula focus-visible:outline-pessego"
+        >
+          <span className="sr-only">Menu da conta</span>
+          <Avatar nome={conta.nome} tom="petroleo" />
+        </button>
+      </header>
+
+      {/* Com o teclado virtual aberto a barra inferior some (seção 5.4 da Fase 1E). */}
+      {teclado ? null : (
+        <nav
+          aria-label="Navegação principal"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-faixa-borda bg-faixa-escura pr-[var(--sa-direita)] pb-[var(--sa-base)] pl-[var(--sa-esquerda)]"
+        >
+          <ul className="flex h-14">
+            {destinos.map((d) => (
+              <li key={d.id} className="flex-1">
+                <NavLink
+                  to={d.para}
+                  end={d.exato}
+                  className={({ isActive }) =>
+                    `relative flex h-full flex-col items-center justify-center gap-0.5 text-texto-meta focus-visible:-outline-offset-4 focus-visible:outline-pessego ${
+                      isActive
+                        ? 'font-semibold text-sobre-petroleo before:absolute before:top-0 before:h-0.5 before:w-10 before:rounded-pilula before:bg-pessego'
+                        : 'text-sobre-petroleo-suave'
+                    }`
+                  }
+                >
+                  <span className="relative">
+                    <IconeNav nome={d.icone} size={22} />
+                    <ContadorNoIcone item={d} />
+                  </span>
+                  {d.rotulo}
+                </NavLink>
+              </li>
+            ))}
+            <li className="flex-1">
+              <button
+                type="button"
+                onClick={() => setFolha('mais')}
+                aria-haspopup="dialog"
+                className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-texto-meta text-sobre-petroleo-suave focus-visible:-outline-offset-4 focus-visible:outline-pessego"
+              >
+                <DotsThree size={22} aria-hidden="true" />
+                Mais
+              </button>
+            </li>
+          </ul>
+        </nav>
+      )}
+
+      <FolhasDaNavegacao folha={folha} setFolha={setFolha} onOpiniao={onOpiniao} />
+    </>
+  );
+}
+
+// ------------------------------------------------------------ trilho (média e altura baixa)
+
+/**
+ * Trilho lateral (seção 5.2 da Fase 1E): os destinos da barra inferior com ícone de 24 px e
+ * rótulo curto, "Mais" com o resto, e no pé "Dar opinião" e a conta. 80 px na classe média e
+ * 72 px na altura baixa, mais a área segura do lado esquerdo. Setas para cima e para baixo
+ * percorrem os itens; o Tab entra e sai do trilho num único ponto.
+ */
+/** Rótulos longos quebram em duas linhas no trilho, com hífen marcado onde cabe. */
+const QUEBRAS_NO_TRILHO: Record<string, string> = {
+  Laboratório: 'Labora­tório',
+  Orientandos: 'Orien­tandos',
+};
+function rotuloNoTrilho(rotulo: string): string {
+  return QUEBRAS_NO_TRILHO[rotulo] ?? rotulo;
+}
+
+function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void }) {
+  const { destinos } = useNavegacaoCompacta();
+  const conta = useConta();
+  const { pathname } = useLocation();
+  const [folha, setFolha] = useState<Folha>(null);
+  const ativo = destinos.findIndex((d) =>
+    d.exato ? pathname === d.para : pathname === d.para || pathname.startsWith(`${d.para}/`),
+  );
+  const [foco, setFoco] = useState<number | null>(null);
+  const indiceTab = foco ?? Math.max(0, ativo);
+
+  const teclas = (e: KeyboardEvent<HTMLUListElement>) => {
+    const itens = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-trilho-item]')];
+    const atual = itens.indexOf(document.activeElement as HTMLElement);
+    if (atual < 0) return;
+    const alvo =
+      e.key === 'ArrowDown'
+        ? (atual + 1) % itens.length
+        : e.key === 'ArrowUp'
+          ? (atual - 1 + itens.length) % itens.length
+          : e.key === 'Home'
+            ? 0
+            : e.key === 'End'
+              ? itens.length - 1
+              : null;
+    if (alvo === null) return;
+    e.preventDefault();
+    setFoco(alvo);
+    itens[alvo]?.focus();
+  };
+  const altura = baixa ? 'min-h-12' : 'min-h-16';
+  const item =
+    'relative flex w-full flex-col items-center justify-center gap-1 rounded-controle text-[0.75rem] leading-4 focus-visible:-outline-offset-2 focus-visible:outline-pessego';
+
+  return (
+    <aside
+      aria-label="Trilho de navegação"
+      className={`sticky top-0 flex h-dvh shrink-0 flex-col border-r border-faixa-borda bg-faixa-escura pt-[var(--sa-topo)] pb-[var(--sa-base)] pl-[var(--sa-esquerda)] text-sobre-petroleo ${
+        baixa ? 'w-[calc(4.5rem+var(--sa-esquerda))]' : 'w-[calc(5rem+var(--sa-esquerda))]'
+      }`}
+    >
+      <div className={`flex justify-center ${baixa ? 'py-1' : 'py-3'}`}>
+        <Link
+          to="/"
+          aria-label="lab-manager, ir para o início"
+          className="rounded-controle p-2 focus-visible:outline-pessego"
+        >
+          <Logo soIcone />
+        </Link>
+      </div>
+      <nav aria-label="Navegação principal" className="min-h-0 flex-1 overflow-y-auto px-1.5">
+        <ul className="flex flex-col gap-1" onKeyDown={teclas}>
+          {destinos.map((d, i) => (
+            <li key={d.id}>
+              <NavLink
+                data-trilho-item=""
+                to={d.para}
+                end={d.exato}
+                tabIndex={i === indiceTab ? 0 : -1}
+                onFocus={() => setFoco(i)}
+                className={({ isActive }) =>
+                  `${item} ${altura} ${
+                    isActive
+                      ? 'bg-sobre-petroleo/10 font-semibold text-sobre-petroleo before:absolute before:top-3 before:bottom-3 before:left-0 before:w-[3px] before:rounded-pilula before:bg-pessego'
+                      : 'font-medium text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo'
+                  }`
+                }
+              >
+                <span className="relative">
+                  <IconeNav nome={d.icone} size={24} />
+                  <ContadorNoIcone item={d} />
+                </span>
+                <span className="line-clamp-2 max-w-full px-0.5 text-center wrap-break-word hyphens-manual">
+                  {rotuloNoTrilho(d.rotulo)}
+                </span>
+              </NavLink>
+            </li>
+          ))}
+          <li>
+            <button
+              data-trilho-item=""
+              type="button"
+              tabIndex={destinos.length === indiceTab ? 0 : -1}
+              onFocus={() => setFoco(destinos.length)}
+              onClick={() => setFolha('mais')}
+              aria-haspopup="dialog"
+              className={`${item} ${altura} font-medium text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo`}
+            >
+              <DotsThree size={24} aria-hidden="true" />
+              Mais
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <div className="flex flex-col items-center gap-1 border-t border-faixa-borda px-1.5 py-2">
+        {/* Na altura baixa "Dar opinião" fica só na folha "Mais", para caber tudo. */}
+        {baixa ? null : (
+          <button
+            type="button"
+            onClick={onOpiniao}
+            aria-label="Dar opinião"
+            title="Dar opinião"
+            className="inline-flex size-11 items-center justify-center rounded-controle text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo focus-visible:outline-pessego"
+          >
+            <ChatCircleText size={22} aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setFolha('conta')}
+          aria-haspopup="dialog"
+          className="inline-flex size-11 items-center justify-center rounded-pilula focus-visible:outline-pessego"
+        >
+          <span className="sr-only">Menu da conta</span>
+          <Avatar nome={conta.nome} tom="petroleo" />
+        </button>
+      </div>
+      <FolhasDaNavegacao folha={folha} setFolha={setFolha} onOpiniao={onOpiniao} />
+    </aside>
+  );
+}
+
 // ------------------------------------------------------------ shell
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const [opiniao, setOpiniao] = useState(false);
+  const classe = useClasseDeTela();
+  const teclado = useTecladoAberto();
+
+  // A classe também fica no <html>, para o CSS das barras de ação e dos avisos.
+  useEffect(() => {
+    document.documentElement.dataset.classe = classe;
+  }, [classe]);
+
+  const abrirOpiniao = () => setOpiniao(true);
+  const compacta = classe === 'compacta';
+  // Recuos laterais do conteúdo: a área segura do lado que não tem barra nem trilho.
+  const recuos = {
+    '--recuo-esq': compacta ? 'var(--sa-esquerda)' : '0px',
+    '--recuo-dir': 'var(--sa-direita)',
+  } as CSSProperties;
 
   return (
     <div className="flex min-h-dvh">
-      <BarraLateral onOpiniao={() => setOpiniao(true)} />
+      {classe === 'expandida' ? <BarraLateral onOpiniao={abrirOpiniao} /> : null}
+      {classe === 'media' || classe === 'baixa' ? (
+        <Trilho baixa={classe === 'baixa'} onOpiniao={abrirOpiniao} />
+      ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
-        <BarrasDoCelular onOpiniao={() => setOpiniao(true)} />
+        {compacta ? <BarrasDoCelular onOpiniao={abrirOpiniao} teclado={teclado} /> : null}
         <div
           id="conteudo"
           tabIndex={-1}
-          className="flex min-w-0 flex-1 flex-col pb-[calc(4rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
+          style={recuos}
+          className={`flex min-w-0 flex-1 flex-col outline-none ${
+            compacta && !teclado ? 'pb-[calc(3.5rem+var(--sa-base))]' : 'pb-[var(--sa-base)]'
+          }`}
         >
           {children}
         </div>
+        {/* Faixa opaca sobre a área segura de baixo (indicador da tela inicial): o conteúdo
+            rola por trás dela, como sob as barras do sistema. Sem área segura, tem 0 px. */}
+        {compacta ? null : (
+          <div aria-hidden="true" className="sticky bottom-0 z-20 h-[var(--sa-base)] bg-gelo" />
+        )}
       </div>
       <FeedbackDialog
         open={opiniao}

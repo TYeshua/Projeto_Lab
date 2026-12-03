@@ -97,18 +97,21 @@ const COLUNAS_NIVEL: Coluna<LinhaNivel>[] = [
   },
   {
     chave: 'revisao',
+    prioridade: 3,
     titulo: 'Revisão (mediana)',
     numerico: true,
     render: (r) => formatarHoras(r.tempo_revisao_mediana_h),
   },
   {
     chave: 'pend',
+    prioridade: 3,
     titulo: 'Pendentes > 72 h',
     numerico: true,
     render: (r) => formatarNumero(r.pendentes_72h),
   },
   {
     chave: 'planos',
+    prioridade: 3,
     titulo: 'Planos (parados)',
     numerico: true,
     render: (r) => `${formatarNumero(r.planos_criados)} (${formatarNumero(r.planos_parados_7d)})`,
@@ -144,12 +147,14 @@ const COLUNAS_PESQUISADOR: Coluna<LinhaPesquisador>[] = [
   },
   {
     chave: 'revisao',
+    prioridade: 3,
     titulo: 'Revisão (mediana)',
     numerico: true,
     render: (r) => formatarHoras(r.tempo_revisao_mediana_h),
   },
   {
     chave: 'pend',
+    prioridade: 3,
     titulo: 'Pendentes > 72 h',
     numerico: true,
     render: (r) => formatarNumero(r.pendentes_72h),
@@ -347,10 +352,15 @@ export function PilotMetricsPage() {
                 },
                 {
                   chave: 'nivel',
+                  prioridade: 3,
                   titulo: 'Nível',
                   render: (p) => <LevelTag level={nivelDaLinha(p.nivel ?? 'NAO_INFORMADO')} />,
                 },
-                { chave: 'venc', titulo: 'Vencimento', render: (p) => formatarData(p.vencimento) },
+                {
+                  chave: 'venc',
+                  titulo: 'Vencimento',
+                  render: (p) => formatarData(p.vencimento),
+                },
                 {
                   chave: 'status',
                   titulo: 'Situação',
@@ -358,11 +368,13 @@ export function PilotMetricsPage() {
                 },
                 {
                   chave: 'envio',
+                  prioridade: 3,
                   titulo: 'Enviado em',
                   render: (p) => (p.enviado_data_local ? formatarData(p.enviado_data_local) : '—'),
                 },
                 {
                   chave: 'tempo',
+                  prioridade: 3,
                   titulo: 'Preenchimento',
                   numerico: true,
                   render: (p) =>
