@@ -352,10 +352,15 @@ export function PilotMetricsPage() {
                 },
                 {
                   chave: 'nivel',
+                  prioridade: 3,
                   titulo: 'Nível',
                   render: (p) => <LevelTag level={nivelDaLinha(p.nivel ?? 'NAO_INFORMADO')} />,
                 },
-                { chave: 'venc', titulo: 'Vencimento', render: (p) => formatarData(p.vencimento) },
+                {
+                  chave: 'venc',
+                  titulo: 'Vencimento',
+                  render: (p) => formatarData(p.vencimento),
+                },
                 {
                   chave: 'status',
                   titulo: 'Situação',
@@ -363,11 +368,13 @@ export function PilotMetricsPage() {
                 },
                 {
                   chave: 'envio',
+                  prioridade: 3,
                   titulo: 'Enviado em',
                   render: (p) => (p.enviado_data_local ? formatarData(p.enviado_data_local) : '—'),
                 },
                 {
                   chave: 'tempo',
+                  prioridade: 3,
                   titulo: 'Preenchimento',
                   numerico: true,
                   render: (p) =>

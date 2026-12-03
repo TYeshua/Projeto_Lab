@@ -108,7 +108,7 @@ function PrazosEmDestaque({
           return (
             <li key={c.prazo.slot_id} className="border-b border-linha last:border-b-0">
               {linkPara ? (
-                <Link to={linkPara(c.prazo)} aria-label={c.nome} className={classes}>
+                <Link to={linkPara(c.prazo)} className={classes}>
                   {conteudo}
                 </Link>
               ) : (
@@ -206,7 +206,13 @@ export function GradeDePrazos({
     return (
       <div className="@container">
         {mostrarResumo ? <p className="dado mb-3 text-texto-pequeno text-tinta">{resumo}</p> : null}
-        <div className="-mx-1 overflow-x-auto px-1 pb-1">
+        {/* Rola de lado em telas estreitas: a região recebe foco para rolar pelo teclado. */}
+        <div
+          role="region"
+          aria-label={rotulo}
+          tabIndex={0}
+          className="-mx-1 overflow-x-auto px-1 pb-1"
+        >
           <div role="img" aria-label={`${rotulo}. ${resumo}`} className="flex w-max gap-1">
             {colunas.map((c, i) => {
               const mudaAno = i === 0 || colunas[i - 1]?.ano !== c.ano;

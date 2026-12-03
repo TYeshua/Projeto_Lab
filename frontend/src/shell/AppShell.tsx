@@ -537,7 +537,7 @@ function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclad
   return (
     <>
       {/* No app instalado (standalone) a barra soma a área segura do topo. */}
-      <header className="sticky top-0 z-40 flex h-[calc(3.5rem+var(--sa-topo))] items-center gap-2 bg-faixa pt-[var(--sa-topo)] pr-[max(0.5rem,var(--sa-direita))] pl-[max(0.5rem,var(--sa-esquerda))] text-sobre-petroleo">
+      <header className="sticky top-0 z-40 flex h-[calc(3rem+var(--sa-topo))] items-center gap-2 bg-faixa pt-[var(--sa-topo)] pr-[max(0.5rem,var(--sa-direita))] pl-[max(0.5rem,var(--sa-esquerda))] text-sobre-petroleo">
         <Link
           to="/"
           aria-label="lab-manager, ir para o início"
@@ -584,7 +584,7 @@ function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclad
           aria-label="Navegação principal"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-faixa-borda bg-faixa-escura pr-[var(--sa-direita)] pb-[var(--sa-base)] pl-[var(--sa-esquerda)]"
         >
-          <ul className="flex h-16">
+          <ul className="flex h-14">
             {destinos.map((d) => (
               <li key={d.id} className="flex-1">
                 <NavLink
@@ -799,11 +799,16 @@ export function AppShell({ children }: { children: ReactNode }) {
           tabIndex={-1}
           style={recuos}
           className={`flex min-w-0 flex-1 flex-col outline-none ${
-            compacta && !teclado ? 'pb-[calc(4rem+var(--sa-base))]' : 'pb-[var(--sa-base)]'
+            compacta && !teclado ? 'pb-[calc(3.5rem+var(--sa-base))]' : 'pb-[var(--sa-base)]'
           }`}
         >
           {children}
         </div>
+        {/* Faixa opaca sobre a área segura de baixo (indicador da tela inicial): o conteúdo
+            rola por trás dela, como sob as barras do sistema. Sem área segura, tem 0 px. */}
+        {compacta ? null : (
+          <div aria-hidden="true" className="sticky bottom-0 z-20 h-[var(--sa-base)] bg-gelo" />
+        )}
       </div>
       <FeedbackDialog
         open={opiniao}

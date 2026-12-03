@@ -27,12 +27,31 @@ export const TELAS_DE_TRABALHO = [
   'perfil',
 ];
 
+/** Telas com algo "da vez" de quem as abre: valem as faixas completas (decisão 2.1, Fase 1E). */
+export const TELAS_DA_VEZ = ['inicio-pesquisador', 'inicio-supervisor', 'fila', 'revisao'];
+
+/** Faixas completas da seção 4.2 da Fase 1D. */
 export const FAIXAS = {
   gelo: [55, 68],
   petroleo: [24, 36],
   pessego: [5, 12],
   status: [0, 8],
 };
+
+/**
+ * Demais telas de trabalho: pêssego só como teto, sem piso (um botão ocupa menos de 1% da
+ * tela, e o pêssego continua sendo só "sua vez").
+ */
+export const FAIXAS_DEMAIS = {
+  gelo: [55, 70],
+  petroleo: [24, 40],
+  pessego: [0, 12],
+  status: [0, 8],
+};
+
+export function faixasDaTela(tela) {
+  return TELAS_DA_VEZ.includes(tela) ? FAIXAS : FAIXAS_DEMAIS;
+}
 
 /** Família de cada token do tema claro. */
 function familia(nome) {
@@ -102,11 +121,7 @@ export function medir(captura) {
 }
 
 /** Famílias fora da faixa da seção 4.2. */
-export function foraDaFaixa(pct) {
-  return Object.keys(FAIXAS).filter((f) => !dentro(f, pct[f]));
-}
-
-function dentro(fam, pct) {
-  const [min, max] = FAIXAS[fam];
-  return pct >= min && pct <= max;
+export function foraDaFaixa(pct, tela) {
+  const faixas = faixasDaTela(tela);
+  return Object.keys(faixas).filter((f) => pct[f] < faixas[f][0] || pct[f] > faixas[f][1]);
 }

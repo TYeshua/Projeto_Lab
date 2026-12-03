@@ -9,30 +9,22 @@ import { foraDaFaixa, medir, TELAS_DE_TRABALHO } from '../../scripts/design/prop
 import { abrirTela, TELAS } from './telas';
 
 /**
- * Telas que hoje ficam fora das faixas da seção 4.2 por um conflito da própria especificação:
- * o pêssego é só "sua vez", e estas telas não têm nada da vez de quem as abre (ou têm só o
- * botão da ação principal). Estão medidas e listadas no relatório (docs/relatorios/FASE-1D.md,
- * "Perguntas para o usuário"); o teste continua medindo e anexa os números.
+ * Faixas da decisão 2.1 da Fase 1E: completas nas telas "da vez" (início do pesquisador e do
+ * supervisor, fila e revisão); nas demais, pêssego só como teto. Estas capturas ainda ficam
+ * fora, cada uma por um motivo do próprio desenho (relatório da Fase 1E, seção "Proporção"):
  */
-const EXCECOES = new Set<string>([
-  'revisao@desktop',
-  'formulario-relatorio@desktop',
-  'editor-plano@desktop',
-  'laboratorio@desktop',
-  'projeto@desktop',
-  'metricas@desktop',
-  'perfil@desktop',
-  'inicio-pesquisador@celular',
-  'inicio-supervisor@celular',
-  'inicio-coordenacao@celular',
-  'fila@celular',
-  'revisao@celular',
-  'formulario-relatorio@celular',
-  'editor-plano@celular',
-  'laboratorio@celular',
-  'projeto@celular',
-  'metricas@celular',
-  'perfil@celular',
+const EXCECOES = new Map<string, string>([
+  ['revisao@desktop', 'gelo 54,2%: o painel de decisão "da vez" ocupa a coluna da direita'],
+  ['inicio-pesquisador@celular', 'pêssego 21%: o painel "Relatório da vez" ocupa a tela de 390 px'],
+  ['inicio-supervisor@celular', 'pêssego 14%: a linha do próximo da fila tem 3 linhas no celular'],
+  [
+    'inicio-coordenacao@celular',
+    'pêssego 12,5%: a linha do próximo da fila tem 3 linhas no celular',
+  ],
+  ['fila@celular', 'pêssego 12,4%: a linha do próximo da fila tem 3 linhas no celular'],
+  ['revisao@celular', 'pêssego 1,4%: no celular a decisão fica na folha "Decidir"'],
+  ['perfil@celular', 'gelo 73%: tela de formulário, sem faixa de dados'],
+  ['metricas@celular', 'status 13,5%: o aviso amarelo de "cálculo sem o motor" no banco de telas'],
 ]);
 
 test.describe('T-UI-12 · regressão visual', () => {
@@ -61,11 +53,12 @@ test.describe('T-UI-12 · proporção de cores', () => {
         .map(([f, v]) => `${f} ${v.toFixed(1)}%`)
         .join(' · ');
       info.annotations.push({ type: 'proporção', description: resumo });
-      if (EXCECOES.has(`${nome}@${largura}`)) {
-        info.annotations.push({ type: 'exceção', description: 'Ver "Perguntas para o usuário".' });
+      const excecao = EXCECOES.get(`${nome}@${largura}`);
+      if (excecao) {
+        info.annotations.push({ type: 'exceção', description: excecao });
         return;
       }
-      expect(foraDaFaixa(pct), `${nome} (${largura}): ${resumo}`).toEqual([]);
+      expect(foraDaFaixa(pct, nome), `${nome} (${largura}): ${resumo}`).toEqual([]);
     });
   }
 });

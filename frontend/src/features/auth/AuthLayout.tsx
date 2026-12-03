@@ -80,6 +80,10 @@ export function AuthLayout({
             <div className="mt-4">{children}</div>
           </div>
         </main>
+        <div
+          aria-hidden="true"
+          className="fixed right-0 bottom-0 left-[30%] h-[var(--sa-base)] bg-gelo"
+        />
       </div>
     );
   }

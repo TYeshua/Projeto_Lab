@@ -238,7 +238,7 @@ export function ReportReviewPage() {
             </Button>
           </div>
         ) : (
-          <div className="barra-de-acao flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-pagina py-3 baixa:py-1.5">
+          <div className="barra-de-acao flex items-center justify-between gap-3 border-t border-linha bg-gelo-superficie px-pagina py-2 baixa:py-1.5 md:py-3">
             <p className="text-texto-meta text-tinta-suave">
               {podeDecidir ? 'Aguardando sua decisão' : 'Revisão já registrada'}
             </p>
