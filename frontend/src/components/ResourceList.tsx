@@ -34,6 +34,7 @@ export function ResourceRow({
   status,
   destaque = false,
   selecionado = false,
+  rotuloDoDestaque = 'Sua vez',
   rotulo,
 }: {
   para: string;
@@ -45,6 +46,8 @@ export function ResourceRow({
   destaque?: boolean;
   /** O único item em foco da lista (ex.: o próximo da fila): fundo pêssego claro. */
   selecionado?: boolean;
+  /** Texto lido no lugar do quadrado pêssego (ele é só visual). */
+  rotuloDoDestaque?: string;
   /** Nome acessível do link, quando o texto da linha é longo demais. */
   rotulo?: string;
 }) {
@@ -60,10 +63,13 @@ export function ResourceRow({
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
             {destaque ? (
-              <span
-                aria-hidden="true"
-                className="size-2.5 shrink-0 rounded-quadrado bg-pessego ring-1 ring-sobre-pessego/40 ring-inset"
-              />
+              <>
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-quadrado bg-pessego ring-1 ring-sobre-pessego/40 ring-inset"
+                />
+                <span className="sr-only">{rotuloDoDestaque}: </span>
+              </>
             ) : null}
             <span className="font-medium text-tinta">{titulo}</span>
             {aoLadoDoTitulo}

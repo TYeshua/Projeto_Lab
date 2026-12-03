@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import {
   Aviso,
   Carregando,
@@ -25,12 +25,31 @@ export function ReviewQueuePage() {
   const aviso = (location.state as { aviso?: string } | null)?.aviso;
   const planos = useVisiblePlans();
 
-  const [projectId, setProjectId] = useState('');
-  const [level, setLevel] = useState<AcademicLevel | ''>('');
-  const [onlyLate, setOnlyLate] = useState(false);
-  const [onlyResubmitted, setOnlyResubmitted] = useState(false);
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(0);
+  // Filtros e página na URL: abrir uma revisão e voltar mantém a fila como estava.
+  const [busca, setBusca] = useSearchParams();
+  const projectId = busca.get('projeto') ?? '';
+  const level = (busca.get('nivel') ?? '') as AcademicLevel | '';
+  const onlyLate = busca.get('atrasados') === '1';
+  const onlyResubmitted = busca.get('reenviados') === '1';
+  const search = busca.get('q') ?? '';
+  const page = Math.max(0, (Number(busca.get('pagina')) || 1) - 1);
+
+  /** Troca um filtro e volta para a primeira página, numa única atualização da URL. */
+  const filtro =
+    <T extends string | boolean>(chave: string) =>
+    (valor: T) => {
+      const p = new URLSearchParams(busca);
+      if (valor === '' || valor === false) p.delete(chave);
+      else p.set(chave, valor === true ? '1' : String(valor));
+      p.delete('pagina');
+      setBusca(p, { replace: true });
+    };
+  const setPage = (n: number) => {
+    const p = new URLSearchParams(busca);
+    if (n > 0) p.set('pagina', String(n + 1));
+    else p.delete('pagina');
+    setBusca(p, { replace: true });
+  };
 
   const projetosDisponiveis = useMemo(() => {
     const mapa = new Map<string, string>();
@@ -56,12 +75,6 @@ export function ReviewQueuePage() {
   const total = fila.data?.total ?? 0;
   const itens = fila.data?.items ?? [];
   const temFiltros = Boolean(projectId || level || onlyLate || onlyResubmitted || search.trim());
-  const comPagina =
-    <T,>(f: (v: T) => void) =>
-    (v: T) => {
-      f(v);
-      setPage(0);
-    };
 
   return (
     <Pagina
@@ -90,7 +103,7 @@ export function ReviewQueuePage() {
             rotulo: 'Buscar pesquisador(a)',
             placeholder: 'Nome…',
             valor: search,
-            onChange: comPagina(setSearch),
+            onChange: filtro<string>('q'),
           }}
           filtros={[
             {
@@ -99,7 +112,7 @@ export function ReviewQueuePage() {
               todos: 'Todos os projetos',
               valor: projectId,
               opcoes: projetosDisponiveis,
-              onChange: comPagina(setProjectId),
+              onChange: filtro<string>('projeto'),
             },
             {
               id: 'fila-nivel',
@@ -107,7 +120,7 @@ export function ReviewQueuePage() {
               todos: 'Todos os níveis',
               valor: level,
               opcoes: ACADEMIC_LEVELS.map((l) => ({ valor: l, rotulo: ACADEMIC_LEVEL_LABEL[l] })),
-              onChange: comPagina((v: string) => setLevel(v as AcademicLevel | '')),
+              onChange: filtro<string>('nivel'),
             },
           ]}
           alternancias={[
@@ -115,13 +128,13 @@ export function ReviewQueuePage() {
               id: 'fila-atrasados',
               rotulo: 'Só atrasados',
               ligado: onlyLate,
-              onChange: comPagina(setOnlyLate),
+              onChange: filtro<boolean>('atrasados'),
             },
             {
               id: 'fila-reenviados',
               rotulo: 'Só reenviados',
               ligado: onlyResubmitted,
-              onChange: comPagina(setOnlyResubmitted),
+              onChange: filtro<boolean>('reenviados'),
             },
           ]}
         />

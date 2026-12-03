@@ -50,7 +50,7 @@ export function LoginPage() {
       }
       navigate(destinoDepoisDoLogin(location.state, readPendingInvite()), { replace: true });
     } catch (err) {
-      setErro(err instanceof Error ? traduzirErroAuth(err.message) : String(err));
+      setErro(traduzirErroAuth(err instanceof Error ? err.message : ''));
     } finally {
       setEnviando(false);
     }

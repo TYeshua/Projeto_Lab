@@ -168,7 +168,7 @@ export function Menu({
                       escolher(item);
                     }
                   }}
-                  className={`flex min-h-11 w-full items-center gap-2.5 px-3 text-left hover:bg-gelo-2 focus-visible:bg-gelo-2 focus-visible:outline-none ${
+                  className={`flex min-h-11 w-full items-center gap-2.5 px-3 text-left hover:bg-gelo-2 focus-visible:bg-gelo-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foco ${
                     !radio && item.perigo ? 'text-atrasado-texto' : ''
                   }`}
                 >

@@ -8,6 +8,7 @@ import {
   Data,
   Dialog,
   EmptyState,
+  IconeStatus,
   ErrorState,
   FilterBar,
   GradeDePrazos,
@@ -285,12 +286,34 @@ function ResumoDaFila() {
                 ['Há mais de 72 h', mais72h],
                 ['Reenviados', reenviados],
               ] as const
-            ).map(([rotulo, valor]) => (
-              <div key={rotulo} className="rounded-painel border border-linha px-3 py-3">
-                <dt className="text-texto-meta text-tinta-suave">{rotulo}</dt>
-                <dd className="dado mt-1 text-numero-grande font-medium text-tinta">{valor}</dd>
-              </div>
-            ))}
+            ).map(([rotulo, valor]) => {
+              // A meta do piloto é revisar em até 72 h: acima disso o número fica em "Atrasado".
+              const alerta = rotulo === 'Há mais de 72 h' && valor > 0;
+              return (
+                <div
+                  key={rotulo}
+                  className={`rounded-painel border px-3 py-3 ${
+                    alerta ? 'border-atrasado-texto/40 bg-atrasado-tint' : 'border-linha'
+                  }`}
+                >
+                  <dt
+                    className={`flex items-center gap-1 text-texto-meta ${
+                      alerta ? 'font-medium text-atrasado-texto' : 'text-tinta-suave'
+                    }`}
+                  >
+                    {alerta ? <IconeStatus nome="XCircle" size={14} /> : null}
+                    {rotulo}
+                  </dt>
+                  <dd
+                    className={`dado mt-1 text-numero-grande font-medium ${
+                      alerta ? 'text-atrasado-texto' : 'text-tinta'
+                    }`}
+                  >
+                    {valor}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
           {itens.length === 0 ? (
             <EmptyState

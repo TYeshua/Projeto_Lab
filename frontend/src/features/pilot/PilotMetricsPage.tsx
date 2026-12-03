@@ -315,18 +315,23 @@ export function PilotMetricsPage() {
       {calculo.error && fatos.data ? (
         <Section
           titulo="Fatos do período"
-          descricao="O cálculo das métricas não carregou agora. Estes são os dados brutos do banco; tente de novo em instantes."
+          descricao={
+            <>
+              <span className="dado">{fatos.data.prazos.length}</span>{' '}
+              {fatos.data.prazos.length === 1 ? 'prazo' : 'prazos'} e{' '}
+              <span className="dado">{fatos.data.planos.length}</span>{' '}
+              {fatos.data.planos.length === 1 ? 'plano' : 'planos'} no período, direto do banco.
+            </>
+          }
           acao={
             <Button variante="secundario" onClick={() => void calculo.refetch()}>
               Tentar de novo
             </Button>
           }
         >
-          <Aviso tom="atencao">
-            <span className="dado">{fatos.data.prazos.length}</span>{' '}
-            {fatos.data.prazos.length === 1 ? 'prazo' : 'prazos'} e{' '}
-            <span className="dado">{fatos.data.planos.length}</span>{' '}
-            {fatos.data.planos.length === 1 ? 'plano' : 'planos'} no período.
+          <Aviso tom="atencao" titulo="O cálculo das métricas não carregou agora.">
+            Os números por meta aparecem quando ele voltar. Enquanto isso, os dados brutos do
+            período estão abaixo.
           </Aviso>
           <div className="mt-4">
             <DataTable

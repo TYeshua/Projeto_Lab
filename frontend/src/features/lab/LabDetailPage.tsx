@@ -87,7 +87,11 @@ export function LabDetailPage() {
         acao={
           // Sem projetos, a ação fica só no estado vazio (um único "Adicionar projeto").
           lista.length > 0 ? (
-            <Button variante="vez" icone={<Plus size={16} />} onClick={() => setNovoProjeto(true)}>
+            <Button
+              variante="secundario"
+              icone={<Plus size={16} />}
+              onClick={() => setNovoProjeto(true)}
+            >
               Adicionar projeto
             </Button>
           ) : null
@@ -106,11 +110,7 @@ export function LabDetailPage() {
             titulo="Nenhum projeto ainda."
             descricao="Cadastre o primeiro projeto para gerar convites e receber planos."
             acao={
-              <Button
-                variante="vez"
-                icone={<Plus size={16} />}
-                onClick={() => setNovoProjeto(true)}
-              >
+              <Button icone={<Plus size={16} />} onClick={() => setNovoProjeto(true)}>
                 Adicionar projeto
               </Button>
             }

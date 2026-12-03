@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
 import {
   Aviso,
+  Confirmacao,
   BarraProgresso,
   Button,
   Checkbox,
@@ -11,6 +12,7 @@ import {
   TextAreaField,
   TextField,
   type ErroDeCampo,
+  type PedidoDeConfirmacao,
 } from '../../components';
 import { Camera, Link as LinkIcone, Plus, Trash } from '../../components/icones';
 import type { PeriodicReportDetail } from '../../types/domain';
@@ -202,6 +204,7 @@ export function ReportForm({
   const [tentativa, setTentativa] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [rascunhoSalvoEm, setRascunhoSalvoEm] = useState<Date | null>(null);
+  const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const [pendingDraft, setPendingDraft] = useState<LocalReportDraft | null>(() =>
     readLocalReportDraft(planId, slotId),
   );
@@ -573,7 +576,17 @@ export function ReportForm({
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button onClick={restoreDraft}>Restaurar rascunho</Button>
-            <Button variante="secundario" onClick={discardDraft}>
+            <Button
+              variante="secundario"
+              onClick={() =>
+                setConfirmacao({
+                  titulo: 'Descartar o rascunho deste aparelho?',
+                  texto: 'O texto guardado neste aparelho é apagado e não pode ser recuperado.',
+                  rotulo: 'Descartar rascunho',
+                  acao: async () => discardDraft(),
+                })
+              }
+            >
               Descartar
             </Button>
           </div>
@@ -820,8 +833,16 @@ export function ReportForm({
                   <IconButton
                     rotulo={`Remover imagem ${idx + 1}`}
                     icone={<Trash size={16} />}
-                    onClick={() => handleRemoveImage(item)}
-                    className="absolute top-1 right-1 size-9 bg-gelo-superficie/90 text-tinta hover:bg-gelo-superficie"
+                    onClick={() =>
+                      setConfirmacao({
+                        titulo: `Remover a imagem ${idx + 1}?`,
+                        texto:
+                          'A imagem sai deste relatório. Para usá-la de novo, envie outra vez.',
+                        rotulo: 'Remover imagem',
+                        acao: async () => handleRemoveImage(item),
+                      })
+                    }
+                    className="absolute top-1 right-1 size-11 bg-gelo-superficie/90 text-tinta hover:bg-gelo-superficie"
                   />
                   <p className="mt-1 truncate text-texto-meta text-tinta-suave">
                     {item.status === 'uploading'
@@ -954,6 +975,8 @@ export function ReportForm({
           {isResubmit ? 'Reenviar relatório' : 'Enviar relatório'}
         </Button>
       </div>
+
+      <Confirmacao pedido={confirmacao} onFechar={() => setConfirmacao(null)} />
     </form>
   );
 }

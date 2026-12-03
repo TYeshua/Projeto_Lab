@@ -13,6 +13,8 @@ interface Arraste {
   id: string;
   ancora: number;
   atual: number;
+  /** "touch": um toque sem arrastar não muda nada (só o deslize entre meses vale). */
+  toque: boolean;
 }
 
 /**
@@ -27,11 +29,20 @@ export function ScheduleGrid({ meses, atividades, onChange, readOnly = false }: 
     if (!arraste) return;
     const soltar = () => {
       const atividade = atividades.find((a) => a.id === arraste.id);
-      if (atividade) onChange(aplicarArraste(atividade, arraste.ancora, arraste.atual, total));
+      const soToque = arraste.toque && arraste.ancora === arraste.atual;
+      if (atividade && !soToque) {
+        onChange(aplicarArraste(atividade, arraste.ancora, arraste.atual, total));
+      }
       setArraste(null);
     };
+    // Rolagem vertical do navegador (touch-pan-y) ou perda do ponteiro: desiste sem gravar.
+    const cancelar = () => setArraste(null);
     window.addEventListener('pointerup', soltar);
-    return () => window.removeEventListener('pointerup', soltar);
+    window.addEventListener('pointercancel', cancelar);
+    return () => {
+      window.removeEventListener('pointerup', soltar);
+      window.removeEventListener('pointercancel', cancelar);
+    };
   }, [arraste, atividades, onChange, total]);
 
   if (total === 0) {
@@ -73,7 +84,7 @@ export function ScheduleGrid({ meses, atividades, onChange, readOnly = false }: 
                 return (
                   <div
                     key={m.numero}
-                    className={`h-9 w-11 shrink-0 border-l border-linha ${readOnly ? '' : 'cursor-pointer touch-none'} ${
+                    className={`h-9 w-11 shrink-0 border-l border-linha ${readOnly ? '' : 'cursor-pointer touch-pan-y'} ${
                       ativo
                         ? m.numero > total
                           ? 'bg-atrasado-solido'
@@ -87,7 +98,12 @@ export function ScheduleGrid({ meses, atividades, onChange, readOnly = false }: 
                       if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
                         e.currentTarget.releasePointerCapture(e.pointerId);
                       }
-                      setArraste({ id: a.id, ancora: m.numero, atual: m.numero });
+                      setArraste({
+                        id: a.id,
+                        ancora: m.numero,
+                        atual: m.numero,
+                        toque: e.pointerType === 'touch',
+                      });
                     }}
                     onPointerEnter={() => {
                       if (arraste?.id === a.id) setArraste({ ...arraste, atual: m.numero });

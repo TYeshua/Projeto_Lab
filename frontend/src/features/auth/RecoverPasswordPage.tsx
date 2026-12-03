@@ -32,7 +32,7 @@ export function RecoverPasswordPage() {
       }
       setEnviado(true);
     } catch (e) {
-      setErro(e instanceof Error ? traduzirErroAuth(e.message) : String(e));
+      setErro(traduzirErroAuth(e instanceof Error ? e.message : ''));
     }
   };
 

@@ -74,7 +74,7 @@ export function SignupPage() {
         setAguardandoEmail(values.email);
       }
     } catch (e) {
-      setErro(e instanceof Error ? traduzirErroAuth(e.message) : String(e));
+      setErro(traduzirErroAuth(e instanceof Error ? e.message : ''));
     }
   };
 

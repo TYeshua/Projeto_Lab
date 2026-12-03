@@ -12,5 +12,6 @@ export function traduzirErroAuth(message: string): string {
     return 'Muitas tentativas seguidas. Espere um minuto e tente de novo.';
   if (m.includes('failed to fetch') || m.includes('network'))
     return 'Sem conexão com o servidor. Verifique a internet e tente de novo.';
-  return message;
+  // Mensagem desconhecida: nunca mostra o texto técnico (em inglês) do Supabase.
+  return 'Não foi possível concluir agora. Tente de novo em instantes.';
 }

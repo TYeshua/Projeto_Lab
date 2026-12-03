@@ -118,7 +118,8 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           onClose={() => this.setState({ dialogOpen: false })}
           page={page}
           initialKind="PROBLEMA"
-          initialMessage={`Erro na tela (${page}): ${this.state.errorMessage}`}
+          // Sem o texto técnico do erro (ele já foi registrado em client_errors).
+          initialMessage={`Algo deu errado na tela ${page}. O que eu estava fazendo: `}
           sendFeedbackFn={this.props.sendFeedbackFn}
         />
       </Pagina>

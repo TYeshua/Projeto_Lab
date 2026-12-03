@@ -126,7 +126,7 @@ function UsoDoLimite({
 function resumoDeNiveis(lab: PlatformLabSummary): string {
   const partes = Object.entries(SIGLA_NIVEL)
     .filter(([nivel]) => lab.membros_por_nivel[nivel])
-    .map(([nivel, sigla]) => `${sigla} ${lab.membros_por_nivel[nivel]}`);
+    .map(([nivel, sigla]) => `${sigla}\u00a0${lab.membros_por_nivel[nivel]}`);
   return partes.length ? partes.join(' · ') : '0';
 }
 

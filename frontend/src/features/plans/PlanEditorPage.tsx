@@ -5,6 +5,7 @@ import {
   Aviso,
   Button,
   Carregando,
+  Confirmacao,
   ErrorState,
   IconeStatus,
   LiveStatus,
@@ -12,6 +13,7 @@ import {
   Panel,
   StatusTag,
   type EstadoSalvamento,
+  type PedidoDeConfirmacao,
 } from '../../components';
 import { ArrowLeft, ArrowRight } from '../../components/icones';
 import { useTelaLarga } from '../../components/useTelaLarga';
@@ -106,6 +108,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const [draft, setDraft] = useState<PlanDraft>(loaded.draft);
   const salvo = useRef<PlanDraft>(loaded.draft);
   const [aba, setAba] = useState(1);
+  const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const larga = useTelaLarga();
   const abasRef = useRef<Record<number, HTMLButtonElement | null>>({});
   const mudarAba = useCallback(
@@ -284,10 +287,18 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                 </Button>
                 <Button
                   variante="secundario"
-                  onClick={() => {
-                    clearBackup(chave);
-                    setBackupLocal(null);
-                  }}
+                  onClick={() =>
+                    setConfirmacao({
+                      titulo: 'Descartar as alterações deste aparelho?',
+                      texto:
+                        'Fica valendo a versão salva no servidor. As alterações guardadas neste aparelho são apagadas.',
+                      rotulo: 'Descartar alterações',
+                      acao: async () => {
+                        clearBackup(chave);
+                        setBackupLocal(null);
+                      },
+                    })
+                  }
                 >
                   Descartar
                 </Button>
@@ -431,6 +442,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
           </div>
         </div>
       </ComentariosContexto.Provider>
+      <Confirmacao pedido={confirmacao} onFechar={() => setConfirmacao(null)} />
     </Pagina>
   );
 }

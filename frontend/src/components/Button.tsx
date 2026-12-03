@@ -59,6 +59,14 @@ export function Button({
       disabled={disabled}
       aria-busy={carregando || undefined}
       {...props}
+      onClick={(e) => {
+        // Enquanto carrega, um segundo clique (ou envio do formulário) não repete a ação.
+        if (carregando) {
+          e.preventDefault();
+          return;
+        }
+        props.onClick?.(e);
+      }}
     >
       <Conteudo icone={icone} carregando={carregando}>
         {children}

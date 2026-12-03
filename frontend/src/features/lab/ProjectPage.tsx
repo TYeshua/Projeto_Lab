@@ -145,9 +145,25 @@ export function ProjectPage() {
         </>
       }
       acoes={
-        <Button variante="secundario" sobreFaixa onClick={() => setConfirmarAtivo(true)}>
-          {p.active ? 'Desativar projeto' : 'Ativar projeto'}
-        </Button>
+        <Menu
+          rotulo="Mais ações do projeto"
+          nomeNoConteudo
+          classeBotao={classesDeBotao({ variante: 'secundario', sobreFaixa: true })}
+          conteudoDoBotao={
+            <>
+              <DotsThree size={18} aria-hidden="true" />
+              Mais ações
+              <span className="sr-only"> do projeto</span>
+            </>
+          }
+          itens={[
+            {
+              rotulo: p.active ? 'Desativar projeto' : 'Ativar projeto',
+              perigo: p.active,
+              aoEscolher: () => setConfirmarAtivo(true),
+            },
+          ]}
+        />
       }
     >
       <Tabs
