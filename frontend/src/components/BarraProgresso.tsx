@@ -32,8 +32,3 @@ export function BarraProgresso({
     </div>
   );
 }
-
-/** @deprecated nome da Fase 1C. */
-export function ProgressBar({ value, label }: { value: number; label: string }) {
-  return <BarraProgresso valor={value} label={label} />;
-}

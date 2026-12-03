@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
-import { Aviso, Button, Loading, TextField } from '../../components';
+import { Aviso, Button, Carregando, TextField } from '../../components';
 import { db } from '../../lib/db';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
@@ -30,7 +30,7 @@ export function NewPasswordPage() {
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
-  if (loading) return <Loading />;
+  if (loading) return <Carregando forma="pagina" rotulo="Verificando o link…" />;
 
   if (!user) {
     return (

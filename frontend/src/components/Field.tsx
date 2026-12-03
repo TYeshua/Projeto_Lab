@@ -50,6 +50,3 @@ export function Field({
     </div>
   );
 }
-
-/** @deprecated nome da Fase 1C; use Field. */
-export const FieldShell = Field;

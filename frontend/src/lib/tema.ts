@@ -5,6 +5,8 @@ export type PreferenciaTema = 'sistema' | 'claro' | 'escuro';
 
 const CHAVE = 'lab-manager:tema';
 const ouvintes = new Set<() => void>();
+/** Cor da faixa superior em cada tema (a mesma do index.html). */
+const COR_DA_FAIXA = { claro: '#053c4b', escuro: '#061116' } as const;
 
 function ler(): PreferenciaTema {
   try {
@@ -20,6 +22,17 @@ export function aplicarTema(pref: PreferenciaTema = ler()) {
   const raiz = document.documentElement;
   if (pref === 'sistema') raiz.removeAttribute('data-tema');
   else raiz.setAttribute('data-tema', pref);
+  // As duas <meta name="theme-color"> (claro e escuro) do index.html: com escolha manual,
+  // as duas passam a usar a cor da faixa do tema escolhido.
+  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+    meta.dataset.original ??= meta.content;
+    meta.content =
+      pref === 'sistema'
+        ? meta.dataset.original
+        : pref === 'escuro'
+          ? COR_DA_FAIXA.escuro
+          : COR_DA_FAIXA.claro;
+  }
 }
 
 export function definirTema(pref: PreferenciaTema) {

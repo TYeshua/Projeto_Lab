@@ -46,10 +46,7 @@ export function InviteQrCode({ url, code }: { url: string; code: string }) {
   }
   if (!svg) {
     return (
-      <div
-        aria-hidden="true"
-        className="aspect-square w-full max-w-64 animate-pulse rounded-painel bg-gelo-2"
-      />
+      <div aria-hidden="true" className="aspect-square w-full max-w-64 rounded-painel bg-gelo-2" />
     );
   }
 

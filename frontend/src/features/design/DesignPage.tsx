@@ -180,7 +180,7 @@ export function DesignPage() {
         trilha={[{ rotulo: 'Início', para: '/' }, { rotulo: 'Sistema de design' }]}
         acoes={
           <>
-            <Button variante="vez">Ação "sua vez"</Button>
+            <Button variante="vez">Ação “sua vez”</Button>
             <Button variante="secundario" sobreFaixa onClick={alternarTema}>
               Alternar tema
             </Button>

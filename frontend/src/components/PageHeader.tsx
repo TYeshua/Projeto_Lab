@@ -22,10 +22,6 @@ export interface PageHeaderProps {
   tituloDaAba?: string;
   /** Largura do conteúdo alinhado: 1200 px (padrão) ou 760 px (formulários e leitura). */
   largura?: 'larga' | 'estreita';
-  /** @deprecated nomes da Fase 1C. */
-  title?: string;
-  subtitle?: ReactNode;
-  actions?: ReactNode;
 }
 
 export function Trilha({ itens }: { itens: ItemTrilha[] }) {
@@ -67,13 +63,10 @@ export function PageHeader({
   aoLado,
   tituloDaAba,
   largura = 'larga',
-  title,
-  subtitle,
-  actions,
 }: PageHeaderProps) {
-  const t = titulo ?? title ?? '';
-  const ctx = contexto ?? subtitle;
-  const ac = acoes ?? actions;
+  const t = titulo ?? '';
+  const ctx = contexto;
+  const ac = acoes;
   usePageTitle(tituloDaAba ?? t);
   return (
     <header className="bg-faixa text-sobre-petroleo">

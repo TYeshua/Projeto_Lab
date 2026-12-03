@@ -60,12 +60,3 @@ function ListaFalsa({ linhas }: { linhas: number }) {
     </div>
   );
 }
-
-/** @deprecated "Loading" da Fase 1C; use Carregando. */
-export function Loading({ label }: { label?: string }) {
-  return (
-    <div className="mx-auto w-full max-w-[1200px] px-4 py-8 lg:px-8">
-      <Carregando rotulo={label} />
-    </div>
-  );
-}

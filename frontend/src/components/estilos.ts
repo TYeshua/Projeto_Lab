@@ -6,16 +6,6 @@ import type { ReactNode } from 'react';
 // ---------------------------------------------------------------- botões
 
 export type VarianteBotao = 'principal' | 'vez' | 'secundario' | 'discreto' | 'perigo';
-/** Nomes da Fase 1C, aceitos enquanto as páginas migram. */
-export type VarianteAntiga = 'primary' | 'secondary' | 'danger' | 'ghost';
-
-const DE_ANTIGA: Record<VarianteAntiga, VarianteBotao> = {
-  primary: 'principal',
-  secondary: 'secundario',
-  danger: 'perigo',
-  ghost: 'discreto',
-};
-
 const BASE_BOTAO =
   'relative inline-flex min-h-11 items-center justify-center gap-2 rounded-controle px-4 text-texto-pequeno font-medium whitespace-nowrap select-none transition-colors duration-[var(--duracao-rapida)] ease-[var(--ease-padrao)] disabled:cursor-not-allowed aria-disabled:cursor-not-allowed';
 
@@ -36,8 +26,6 @@ const SOBRE_FAIXA =
 
 export interface BotaoProps {
   variante?: VarianteBotao;
-  /** @deprecated use `variante`. */
-  variant?: VarianteAntiga;
   icone?: ReactNode;
   carregando?: boolean;
   /** Botão secundário dentro da faixa petróleo do PageHeader. */
@@ -48,13 +36,11 @@ export interface BotaoProps {
 
 export function classesDeBotao({
   variante = 'principal',
-  variant,
   sobreFaixa = false,
   largo = false,
   className = '',
 }: BotaoProps & { className?: string }) {
-  const v = variant ? DE_ANTIGA[variant] : variante;
-  const cor = sobreFaixa && v === 'secundario' ? SOBRE_FAIXA : VARIANTES[v];
+  const cor = sobreFaixa && variante === 'secundario' ? SOBRE_FAIXA : VARIANTES[variante];
   return `${BASE_BOTAO} ${cor} ${largo ? 'w-full' : ''} ${className}`;
 }
 

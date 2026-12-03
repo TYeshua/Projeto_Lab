@@ -42,7 +42,6 @@ function Conteudo({
 
 export function Button({
   variante,
-  variant,
   icone,
   carregando = false,
   sobreFaixa,
@@ -56,7 +55,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={classesDeBotao({ variante, variant, sobreFaixa, largo, className })}
+      className={classesDeBotao({ variante, sobreFaixa, largo, className })}
       disabled={disabled}
       aria-busy={carregando || undefined}
       {...props}
@@ -70,7 +69,6 @@ export function Button({
 
 export function LinkButton({
   variante,
-  variant,
   icone,
   sobreFaixa,
   largo,
@@ -79,10 +77,7 @@ export function LinkButton({
   ...props
 }: LinkProps & BotaoProps) {
   return (
-    <Link
-      className={classesDeBotao({ variante, variant, sobreFaixa, largo, className })}
-      {...props}
-    >
+    <Link className={classesDeBotao({ variante, sobreFaixa, largo, className })} {...props}>
       <Conteudo icone={icone}>{children}</Conteudo>
     </Link>
   );

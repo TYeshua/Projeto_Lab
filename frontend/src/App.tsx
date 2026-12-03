@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { NaoEncontradaPage } from './features/erros/NaoEncontradaPage';
-import { Carregando, Loading, ToastProvider } from './components';
+import { Carregando, ToastProvider } from './components';
 import { useAuth } from './features/auth/AuthContext';
 import { AuthProvider } from './features/auth/AuthProvider';
 import { LoginPage } from './features/auth/LoginPage';
@@ -153,7 +153,7 @@ export function App() {
               </a>
               <Moldura>
                 <LimiteDeErroDaRota>
-                  <Suspense fallback={<Loading />}>
+                  <Suspense fallback={<Carregando forma="pagina" />}>
                     <Routes>
                       <Route path="/entrar" element={<LoginPage />} />
                       <Route path="/cadastro" element={<SignupPage />} />

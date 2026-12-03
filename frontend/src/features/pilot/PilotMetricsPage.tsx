@@ -100,7 +100,7 @@ const COLUNAS_NIVEL: Coluna<LinhaNivel>[] = [
   },
   {
     chave: 'pend',
-    titulo: 'Pendentes > 72 h',
+    titulo: 'Pendentes > 72 h',
     numerico: true,
     render: (r) => formatarNumero(r.pendentes_72h),
   },
@@ -147,7 +147,7 @@ const COLUNAS_PESQUISADOR: Coluna<LinhaPesquisador>[] = [
   },
   {
     chave: 'pend',
-    titulo: 'Pendentes > 72 h',
+    titulo: 'Pendentes > 72 h',
     numerico: true,
     render: (r) => formatarNumero(r.pendentes_72h),
   },
@@ -397,7 +397,7 @@ export function PilotMetricsPage() {
                 meta={`Meta: ≤ ${metricas.tempo_revisao.meta} h`}
                 atingiu={metricas.tempo_revisao.atingiu}
                 n={metricas.tempo_revisao.n}
-                detalhe={`${formatarNumero(metricas.tempo_revisao.pendentes_72h)} pendentes > 72 h`}
+                detalhe={`${formatarNumero(metricas.tempo_revisao.pendentes_72h)} pendentes >\u00a072\u00a0h`}
               />
               <MetricTile
                 rotulo="Desistência no cadastro"

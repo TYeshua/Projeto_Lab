@@ -2,15 +2,6 @@ import type { ReactNode } from 'react';
 import { CheckCircle, Info, Warning, WarningCircle } from './icones';
 
 type Tom = 'info' | 'sucesso' | 'atencao' | 'erro';
-type TomAntigo = 'info' | 'success' | 'warning' | 'error';
-
-const DE_ANTIGO: Record<TomAntigo, Tom> = {
-  info: 'info',
-  success: 'sucesso',
-  warning: 'atencao',
-  error: 'erro',
-};
-
 const ESTILO: Record<Tom, { classes: string; Icone: typeof Info }> = {
   info: { classes: 'border-linha bg-gelo-2 text-tinta', Icone: Info },
   sucesso: { classes: 'border-petroleo/30 bg-petroleo-tint text-tinta', Icone: CheckCircle },
@@ -27,17 +18,14 @@ const ESTILO: Record<Tom, { classes: string; Icone: typeof Info }> = {
  */
 export function Aviso({
   tom = 'info',
-  tone,
   titulo,
   children,
 }: {
   tom?: Tom;
-  /** @deprecated nome da Fase 1C. */
-  tone?: TomAntigo;
   titulo?: string;
   children: ReactNode;
 }) {
-  const t = tone ? DE_ANTIGO[tone] : tom;
+  const t = tom;
   const { classes, Icone } = ESTILO[t];
   return (
     <div
@@ -52,6 +40,3 @@ export function Aviso({
     </div>
   );
 }
-
-/** @deprecated "Alert" da Fase 1C; use Aviso (validação) ou ErrorState (falha ao carregar). */
-export const Alert = Aviso;

@@ -254,15 +254,20 @@ export function AdminPage() {
               render: (l) => formatarNumero(l.planos_por_status.APPROVED ?? 0),
             },
             {
-              chave: 'prazos',
-              titulo: 'No prazo em 4 semanas',
+              chave: 'vencidos',
+              titulo: 'Prazos vencidos (4 semanas)',
               numerico: true,
-              render: (l) =>
-                `${formatarNumero(l.prazos_4s_no_prazo)} de ${formatarNumero(l.prazos_4s_vencidos)}`,
+              render: (l) => formatarNumero(l.prazos_4s_vencidos),
+            },
+            {
+              chave: 'no-prazo',
+              titulo: 'Entregues no prazo',
+              numerico: true,
+              render: (l) => formatarNumero(l.prazos_4s_no_prazo),
             },
             {
               chave: 'pendentes',
-              titulo: 'Pendentes > 72 h',
+              titulo: 'Pendentes > 72 h',
               numerico: true,
               render: (l) => formatarNumero(l.pendentes_revisao_72h),
             },

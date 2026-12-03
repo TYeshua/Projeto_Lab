@@ -211,7 +211,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
   return (
     <aside
       aria-label="Barra lateral"
-      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-faixa-borda bg-faixa-escura text-sobre-petroleo transition-[width] duration-[var(--duracao-media)] ease-[var(--ease-padrao)] lg:flex ${
+      className={`sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-faixa-borda bg-faixa-escura text-sobre-petroleo lg:flex ${
         recolhida ? 'w-16' : 'w-62'
       }`}
     >

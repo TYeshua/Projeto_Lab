@@ -46,13 +46,14 @@ export function ImageGallery({
         try {
           const url = await resolveUrl(path);
           return { id: ev.id, storagePath: path, caption: ev.caption, url, error: null };
-        } catch (err) {
+        } catch {
           return {
             id: ev.id,
             storagePath: path,
             caption: ev.caption,
             url: null,
-            error: err instanceof Error ? err.message : 'Falha ao carregar imagem.',
+            error:
+              'Não foi possível carregar esta imagem. Recarregue a página para tentar de novo.',
           };
         }
       }),
@@ -157,7 +158,7 @@ export function ImageGallery({
               </div>
             )}
             {item.caption ? (
-              <figcaption className="p-2 text-texto-meta text-tinta break-words">
+              <figcaption className="p-2 text-texto-meta text-tinta wrap-break-word">
                 {item.caption}
               </figcaption>
             ) : null}
@@ -188,7 +189,7 @@ export function ImageGallery({
                 {displayItems.length > 1 ? (
                   <>
                     <Button
-                      variant="secondary"
+                      variante="secundario"
                       onClick={() =>
                         setActiveIndex((prev) =>
                           prev === null
@@ -200,7 +201,7 @@ export function ImageGallery({
                       Anterior
                     </Button>
                     <Button
-                      variant="secondary"
+                      variante="secundario"
                       onClick={() =>
                         setActiveIndex((prev) =>
                           prev === null ? 0 : (prev + 1) % displayItems.length,
@@ -211,7 +212,11 @@ export function ImageGallery({
                     </Button>
                   </>
                 ) : null}
-                <Button ref={closeButtonRef} variant="primary" onClick={() => setActiveIndex(null)}>
+                <Button
+                  ref={closeButtonRef}
+                  variante="principal"
+                  onClick={() => setActiveIndex(null)}
+                >
                   Fechar
                 </Button>
               </div>

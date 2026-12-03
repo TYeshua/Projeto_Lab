@@ -31,12 +31,3 @@ export function Panel({
     </Tag>
   );
 }
-
-/** @deprecated "Card" da Fase 1C; use Panel ou Section. */
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return (
-    <Panel tom="superficie" className={className}>
-      {children}
-    </Panel>
-  );
-}

@@ -247,7 +247,8 @@ export async function instalarMock(page: Page, cenario: Cenario, opcoes: OpcoesM
     { chave: STORAGE_KEY, valor: JSON.stringify(sessao), anonimo: Boolean(opcoes.anonimo) },
   );
 
-  await page.route('https://cdn.jsdelivr.net/**', (route) => route.abort());
+  if (!process.env.TELAS_COM_MOTOR)
+    await page.route('https://cdn.jsdelivr.net/**', (route) => route.abort());
 
   await page.route(`${SUPABASE_TELAS_URL}/auth/v1/**`, async (route: Route) => {
     const url = new URL(route.request().url());
