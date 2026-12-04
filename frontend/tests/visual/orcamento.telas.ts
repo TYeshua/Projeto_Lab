@@ -56,7 +56,9 @@ test.describe('T-UI-13 · orçamento de /entrar', () => {
       if (!url.startsWith('http://127.0.0.1')) return;
       const corpo = await resp.body().catch(() => null);
       if (!corpo) return;
-      if (url.endsWith('.js')) bytes.js += gzipSync(corpo).length;
+      // O worker do Pyodide começa a carregar na entrada a pedido (o motor fica pronto antes
+      // do login); como o próprio Pyodide, que vem da CDN, ele fica fora do orçamento do app.
+      if (url.endsWith('.js') && !/pyodide\.worker/.test(url)) bytes.js += gzipSync(corpo).length;
       else if (url.endsWith('.css')) bytes.css += gzipSync(corpo).length;
       else if (/\.woff2?$/.test(url)) {
         bytes.fontes += corpo.length;

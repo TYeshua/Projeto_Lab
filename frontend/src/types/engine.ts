@@ -221,3 +221,16 @@ export interface WorkerErrorMessage {
 }
 
 export type WorkerResponseMessage<T = unknown> = WorkerSuccessMessage<T> | WorkerErrorMessage;
+
+/** Etapas do carregamento do motor, na ordem. */
+export type EtapaDoMotor = 'nucleo' | 'python' | 'motor' | 'pronto';
+
+/** Progresso do carregamento, enviado pelo worker (sem `id`: não responde a um pedido). */
+export interface WorkerProgressMessage {
+  tipo: 'progresso';
+  etapa: EtapaDoMotor;
+  /** Na etapa "motor": o módulo que acabou de chegar, quantos já chegaram e o total. */
+  arquivo?: string;
+  feitos?: number;
+  total?: number;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '../../lib/supabase';
+import { sairDaDemonstracao } from '../../demo/modoDemo';
+import { modoDemonstracao, supabase } from '../../lib/supabase';
 import { queryClient } from '../../lib/queryClient';
 import { AuthContext, type AuthState } from './AuthContext';
 
@@ -42,6 +43,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       recovering,
       explicitSignOut,
       signOut: async () => {
+        // Na demonstração, sair é voltar ao modo normal (com o Supabase real).
+        if (modoDemonstracao) {
+          sairDaDemonstracao();
+          return;
+        }
         setExplicitSignOut(true);
         setRecovering(false);
         queryClient.clear();

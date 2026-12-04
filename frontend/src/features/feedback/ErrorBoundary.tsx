@@ -1,5 +1,7 @@
 import { Component, type ReactNode } from 'react';
-import { Button, Pagina, PodeVerDetalhesTecnicos } from '../../components';
+import { Button } from '../../components/Button';
+import { PodeVerDetalhesTecnicos } from '../../components/contextos';
+import { Pagina } from '../../components/Pagina';
 import { logClientError } from './clientErrorLogger';
 import { FeedbackDialog } from './FeedbackDialog';
 

@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import type { Plugin } from 'vite';
@@ -33,6 +34,38 @@ function preloadFontePrincipal(): Plugin {
   };
 }
 
+/**
+ * Versão do build: o commit no Vercel (VERCEL_GIT_COMMIT_SHA), o commit local quando há git,
+ * ou a hora do build. Vai para o app (__VERSAO_DO_APP__) e para /version.json, que o app
+ * consulta para mostrar "Nova versão disponível" depois de um deploy.
+ */
+function versaoDoBuild(): string {
+  const vercel = process.env.VERCEL_GIT_COMMIT_SHA;
+  if (vercel) return vercel.slice(0, 7);
+  try {
+    return execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+      .toString()
+      .trim();
+  } catch {
+    return `build-${Date.now()}`;
+  }
+}
+const VERSAO = versaoDoBuild();
+
+function arquivoDeVersao(): Plugin {
+  return {
+    name: 'arquivo-de-versao',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ versao: VERSAO, geradoEm: new Date().toISOString() }),
+      });
+    },
+  };
+}
+
 const PREVIEW_CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net",
@@ -48,7 +81,10 @@ const PREVIEW_CSP = [
 ].join('; ');
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadFontePrincipal()],
+  plugins: [react(), tailwindcss(), preloadFontePrincipal(), arquivoDeVersao()],
+  define: {
+    __VERSAO_DO_APP__: JSON.stringify(VERSAO),
+  },
   worker: {
     format: 'es',
   },

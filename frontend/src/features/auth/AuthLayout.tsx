@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { GradeDePrazos, Logo, usePageTitle } from '../../components';
+import { GradeDePrazos } from '../../components/GradeDePrazos';
+import { Logo } from '../../components/Logo';
+import { usePageTitle } from '../../components/usePageTitle';
 import { useClasseDeTela } from '../../components/useClasseDeTela';
 import type { PrazoGrade } from '../../components/logicaDaGrade';
 import { FRASE_DO_PRODUTO } from '../../lib/marca';
@@ -115,6 +117,11 @@ export function AuthLayout({
           <div className="mt-8">{children}</div>
         </div>
       </main>
+      {/* Faixa opaca sobre a área segura de baixo (indicador da tela inicial). */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 bottom-0 h-[var(--sa-base)] bg-gelo lg:hidden"
+      />
     </div>
   );
 }
