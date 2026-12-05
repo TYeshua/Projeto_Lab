@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CadastroDuasEtapas } from './CadastroDuasEtapas';
 import { useSituacaoDuasEtapas } from './duasEtapasApi';
 
@@ -9,7 +9,10 @@ import { useSituacaoDuasEtapas } from './duasEtapasApi';
  */
 export function AntesDeCoordenar({ children }: { children: ReactNode }) {
   const situacao = useSituacaoDuasEtapas();
-  if (!situacao.data || situacao.data.has_verified_factor) return <>{children}</>;
+  const [emCadastro, setEmCadastro] = useState(false);
+  if (!emCadastro && (!situacao.data || situacao.data.has_verified_factor)) {
+    return <>{children}</>;
+  }
   return (
     <div className="flex flex-col gap-4">
       <p className="medida text-texto text-tinta">
@@ -18,7 +21,11 @@ export function AntesDeCoordenar({ children }: { children: ReactNode }) {
       </p>
       <CadastroDuasEtapas
         rotuloIniciar="Ativar a verificação para continuar"
-        onConcluir={() => void situacao.refetch()}
+        onIniciar={() => setEmCadastro(true)}
+        onConcluir={() => {
+          setEmCadastro(false);
+          void situacao.refetch();
+        }}
       />
     </div>
   );

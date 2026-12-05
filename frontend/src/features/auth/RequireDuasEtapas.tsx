@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Aviso, Carregando, Data, Pagina } from '../../components';
 import { decidirDuasEtapas, ROTULO_MOTIVO } from '../../lib/duasEtapas';
@@ -13,6 +13,9 @@ import { useSituacaoDuasEtapas } from './duasEtapasApi';
 export function RequireDuasEtapas({ children }: { children: ReactNode }) {
   const situacao = useSituacaoDuasEtapas();
   const { pathname } = useLocation();
+  // Do início do cadastro até "Concluir": os códigos de recuperação ficam na tela mesmo depois
+  // de a situação passar a mostrar o fator ativo.
+  const [emCadastro, setEmCadastro] = useState(false);
 
   if (situacao.isLoading) {
     return <Carregando forma="pagina" rotulo="Verificando a segurança da conta…" />;
@@ -20,8 +23,8 @@ export function RequireDuasEtapas({ children }: { children: ReactNode }) {
 
   const decisao = decidirDuasEtapas(situacao.data);
 
-  if (decisao.tipo === 'exigir-cadastro') {
-    const motivos = decisao.motivos.map((m) => ROTULO_MOTIVO[m]).join(' e ');
+  if (decisao.tipo === 'exigir-cadastro' || emCadastro) {
+    const motivos = (situacao.data?.reasons ?? []).map((m) => ROTULO_MOTIVO[m]).join(' e ');
     return (
       <Pagina
         titulo="Ative a verificação em duas etapas"
@@ -34,7 +37,11 @@ export function RequireDuasEtapas({ children }: { children: ReactNode }) {
         </p>
         <CadastroDuasEtapas
           rotuloIniciar="Começar o cadastro"
-          onConcluir={() => void situacao.refetch()}
+          onIniciar={() => setEmCadastro(true)}
+          onConcluir={() => {
+            setEmCadastro(false);
+            void situacao.refetch();
+          }}
         />
       </Pagina>
     );

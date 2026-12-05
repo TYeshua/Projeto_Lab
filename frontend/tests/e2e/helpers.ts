@@ -76,12 +76,21 @@ export function codigoTotp(segredo: string, quando = Date.now()): string {
   return String(numero).padStart(6, '0');
 }
 
-/** Código que ainda vale por pelo menos 5 s (evita a virada da janela de 30 s no meio do envio). */
+/** Última janela de 30 s usada por conta: o mesmo código não é enviado duas vezes. */
+const ultimaJanela = new Map<string, number>();
+
+/**
+ * Código que ainda vale por pelo menos 5 s (evita a virada da janela no meio do envio) e que
+ * esta conta ainda não usou.
+ */
 async function codigoAtual(page: Page, email: string): Promise<string> {
   const chave = chavesTotp.get(email);
   if (!chave) throw new Error(`Sem chave do aplicativo para ${email}.`);
   const restante = 30_000 - (Date.now() % 30_000);
-  if (restante < 5_000) await page.waitForTimeout(restante + 200);
+  if (restante < 5_000 || ultimaJanela.get(email) === Math.floor(Date.now() / 30_000)) {
+    await page.waitForTimeout(restante + 200);
+  }
+  ultimaJanela.set(email, Math.floor(Date.now() / 30_000));
   return codigoTotp(chave);
 }
 

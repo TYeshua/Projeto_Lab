@@ -81,7 +81,7 @@ export function SegurancaSection() {
           </Aviso>
         ) : null}
         <Explicacao situacao={dados} />
-        <CadastroDuasEtapas onConcluir={voltar} />
+        <CadastroDuasEtapas onIniciar={() => setTela({ tipo: 'cadastro' })} onConcluir={voltar} />
       </div>
     );
   } else {

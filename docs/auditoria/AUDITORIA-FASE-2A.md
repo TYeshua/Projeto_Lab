@@ -28,6 +28,8 @@ O ponto mais sensível é a exigência de `aal2` dentro de `is_lab_coordinator`,
 | A-3 | Média | A situação de 2FA ficava em cache por 60 s; logo depois de criar o laboratório, a guarda ainda achava que a pessoa não precisava de 2FA, e a tela de gestão aparecia vazia | `useCreateLab` invalida `['duas-etapas']` |
 | A-4 | Baixa | O orçamento de 180 kB gzip de `/entrar` estourou em 0,6 kB | `sessaoIncompleta` síncrona, num módulo próprio; foto do avatar fora de `components`; traduções de erro do 2FA no pedaço carregado sob demanda. Hoje: cerca de +220 B em relação à `main`, com 85 B de folga |
 | A-5 | Baixa | Na demonstração e no banco de telas, a seção de segurança aparecia como erro (sem resposta de `my_mfa_status`) | Sem resposta e sem erro, vale "2FA desligada e opcional" |
+| A-6 | **Alta** (achado pelo E2E do CI) | Depois de confirmar o primeiro código, a situação de 2FA era relida e já mostrava o fator ativo. O componente pai trocava o cadastro pela tela seguinte e **os códigos de recuperação sumiam antes de a pessoa guardá-los**. O mesmo aconteceria ao trocar de janela para salvar os códigos | O pai mantém o cadastro na tela do início até "Concluir" (`onIniciar`), e a releitura só acontece no "Concluir". Teste `T-FE-2A-A4g` |
+| A-7 | Baixa | O E2E novo usava `__dirname`, que não existe em módulo ESM | Caminho a partir de `process.cwd()`, como nos outros E2E. O helper também deixou de reenviar o código da mesma janela de 30 s |
 
 ### Riscos que ficam
 

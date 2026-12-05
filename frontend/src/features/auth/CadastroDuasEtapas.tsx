@@ -22,9 +22,16 @@ type Etapa =
  * coordenação.
  */
 export function CadastroDuasEtapas({
+  onIniciar,
   onConcluir,
   rotuloIniciar = 'Ativar a verificação em duas etapas',
 }: {
+  /**
+   * Avisa o pai que o cadastro começou: ele deve manter este componente na tela até
+   * onConcluir, mesmo que a situação de 2FA já mostre o fator ativo (senão os códigos de
+   * recuperação somem antes de a pessoa guardá-los).
+   */
+  onIniciar?: () => void;
   onConcluir: () => void;
   rotuloIniciar?: string;
 }) {
@@ -38,6 +45,7 @@ export function CadastroDuasEtapas({
   const comecar = async () => {
     setErro(null);
     setOcupado(true);
+    onIniciar?.();
     try {
       setEtapa({ tipo: 'qr', cadastro: await iniciarCadastro() });
     } catch (err) {
@@ -62,8 +70,6 @@ export function CadastroDuasEtapas({
       await confirmarCodigo(cadastro.factorId, codigo);
       const codigos = await gerarCodigosRecuperacao();
       setEtapa({ tipo: 'codigos', codigos });
-      // A sessão agora é aal2: o que foi lido antes (sem a segunda etapa) é lido de novo.
-      void qc.invalidateQueries();
     } catch (err) {
       setErro(mensagemParaUsuario(err, 'Não foi possível confirmar o código. Tente de novo.'));
       campoRef.current?.select();
@@ -86,7 +92,16 @@ export function CadastroDuasEtapas({
   }
 
   if (etapa.tipo === 'codigos') {
-    return <CodigosDeRecuperacao codigos={etapa.codigos} onConcluir={onConcluir} />;
+    return (
+      <CodigosDeRecuperacao
+        codigos={etapa.codigos}
+        onConcluir={() => {
+          // A sessão agora é aal2: o que foi lido antes (sem a segunda etapa) é lido de novo.
+          void qc.invalidateQueries();
+          onConcluir();
+        }}
+      />
+    );
   }
 
   const { cadastro } = etapa;

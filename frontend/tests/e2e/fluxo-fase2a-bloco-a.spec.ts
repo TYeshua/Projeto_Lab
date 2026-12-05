@@ -41,7 +41,9 @@ test('T-FE-2A-A1..A3: matrícula, foto e currículos no perfil', async ({ page }
   await expect(page.getByLabel('Matrícula (opcional)')).toHaveValue('2024.0001-AB');
 
   // A2. Foto: convertida no navegador e enviada ao bucket privado.
-  await page.locator('#perfil-foto').setInputFiles(resolve(__dirname, 'fixtures', 'foto.jpg'));
+  await page
+    .locator('#perfil-foto')
+    .setInputFiles(resolve(process.cwd(), 'tests/e2e/fixtures/foto.jpg'));
   await expect(page.getByRole('button', { name: 'Trocar foto' })).toBeVisible({ timeout: 30_000 });
 
   // A3. Currículo: ORCID com dígito verificador errado é recusado; o certo entra normalizado.
