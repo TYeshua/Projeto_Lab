@@ -229,11 +229,12 @@ test('T-FE-1C-A4: cadastro com nível, Meu perfil e troca de senha em 360×740 s
   expect(overflowPerfil, 'sem rolagem horizontal em /perfil (360×740)').toBe(true);
 
   await page.getByLabel('Seu nível atual').selectOption('MESTRADO');
-  await page
-    .getByLabel('Link do Lattes (opcional)')
-    .fill('https://lattes.cnpq.br/1234567890123456');
   await page.getByRole('button', { name: 'Salvar perfil' }).click();
   await expect(page.getByText('Perfil atualizado com sucesso.')).toBeVisible({ timeout: 15_000 });
+  // Fase 2A: o Lattes saiu de "Dados pessoais" e virou um currículo do perfil.
+  await page.getByLabel('Link', { exact: true }).fill('https://lattes.cnpq.br/1234567890123456');
+  await page.getByRole('button', { name: 'Adicionar currículo' }).click();
+  await expect(page.getByText('Currículo adicionado ao perfil.')).toBeVisible({ timeout: 15_000 });
 
   await page.getByLabel('Nova senha', { exact: true }).fill(novaSenha);
   await page.getByLabel('Confirmar nova senha').fill(novaSenha);

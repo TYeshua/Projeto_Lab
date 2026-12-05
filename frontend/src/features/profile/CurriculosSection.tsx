@@ -265,8 +265,8 @@ function NovoCurriculo() {
           setErroCampo(null);
         }}
         opcoes={[
-          { valor: 'link', rotulo: 'Link' },
-          { valor: 'pdf', rotulo: 'Arquivo PDF' },
+          { valor: 'link', rotulo: 'Por link' },
+          { valor: 'pdf', rotulo: 'Por arquivo PDF' },
         ]}
       />
       {forma === 'link' ? (
