@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { User } from '@supabase/supabase-js';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
@@ -55,6 +55,28 @@ describe('T-FE-1A-03: rota protegida', () => {
       </AuthContext.Provider>,
     );
     expect(screen.getByText('Conteúdo protegido')).toBeTruthy();
+  });
+
+  it('T-FE-2A-A4f: sessão só com a senha numa conta com 2FA vai para a segunda etapa', () => {
+    const { container } = render(
+      <AuthContext.Provider value={{ ...estado({ id: 'u1' }), segundaEtapaPendente: true }}>
+        <MemoryRouter initialEntries={['/lab/l1']}>
+          <Routes>
+            <Route path="/entrar/verificacao" element={<MostraEstado />} />
+            <Route
+              path="/lab/:id"
+              element={
+                <RequireAuth>
+                  <p>Gestão do laboratório</p>
+                </RequireAuth>
+              }
+            />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    );
+    expect(within(container).queryByText('Gestão do laboratório')).toBeNull();
+    expect(within(container).getByTestId('estado').textContent).toBe('{"from":"/lab/l1"}');
   });
 
   it('depois do login devolve à página pedida, priorizando um convite pendente', () => {

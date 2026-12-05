@@ -17,9 +17,33 @@ export interface ProfileRow {
   id: string;
   full_name: string;
   academic_level: AcademicLevel | null;
+  /** Obsoleta desde a Fase 2A: os currículos ficam em profile_curricula. */
   lattes_url: string | null;
+  /** Data da foto de perfil (null sem foto). */
+  avatar_updated_at?: string | null;
   terms_version: string | null;
   terms_accepted_at: string | null;
+}
+
+/** Fase 2A (A1): dados visíveis só ao dono e à coordenação do laboratório. */
+export interface ProfilePrivate {
+  profile_id: string;
+  matricula: string | null;
+  matricula_orgao: string | null;
+}
+
+export type CurriculumKind =
+  'LATTES' | 'ORCID' | 'VITAE' | 'GOOGLE_SCHOLAR' | 'RESEARCHGATE' | 'OTHER';
+
+/** Fase 2A (A3): currículo por link ou PDF. */
+export interface ProfileCurriculum {
+  id: string;
+  profile_id: string;
+  kind: CurriculumKind;
+  url: string | null;
+  file_path: string | null;
+  label: string | null;
+  created_at: string;
 }
 
 export interface Laboratory {
@@ -58,7 +82,11 @@ export interface MemberRow {
   status: MembershipStatus;
   created_at: string;
   user_id: string;
-  user: { full_name: string; academic_level: AcademicLevel | null } | null;
+  user: {
+    full_name: string;
+    academic_level: AcademicLevel | null;
+    avatar_updated_at?: string | null;
+  } | null;
 }
 
 export interface RemoveMemberResult {

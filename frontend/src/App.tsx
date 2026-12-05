@@ -23,6 +23,9 @@ const RecoverPasswordPage = lazy(() =>
 const NewPasswordPage = lazy(() =>
   import('./features/auth/NewPasswordPage').then((m) => ({ default: m.NewPasswordPage })),
 );
+const VerificacaoPage = lazy(() =>
+  import('./features/auth/VerificacaoPage').then((m) => ({ default: m.VerificacaoPage })),
+);
 const HomePage = lazy(() =>
   import('./features/home/HomePage').then((m) => ({ default: m.HomePage })),
 );
@@ -158,6 +161,7 @@ export function App() {
                   <Suspense fallback={<Carregando forma="pagina" />}>
                     <Routes>
                       <Route path="/entrar" element={<LoginPage />} />
+                      <Route path="/entrar/verificacao" element={<VerificacaoPage />} />
                       <Route path="/cadastro" element={<SignupPage />} />
                       <Route path="/recuperar-senha" element={<RecoverPasswordPage />} />
                       <Route path="/nova-senha" element={<NewPasswordPage />} />

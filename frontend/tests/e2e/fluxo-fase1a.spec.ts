@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  ativarDuasEtapas,
   cadastrar,
   entrar,
   esperarSalvo,
@@ -63,6 +64,7 @@ test('T-FE-1A-05: fluxo completo do convite à homologação', async ({ page }) 
   // Coordenadora cria conta, laboratório e projeto, e gera um convite
   await cadastrar(page, coord.nome, coord.email);
   await expect(page).toHaveURL(/\/comecar/);
+  await ativarDuasEtapas(page, coord.email);
   await page.getByLabel('Nome do laboratório').fill('Laboratório de Testes');
   await page.getByLabel('Código do primeiro projeto (opcional)').fill('PRO-E2E');
   await page.getByLabel('Título do primeiro projeto (opcional)').fill('Projeto de ponta a ponta');

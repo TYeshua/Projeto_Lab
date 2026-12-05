@@ -4,6 +4,7 @@ import { Aviso, Button, Pagina, Panel, TextField } from '../../components';
 import { Flask, Link as IconeLink } from '../../components/icones';
 import { APP_NAME } from '../../lib/marca';
 import { mensagemParaUsuario } from '../../lib/db';
+import { AntesDeCoordenar } from '../auth/AntesDeCoordenar';
 import { useCreateLab } from '../lab/labApi';
 
 interface ErrosDoLab {
@@ -54,85 +55,91 @@ function CriarLaboratorio() {
       <p className="medida mt-1 text-texto-pequeno text-tinta-suave">
         Você cadastra o laboratório e os projetos guarda-chuva e depois convida os bolsistas.
       </p>
-      <form
-        noValidate
-        className="mt-5 flex flex-col gap-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const encontrados = validar({ name, projectCode, projectTitle });
-          setErros(encontrados);
-          const primeiro = (['name', 'projectCode', 'projectTitle'] as const).find(
-            (k) => encontrados[k],
-          );
-          if (primeiro) {
-            document
-              .getElementById(
-                { name: 'lab-nome', projectCode: 'projeto-codigo', projectTitle: 'projeto-titulo' }[
-                  primeiro
-                ],
-              )
-              ?.focus();
-            return;
-          }
-          const ok = await createLab
-            .mutateAsync({
-              name: name.trim(),
-              institution: institution.trim(),
-              projectCode: projectCode.trim(),
-              projectTitle: projectTitle.trim(),
-            })
-            .then(() => true)
-            .catch(() => false);
-          if (ok) navigate('/lab');
-        }}
-      >
-        <TextField
-          id="lab-nome"
-          label="Nome do laboratório"
-          autoComplete="organization"
-          value={name}
-          error={erros.name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        <TextField
-          id="lab-instituicao"
-          label="Instituição (opcional)"
-          hint="Exemplo: UFPA"
-          value={institution}
-          onChange={(e) => setInstitution(e.target.value)}
-        />
-        <TextField
-          id="projeto-codigo"
-          label="Código do primeiro projeto (opcional)"
-          hint="Exemplo: PRO1234-2026"
-          spellCheck={false}
-          autoComplete="off"
-          value={projectCode}
-          error={erros.projectCode}
-          onChange={(e) => setProjectCode(e.target.value)}
-        />
-        <TextField
-          id="projeto-titulo"
-          label="Título do primeiro projeto (opcional)"
-          autoComplete="off"
-          value={projectTitle}
-          error={erros.projectTitle}
-          onChange={(e) => setProjectTitle(e.target.value)}
-        />
-        {createLab.error ? (
-          <Aviso tom="erro">
-            {mensagemParaUsuario(
-              createLab.error,
-              'Não foi possível criar o laboratório. Tente de novo.',
-            )}
-          </Aviso>
-        ) : null}
-        <div>
-          <Button type="submit" carregando={createLab.isPending}>
-            Criar laboratório
-          </Button>
-        </div>
-      </form>
+      <div className="mt-5">
+        <AntesDeCoordenar>
+          <form
+            noValidate
+            className="flex flex-col gap-4"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const encontrados = validar({ name, projectCode, projectTitle });
+              setErros(encontrados);
+              const primeiro = (['name', 'projectCode', 'projectTitle'] as const).find(
+                (k) => encontrados[k],
+              );
+              if (primeiro) {
+                document
+                  .getElementById(
+                    {
+                      name: 'lab-nome',
+                      projectCode: 'projeto-codigo',
+                      projectTitle: 'projeto-titulo',
+                    }[primeiro],
+                  )
+                  ?.focus();
+                return;
+              }
+              const ok = await createLab
+                .mutateAsync({
+                  name: name.trim(),
+                  institution: institution.trim(),
+                  projectCode: projectCode.trim(),
+                  projectTitle: projectTitle.trim(),
+                })
+                .then(() => true)
+                .catch(() => false);
+              if (ok) navigate('/lab');
+            }}
+          >
+            <TextField
+              id="lab-nome"
+              label="Nome do laboratório"
+              autoComplete="organization"
+              value={name}
+              error={erros.name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <TextField
+              id="lab-instituicao"
+              label="Instituição (opcional)"
+              hint="Exemplo: UFPA"
+              value={institution}
+              onChange={(e) => setInstitution(e.target.value)}
+            />
+            <TextField
+              id="projeto-codigo"
+              label="Código do primeiro projeto (opcional)"
+              hint="Exemplo: PRO1234-2026"
+              spellCheck={false}
+              autoComplete="off"
+              value={projectCode}
+              error={erros.projectCode}
+              onChange={(e) => setProjectCode(e.target.value)}
+            />
+            <TextField
+              id="projeto-titulo"
+              label="Título do primeiro projeto (opcional)"
+              autoComplete="off"
+              value={projectTitle}
+              error={erros.projectTitle}
+              onChange={(e) => setProjectTitle(e.target.value)}
+            />
+            {createLab.error ? (
+              <Aviso tom="erro">
+                {mensagemParaUsuario(
+                  createLab.error,
+                  'Não foi possível criar o laboratório. Tente de novo.',
+                )}
+              </Aviso>
+            ) : null}
+            <div>
+              <Button type="submit" carregando={createLab.isPending}>
+                Criar laboratório
+              </Button>
+            </div>
+          </form>
+        </AntesDeCoordenar>
+      </div>
     </Panel>
   );
 }

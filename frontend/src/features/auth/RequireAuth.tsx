@@ -4,7 +4,7 @@ import { Carregando } from '../../components';
 import { useAuth } from './AuthContext';
 
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { loading, user, explicitSignOut } = useAuth();
+  const { loading, user, explicitSignOut, segundaEtapaPendente } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -16,6 +16,16 @@ export function RequireAuth({ children }: { children: ReactNode }) {
         to="/entrar"
         replace
         state={explicitSignOut ? null : { from: `${location.pathname}${location.search}` }}
+      />
+    );
+  }
+  // Fase 2A: sessão só com a senha numa conta com 2FA é sessão incompleta.
+  if (segundaEtapaPendente) {
+    return (
+      <Navigate
+        to="/entrar/verificacao"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
       />
     );
   }

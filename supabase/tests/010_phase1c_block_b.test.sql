@@ -12,6 +12,7 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claim.sub', p_uid::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
+  perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 end;
 $$;
 
@@ -20,6 +21,7 @@ begin
   execute 'reset role';
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claim.role', '', true);
+  perform set_config('request.jwt.claims', '', true);
 end;
 $$;
 

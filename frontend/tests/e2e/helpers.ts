@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
@@ -49,11 +50,95 @@ export async function cadastrar(
   });
 }
 
+// ------------------------------------------------------------ Fase 2A: verificação em duas etapas
+
+/** Chave do aplicativo autenticador de cada conta criada nos testes (por e-mail). */
+const chavesTotp = new Map<string, string>();
+
+function base32(segredo: string): Buffer {
+  const alfabeto = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  let bits = '';
+  for (const c of segredo.replace(/[\s=]/g, '').toUpperCase()) {
+    bits += alfabeto.indexOf(c).toString(2).padStart(5, '0');
+  }
+  const bytes: number[] = [];
+  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+  return Buffer.from(bytes);
+}
+
+/** Código TOTP (RFC 6238: SHA-1, 6 dígitos, 30 s), o mesmo que o aplicativo mostraria. */
+export function codigoTotp(segredo: string, quando = Date.now()): string {
+  const passo = Buffer.alloc(8);
+  passo.writeBigUInt64BE(BigInt(Math.floor(quando / 30_000)));
+  const hmac = createHmac('sha1', base32(segredo)).update(passo).digest();
+  const inicio = hmac[hmac.length - 1]! & 0xf;
+  const numero = (hmac.readUInt32BE(inicio) & 0x7fffffff) % 1_000_000;
+  return String(numero).padStart(6, '0');
+}
+
+/** Código que ainda vale por pelo menos 5 s (evita a virada da janela de 30 s no meio do envio). */
+async function codigoAtual(page: Page, email: string): Promise<string> {
+  const chave = chavesTotp.get(email);
+  if (!chave) throw new Error(`Sem chave do aplicativo para ${email}.`);
+  const restante = 30_000 - (Date.now() % 30_000);
+  if (restante < 5_000) await page.waitForTimeout(restante + 200);
+  return codigoTotp(chave);
+}
+
+export function guardarChaveTotp(email: string, chave: string) {
+  chavesTotp.set(email, chave.replace(/\s/g, ''));
+}
+
+/** Código de 6 dígitos que não vale agora nem nas janelas vizinhas. */
+export function codigoErrado(email: string): string {
+  const chave = chavesTotp.get(email) ?? '';
+  const validos = [-30_000, 0, 30_000].map((d) => codigoTotp(chave, Date.now() + d));
+  return ['000000', '111111', '222222', '333333'].find((c) => !validos.includes(c))!;
+}
+
+/** Depois de usar um código de recuperação, a conta fica sem o aplicativo. */
+export function esquecerChaveTotp(email: string) {
+  chavesTotp.delete(email);
+}
+
+/**
+ * Cadastra o aplicativo autenticador na tela aberta (obrigatória da coordenação, /comecar ou
+ * perfil) e devolve os códigos de recuperação mostrados.
+ */
+export async function ativarDuasEtapas(page: Page, email: string): Promise<string[]> {
+  await page
+    .getByRole('button', {
+      name: /^(Começar o cadastro|Ativar a verificação para continuar|Ativar a verificação em duas etapas)$/,
+    })
+    .click();
+  const chave = (await page.locator('#chave-totp').textContent({ timeout: 20_000 })) ?? '';
+  guardarChaveTotp(email, chave);
+  await page.getByLabel('Código do aplicativo').fill(await codigoAtual(page, email));
+  await page.getByRole('button', { name: 'Confirmar e ativar' }).click();
+  const lista = page.getByRole('list', { name: 'Códigos de recuperação' });
+  await expect(lista).toBeVisible({ timeout: 20_000 });
+  const codigos = (await lista.locator('li').allTextContents()).map((c) => c.trim());
+  await page.getByLabel('Guardei os códigos em um lugar seguro').check();
+  await page.getByRole('button', { name: 'Concluir' }).click();
+  return codigos;
+}
+
+/** Segunda etapa do login com o código do aplicativo. */
+export async function confirmarSegundaEtapa(page: Page, email: string) {
+  await expect(page.getByRole('heading', { name: 'Verificação em duas etapas' })).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByLabel('Código do aplicativo').fill(await codigoAtual(page, email));
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+}
+
 export async function entrar(page: Page, email: string, senha: string = SENHA) {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
   await page.getByRole('button', { name: 'Entrar' }).click();
+  // Fase 2A: contas com o aplicativo cadastrado passam pela segunda etapa.
+  if (chavesTotp.has(email)) await confirmarSegundaEtapa(page, email);
   await expect(menuDaConta(page)).toBeVisible({
     timeout: 20_000,
   });

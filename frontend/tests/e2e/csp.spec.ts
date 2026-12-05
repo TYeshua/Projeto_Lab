@@ -1,6 +1,13 @@
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { cadastrar, entrar, esperarSalvo, hasSupabaseEnvConfigured, sair } from './helpers';
+import {
+  ativarDuasEtapas,
+  cadastrar,
+  entrar,
+  esperarSalvo,
+  hasSupabaseEnvConfigured,
+  sair,
+} from './helpers';
 
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const SERVICE_ROLE_KEY = process.env.E2E_SERVICE_ROLE_KEY ?? '';
@@ -74,6 +81,7 @@ test('T-FE-1C-C2: cabeçalhos de segurança e zero erros de CSP em /, /diagnosti
   const pesqEmail = `csp.pesq.${id}@lab.local`;
 
   await cadastrar(page, 'Coord CSP', coordEmail, 'POSDOC');
+  await ativarDuasEtapas(page, coordEmail);
   await page.getByLabel('Nome do laboratório').fill(`Lab CSP ${id}`);
   await page.getByRole('button', { name: 'Criar laboratório' }).click();
   await page.getByRole('link', { name: 'Gerenciar laboratório' }).click();

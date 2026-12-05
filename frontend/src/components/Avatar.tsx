@@ -6,10 +6,15 @@ export function Avatar({
   tom = 'gelo',
 }: {
   nome: string;
-  tamanho?: 'pequeno' | 'medio';
+  tamanho?: 'pequeno' | 'medio' | 'grande';
   tom?: 'gelo' | 'petroleo';
 }) {
-  const dim = tamanho === 'pequeno' ? 'size-7 text-texto-meta' : 'size-9 text-texto-pequeno';
+  const dim =
+    tamanho === 'pequeno'
+      ? 'size-7 text-texto-meta'
+      : tamanho === 'grande'
+        ? 'size-20 text-titulo-secao'
+        : 'size-9 text-texto-pequeno';
   const cor = tom === 'petroleo' ? 'bg-petroleo-tint text-petroleo-link' : 'bg-gelo-3 text-tinta';
   return (
     <span

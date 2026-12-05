@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  ativarDuasEtapas,
   cadastrar,
   entrar,
   esperarSalvo,
@@ -45,6 +46,7 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   // 1. Coordenador do Lab A cria Lab A + projeto PRO-A e gera convite com auto-aprovação + QR code
   await cadastrar(page, coordA.nome, coordA.email, 'POSDOC');
   await expect(page).toHaveURL(/\/comecar/);
+  await ativarDuasEtapas(page, coordA.email);
   await page.getByLabel('Nome do laboratório').fill('Laboratório Alfa 1C');
   await page.getByLabel('Código do primeiro projeto (opcional)').fill('PRO-A1C');
   await page.getByLabel('Título do primeiro projeto (opcional)').fill('Projeto Alfa 1C');
@@ -178,6 +180,7 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   // 9. Coordenador do Lab B também é doutorando no Lab A: vê os dois laboratórios na home, sem misturar
   await cadastrar(page, coordB.nome, coordB.email, 'DOUTORADO');
   await expect(page).toHaveURL(/\/comecar/);
+  await ativarDuasEtapas(page, coordB.email);
   await page.getByLabel('Nome do laboratório').fill('Laboratório Beta 1C');
   await page.getByLabel('Código do primeiro projeto (opcional)').fill('PRO-B1C');
   await page.getByLabel('Título do primeiro projeto (opcional)').fill('Projeto Beta 1C');

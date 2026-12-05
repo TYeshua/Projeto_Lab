@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Aviso,
   Button,
@@ -13,14 +13,24 @@ import {
   StatusTag,
   TextField,
 } from '../../components';
-import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL, isValidLattesUrl } from '../../lib/academicLevel';
+import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
+import { ERRO_MATRICULA, ERRO_ORGAO, matriculaValida, orgaoValido } from '../../lib/curriculos';
 import { db, mensagemParaUsuario } from '../../lib/db';
 import { ROTULO_TEMA, useTema, type PreferenciaTema } from '../../lib/tema';
 import type { AcademicLevel, MemberRole, MyMembership } from '../../types/domain';
 import { traduzirErroAuth } from '../auth/authErrors';
 import { useSendFeedback } from '../feedback/feedbackApi';
 import { useMyMemberships } from '../lab/labApi';
-import { useLeaveProject, useMyProfile, useUpdateMyProfile } from './profileApi';
+import { CurriculosSection } from './CurriculosSection';
+import { FotoDoPerfil } from './FotoDoPerfil';
+import {
+  useLeaveProject,
+  useMyPrivateData,
+  useMyProfile,
+  useSaveMyPrivateData,
+  useUpdateMyProfile,
+} from './profileApi';
+import { SegurancaSection } from './SegurancaSection';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
@@ -29,8 +39,11 @@ const ROLE_LABEL: Record<MemberRole, string> = {
 
 export function ProfilePage() {
   const perfil = useMyProfile();
+  const privado = useMyPrivateData();
 
-  if (perfil.isLoading) return <Carregando forma="pagina" rotulo="Carregando seu perfil…" />;
+  if (perfil.isLoading || privado.isLoading) {
+    return <Carregando forma="pagina" rotulo="Carregando seu perfil…" />;
+  }
   if (perfil.error || !perfil.data) {
     return (
       <Pagina titulo="Meu perfil" largura="estreita">
@@ -44,18 +57,24 @@ export function ProfilePage() {
   }
 
   return (
-    <Pagina
-      titulo="Meu perfil"
-      largura="estreita"
-      contexto="Seus dados, senha, aparência e vínculos com laboratórios e projetos."
-    >
+    <Pagina titulo="Meu perfil" largura="estreita" contexto="Seus dados, currículos e segurança.">
       <DadosPessoais
         key={perfil.data.id}
+        foto={
+          <FotoDoPerfil
+            userId={perfil.data.id}
+            nome={perfil.data.full_name}
+            fotoEm={perfil.data.avatar_updated_at}
+          />
+        }
         initialName={perfil.data.full_name}
         initialLevel={perfil.data.academic_level ?? 'IC'}
-        initialLattes={perfil.data.lattes_url ?? ''}
+        initialMatricula={privado.data?.matricula ?? ''}
+        initialOrgao={privado.data?.matricula_orgao ?? ''}
       />
+      <CurriculosSection userId={perfil.data.id} />
       <Senha />
+      <SegurancaSection />
       <Aparencia />
       <MeusVinculos />
       <Conta />
@@ -64,24 +83,33 @@ export function ProfilePage() {
 }
 
 function DadosPessoais({
+  foto,
   initialName,
   initialLevel,
-  initialLattes,
+  initialMatricula,
+  initialOrgao,
 }: {
+  foto: ReactNode;
   initialName: string;
   initialLevel: AcademicLevel;
-  initialLattes: string;
+  initialMatricula: string;
+  initialOrgao: string;
 }) {
   const atualizar = useUpdateMyProfile();
+  const salvarPrivado = useSaveMyPrivateData();
   const [nome, setNome] = useState(initialName);
   const [nivel, setNivel] = useState<AcademicLevel>(initialLevel);
-  const [lattes, setLattes] = useState(initialLattes);
+  const [matricula, setMatricula] = useState(initialMatricula);
+  const [orgao, setOrgao] = useState(initialOrgao);
   const [erroNome, setErroNome] = useState<string | null>(null);
-  const [erroLattes, setErroLattes] = useState<string | null>(null);
+  const [erroMatricula, setErroMatricula] = useState<string | null>(null);
+  const [erroOrgao, setErroOrgao] = useState<string | null>(null);
   const [salvo, setSalvo] = useState(false);
+  const erro = atualizar.error ?? salvarPrivado.error;
 
   return (
     <Section primeira titulo="Dados pessoais" acao={<LevelTag level={nivel} />}>
+      {foto}
       <form
         noValidate
         className="flex flex-col gap-4"
@@ -89,25 +117,28 @@ function DadosPessoais({
           e.preventDefault();
           setSalvo(false);
           const nomeInvalido = nome.trim().length < 2;
-          const lattesInvalido = !isValidLattesUrl(lattes);
+          const matriculaInvalida = !matriculaValida(matricula);
+          const orgaoInvalido = !orgaoValido(orgao);
           setErroNome(nomeInvalido ? 'Informe seu nome completo (pelo menos 2 caracteres).' : null);
-          setErroLattes(
-            lattesInvalido
-              ? 'O link do Lattes deve começar com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/.'
-              : null,
-          );
-          if (nomeInvalido) {
-            document.getElementById('perfil-nome')?.focus();
+          setErroMatricula(matriculaInvalida ? ERRO_MATRICULA : null);
+          setErroOrgao(orgaoInvalido ? ERRO_ORGAO : null);
+          const primeiro = nomeInvalido
+            ? 'perfil-nome'
+            : matriculaInvalida
+              ? 'perfil-matricula'
+              : orgaoInvalido
+                ? 'perfil-orgao'
+                : null;
+          if (primeiro) {
+            document.getElementById(primeiro)?.focus();
             return;
           }
-          if (lattesInvalido) {
-            document.getElementById('perfil-lattes')?.focus();
-            return;
-          }
-          atualizar.mutate(
-            { full_name: nome, academic_level: nivel, lattes_url: lattes },
-            { onSuccess: () => setSalvo(true) },
-          );
+          void Promise.all([
+            atualizar.mutateAsync({ full_name: nome, academic_level: nivel }),
+            salvarPrivado.mutateAsync({ matricula, matricula_orgao: orgao }),
+          ])
+            .then(() => setSalvo(true))
+            .catch(() => undefined);
         }}
       >
         <TextField
@@ -131,29 +162,44 @@ function DadosPessoais({
             </option>
           ))}
         </SelectField>
-        <TextField
-          id="perfil-lattes"
-          label="Link do Lattes (opcional)"
-          type="url"
-          inputMode="url"
-          spellCheck={false}
-          placeholder="https://lattes.cnpq.br/…"
-          hint="Deve começar com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/."
-          value={lattes}
-          error={erroLattes ?? undefined}
-          onChange={(e) => setLattes(e.target.value)}
-        />
-        {atualizar.error ? (
+        <fieldset>
+          <legend className="text-texto font-semibold text-tinta">Vínculo institucional</legend>
+          <p className="mt-0.5 text-texto-meta text-tinta-suave">
+            Opcional. Só você e a coordenação do laboratório veem.
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <TextField
+              id="perfil-matricula"
+              label="Matrícula (opcional)"
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={30}
+              className="dado"
+              hint="Letras, números, ponto, hífen ou barra."
+              value={matricula}
+              error={erroMatricula ?? undefined}
+              onChange={(e) => setMatricula(e.target.value)}
+            />
+            <TextField
+              id="perfil-orgao"
+              label="Universidade ou órgão (opcional)"
+              autoComplete="organization"
+              maxLength={120}
+              placeholder="Ex.: UFPA"
+              value={orgao}
+              error={erroOrgao ?? undefined}
+              onChange={(e) => setOrgao(e.target.value)}
+            />
+          </div>
+        </fieldset>
+        {erro ? (
           <Aviso tom="erro">
-            {mensagemParaUsuario(
-              atualizar.error,
-              'Não foi possível salvar o perfil. Tente de novo.',
-            )}
+            {mensagemParaUsuario(erro, 'Não foi possível salvar o perfil. Tente de novo.')}
           </Aviso>
         ) : null}
         {salvo ? <Aviso tom="sucesso">Perfil atualizado com sucesso.</Aviso> : null}
         <div>
-          <Button type="submit" carregando={atualizar.isPending}>
+          <Button type="submit" carregando={atualizar.isPending || salvarPrivado.isPending}>
             Salvar perfil
           </Button>
         </div>

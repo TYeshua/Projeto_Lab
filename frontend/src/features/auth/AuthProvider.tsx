@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { sairDaDemonstracao } from '../../demo/modoDemo';
+import { sessaoIncompleta } from '../../lib/sessaoIncompleta';
 import { modoDemonstracao, supabase } from '../../lib/supabase';
 import { queryClient } from '../../lib/queryClient';
 import { AuthContext, type AuthState } from './AuthContext';
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       loading,
       session,
       user: session?.user ?? null,
+      segundaEtapaPendente: sessaoIncompleta(session),
       recovering,
       explicitSignOut,
       signOut: async () => {

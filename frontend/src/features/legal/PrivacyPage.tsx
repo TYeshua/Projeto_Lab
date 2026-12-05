@@ -10,23 +10,45 @@ export function PrivacyPage() {
           id: 'dados-coletados',
           titulo: '1. Dados pessoais e acadêmicos coletados',
           conteudo: (
-            <p>
-              Guardamos apenas o necessário para acompanhar as atividades do laboratório: nome
-              completo, e-mail, nível acadêmico, link do Lattes (opcional), planos de trabalho,
-              relatórios periódicos e imagens de evidência enviadas por você.
-            </p>
+            <>
+              <p>
+                Guardamos apenas o necessário para acompanhar as atividades do laboratório: nome
+                completo, e-mail, nível acadêmico, planos de trabalho, relatórios periódicos e
+                imagens de evidência enviadas por você.
+              </p>
+              <p className="mt-3">
+                São opcionais, e só existem se você mesmo(a) informar no perfil: matrícula e
+                universidade ou órgão de vínculo; foto de perfil; links de currículo (Lattes, ORCID
+                e outros) e currículos em PDF.
+              </p>
+              <p className="mt-3">
+                Se você ativar a verificação em duas etapas, o Supabase guarda a chave do aplicativo
+                autenticador, e nós guardamos só uma impressão (hash) dos códigos de recuperação,
+                nunca os códigos. Ativação, remoção e uso de código de recuperação ficam registrados
+                no histórico de auditoria.
+              </p>
+            </>
           ),
         },
         {
           id: 'acesso',
           titulo: '2. Acesso por papel no laboratório',
           conteudo: (
-            <p>
-              Cada laboratório é isolado dos demais. Pesquisadores veem apenas seus próprios
-              registros; orientadores veem apenas seus orientandos; revisores veem apenas os
-              projetos em que foram adicionados; coordenação e vice-coordenação veem apenas o
-              próprio laboratório.
-            </p>
+            <>
+              <p>
+                Cada laboratório é isolado dos demais. Pesquisadores veem apenas seus próprios
+                registros; orientadores veem apenas seus orientandos; revisores veem apenas os
+                projetos em que foram adicionados; coordenação e vice-coordenação veem apenas o
+                próprio laboratório.
+              </p>
+              <p className="mt-3">
+                A matrícula e o órgão de vínculo são vistos só por você e pela coordenação e
+                vice-coordenação dos laboratórios em que você tem ou teve vínculo. A foto e os
+                currículos são vistos por quem participa do mesmo laboratório que você (colegas,
+                orientação, revisão e coordenação). Arquivos ficam em áreas privadas e abrem por
+                links temporários.
+              </p>
+            </>
           ),
         },
         {
