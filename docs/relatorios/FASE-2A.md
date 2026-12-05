@@ -28,6 +28,8 @@ As migrações desta fase começam em `20261210…`, para ficar depois da `20261
 
 **Data:** 05/12/2026 · **Branch:** `fase-2a-bloco-a` · **Migração:** `20261210000001_phase2a_block_a.sql`
 
+**CI do pull request:** [execução `#47534191823`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47534191823), PR [#7](https://github.com/TYeshua/Projeto_Lab/pull/7). Os seis jobs estão verdes: `engine`, `frontend`, `database`, `perf`, `telas` e `e2e`. O E2E percorre o TOTP de verdade contra o Supabase local.
+
 ### O que foi feito
 
 **A1. Matrícula e vínculo institucional**
@@ -84,7 +86,11 @@ As migrações desta fase começam em `20261210…`, para ficar depois da `20261
 | E2E `fluxo-fase2a-bloco-a` | Roda no CI: perfil completo; login com e sem 2FA; código errado; código de recuperação; coordenação ativando antes de criar o laboratório |
 | E2E antigos | Ajustados: a coordenação cadastra o aplicativo depois de criar a conta. O helper `entrar` faz a segunda etapa sozinho (TOTP RFC 6238 com `node:crypto`) |
 
-**Imagens de linha de base.** As 4 imagens do perfil (`perfil-{desktop,celular}-{claro,escuro}.png`) foram apagadas de propósito. A tela ganhou foto, matrícula, currículos e segurança. O CI gera as novas, como na Fase 1E.
+**Imagens de linha de base.** As 4 imagens do perfil (`perfil-{desktop,celular}-{claro,escuro}.png`) mudaram de propósito: a tela ganhou foto, matrícula, currículos e segurança. Foram geradas de novo pelo CI (Linux) na execução `#47534191823` e trazidas do artefato `linha-de-base`, como na Fase 1E.
+
+**O que o CI pegou e virou correção:**
+- os códigos de recuperação sumiam logo depois da confirmação do primeiro código (auditoria, A-6);
+- dois controles do formulário de currículo tinham o mesmo nome acessível ("Link").
 
 ### O que ficou de fora e por quê
 
