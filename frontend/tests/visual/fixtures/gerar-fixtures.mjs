@@ -806,6 +806,152 @@ function bolsaDoPlano(plano, nivel, inicio, fim) {
 const indiceHoje = (prazos) =>
   prazos.findIndex((p) => p.period_start <= HOJE && p.period_end >= HOJE);
 
+// Fase 2A (Bloco D): relatório geral (plan_general_report) a partir do que o cenário já tem.
+// Só relatórios validados entram na linha do tempo; o valor da bolsa só vai para a coordenação.
+function relatorioGeral(c, plano, { comValor }) {
+  const pr = PROJ_POR_ID[plano.project_id];
+  const lab = LAB_DE[pr.lab_id];
+  const prazos = c.rpc.my_report_slots.valores[plano.id] ?? [];
+  const vencidos = prazos.filter((p) => p.due_date <= HOJE);
+  const contar = (st) => prazos.filter((p) => p.report_status === st).length;
+  const detalhados = c.tabelas.periodic_reports.filter(
+    (r) => r.plan_id === plano.id && r.status === 'VALIDATED',
+  );
+  // Planos sem detalhe no cenário: relato curto a partir do prazo, sem gerar ids novos.
+  const relatorios = (
+    detalhados.length > 0
+      ? detalhados
+      : prazos
+          .map((p, i) => ({ p, i }))
+          .filter(({ p }) => p.report_status === 'VALIDATED')
+          .map(({ p, i }) => ({
+            id: p.report_id,
+            slot: { period_start: p.period_start, period_end: p.period_end },
+            submitted_at: p.submitted_at,
+            did_text: RELATOS[i % RELATOS.length],
+            blocked_text: BLOQUEIOS[i % BLOQUEIOS.length] || null,
+            next_text: PROXIMOS[i % PROXIMOS.length],
+            activities: [],
+            evidences: [],
+            reviews: [
+              {
+                action: 'VALIDATE',
+                comment: null,
+                created_at: emBelem(addDias(p.period_start, 6), 9, 40),
+                reviewer: { full_name: c.usuario.nome },
+              },
+            ],
+          }))
+  ).sort((a, b) => a.slot.period_start.localeCompare(b.slot.period_start));
+  const progresso = new Map(
+    c.tabelas.activity_progress
+      .filter((a) => a.plan_id === plano.id)
+      .map((a) => [a.activity_id, a.validated_progress]),
+  );
+  const bolsa = (c.tabelas.scholarships ?? []).find((b) => b.plan_id === plano.id);
+  const valor = bolsa
+    ? (c.tabelas.scholarship_values ?? []).find((v) => v.scholarship_id === bolsa.id)
+    : null;
+  const ultimoEnvio = prazos
+    .map((p) => p.submitted_at)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  const orientadores = [
+    ...new Set(detalhados.flatMap((r) => r.reviews.map((v) => v.reviewer.full_name))),
+  ];
+  return {
+    gerado_em: emBelem(HOJE, 10, 0),
+    ate: HOJE,
+    fuso: lab.timezone,
+    plano: {
+      id: plano.id,
+      title: plano.title,
+      status: plano.status,
+      start_date: plano.start_date,
+      end_date: plano.end_date,
+      general_objective: plano.general_objective,
+      grant_modality: plano.grant_modality,
+      report_frequency: plano.report_frequency,
+      versao_atual: 1,
+      projeto: { code: pr.code, title: pr.title, lab: lab.name },
+      pesquisador: plano.researcher,
+    },
+    orientadores,
+    contagem: {
+      prazos_vencidos: vencidos.length,
+      validados: contar('VALIDATED'),
+      pendentes: contar('SUBMITTED'),
+      em_ajuste: contar('NEEDS_ADJUSTMENT'),
+      sem_envio: vencidos.filter((p) => !p.report_status).length,
+    },
+    atividades: plano.activities.map((a) => ({
+      id: a.id,
+      parent_id: a.parent_id,
+      title: a.title,
+      level: a.level,
+      start_month: a.start_month,
+      end_month: a.end_month,
+      start_date: a.start_date,
+      end_date: a.end_date,
+      is_milestone: a.is_milestone,
+      position: a.position,
+      progresso_validado: progresso.get(a.id) ?? 0,
+    })),
+    bolsa: bolsa
+      ? {
+          agency: bolsa.agency,
+          agency_detail: bolsa.agency_detail,
+          modality: bolsa.modality,
+          start_date: bolsa.start_date,
+          end_date: bolsa.end_date,
+          status: bolsa.status,
+          monthly_amount_cents: comValor && valor ? valor.monthly_amount_cents : null,
+        }
+      : null,
+    silencio_dias: ultimoEnvio
+      ? Math.round((toDate(HOJE) - toDate(ultimoEnvio.slice(0, 10))) / DIA_MS)
+      : 0,
+    pct_fora: 0,
+    relatorios: relatorios.map((r) => ({
+      id: r.id,
+      period_start: r.slot.period_start,
+      period_end: r.slot.period_end,
+      submitted_at: r.submitted_at,
+      did_text: r.did_text,
+      blocked_text: r.blocked_text,
+      next_text: r.next_text,
+      versao: 1,
+      atividades: r.activities.map((a) => ({
+        title: a.activity.title,
+        fora_do_plano: a.is_out_of_scope,
+        progresso: a.reported_progress,
+      })),
+      evidencias: r.evidences.map((e) => ({
+        type: e.type,
+        storage_path: e.storage_path ?? null,
+        url: e.url ?? null,
+        caption: e.caption ?? null,
+      })),
+      revisoes: r.reviews.map((v) => ({
+        action: v.action,
+        comment: v.comment,
+        created_at: v.created_at,
+        reviewer: v.reviewer.full_name,
+      })),
+    })),
+  };
+}
+
+/** Registra o relatório geral dos planos dados (por p_plan). */
+function registrarRelatoriosGerais(c, planos, opcoes) {
+  c.rpc.plan_general_report = {
+    __porArg: 'p_plan',
+    valores: Object.fromEntries(planos.map((pl) => [pl.id, relatorioGeral(c, pl, opcoes)])),
+    padrao: null,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Cenário: pesquisador-ic
 // ---------------------------------------------------------------------------
@@ -841,7 +987,9 @@ function cenarioPesquisadorIc() {
     prazos: `/planos/${plano.id}/relatorios`,
     formulario: `/planos/${plano.id}/relatorios/${atual.slot_id}`,
     relatorioEnviado: `/planos/${plano.id}/relatorios/${passado.slot_id}`,
+    relatorioGeral: `/planos/${plano.id}/relatorio-geral`,
   };
+  registrarRelatoriosGerais(c, [plano], { comValor: false });
   return c;
 }
 
@@ -1275,7 +1423,16 @@ function cenarioCoordenacao() {
     egressos: `/lab/${LAB_LASP.id}/egressos`,
     planoRevisar: `/planos/${planoSubmetido.id}/revisar`,
     planoDeOutro: `/planos/${planosAprovados[0].id}`,
+    relatorioProjeto: `/lab/${LAB_LASP.id}/projetos/${projeto.id}/relatorio-geral`,
   };
+  registrarRelatoriosGerais(
+    c,
+    c.tabelas.work_plans.filter(
+      (pl) =>
+        pl.project_id === projeto.id && ['APPROVED', 'SUSPENDED', 'COMPLETED'].includes(pl.status),
+    ),
+    { comValor: true },
+  );
   return c;
 }
 
