@@ -222,6 +222,23 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   await page.goto(estado.planoUrl as string);
   await expect(page.getByText('Progresso validado')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText('70%')).toBeVisible({ timeout: 20_000 });
+
+  // Fase 2A (Bloco D): relatório geral com o relatório validado, a imagem e as revisões
+  await page.getByRole('link', { name: 'Relatório geral' }).click();
+  await expect(page).toHaveURL(/\/planos\/.+\/relatorio-geral$/);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible({ timeout: 20_000 });
+  const linha = page.getByRole('article').first();
+  await expect(
+    linha.getByText(
+      'Executei os ensaios iniciais, registrei a foto e consolidei 70% da atividade.',
+    ),
+  ).toBeVisible();
+  await expect(linha.getByText(/Informe o percentual atualizado/)).toBeVisible();
+  await expect(linha.getByRole('img')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('button', { name: 'Imprimir ou salvar PDF' })).toBeEnabled();
+  await semViolacoesGraves(page, 'relatório geral do plano');
+  // O relatório é um documento sem o shell: volta ao plano para sair da conta.
+  await page.getByRole('link', { name: 'Voltar ao plano' }).click();
   await sair(page);
 });
 

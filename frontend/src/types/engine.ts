@@ -73,6 +73,9 @@ export interface EngineFunctionMap {
       hoje: string;
       total_meses: number;
       atividades: Array<{
+        /** Fase 2A (Bloco B): com id e parent_id, só as folhas entram na conta. */
+        id?: string;
+        parent_id?: string | null;
         start_month: number;
         end_month: number;
         progresso_validado: number;

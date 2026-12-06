@@ -68,6 +68,11 @@ export function TermsPage() {
                 vice-coordenação. O e-mail aparece lá apenas com a sua autorização.
               </li>
               <li>
+                <strong className="font-semibold">Relatório geral:</strong> quem vê um plano pode
+                gerar e salvar em PDF um relatório geral com o que já vê. A geração fica registrada,
+                e o arquivo salvo passa a ser responsabilidade de quem o gerou.
+              </li>
+              <li>
                 <strong className="font-semibold">Mantenedor(a) do aplicativo:</strong> acompanha
                 números agregados de uso da plataforma, opiniões enviadas e registros técnicos de
                 erro para corrigir problemas, sem ler o texto dos relatórios pelo painel

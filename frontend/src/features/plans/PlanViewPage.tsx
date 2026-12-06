@@ -12,6 +12,7 @@ import {
   Section,
   StatusTag,
 } from '../../components';
+import { FileText } from '../../components/icones';
 import { formatarPeriodo, formatarNumero } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
 import { BolsasDoPlano } from '../bolsas/BolsasDoPlano';
@@ -90,6 +91,18 @@ export function PlanViewPage() {
           </span>{' '}
           {meta.project?.title}
         </>
+      }
+      acoes={
+        temRelatorios ? (
+          <LinkButton
+            variante="secundario"
+            sobreFaixa
+            to={`/planos/${id}/relatorio-geral`}
+            icone={<FileText size={18} />}
+          >
+            Relatório geral
+          </LinkButton>
+        ) : undefined
       }
       acaoPrincipal={
         <>

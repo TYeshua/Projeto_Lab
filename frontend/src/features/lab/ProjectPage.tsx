@@ -27,7 +27,7 @@ import {
   type PedidoDeConfirmacao,
 } from '../../components';
 import { classesDeBotao } from '../../components/estilos';
-import { Copy, DotsThree, QrCode } from '../../components/icones';
+import { Copy, DotsThree, FileText, QrCode } from '../../components/icones';
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_LEVEL_LABEL,
@@ -152,25 +152,35 @@ export function ProjectPage() {
         </>
       }
       acoes={
-        <Menu
-          rotulo="Mais ações do projeto"
-          nomeNoConteudo
-          classeBotao={classesDeBotao({ variante: 'secundario', sobreFaixa: true })}
-          conteudoDoBotao={
-            <>
-              <DotsThree size={18} aria-hidden="true" />
-              Mais ações
-              <span className="sr-only"> do projeto</span>
-            </>
-          }
-          itens={[
-            {
-              rotulo: p.active ? 'Desativar projeto' : 'Ativar projeto',
-              perigo: p.active,
-              aoEscolher: () => setConfirmarAtivo(true),
-            },
-          ]}
-        />
+        <>
+          <LinkButton
+            variante="secundario"
+            sobreFaixa
+            to={`/lab/${effectiveLabId}/projetos/${id}/relatorio-geral`}
+            icone={<FileText size={18} />}
+          >
+            Relatório geral
+          </LinkButton>
+          <Menu
+            rotulo="Mais ações do projeto"
+            nomeNoConteudo
+            classeBotao={classesDeBotao({ variante: 'secundario', sobreFaixa: true })}
+            conteudoDoBotao={
+              <>
+                <DotsThree size={18} aria-hidden="true" />
+                Mais ações
+                <span className="sr-only"> do projeto</span>
+              </>
+            }
+            itens={[
+              {
+                rotulo: p.active ? 'Desativar projeto' : 'Ativar projeto',
+                perigo: p.active,
+                aoEscolher: () => setConfirmarAtivo(true),
+              },
+            ]}
+          />
+        </>
       }
     >
       <Tabs

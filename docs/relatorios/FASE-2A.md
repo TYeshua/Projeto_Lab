@@ -262,6 +262,10 @@ Nenhuma nova.
 
 **Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-b` (a partir da `main`) · **Migração:** `20261210000004_phase2a_block_b.sql`
 
+**CI do pull request:** [execução `#47687480865`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47687480865), PR [#11](https://github.com/TYeshua/Projeto_Lab/pull/11). Os seis jobs estão verdes. As duas primeiras execuções falharam no E2E e revelaram dois defeitos, corrigidos no mesmo PR:
+- o avanço do cronograma usava `DELETE` sem `WHERE` numa tabela temporária, e o Supabase recusa isso pela API (`pg-safeupdate`);
+- as datas calculadas a partir dos meses podiam sair da vigência quando ela começa no meio do mês, e o envio era recusado.
+
 O Bloco G (avisos) continua esperando o PR #5. Por isso o B veio antes, como previsto no plano.
 
 ### O que foi feito
@@ -331,6 +335,73 @@ O Bloco G (avisos) continua esperando o PR #5. Por isso o B veio antes, como pre
 ### Migração para aplicar (precisa de aprovação humana)
 
 `20261210000004_phase2a_block_b.sql`, depois das dos Blocos A, E e F, primeiro em homologação. Ela preenche as datas das atividades existentes a partir dos meses e do início da vigência de cada plano.
+
+### Decisões humanas pendentes
+
+Nenhuma nova.
+
+---
+
+## Bloco D — Relatório geral do projeto e folha de resumo
+
+**Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-d` (a partir da `main`) · **Migração:** `20261210000005_phase2a_block_d.sql`
+
+O D dependia do B (hierarquia, datas e marcos) e do E (bolsas), ambos já na `main`.
+
+### O que foi feito
+
+**Banco**
+- `plan_general_report(p_plan, p_ate)` devolve, numa chamada, tudo o que o relatório precisa do início da vigência até a data escolhida. Sem data, a data final é hoje no fuso do laboratório.
+- **Só o validado entra no consolidado:**
+  - o progresso de cada atividade é o maior informado em relatório validado, com a validação feita até a data final;
+  - a linha do tempo traz só relatórios validados, cada um com o texto, as atividades, as evidências e as revisões;
+  - pendentes, em ajuste e sem envio aparecem apenas na contagem.
+- **Versão do plano à época:** cada relatório vem com a versão homologada vigente quando foi enviado (a última com `approved_at` até o envio).
+- **Permissão:** quem já pode ver o plano (`can_view_plan`), incluindo o pesquisador no próprio plano. Dentro disso, a bolsa segue a regra da RLS de `scholarships` (bolsista, quem orienta e coordenação), e o valor mensal segue a de `scholarship_values` (só coordenação e vice).
+- **Auditoria:** cada geração grava `RELATORIO_GERAL_GERADO` em `audit_log`, com quem gerou e a data final.
+
+**Interface**
+- **Botão "Relatório geral"** no cabeçalho do plano (a partir da homologação) e no do projeto. No celular, os dois ficam em "Mais ações".
+- **Relatório do plano** (`/planos/:id/relatorio-geral`) e **relatório do projeto** (`/lab/:labId/projetos/:id/relatorio-geral`). O do projeto tem uma capa com os planos incluídos e, depois, o relatório de cada plano homologado, suspenso ou concluído, todos com a mesma data final.
+- **Folha de resumo na primeira página:**
+  - identificação: plano, pesquisador e nível, projeto e laboratório;
+  - período do relatório, vigência, situação e versão vigente, orientação, modalidade e frequência;
+  - bolsa vigente, com o valor só para a coordenação;
+  - objetivo geral;
+  - **planejado × realizado e desvio em p.p.**, com a situação (no prazo, atenção ou crítico);
+  - relatórios validados (de N prazos vencidos), aguardando validação, com ajuste pedido e sem envio;
+  - atividades concluídas e atrasadas (só as folhas da hierarquia) e marcos cumpridos;
+  - cronograma em árvore, com período e progresso validado.
+- **Linha do tempo:** período, envio e versão do plano, o que fez, o que travou, próximos passos, atividades com o percentual, imagens (link temporário), links e revisões com o comentário.
+- **Planejado × realizado vem do motor Python** (`status_pesquisador`), com as regras de aderência do motor: só as folhas contam, e a data final fica dentro da vigência. Enquanto o motor carrega, a folha mostra "Calculando…". Se ele falhar, o relatório sai mesmo assim e diz que esse número não pôde ser calculado.
+- **Impressão sem biblioteca, só CSS:**
+  - A4, com cabeçalho (projeto, pesquisador e plano) e rodapé ("gerado em" e "Página X de Y") pelas caixas de margem do `@page`;
+  - a folha de resumo termina a primeira página, e cada plano do relatório do projeto começa em página nova;
+  - a barra de ferramentas (voltar, data final e "Imprimir ou salvar PDF") some no papel;
+  - o papel sai sempre no tema claro.
+- **Data final escolhida na própria página** (`?ate=AAAA-MM-DD`), sem aceitar data anterior ao início da vigência.
+- As páginas do relatório são documentos: ficam fora do shell, mas continuam atrás das mesmas guardas (sessão, termos, duas etapas).
+- **Privacidade e Termos** explicam quem pode gerar, o que entra, o registro em auditoria e que o PDF salvo fica com quem o gerou. A versão dos termos continua `2027-01`, porque nenhuma migração da 2A foi aplicada ainda e todos vão aceitar o texto completo.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `024_phase2a_block_d` | ✅ 13/13. Cobre: contagem por situação; só o validado na linha do tempo; versão do plano à época; comentários de revisão; progresso só de validado e só com validação até a data; orientação; bolsa sem valor para o bolsista e com valor para a coordenação; revisão do projeto sem a bolsa; registro em `audit_log`; coordenação de outro laboratório barrada; data antes da vigência recusada |
+| pgTAP (todos) | ✅ 16 arquivos |
+| Vitest | ✅ 186. Novos: contas da folha (só folhas, atraso por data ou por mês, marcos, entrada do motor, ordem da árvore, formatos, escape do cabeçalho de impressão) e a página (motor simulado, valor só para a coordenação, falha do motor, erro de permissão) |
+| Banco de telas (sem imagens) | ✅ 473, com o orçamento de `/entrar`. As duas telas novas (relatório do plano e do projeto) passam no axe e no reflow em 320 px, nos dois temas. A impressão foi conferida gerando o PDF pelo Chromium: A4, cabeçalho, rodapé com "Página 1 de 8" e a folha de resumo inteira na primeira página |
+| E2E | O fluxo 1B, depois de validar o relatório com imagem, abre o relatório geral e confere o texto, o comentário do pedido de ajuste, a imagem e o axe |
+
+### O que ficou de fora e por quê
+
+- **Cabeçalho e rodapé no Firefox e no Safari.** As caixas de margem do `@page` existem no Chrome e no Edge. Nos outros navegadores, o relatório sai igual, só sem o cabeçalho e a numeração. Fazer isso à mão exigiria paginar em JavaScript, o que a especificação descarta ("sem biblioteca pesada").
+- **PDF gerado no servidor.** A especificação pede geração no navegador. O PDF sai pela impressão do sistema ("Salvar como PDF").
+- **Relatório de projeto com datas diferentes por plano.** Uma data final vale para todos os planos. Plano cuja vigência começa depois dessa data aparece com o aviso, sem quebrar os outros.
+
+### Migração para aplicar (precisa de aprovação humana)
+
+`20261210000005_phase2a_block_d.sql`, depois das dos Blocos A, E, F e B, primeiro em homologação. Ela só cria uma função, sem tabela nova nem dados migrados.
 
 ### Decisões humanas pendentes
 

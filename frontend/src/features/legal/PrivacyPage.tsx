@@ -60,6 +60,15 @@ export function PrivacyPage() {
                 marcar “Manter meu contato no banco de egressos” em Meu perfil, e você pode
                 desmarcar a qualquer momento.
               </p>
+              <p className="mt-3">
+                Relatório geral: quem pode ver o seu plano (você, quem orienta você, a revisão do
+                projeto e a coordenação) pode gerar um relatório geral para imprimir ou salvar em
+                PDF. Ele reúne só o que essa pessoa já vê no aplicativo: o plano, os relatórios
+                validados com imagens e comentários de revisão. A bolsa entra só para quem já a vê
+                (você, quem orienta você e a coordenação), e o valor só no relatório gerado pela
+                coordenação. Cada geração fica no histórico de auditoria, com quem gerou e a data
+                final escolhida. O PDF salvo fica com quem o gerou, fora do aplicativo.
+              </p>
             </>
           ),
         },

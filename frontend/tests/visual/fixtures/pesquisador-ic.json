@@ -1881,12 +1881,547 @@
         ]
       },
       "padrao": []
+    },
+    "plan_general_report": {
+      "__porArg": "p_plan",
+      "valores": {
+        "d1000000-0000-4000-8000-000000000001": {
+          "gerado_em": "2026-12-02T13:00:00+00:00",
+          "ate": "2026-12-02",
+          "fuso": "America/Belem",
+          "plano": {
+            "id": "d1000000-0000-4000-8000-000000000001",
+            "title": "Simulador didático de perfuração direcional",
+            "status": "APPROVED",
+            "start_date": "2026-08-10",
+            "end_date": "2027-07-30",
+            "general_objective": "Desenvolver e validar um modelo computacional de apoio ao projeto de poços.",
+            "grant_modality": "IC_PIBIC",
+            "report_frequency": "WEEKLY",
+            "versao_atual": 1,
+            "projeto": {
+              "code": "PERF-02",
+              "title": "Perfuração direcional em águas profundas",
+              "lab": "Laboratório de Simulação de Poços"
+            },
+            "pesquisador": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" }
+          },
+          "orientadores": ["Marina Assunção Farias"],
+          "contagem": {
+            "prazos_vencidos": 16,
+            "validados": 15,
+            "pendentes": 1,
+            "em_ajuste": 0,
+            "sem_envio": 0
+          },
+          "atividades": [
+            {
+              "id": "41000000-0000-4000-8000-000000000001",
+              "parent_id": null,
+              "title": "Levantamento bibliográfico",
+              "level": "MACRO",
+              "start_month": 1,
+              "end_month": 3,
+              "start_date": "2026-08-10",
+              "end_date": "2026-10-31",
+              "is_milestone": false,
+              "position": 0,
+              "progresso_validado": 100
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000002",
+              "parent_id": null,
+              "title": "Implementação do modelo hidráulico",
+              "level": "MACRO",
+              "start_month": 3,
+              "end_month": 7,
+              "start_date": "2026-10-01",
+              "end_date": "2027-02-28",
+              "is_milestone": false,
+              "position": 1,
+              "progresso_validado": 64
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000003",
+              "parent_id": null,
+              "title": "Testes com dados de campo",
+              "level": "MACRO",
+              "start_month": 6,
+              "end_month": 9,
+              "start_date": "2027-01-01",
+              "end_date": "2027-04-30",
+              "is_milestone": false,
+              "position": 2,
+              "progresso_validado": 22
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000004",
+              "parent_id": null,
+              "title": "Registro do software no INPI",
+              "level": "MACRO",
+              "start_month": 9,
+              "end_month": 10,
+              "start_date": "2027-04-01",
+              "end_date": "2027-05-31",
+              "is_milestone": false,
+              "position": 3,
+              "progresso_validado": 0
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000005",
+              "parent_id": null,
+              "title": "Resumo para o seminário de IC",
+              "level": "MACRO",
+              "start_month": 10,
+              "end_month": 11,
+              "start_date": "2027-05-01",
+              "end_date": "2027-06-30",
+              "is_milestone": false,
+              "position": 4,
+              "progresso_validado": 0
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000006",
+              "parent_id": null,
+              "title": "Relatório final",
+              "level": "MACRO",
+              "start_month": 11,
+              "end_month": 12,
+              "start_date": "2027-06-01",
+              "end_date": "2027-07-30",
+              "is_milestone": false,
+              "position": 5,
+              "progresso_validado": 0
+            }
+          ],
+          "bolsa": {
+            "agency": "CNPQ",
+            "agency_detail": null,
+            "modality": "IC_PIBIC",
+            "start_date": "2026-08-01",
+            "end_date": "2027-07-31",
+            "status": "ATIVA",
+            "monthly_amount_cents": null
+          },
+          "silencio_dias": 5,
+          "pct_fora": 0,
+          "relatorios": [
+            {
+              "id": "f1000000-0000-4000-8000-000000000001",
+              "period_start": "2026-08-10",
+              "period_end": "2026-08-16",
+              "submitted_at": "2026-08-13T22:10:00+00:00",
+              "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+              "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+              "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 20 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 35
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-08-16T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000002",
+              "period_start": "2026-08-17",
+              "period_end": "2026-08-23",
+              "submitted_at": "2026-08-21T23:17:00+00:00",
+              "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+              "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+              "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 24 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 39
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-08-23T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000003",
+              "period_start": "2026-08-24",
+              "period_end": "2026-08-30",
+              "submitted_at": "2026-08-28T00:24:00+00:00",
+              "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+              "blocked_text": null,
+              "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 28 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 43
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-08-30T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000004",
+              "period_start": "2026-08-31",
+              "period_end": "2026-09-06",
+              "submitted_at": "2026-09-04T22:31:00+00:00",
+              "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+              "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+              "next_text": "Revisar o texto com as sugestões da orientadora.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 32 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 47
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-06T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000005",
+              "period_start": "2026-09-07",
+              "period_end": "2026-09-13",
+              "submitted_at": "2026-09-10T23:38:00+00:00",
+              "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+              "blocked_text": null,
+              "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 36 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 51
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-13T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000006",
+              "period_start": "2026-09-14",
+              "period_end": "2026-09-20",
+              "submitted_at": "2026-09-19T00:45:00+00:00",
+              "did_text": "Testei o modelo de Bingham contra o de lei de potência com os dados de reometria do laboratório. O de lei de potência teve erro médio de 6,2%.",
+              "blocked_text": null,
+              "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 40 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 55
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-20T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000007",
+              "period_start": "2026-09-21",
+              "period_end": "2026-09-27",
+              "submitted_at": "2026-09-24T22:52:00+00:00",
+              "did_text": "Participei da reunião do grupo e apresentei os resultados parciais da trajetória tipo J. Recebi sugestões para incluir o efeito da tortuosidade.",
+              "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+              "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 44 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 59
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-27T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000008",
+              "period_start": "2026-09-28",
+              "period_end": "2026-10-04",
+              "submitted_at": "2026-10-02T23:59:00+00:00",
+              "did_text": "Corrigi o cálculo do dogleg severity, que estava em graus por metro em vez de graus por 30 m. Atualizei os testes automatizados.",
+              "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+              "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 48 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 63
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-04T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000009",
+              "period_start": "2026-10-05",
+              "period_end": "2026-10-11",
+              "submitted_at": "2026-10-09T00:16:00+00:00",
+              "did_text": "Comecei a interface do simulador em Python com Streamlit: entrada da trajetória, gráfico 3D do poço e exportação em CSV.",
+              "blocked_text": null,
+              "next_text": "Revisar o texto com as sugestões da orientadora.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 52 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 67
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-11T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000000a",
+              "period_start": "2026-10-12",
+              "period_end": "2026-10-18",
+              "submitted_at": "2026-10-16T22:23:00+00:00",
+              "did_text": "Fiz o levantamento bibliográfico sobre estabilidade de poços em folhelhos e separei 11 referências para a revisão.",
+              "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+              "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 56 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 71
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-18T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000000b",
+              "period_start": "2026-10-19",
+              "period_end": "2026-10-25",
+              "submitted_at": "2026-10-22T23:30:00+00:00",
+              "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+              "blocked_text": null,
+              "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 60 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 75
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-25T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000000c",
+              "period_start": "2026-10-26",
+              "period_end": "2026-11-01",
+              "submitted_at": "2026-10-31T00:37:00+00:00",
+              "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+              "blocked_text": null,
+              "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 64 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 79
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-01T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000000d",
+              "period_start": "2026-11-02",
+              "period_end": "2026-11-08",
+              "submitted_at": "2026-11-05T22:44:00+00:00",
+              "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+              "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+              "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 68 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 83
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-08T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000000e",
+              "period_start": "2026-11-09",
+              "period_end": "2026-11-15",
+              "submitted_at": "2026-11-13T23:51:00+00:00",
+              "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+              "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+              "next_text": "Revisar o texto com as sugestões da orientadora.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 72 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 87
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-15T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000000f",
+              "period_start": "2026-11-16",
+              "period_end": "2026-11-22",
+              "submitted_at": "2026-11-20T00:58:00+00:00",
+              "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+              "blocked_text": null,
+              "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 76 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 91
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-22T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "padrao": null
     }
   },
   "rotas": {
     "plano": "/planos/d1000000-0000-4000-8000-000000000001",
     "prazos": "/planos/d1000000-0000-4000-8000-000000000001/relatorios",
     "formulario": "/planos/d1000000-0000-4000-8000-000000000001/relatorios/e1000000-0000-4000-8000-000000000011",
-    "relatorioEnviado": "/planos/d1000000-0000-4000-8000-000000000001/relatorios/e1000000-0000-4000-8000-000000000010"
+    "relatorioEnviado": "/planos/d1000000-0000-4000-8000-000000000001/relatorios/e1000000-0000-4000-8000-000000000010",
+    "relatorioGeral": "/planos/d1000000-0000-4000-8000-000000000001/relatorio-geral"
   }
 }

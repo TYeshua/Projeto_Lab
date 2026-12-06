@@ -89,6 +89,16 @@ const RelatorioDaVezRedirect = lazy(() =>
     default: m.RelatorioDaVezRedirect,
   })),
 );
+const RelatorioGeralPage = lazy(() =>
+  import('./features/relatorioGeral/RelatorioGeralPage').then((m) => ({
+    default: m.RelatorioGeralPage,
+  })),
+);
+const RelatorioDoProjetoPage = lazy(() =>
+  import('./features/relatorioGeral/RelatorioDoProjetoPage').then((m) => ({
+    default: m.RelatorioDoProjetoPage,
+  })),
+);
 const OrientandosPage = lazy(() =>
   import('./features/home/OrientandosPage').then((m) => ({ default: m.OrientandosPage })),
 );
@@ -120,8 +130,12 @@ const GuardasDaRota = lazy(() =>
   import('./shell/AreaLogada').then((m) => ({ default: m.Protegida })),
 );
 
-/** Rotas sem o shell: entrada, cadastro e senha (tela dividida própria). */
-const ROTAS_SEM_SHELL = /^\/(entrar|cadastro|recuperar-senha|nova-senha)(\/|$)/;
+/**
+ * Rotas sem o shell: entrada, cadastro e senha (tela dividida própria) e os relatórios gerais,
+ * que são documentos para imprimir (Fase 2A, Bloco D).
+ */
+const ROTAS_SEM_SHELL =
+  /^\/(entrar|cadastro|recuperar-senha|nova-senha)(\/|$)|\/relatorio-geral\/?$/;
 
 /** Instala o registro de erros e, com sessão aberta, carrega a área logada (shell). */
 function Moldura({ children }: { children: ReactNode }) {
@@ -182,11 +196,19 @@ export function App() {
                       <Route path="/lab/:labId/egressos" element={protegida(<EgressosPage />)} />
                       <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
                       <Route
+                        path="/lab/:labId/projetos/:id/relatorio-geral"
+                        element={protegida(<RelatorioDoProjetoPage />)}
+                      />
+                      <Route
                         path="/lab/projetos/:id"
                         element={protegida(<LegacyProjectRedirect />)}
                       />
                       <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
                       <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
+                      <Route
+                        path="/planos/:id/relatorio-geral"
+                        element={protegida(<RelatorioGeralPage />)}
+                      />
                       <Route path="/planos/:id/revisar" element={protegida(<PlanReviewPage />)} />
                       <Route
                         path="/planos/:id/relatorios"

@@ -180,3 +180,53 @@ E2E, imagens e `perf` ficam para o CI.
   - formulário de relatório só com folhas;
   - fixturas com datas e uma dependência.
 - E2E: `fluxo-fase1a.spec.ts`
+
+---
+
+## Bloco D — Relatório geral do projeto e folha de resumo
+
+**Data:** 06/12/2026 · **Base auditada:** `fase-2a-bloco-d`
+
+### Veredito
+
+A entrega cumpre a especificação.
+- O relatório é montado por uma função só, que respeita as mesmas regras de visibilidade das tabelas que lê.
+- O planejado × realizado vem do motor, não de uma conta paralela.
+- A impressão é só CSS.
+
+Reproduzido aqui:
+- **banco:** 16 arquivos de teste, com 13 novos;
+- **frontend:** Prettier, ESLint, `tsc`, Vitest (186) e build;
+- **banco de telas:** as duas telas novas no axe e no reflow;
+- **impressão:** PDF gerado pelo Chromium e conferido página a página.
+
+E2E e imagens ficam para o CI.
+
+### Achados durante o bloco (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| D-1 | **Alta** | A função é `security definer` e checava só `can_view_plan`. A revisão do projeto vê o plano, mas a RLS de `scholarships` não mostra a bolsa a ela. O relatório entregaria agência, modalidade e período da bolsa a quem não os vê no aplicativo | A bolsa só entra se `can_view_scholarship` permitir. O valor continua só para a coordenação. Teste `T-DB-2A-D2d` com um revisor que não orienta |
+| D-2 | Média | O progresso usaria qualquer relatório validado, mesmo validado depois da data final escolhida. Um relatório "até setembro" mostraria avanço validado em outubro | O progresso conta só validação feita até a data final, no fuso do laboratório (`T-DB-2A-D1i`) |
+| D-3 | Média | Na tela de 320 px, a tabela do cronograma rolava na horizontal (período em linha única ao lado da barra) | No celular o período vai para baixo do título. No papel e na tela larga, continua em coluna |
+| D-4 | Baixa | A folha de resumo de um plano típico (6 atividades) passava uma linha para a página 2 | Escala tipográfica menor só na impressão (tudo é `rem`) |
+| D-5 | Baixa | Datas de envio e revisão saíam sem o ano ("13 ago."), o formato das telas. No papel, o documento é lido fora de contexto | Datas completas no relatório: "13/08/2026 19:10", no fuso do laboratório |
+
+### Riscos que ficam
+
+1. **Cada abertura do relatório grava em `audit_log`.** A consulta não é refeita sozinha (sem nova busca ao voltar à aba). Mesmo assim, quem recarrega a página gera um registro novo. O volume é pequeno, mas é o comportamento pedido ("registrar a geração").
+2. **Relatório do projeto com muitos planos** faz uma chamada por plano e baixa as imagens de todos. Para dezenas de planos com fotos, a impressão pode demorar para ficar pronta. O botão de imprimir só libera depois que os dados de todos os planos chegam, mas as imagens podem ainda estar carregando.
+3. **Versão do plano à época** usa a data de envio do relatório. Um relatório reenviado depois de uma nova homologação mostra a versão nova. É o retrato de quando o texto final foi enviado.
+
+### Arquivos
+
+- `supabase/migrations/20261210000005_phase2a_block_d.sql` e `supabase/tests/024_phase2a_block_d.test.sql`
+- Frontend:
+  - `lib/relatorioGeral.ts` e o teste;
+  - `features/relatorioGeral/`: API, documento, moldura de impressão, páginas do plano e do projeto, CSS de impressão e teste;
+  - rotas em `App.tsx`;
+  - botões em `PlanViewPage` e `ProjectPage`;
+  - tipo da entrada do motor;
+  - Privacidade e Termos.
+- Banco de telas: fixturas com `plan_general_report`, duas telas novas e as imagens de `projeto` (o cabeçalho ganhou o botão)
+- E2E: `fluxo-fase1b.spec.ts`

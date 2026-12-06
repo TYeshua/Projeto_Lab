@@ -90,6 +90,13 @@ export const TELAS: Tela[] = [
     trabalho: true,
   },
   { nome: 'egressos', cenario: 'coordenacao-40-bolsistas', rota: 'egressos', trabalho: true },
+  // Fase 2A (Bloco D): relatórios gerais, documentos para imprimir (fora do shell).
+  { nome: 'relatorio-geral', cenario: 'pesquisador-ic', rota: 'relatorioGeral' },
+  {
+    nome: 'relatorio-geral-projeto',
+    cenario: 'coordenacao-40-bolsistas',
+    rota: 'relatorioProjeto',
+  },
   {
     nome: 'metricas',
     cenario: 'coordenacao-40-bolsistas',
