@@ -66,6 +66,10 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
               Verificação em duas etapas: obrigatória para coordenação e vice-coordenação, opcional
               para as demais pessoas.
             </li>
+            <li>
+              Bolsas: a coordenação registra agência, modalidade, prazo e valor; o valor é visto só
+              pela coordenação.
+            </li>
           </ul>
         </Aviso>
       ) : null}

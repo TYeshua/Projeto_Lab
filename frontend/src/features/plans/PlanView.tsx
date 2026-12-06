@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BarraProgresso, DataTable } from '../../components';
+import { ROTULO_MODALIDADE, type ScholarshipModality } from '../../lib/bolsas';
 import { formatarData } from '../../lib/formatos';
 import { mesesDaVigencia } from './cronograma';
 import { CATEGORIA_LABEL, type ActivityDraft, type PlanDraft } from './planTypes';
@@ -79,7 +80,16 @@ export function PlanView({
         <Resumo>
           <Linha rotulo="Projeto guarda-chuva" valor={projectLabel} />
           <Linha rotulo="Edital" valor={draft.call_notice} />
-          <Linha rotulo="Tipo de bolsa" valor={draft.grant_type} />
+          <Linha
+            rotulo="Modalidade da bolsa"
+            valor={
+              draft.grant_modality
+                ? (ROTULO_MODALIDADE[draft.grant_modality as ScholarshipModality] ??
+                  draft.grant_modality)
+                : ''
+            }
+          />
+          <Linha rotulo="Observação sobre a bolsa" valor={draft.grant_type} />
           <Linha rotulo="Grande área" valor={draft.knowledge_area} />
           <Linha
             rotulo="Vigência"

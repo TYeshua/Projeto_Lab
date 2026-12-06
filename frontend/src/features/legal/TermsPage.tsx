@@ -58,6 +58,11 @@ export function TermsPage() {
                 mesmo laboratório.
               </li>
               <li>
+                <strong className="font-semibold">Bolsa:</strong> agência, modalidade e prazo são
+                vistos por você, por quem orienta você e pela coordenação; o valor mensal, só pela
+                coordenação e pela vice-coordenação.
+              </li>
+              <li>
                 <strong className="font-semibold">Mantenedor(a) do aplicativo:</strong> acompanha
                 números agregados de uso da plataforma, opiniões enviadas e registros técnicos de
                 erro para corrigir problemas, sem ler o texto dos relatórios pelo painel

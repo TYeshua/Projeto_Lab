@@ -48,6 +48,11 @@ export function PrivacyPage() {
                 orientação, revisão e coordenação). Arquivos ficam em áreas privadas e abrem por
                 links temporários.
               </p>
+              <p className="mt-3">
+                Bolsas: a coordenação registra agência, modalidade, prazo e valor mensal da bolsa
+                vinculada ao plano. Você e quem orienta você veem agência, modalidade e prazo; o
+                valor é visto só pela coordenação e pela vice-coordenação.
+              </p>
             </>
           ),
         },

@@ -47,6 +47,7 @@ const PREFIXO = {
   opiniao: 'ab100000',
   erro: 'ac100000',
   relAtividade: 'ad100000',
+  bolsa: 'ae100000',
 };
 const contadores = {};
 function id(tipo, n) {
@@ -451,6 +452,7 @@ function conteudoPlano(chaveProjeto, titulo, inicio, fim, sementes) {
     title: titulo,
     call_notice: 'Edital PIBIC/PROPESP 2026–2027',
     grant_type: chaveProjeto === 'reserv' ? 'Mestrado CAPES' : 'PIBIC/CNPq',
+    grant_modality: chaveProjeto === 'reserv' ? 'MESTRADO' : 'IC_PIBIC',
     knowledge_area: 'Engenharias · Engenharia de Petróleo',
     start_date: inicio,
     end_date: fim,
@@ -739,6 +741,42 @@ function registrarPlano(c, plano, prazos, revisor, progresso, { detalhes = true 
   if (progresso) c.tabelas.activity_progress.push(...progressoAtividades(plano, progresso));
 }
 
+// Fase 2A (Bloco E): bolsas sintéticas. Valores e agências por nível, como num laboratório real.
+const BOLSA_POR_NIVEL = {
+  IC: { modality: 'IC_PIBIC', agency: 'CNPQ', valor: 70000 },
+  MESTRADO: { modality: 'MESTRADO', agency: 'CAPES', valor: 210000 },
+  DOUTORADO: { modality: 'DOUTORADO', agency: 'CAPES', valor: 310000 },
+  POSDOC: { modality: 'POS_DOUTORADO', agency: 'FAP', valor: 520000 },
+};
+
+const mesesEntre = (inicio, fim) =>
+  fim < inicio
+    ? 0
+    : Number(fim.slice(0, 4)) * 12 +
+      Number(fim.slice(5, 7)) -
+      (Number(inicio.slice(0, 4)) * 12 + Number(inicio.slice(5, 7))) +
+      1;
+
+/** Bolsa de um plano: linha da tabela scholarships e, para a coordenação, o valor. */
+function bolsaDoPlano(plano, nivel, inicio, fim) {
+  const base = BOLSA_POR_NIVEL[nivel] ?? BOLSA_POR_NIVEL.IC;
+  return {
+    linha: {
+      id: id('bolsa'),
+      plan_id: plano.id,
+      profile_id: plano.researcher_id,
+      agency: base.agency,
+      agency_detail: base.agency === 'FAP' ? 'FAPESPA' : null,
+      modality: base.modality,
+      start_date: inicio,
+      end_date: fim,
+      status: 'ATIVA',
+      notes: null,
+    },
+    valor: base.valor,
+  };
+}
+
 const indiceHoje = (prazos) =>
   prazos.findIndex((p) => p.period_start <= HOJE && p.period_end >= HOJE);
 
@@ -767,6 +805,7 @@ function cenarioPesquisadorIc() {
     return 'VALIDATED';
   });
   registrarPlano(c, plano, prazos, P.marina, [100, 64, 22, 0, 0, 0]);
+  c.tabelas.scholarships = [bolsaDoPlano(plano, 'IC', '2026-08-01', '2027-07-31').linha];
   c.rpc.my_memberships = [vinculo(P.ana, PROJ.perf, 'RESEARCHER', 'ACTIVE', [P.marina.nome])];
   c.rpc.my_plan_permissions.padrao = PERM.dono;
   const atual = prazos[indiceHoje(prazos)];
@@ -1027,6 +1066,53 @@ function cenarioCoordenacao() {
   c.rpc.supervised_plan_ids = c.tabelas.work_plans.map((p) => p.id);
   c.rpc.my_memberships = [];
   c.rpc.pilot_facts = fatosPiloto(c, pessoas);
+  // Fase 2A (Bloco E): bolsas do LASP, com vencimentos nas faixas de 30, 60 e 90 dias.
+  const fins = ['2026-12-20', '2027-01-22', '2027-02-26', '2027-02-28', '2027-07-31', '2027-07-31'];
+  const comBolsa = c.tabelas.work_plans
+    .filter((p) => p.status === 'APPROVED' && p.project.lab_id === LAB_LASP.id)
+    .slice(0, fins.length)
+    .map((plano, i) => {
+      const fim = fins[i];
+      // 12 meses: começa no mês seguinte ao do fim, um ano antes.
+      const ano = Number(fim.slice(0, 4));
+      const mes = Number(fim.slice(5, 7));
+      const inicio =
+        mes === 12 ? `${ano}-01-01` : `${ano - 1}-${String(mes + 1).padStart(2, '0')}-01`;
+      return { plano, ...bolsaDoPlano(plano, plano.researcher.academic_level, inicio, fim) };
+    });
+  c.tabelas.scholarships = comBolsa.map((b) => b.linha);
+  c.tabelas.scholarship_values = comBolsa.map((b) => ({
+    scholarship_id: b.linha.id,
+    monthly_amount_cents: b.valor,
+  }));
+  c.rpc.lab_scholarships = {
+    __porArg: 'p_lab',
+    valores: {
+      [LAB_LASP.id]: comBolsa.map(({ plano, linha, valor }) => {
+        const dias = Math.round((toDate(linha.end_date) - toDate(HOJE)) / DIA_MS);
+        return {
+          scholarship_id: linha.id,
+          plan_id: plano.id,
+          plan_title: plano.title,
+          project_code: plano.project.code,
+          profile_id: plano.researcher_id,
+          full_name: plano.researcher.full_name,
+          agency: linha.agency,
+          agency_detail: linha.agency_detail,
+          modality: linha.modality,
+          start_date: linha.start_date,
+          end_date: linha.end_date,
+          status: linha.status,
+          days_left: dias,
+          months_left: mesesEntre(HOJE, linha.end_date),
+          alert_band: dias <= 30 ? 30 : dias <= 60 ? 60 : dias <= 90 ? 90 : null,
+          monthly_amount_cents: valor,
+          total_amount_cents: valor * mesesEntre(linha.start_date, linha.end_date),
+        };
+      }),
+    },
+    padrao: [],
+  };
   // Opiniões do laboratório: a coordenação lê app_feedback do próprio lab (RLS da Fase 1C).
   c.tabelas.app_feedback = [
     [

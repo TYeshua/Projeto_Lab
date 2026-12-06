@@ -19,7 +19,7 @@ import {
 
 const PLAN_SELECT = `
   id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image, editor_last_tab,
-  title, call_notice, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
+  title, call_notice, grant_modality, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
   project:umbrella_projects(id, code, title, lab_id, lab:laboratories(id, name, timezone)),
   researcher:profiles(full_name, academic_level),
   objectives:plan_objectives(id, type, description, position),

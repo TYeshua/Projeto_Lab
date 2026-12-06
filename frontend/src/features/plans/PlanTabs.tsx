@@ -3,6 +3,7 @@ import { Button, IconButton, SelectField, TextAreaField, TextField } from '../..
 import { ArrowDown, ArrowUp, Plus } from '../../components/icones';
 import { ComentarioDoCampo } from './ComentarioDoCampo';
 import type { ActivityCategory, ObjectiveType } from '../../types/domain';
+import { MODALIDADES, ROTULO_MODALIDADE } from '../../lib/bolsas';
 import { mesesDaVigencia } from './cronograma';
 import { atualizarItem, moverItem, proximaPosicao, removerItem, renumerar } from './listas';
 import { CATEGORIA_LABEL, type ActivityDraft, type PlanDraft } from './planTypes';
@@ -93,10 +94,24 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
         onChange={set('call_notice')}
       />
       <ComentarioDoCampo campo="call_notice" />
+      <SelectField
+        id="campo-grant_modality"
+        label="Modalidade da bolsa"
+        value={draft.grant_modality}
+        onChange={set('grant_modality')}
+      >
+        <option value="">Escolha a modalidade</option>
+        {MODALIDADES.map((m) => (
+          <option key={m} value={m}>
+            {ROTULO_MODALIDADE[m]}
+          </option>
+        ))}
+      </SelectField>
+      <ComentarioDoCampo campo="grant_modality" />
       <TextField
         id="campo-grant_type"
-        label="Tipo de bolsa"
-        hint="Exemplo: PIBIC/CNPq, CAPES, sem bolsa"
+        label="Observação sobre a bolsa (opcional)"
+        hint="Exemplo: PIBIC/CNPq, edital 15/2026"
         value={draft.grant_type}
         onChange={set('grant_type')}
       />

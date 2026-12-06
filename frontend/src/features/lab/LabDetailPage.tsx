@@ -23,6 +23,7 @@ import { mensagemParaUsuario } from '../../lib/db';
 import { nomeDoFuso } from '../../lib/formatos';
 import type { Laboratory, UmbrellaProject } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
+import { BolsasDoLaboratorio } from '../bolsas/BolsasDoLaboratorio';
 import {
   useLab,
   useLabPeople,
@@ -37,6 +38,7 @@ import {
  * A2 & A9: detalhes do laboratório em /lab/:labId (projetos, vice-coordenação e configurações).
  */
 export function LabDetailPage() {
+  const { user } = useAuth();
   const { labId = '' } = useParams();
   const lab = useLab(labId);
   const projetos = useLabProjects(labId);
@@ -124,6 +126,9 @@ export function LabDetailPage() {
         )}
       </Section>
 
+      {user && (user.id === l.coordinator_id || user.id === l.vice_coordinator_id) ? (
+        <BolsasDoLaboratorio labId={l.id} fuso={l.timezone} />
+      ) : null}
       <ViceCoordenacao lab={l} projectIds={lista.map((p) => p.id)} />
       <Configuracoes key={`${l.name}-${l.timezone}`} lab={l} />
 
