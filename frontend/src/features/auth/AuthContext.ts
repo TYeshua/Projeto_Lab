@@ -5,6 +5,11 @@ export interface AuthState {
   loading: boolean;
   session: Session | null;
   user: User | null;
+  /**
+   * Fase 2A: a conta tem verificação em duas etapas e esta sessão só passou pela senha (aal1).
+   * As rotas protegidas mandam para /entrar/verificacao.
+   */
+  segundaEtapaPendente?: boolean;
   /** Verdadeiro quando o usuário chegou pelo link de "esqueci a senha". */
   recovering: boolean;
   /** Verdadeiro logo após o usuário clicar em Sair (evita guardar a rota anterior em state.from). */

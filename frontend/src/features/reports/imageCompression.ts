@@ -70,6 +70,46 @@ export async function compressReportImage(
   file: File,
   deps: CompressDependencies = {},
 ): Promise<File> {
+  return comprimirParaWebp(
+    file,
+    IMAGE_COMPRESSION_DEFAULTS,
+    TARGET_MAX_IMAGE_BYTES,
+    'evidencia',
+    deps,
+  );
+}
+
+/** Fase 2A (A2): foto de perfil em WebP, lado maior <= 512 px, meta <= 120 KB (bucket: 1 MiB). */
+export const AVATAR_COMPRESSION: CompressionOptions = {
+  maxSizeMB: 0.12,
+  maxWidthOrHeight: 512,
+  fileType: 'image/webp',
+  initialQuality: 0.8,
+  useWebWorker: true,
+};
+export const TARGET_MAX_AVATAR_BYTES = 120 * 1024;
+
+export async function compressAvatarImage(
+  file: File,
+  deps: CompressDependencies = {},
+): Promise<File> {
+  const webp = await comprimirParaWebp(
+    file,
+    AVATAR_COMPRESSION,
+    TARGET_MAX_AVATAR_BYTES,
+    'avatar',
+    deps,
+  );
+  return new File([webp], 'avatar.webp', { type: 'image/webp' });
+}
+
+async function comprimirParaWebp(
+  file: File,
+  opcoes: CompressionOptions,
+  metaBytes: number,
+  nomePadrao: string,
+  deps: CompressDependencies,
+): Promise<File> {
   if (!isSupportedImageFile(file)) {
     throw erroParaUsuario('Selecione apenas arquivos de imagem (JPG, PNG, WebP ou HEIC).');
   }
@@ -93,14 +133,14 @@ export async function compressReportImage(
     workingFile = new File([firstBlob], `${baseName}.jpg`, { type: 'image/jpeg' });
   }
 
-  let compressedBlob = await compressFn(workingFile, IMAGE_COMPRESSION_DEFAULTS);
-  if (compressedBlob.size > TARGET_MAX_IMAGE_BYTES) {
+  let compressedBlob = await compressFn(workingFile, opcoes);
+  if (compressedBlob.size > metaBytes) {
     compressedBlob = await compressFn(workingFile, {
-      ...IMAGE_COMPRESSION_DEFAULTS,
+      ...opcoes,
       initialQuality: FALLBACK_IMAGE_QUALITY,
     });
   }
 
-  const finalBase = workingFile.name.replace(/\.[^.]+$/, '') || 'evidencia';
+  const finalBase = workingFile.name.replace(/\.[^.]+$/, '') || nomePadrao;
   return new File([compressedBlob], `${finalBase}.webp`, { type: 'image/webp' });
 }

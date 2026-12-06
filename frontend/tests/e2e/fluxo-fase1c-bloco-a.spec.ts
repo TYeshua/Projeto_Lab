@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
+  ativarDuasEtapas,
   cadastrar,
   entrar,
   esperarSalvo,
@@ -45,6 +46,7 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   // 1. Coordenador do Lab A cria Lab A + projeto PRO-A e gera convite com auto-aprovação + QR code
   await cadastrar(page, coordA.nome, coordA.email, 'POSDOC');
   await expect(page).toHaveURL(/\/comecar/);
+  await ativarDuasEtapas(page, coordA.email);
   await page.getByLabel('Nome do laboratório').fill('Laboratório Alfa 1C');
   await page.getByLabel('Código do primeiro projeto (opcional)').fill('PRO-A1C');
   await page.getByLabel('Título do primeiro projeto (opcional)').fill('Projeto Alfa 1C');
@@ -178,6 +180,7 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   // 9. Coordenador do Lab B também é doutorando no Lab A: vê os dois laboratórios na home, sem misturar
   await cadastrar(page, coordB.nome, coordB.email, 'DOUTORADO');
   await expect(page).toHaveURL(/\/comecar/);
+  await ativarDuasEtapas(page, coordB.email);
   await page.getByLabel('Nome do laboratório').fill('Laboratório Beta 1C');
   await page.getByLabel('Código do primeiro projeto (opcional)').fill('PRO-B1C');
   await page.getByLabel('Título do primeiro projeto (opcional)').fill('Projeto Beta 1C');
@@ -226,11 +229,12 @@ test('T-FE-1C-A4: cadastro com nível, Meu perfil e troca de senha em 360×740 s
   expect(overflowPerfil, 'sem rolagem horizontal em /perfil (360×740)').toBe(true);
 
   await page.getByLabel('Seu nível atual').selectOption('MESTRADO');
-  await page
-    .getByLabel('Link do Lattes (opcional)')
-    .fill('https://lattes.cnpq.br/1234567890123456');
   await page.getByRole('button', { name: 'Salvar perfil' }).click();
   await expect(page.getByText('Perfil atualizado com sucesso.')).toBeVisible({ timeout: 15_000 });
+  // Fase 2A: o Lattes saiu de "Dados pessoais" e virou um currículo do perfil.
+  await page.getByLabel('Link', { exact: true }).fill('https://lattes.cnpq.br/1234567890123456');
+  await page.getByRole('button', { name: 'Adicionar currículo' }).click();
+  await expect(page.getByText('Currículo adicionado ao perfil.')).toBeVisible({ timeout: 15_000 });
 
   await page.getByLabel('Nova senha', { exact: true }).fill(novaSenha);
   await page.getByLabel('Confirmar nova senha').fill(novaSenha);

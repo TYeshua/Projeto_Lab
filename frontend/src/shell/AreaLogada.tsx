@@ -7,6 +7,7 @@ import { PodeVerDetalhesTecnicos } from '../components';
 import { useIsPlatformAdmin } from '../features/admin/adminApi';
 import { useAuth } from '../features/auth/AuthContext';
 import { RequireAuth } from '../features/auth/RequireAuth';
+import { RequireDuasEtapas } from '../features/auth/RequireDuasEtapas';
 import { RequireTermsAcceptance } from '../features/legal/RequireTermsAcceptance';
 import { RequireAcademicLevel } from '../features/profile/RequireAcademicLevel';
 import { engineClient } from '../lib/engineClient';
@@ -42,12 +43,17 @@ export function AreaLogada({ children }: { children: ReactNode }) {
   );
 }
 
-/** Guardas das rotas protegidas: sessão, aceite dos termos e nível acadêmico. */
+/**
+ * Guardas das rotas protegidas: sessão (com a segunda etapa, Fase 2A), aceite dos termos,
+ * verificação em duas etapas obrigatória para a gestão e nível acadêmico.
+ */
 export function Protegida({ children }: { children: ReactNode }) {
   return (
     <RequireAuth>
       <RequireTermsAcceptance>
-        <RequireAcademicLevel>{children}</RequireAcademicLevel>
+        <RequireDuasEtapas>
+          <RequireAcademicLevel>{children}</RequireAcademicLevel>
+        </RequireDuasEtapas>
       </RequireTermsAcceptance>
     </RequireAuth>
   );

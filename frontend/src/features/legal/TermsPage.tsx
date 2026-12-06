@@ -1,6 +1,6 @@
 import { DocumentoLegal, LinkDoDocumento } from './DocumentoLegal';
 
-/** B4: Termos de uso públicos (versão 2026-12) em linguagem simples. */
+/** B4: Termos de uso públicos (versão 2027-01) em linguagem simples. */
 export function TermsPage() {
   return (
     <DocumentoLegal
@@ -21,9 +21,10 @@ export function TermsPage() {
           titulo: '2. Quais dados são guardados',
           conteudo: (
             <p>
-              Ao usar o sistema, ficam registrados seu nome, e-mail, nível acadêmico, link do Lattes
-              (se informado), seus planos de trabalho, os relatórios periódicos enviados e as
-              imagens ou links anexados como evidência.
+              Ao usar o sistema, ficam registrados seu nome, e-mail, nível acadêmico, seus planos de
+              trabalho, os relatórios periódicos enviados e as imagens ou links anexados como
+              evidência. Se você informar, também: matrícula e órgão de vínculo, foto de perfil e
+              currículos (links ou PDF).
             </p>
           ),
         },
@@ -52,6 +53,11 @@ export function TermsPage() {
                 de outros laboratórios.
               </li>
               <li>
+                <strong className="font-semibold">Matrícula e órgão de vínculo:</strong> só você e a
+                coordenação e vice-coordenação do laboratório. Foto e currículos: as pessoas do
+                mesmo laboratório.
+              </li>
+              <li>
                 <strong className="font-semibold">Mantenedor(a) do aplicativo:</strong> acompanha
                 números agregados de uso da plataforma, opiniões enviadas e registros técnicos de
                 erro para corrigir problemas, sem ler o texto dos relatórios pelo painel
@@ -72,8 +78,20 @@ export function TermsPage() {
           ),
         },
         {
+          id: 'seguranca',
+          titulo: '5. Segurança da conta',
+          conteudo: (
+            <p>
+              Quem coordena ou vice-coordena um laboratório precisa ativar a verificação em duas
+              etapas (senha e código de um aplicativo autenticador) para usar a gestão. Para as
+              demais pessoas, ela é opcional e recomendada. Guarde os códigos de recuperação: sem o
+              celular e sem eles, a entrada depende de atendimento manual da equipe responsável.
+            </p>
+          ),
+        },
+        {
           id: 'exclusao',
-          titulo: '5. Como pedir exclusão',
+          titulo: '6. Como pedir exclusão',
           conteudo: (
             <p>
               Você pode solicitar a exclusão da sua conta a qualquer momento pela página{' '}

@@ -1,0 +1,114 @@
+# Relatório — Fase 2A
+
+**Especificação:** [`docs/prompts/PROMPT-FASE-2A.md`](../prompts/PROMPT-FASE-2A.md) · **Auditoria:** [`docs/auditoria/AUDITORIA-FASE-2A.md`](../auditoria/AUDITORIA-FASE-2A.md)
+
+Ordem de execução: A → E → F → G → B → D → C. Uma branch e um PR por bloco.
+
+## Decisões do usuário (05/12/2026)
+
+| Pergunta | Decisão |
+|---|---|
+| PR #5 (agenda, avisos e planos compartilhados) ainda aberto | Esperar o merge antes do Bloco G. O G reaproveita `lab_announcements` do #5 em vez de criar `announcements`. O Bloco A começou antes, porque não toca nada do #5 |
+| Acúmulo de bolsas | Opção por laboratório, **bloqueado por padrão** (Bloco E) |
+| Quem vê os valores das bolsas | Só a coordenação (coordenador e vice, que tem os poderes da coordenação) |
+| 2FA do administrador desde o primeiro dia | Obrigatório já para coordenação e vice. O administrador tem **14 dias** de carência, para ninguém ficar trancado antes de guardar os códigos |
+| Versão dos termos (06/12/2026) | **Subir para `2027-01`**: todos aceitam de novo no próximo acesso, vendo o que mudou |
+| Matrícula de ex-membros (06/12/2026) | **Mantida** para a coordenação, pensando no banco de egressos (Bloco F) |
+| Próximo bloco (06/12/2026) | A meu critério: o Bloco E começa numa branch em cima da `fase-2a-bloco-a`, como na Fase 1E |
+
+## Estado de partida reconferido
+
+A tabela da especificação confere com o código, com três correções:
+- **O PR #5 se sobrepõe a esta fase.** Ele cria `lab_announcements` (com alvos e leituras), `lab_demands`, `agenda_events`, `work_plan_members` e `schedule_activity_assignees`. Na `main`, "avisos não existem" continua verdadeiro.
+- **`notifications` não existe** nem na `main` nem no #5.
+- **`memberships` é por projeto, não por laboratório.** O banco de egressos (F) agrega os projetos do laboratório.
+
+As migrações desta fase começam em `20261210…`, para ficar depois da `20261206000001` do #5.
+
+---
+
+## Bloco A — Perfil completo e 2FA
+
+**Data:** 05/12/2026 · **Branch:** `fase-2a-bloco-a` · **Migração:** `20261210000001_phase2a_block_a.sql`
+
+**CI do pull request:** [execução `#47534191823`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47534191823), PR [#7](https://github.com/TYeshua/Projeto_Lab/pull/7). Os seis jobs estão verdes: `engine`, `frontend`, `database`, `perf`, `telas` e `e2e`. O E2E percorre o TOTP de verdade contra o Supabase local.
+
+### O que foi feito
+
+**A1. Matrícula e vínculo institucional**
+- Campos "Matrícula" e "Universidade ou órgão" em *Meu perfil → Dados pessoais*, com a nota "Só você e a coordenação do laboratório veem".
+- Validação no banco, por gatilho:
+  - matrícula de 3 a 30 caracteres, com letras, números, ponto, hífen ou barra, aparada;
+  - órgão de 2 a 120 caracteres, aceitando nomes por extenso.
+- A coordenação vê a coluna "Matrícula" na aba *Membros* do projeto.
+- **Mudança de desenho:** os campos ficam em `profile_private`, não em `profiles`. A linha de `profiles` é legível pelos colegas de projeto, e o Postgres não filtra por coluna (auditoria, A-1).
+
+**A2. Foto de perfil**
+- Bucket privado `avatares`: 1 MiB, WebP/JPEG/PNG, caminho `<id>/avatar.webp`.
+- A foto vai em WebP de até 512 px, convertida no navegador pela mesma rotina das evidências (HEIC incluído).
+- `profiles.avatar_updated_at` só muda pela RPC `set_my_avatar`, que confere se o arquivo existe.
+- Leitura: o dono, quem compartilha laboratório ativo e a coordenação (também de ex-membros).
+- O avatar mostra a foto por URL assinada de 10 minutos e volta às iniciais se ela não carregar. Aparece no menu da conta e na lista de membros.
+
+**A3. Currículos**
+- `profile_curricula`, com até 10 por pessoa.
+- Validação por tipo:
+  - Lattes em `lattes.cnpq.br`;
+  - ORCID com dígito verificador (ISO 7064 11,2), normalizado para `https://orcid.org/…`;
+  - demais tipos com `https://`.
+- PDF de até 5 MiB no bucket privado `curriculos`, aberto por link de 1 minuto. Um PDF recusado pelo banco é apagado do bucket.
+- `profiles.lattes_url` foi migrada para a tabela nova pela função idempotente `_migrar_lattes_para_curriculos` e marcada como **obsoleta** (comentário na coluna). Ela continua no banco até o próximo bloco; a tela não a usa mais.
+
+**A4. Verificação em duas etapas (TOTP do Supabase Auth)**
+- *Meu perfil → Verificação em duas etapas*:
+  - QR code e chave manual;
+  - primeiro código;
+  - **10 códigos de recuperação** mostrados uma vez, com opções de copiar e baixar. O banco guarda só o SHA-256 (com o id da pessoa) em `mfa_recovery_codes`, sem acesso pelo cliente.
+- **Login:** depois da senha, quem tem fator vai para `/entrar/verificacao`. Lá entra com o código do aplicativo ou, sem o celular, com um código de recuperação. Este vale uma vez, desliga a verificação e leva ao perfil para cadastrar de novo.
+- Toda rota protegida trata a sessão `aal1` com fator como incompleta.
+- **Obrigatoriedade:**
+  - **No banco:** coordenação e vice só exercem a gestão com `aal2`. A exigência está em `is_lab_coordinator`, `is_project_coordinator`, `supervised_plan_ids` e `shares_project_with`. `is_platform_admin` exige `aal2` depois da carência de 14 dias.
+  - **Na tela:** a guarda `RequireDuasEtapas` mostra o cadastro no lugar das telas. Na carência, o administrador vê um aviso com a data. Quem vai criar laboratório ativa antes (`AntesDeCoordenar`).
+- **Remover ou trocar** o aplicativo pede o código atual ou um código de recuperação.
+- **Em `audit_log`:**
+  - por gatilho em `auth.mfa_factors`: ativação (`MFA_ATIVADO`) e remoção (`MFA_REMOVIDO`);
+  - pelas RPCs: geração de códigos, uso e tentativa recusada.
+  - Há limite de 10 tentativas recusadas a cada 15 minutos.
+- **`supabase/config.toml`:** `[auth.mfa.totp]` ligado. O passo equivalente no painel está em `docs/PILOTO.md`, seção 15.
+
+**Privacidade:** `PrivacyPage` e `TermsPage` descrevem os dados novos (matrícula, foto, currículos e 2FA), quem vê cada um e a regra da coordenação.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `020_phase2a_block_a` (A1, A2, A3, A4) | ✅ 61/61, no PostgreSQL 17 emulado |
+| pgTAP 001–011 | ✅ 668/668. Os auxiliares de login passaram a usar `aal2`, que é como a coordenação entra depois da segunda etapa |
+| Vitest | ✅ 155. Novos: matrícula, ORCID, links por tipo, decisão da guarda, sessão incompleta, formato dos códigos e redirecionamento de rota protegida |
+| Banco de telas (sem imagens) | ✅ 477: acessibilidade, reflow, responsividade, proporção e orçamento de `/entrar` |
+| E2E `fluxo-fase2a-bloco-a` | Roda no CI: perfil completo; login com e sem 2FA; código errado; código de recuperação; coordenação ativando antes de criar o laboratório |
+| E2E antigos | Ajustados: a coordenação cadastra o aplicativo depois de criar a conta. O helper `entrar` faz a segunda etapa sozinho (TOTP RFC 6238 com `node:crypto`) |
+
+**Imagens de linha de base.** As 4 imagens do perfil (`perfil-{desktop,celular}-{claro,escuro}.png`) mudaram de propósito: a tela ganhou foto, matrícula, currículos e segurança. Foram geradas de novo pelo CI (Linux) na execução `#47534191823` e trazidas do artefato `linha-de-base`, como na Fase 1E.
+
+**O que o CI pegou e virou correção:**
+- os códigos de recuperação sumiam logo depois da confirmação do primeiro código (auditoria, A-6);
+- dois controles do formulário de currículo tinham o mesmo nome acessível ("Link").
+
+### O que ficou de fora e por quê
+
+- **Coluna `profiles.lattes_url` não foi removida.** A especificação manda manter até o próximo bloco.
+- **Ver currículos e foto de outras pessoas fora da lista de membros.** A ficha do membro e a do egresso chegam no Bloco F, que usa os mesmos dados.
+- **Recuperação do segundo fator por e-mail.** Não há SMTP próprio; o atendimento é manual (PILOTO, seção 15.3).
+
+### Migração para aplicar (precisa de aprovação humana)
+
+1. **Antes:** ligar o TOTP no painel do Supabase de homologação e de produção (PILOTO, seção 15.1). Sem isso, a coordenação fica trancada.
+2. Aplicar `20261210000001_phase2a_block_a.sql` em **homologação** pelo workflow *Aplicar migrações*, e só depois em produção.
+3. Avisar coordenação e vice: no primeiro acesso, o app pede o cadastro do aplicativo (cerca de 2 minutos).
+
+### Decisões humanas
+
+1. **Versão dos termos:** subiu para `2027-01` (`current_terms_version()` na mesma migração, `termsConfig.ts`, fixturas e carga). Quem aceitou `2026-12` vê a tela de aceite com um quadro "O que mudou desde a versão que você aceitou". Teste `T-DB-2A-A5`.
+2. **Matrícula de ex-membros:** mantida para a coordenação.
+3. **TOTP no Supabase:** já estava ligado nos projetos hospedados (confirmado pelo usuário).

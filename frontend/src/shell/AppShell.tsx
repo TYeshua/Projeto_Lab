@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Link, matchPath, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Avatar, Button, CountBadge, Logo, Menu, Sheet, type ItemMenu } from '../components';
+import { Button, CountBadge, Logo, Menu, Sheet, type ItemMenu } from '../components';
 import {
   CaretDoubleLeft,
   CaretDoubleRight,
@@ -28,6 +28,7 @@ import { useTecladoAberto } from '../components/useTecladoAberto';
 import { displayName, useAuth } from '../features/auth/AuthContext';
 import { FeedbackDialog } from '../features/feedback/FeedbackDialog';
 import { useMyMemberships } from '../features/lab/labApi';
+import { AvatarDaPessoa } from '../features/profile/AvatarDaPessoa';
 import { useMyProfile } from '../features/profile/profileApi';
 import { academicLevelLabel } from '../lib/academicLevel';
 import { ROTULO_TEMA, useTema, type PreferenciaTema } from '../lib/tema';
@@ -100,7 +101,16 @@ function useConta() {
     { rotulo: 'Termos e privacidade', para: '/termos', icone: <Scales size={18} /> },
     { rotulo: 'Sair', aoEscolher: sair, icone: <SignOut size={18} /> },
   ];
-  return { nome, nivel, itens, tema, setTema, sair };
+  return {
+    nome,
+    nivel,
+    itens,
+    tema,
+    setTema,
+    sair,
+    userId: user?.id ?? null,
+    fotoEm: perfil.data?.avatar_updated_at ?? null,
+  };
 }
 
 // ------------------------------------------------------------ itens
@@ -298,7 +308,12 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
           conteudoDoBotao={
             <>
               <span className="sr-only">Menu da conta</span>
-              <Avatar nome={conta.nome} tom="petroleo" />
+              <AvatarDaPessoa
+                userId={conta.userId}
+                fotoEm={conta.fotoEm}
+                nome={conta.nome}
+                tom="petroleo"
+              />
               {recolhida ? null : (
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-texto-pequeno font-medium text-sobre-petroleo">
@@ -576,7 +591,12 @@ function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclad
           className="inline-flex size-11 items-center justify-center rounded-pilula focus-visible:outline-pessego"
         >
           <span className="sr-only">Menu da conta</span>
-          <Avatar nome={conta.nome} tom="petroleo" />
+          <AvatarDaPessoa
+            userId={conta.userId}
+            fotoEm={conta.fotoEm}
+            nome={conta.nome}
+            tom="petroleo"
+          />
         </button>
       </header>
 
@@ -759,7 +779,12 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
           className="inline-flex size-11 items-center justify-center rounded-pilula focus-visible:outline-pessego"
         >
           <span className="sr-only">Menu da conta</span>
-          <Avatar nome={conta.nome} tom="petroleo" />
+          <AvatarDaPessoa
+            userId={conta.userId}
+            fotoEm={conta.fotoEm}
+            nome={conta.nome}
+            tom="petroleo"
+          />
         </button>
       </div>
       <FolhasDaNavegacao folha={folha} setFolha={setFolha} onOpiniao={onOpiniao} />

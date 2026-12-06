@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Carregando, Checkbox, ErrorState, Pagina } from '../../components';
+import { Aviso, Button, Carregando, Checkbox, ErrorState, Pagina } from '../../components';
 import { ArrowSquareOut } from '../../components/icones';
 import { db, unwrap } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
@@ -55,7 +55,21 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
         </>
       }
     >
-      <ul className="flex flex-col gap-2 text-texto">
+      {perfil.data.terms_version ? (
+        <Aviso tom="info" titulo="O que mudou desde a versão que você aceitou">
+          <ul className="mt-1 flex list-disc flex-col gap-1 pl-5">
+            <li>
+              Dados opcionais no perfil: matrícula e órgão de vínculo (só você e a coordenação
+              veem), foto e currículos (vistos pelo laboratório).
+            </li>
+            <li>
+              Verificação em duas etapas: obrigatória para coordenação e vice-coordenação, opcional
+              para as demais pessoas.
+            </li>
+          </ul>
+        </Aviso>
+      ) : null}
+      <ul className={`flex flex-col gap-2 text-texto ${perfil.data.terms_version ? 'mt-6' : ''}`}>
         <li>
           <Link to="/termos" target="_blank" rel="noopener noreferrer" className={linkExterno}>
             Ler os Termos de uso

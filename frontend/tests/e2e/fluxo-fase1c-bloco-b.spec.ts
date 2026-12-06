@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   SENHA,
+  ativarDuasEtapas,
   cadastrar,
   entrar,
   esperarSalvo,
@@ -182,6 +183,7 @@ test.describe('Fase 1C — Bloco B (termos, métricas do piloto, /admin e acessi
 
     // 2. Coordenação cria laboratório, projeto e convite com auto-aprovação
     await cadastrar(page, coord.nome, coord.email, 'POSDOC');
+    await ativarDuasEtapas(page, coord.email);
     await page.getByLabel('Nome do laboratório').fill(`Lab Piloto ${id}`);
     await page.getByRole('button', { name: 'Criar laboratório' }).click();
     await expect(page).toHaveURL(/\/lab$/);

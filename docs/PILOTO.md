@@ -260,3 +260,34 @@ Antes de liberar o piloto para toda a turma, faça um teste rápido de observaç
    - revisar um relatório pela fila.
 2. **Não ajude enquanto tentam** — anote exatamente onde hesitam, que botão não encontram ou qual texto gera dúvida.
 3. Transforme os pontos recorrentes em ajustes rápidos antes da sessão de implantação com a turma inteira.
+
+---
+
+## 15. Verificação em duas etapas (Fase 2A)
+
+A coordenação e a vice-coordenação só usam a gestão com a verificação em duas etapas ativa: senha e código de um aplicativo autenticador (Microsoft Authenticator, Google Authenticator, Authy ou outro aplicativo TOTP). O administrador da plataforma tem **14 dias** de carência a partir da aplicação da migração `20261210000001` (ou da inclusão em `platform_admins`); depois disso, `/admin` só abre com o código. Para as demais pessoas, a verificação é opcional.
+
+### 15.1 Ligar no Supabase (homologação e produção, antes de aplicar a migração)
+
+1. No painel do projeto, abra **Authentication → Multi-Factor** (lista *Configuration*; endereço `https://supabase.com/dashboard/project/<id-do-projeto>/auth/mfa`).
+2. Em **TOTP (App Authenticator)**, deixe **Enabled** (cadastro e verificação ligados; "Verify Enabled" não deixa cadastrar). Nos projetos hospedados ele costuma já vir ligado; no plano gratuito, está incluído. O fator por SMS não é usado.
+3. Mantenha o limite de fatores por usuário em 10 (padrão).
+4. Salve. Localmente, o equivalente já está em `supabase/config.toml` (`[auth.mfa.totp]`).
+
+**Atenção:** aplicar a migração antes de ligar o TOTP trava a coordenação: o banco passa a exigir o código, e o aplicativo não consegue cadastrar o autenticador.
+
+### 15.2 Primeiro acesso depois da migração
+
+- Coordenação e vice veem a tela **"Ative a verificação em duas etapas"** no lugar das telas do app. O cadastro leva cerca de 2 minutos: QR code (ou a chave para digitar), primeiro código e os 10 códigos de recuperação, mostrados uma única vez.
+- Quem cria um laboratório novo ativa a verificação antes de ver o formulário.
+- O administrador vê um aviso com a data-limite da carência.
+
+### 15.3 Pessoa sem o celular e sem os códigos de recuperação
+
+Não há e-mail de recuperação do segundo fator. O atendimento é manual, depois de confirmar a identidade da pessoa por outro canal (pessoalmente ou pela coordenação):
+1. **Authentication → Users**, abra o usuário e, em **Multi-factor authentication** (ou **Factors**), apague o fator.
+2. Se o painel não mostrar essa opção, use o **SQL Editor**:
+```sql
+delete from auth.mfa_factors where user_id = 'UUID-DA-PESSOA';
+```
+3. A remoção fica registrada em `audit_log` (`MFA_REMOVIDO`). No próximo acesso, a pessoa cadastra o aplicativo de novo.

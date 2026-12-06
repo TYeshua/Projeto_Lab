@@ -199,7 +199,7 @@ select is(
 -- T-DB-03, T-DB-09 (parte pesquisador), T-DB-11 e T-DB-12 (parte authenticated): Pesquisador A1
 -- ============================================================================
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000004","role":"authenticated","aal":"aal2"}', true);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000004', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
 
@@ -262,7 +262,7 @@ select is(
 -- T-DB-04 e T-DB-07: Coordenador A
 -- ============================================================================
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated","aal":"aal2"}', true);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000001', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
 
@@ -310,7 +310,7 @@ select is(
 -- T-DB-06: Pesquisador A2 não consegue editar o plano quando status é SUBMITTED
 -- ============================================================================
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000005","role":"authenticated","aal":"aal2"}', true);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000005', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
 
@@ -338,7 +338,7 @@ select throws_ok(
 -- T-DB-05, T-DB-09 (parte revisor) e T-DB-10: Revisor A
 -- ============================================================================
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000003","role":"authenticated","aal":"aal2"}', true);
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-000000000003', true);
 select set_config('request.jwt.claim.role', 'authenticated', true);
 

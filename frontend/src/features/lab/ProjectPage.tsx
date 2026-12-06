@@ -40,9 +40,12 @@ import type {
   InviteRow,
   MemberRole,
   MemberRow,
+  ProfilePrivate,
   RemoveMemberResult,
   UmbrellaProject,
 } from '../../types/domain';
+import { AvatarDaPessoa } from '../profile/AvatarDaPessoa';
+import { useMatriculasDosMembros } from '../profile/profileApi';
 import { InviteQrCode } from './InviteQrCode';
 import {
   inviteLink,
@@ -280,6 +283,12 @@ function MembersTab({ projectId }: { projectId: string }) {
   const ativos = useMemo(() => lista.filter((m) => m.status === 'ACTIVE'), [lista]);
   const removidos = lista.filter((m) => m.status === 'REMOVED');
 
+  // Fase 2A (A1): matrícula só chega para a coordenação e a vice (RLS em profile_private).
+  const matriculas = useMatriculasDosMembros(
+    lista.map((m) => m.user_id),
+    true,
+  );
+
   const ativosFiltrados = useMemo(() => {
     const q = busca.trim().toLowerCase();
     return ativos.filter((m) => {
@@ -435,12 +444,24 @@ function MembersTab({ projectId }: { projectId: string }) {
                     principal: true,
                     render: (m) => (
                       <span className="inline-flex flex-wrap items-center gap-2">
+                        <AvatarDaPessoa
+                          userId={m.user_id}
+                          fotoEm={m.user?.avatar_updated_at}
+                          nome={m.user?.full_name ?? 'Usuário'}
+                          tamanho="pequeno"
+                        />
                         {m.user?.full_name ?? 'Usuário'}
                         <LevelTag level={m.user?.academic_level} />
                       </span>
                     ),
                   },
                   { chave: 'papel', titulo: 'Papel', render: (m) => ROLE_LABEL[m.role] },
+                  {
+                    chave: 'matricula',
+                    titulo: 'Matrícula',
+                    prioridade: 3,
+                    render: (m) => <Matricula dados={matriculas.data?.get(m.user_id)} />,
+                  },
                   {
                     chave: 'acoes',
                     titulo: 'Ações',
@@ -615,6 +636,24 @@ function EncerrarPlanosERemover({
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Matrícula e órgão (Fase 2A, A1), só para a coordenação. */
+function Matricula({ dados }: { dados: ProfilePrivate | undefined }) {
+  if (!dados?.matricula && !dados?.matricula_orgao) {
+    return <span className="text-tinta-suave">—</span>;
+  }
+  return (
+    <span>
+      {dados.matricula ? (
+        <span className="dado" translate="no">
+          {dados.matricula}
+        </span>
+      ) : null}
+      {dados.matricula && dados.matricula_orgao ? ' · ' : null}
+      {dados.matricula_orgao ?? null}
+    </span>
   );
 }
 

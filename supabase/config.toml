@@ -41,6 +41,16 @@ public = false
 file_size_limit = "2MiB"
 allowed_mime_types = ["image/webp", "image/jpeg", "image/png"]
 
+[storage.buckets.avatares]
+public = false
+file_size_limit = "1MiB"
+allowed_mime_types = ["image/webp", "image/jpeg", "image/png"]
+
+[storage.buckets.curriculos]
+public = false
+file_size_limit = "5MiB"
+allowed_mime_types = ["application/pdf"]
+
 [auth]
 enabled = true
 site_url = "http://127.0.0.1:5173"
@@ -54,3 +64,13 @@ enable_anonymous_sign_ins = false
 [auth.email]
 double_confirm_changes = true
 enable_confirmations = false
+
+# Fase 2A (A4): verificação em duas etapas por aplicativo autenticador (TOTP padrão: Microsoft
+# Authenticator, Google Authenticator, Authy). Na nuvem: Authentication → Multi-Factor →
+# "Authenticator app (TOTP)" ligado para cadastro e verificação (docs/PILOTO.md).
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true

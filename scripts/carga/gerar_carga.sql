@@ -45,7 +45,7 @@ begin
   values (
     v_admin_id,
     'admin.carga@lab.local',
-    jsonb_build_object('full_name', 'Admin Carga', 'academic_level', 'OUTRO', 'terms_version', '2026-12'),
+    jsonb_build_object('full_name', 'Admin Carga', 'academic_level', 'OUTRO', 'terms_version', '2027-01'),
     'authenticated',
     'authenticated'
   ) on conflict (id) do nothing;
@@ -61,13 +61,13 @@ begin
 
     insert into auth.users (id, email, raw_user_meta_data, aud, role) values
       (v_coord_id, format('coord.carga.%s@lab.local', v_lab),
-       jsonb_build_object('full_name', format('Coord Carga %s', v_lab), 'academic_level', 'POSDOC', 'terms_version', '2026-12'),
+       jsonb_build_object('full_name', format('Coord Carga %s', v_lab), 'academic_level', 'POSDOC', 'terms_version', '2027-01'),
        'authenticated', 'authenticated'),
       (v_rev_id, format('rev.carga.%s@lab.local', v_lab),
-       jsonb_build_object('full_name', format('Revisor Carga %s', v_lab), 'academic_level', 'DOUTORADO', 'terms_version', '2026-12'),
+       jsonb_build_object('full_name', format('Revisor Carga %s', v_lab), 'academic_level', 'DOUTORADO', 'terms_version', '2027-01'),
        'authenticated', 'authenticated'),
       (v_mentor_id, format('mentor.carga.%s@lab.local', v_lab),
-       jsonb_build_object('full_name', format('Orientador Carga %s', v_lab), 'academic_level', 'POSDOC', 'terms_version', '2026-12'),
+       jsonb_build_object('full_name', format('Orientador Carga %s', v_lab), 'academic_level', 'POSDOC', 'terms_version', '2027-01'),
        'authenticated', 'authenticated')
     on conflict (id) do nothing;
 
@@ -108,7 +108,7 @@ begin
       values (
         v_user_id,
         format('bolsista.carga.%s@lab.local', v_res_global),
-        jsonb_build_object('full_name', format('Bolsista Carga %s', v_res_global), 'academic_level', v_level, 'terms_version', '2026-12'),
+        jsonb_build_object('full_name', format('Bolsista Carga %s', v_res_global), 'academic_level', v_level, 'terms_version', '2027-01'),
         'authenticated',
         'authenticated'
       ) on conflict (id) do nothing;

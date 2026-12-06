@@ -19,7 +19,7 @@ const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * orçamento de JavaScript; aceita colar a senha e o gerenciador de senhas.
  */
 export function LoginPage() {
-  const { user } = useAuth();
+  const { user, segundaEtapaPendente } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [erro, setErro] = useState<string | null>(null);
@@ -28,6 +28,9 @@ export function LoginPage() {
   const emailRef = useRef<HTMLInputElement>(null);
   const senhaRef = useRef<HTMLInputElement>(null);
 
+  if (user && segundaEtapaPendente) {
+    return <Navigate to="/entrar/verificacao" replace state={location.state} />;
+  }
   if (user) {
     return <Navigate to={destinoDepoisDoLogin(location.state, readPendingInvite())} replace />;
   }

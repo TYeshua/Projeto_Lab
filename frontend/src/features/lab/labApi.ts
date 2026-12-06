@@ -118,7 +118,9 @@ export function useProjectMembers(projectId: string) {
       unwrap(
         await db()
           .from('memberships')
-          .select('id,role,status,created_at,user_id,user:profiles(full_name,academic_level)')
+          .select(
+            'id,role,status,created_at,user_id,user:profiles(full_name,academic_level,avatar_updated_at)',
+          )
           .eq('project_id', projectId)
           .order('created_at')
           .range(0, 499),
@@ -177,7 +179,11 @@ export function useCreateLab() {
       }
       return labId;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['labs'] }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['labs'] });
+      // Quem cria laboratório passa a ter a verificação em duas etapas obrigatória (Fase 2A).
+      void qc.invalidateQueries({ queryKey: ['duas-etapas'] });
+    },
   });
 }
 

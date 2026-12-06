@@ -1,3 +1,4 @@
+import { AntesDeCoordenar } from '../auth/AntesDeCoordenar';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -85,7 +86,9 @@ export function LabPage() {
         titulo="Criar outro laboratório"
         largura="larga"
       >
-        <NovoLaboratorio onClose={() => setCriando(false)} />
+        <AntesDeCoordenar>
+          <NovoLaboratorio onClose={() => setCriando(false)} />
+        </AntesDeCoordenar>
       </Dialog>
     </Pagina>
   );

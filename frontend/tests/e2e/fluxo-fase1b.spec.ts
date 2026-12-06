@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
 import {
+  ativarDuasEtapas,
   cadastrar,
   entrar,
   esperarSalvo,
@@ -39,6 +40,7 @@ async function prepararPlanoAprovadoComPrazoAberto(page: Page) {
   // 1. Coordenadora cria conta, laboratório, projeto e convite
   await cadastrar(page, coord.nome, coord.email);
   await expect(page).toHaveURL(/\/comecar/);
+  await ativarDuasEtapas(page, coord.email);
   await page.getByLabel('Nome do laboratório').fill('Laboratório Fase 1B');
   await page.getByLabel('Código do primeiro projeto (opcional)').fill('PRO-1B');
   await page.getByLabel('Título do primeiro projeto (opcional)').fill('Projeto Relatórios 1B');
