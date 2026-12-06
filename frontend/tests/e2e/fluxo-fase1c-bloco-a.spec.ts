@@ -7,6 +7,7 @@ import {
   hasSupabaseEnvConfigured,
   menuDaConta,
   sair,
+  semViolacoesGraves,
   SENHA,
 } from './helpers';
 
@@ -175,6 +176,29 @@ test('T-FE-1C-A3: dois laboratórios, todos os papéis, QR code e homologação 
   await expect(page.getByRole('alert')).toBeVisible({ timeout: 15_000 });
   await page.goto('/revisoes');
   await expect(page.getByText('Fila vazia', { exact: true })).toBeVisible({ timeout: 15_000 });
+  await sair(page);
+
+  // 8b. Fase 2A (Bloco F): a coordenação registra a saída do mestrando, com data e motivo, e ele
+  // aparece no banco de egressos.
+  await entrar(page, coordA.email);
+  await page.goto(projetoAUrl);
+  await page.getByRole('button', { name: `Ações para ${mestrando.nome}` }).click();
+  await page.getByRole('menuitem', { name: 'Remover do projeto' }).click();
+  const saida = page.getByRole('dialog', { name: 'Registrar a saída do projeto' });
+  await saida.getByRole('button', { name: 'Registrar saída' }).click();
+  await expect(saida.getByText('Escolha o motivo da saída.')).toBeVisible();
+  await saida.getByLabel('Motivo').selectOption('TRANSFERENCIA');
+  await saida.getByLabel('Observação (opcional)').fill('Foi para outro programa.');
+  await saida.getByRole('button', { name: 'Registrar saída' }).click();
+  await expect(page.getByText(/Saiu em .* · Transferência/)).toBeVisible({ timeout: 20_000 });
+  await page.goto(projetoAUrl.replace(/\/projetos\/.*$/, '/egressos'));
+  await expect(page.getByRole('heading', { name: 'Egressos', level: 1 })).toBeVisible({
+    timeout: 20_000,
+  });
+  await page.getByRole('button', { name: mestrando.nome }).click();
+  await expect(page.getByText('Foi para outro programa.')).toBeVisible();
+  await semViolacoesGraves(page, '/lab/:id/egressos (ficha)');
+  await page.keyboard.press('Escape');
   await sair(page);
 
   // 9. Coordenador do Lab B também é doutorando no Lab A: vê os dois laboratórios na home, sem misturar

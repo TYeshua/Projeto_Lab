@@ -91,3 +91,46 @@ E2E, imagens e `perf` ficam para o CI.
   - termos, privacidade e quadro "O que mudou";
   - fixturas.
 - E2E: `fluxo-fase1a.spec.ts`
+
+---
+
+## Bloco F — Banco de egressos
+
+**Data:** 06/12/2026 · **Base auditada:** `fase-2a-bloco-f`
+
+### Veredito
+
+A entrega cumpre a especificação. Reproduzi aqui:
+- **banco:** 799 testes no PostgreSQL 17 emulado, 29 deles novos;
+- **frontend:** Prettier, ESLint, `tsc`, Vitest (163), build e o banco de telas sem imagens (483).
+
+E2E, imagens e `perf` ficam para o CI.
+
+### Achados durante o bloco (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| F-1 | **Média** | `reject_membership` também marca o vínculo como `REMOVED`. Migrar "todos os `REMOVED`" com `left_at = updated_at`, como pede a especificação, poria pedidos recusados no banco de egressos | Só recebe data quem tem status `ACTIVE` em algum momento no `audit_log`; pedidos recusados ficam sem `left_at`. A desistência de pedido pendente (`leave_project`) segue a mesma regra |
+| F-2 | Média | `remove_member` encerra as orientações. Sem registro, a ficha do egresso não teria o orientador que a especificação pede | `left_mentor_names` é preenchido antes de as orientações serem encerradas (também em `leave_project`) |
+| F-3 | Baixa | A data de entrada comparada em UTC recusaria uma saída "hoje" perto da meia-noite | As datas são comparadas no fuso do laboratório |
+| F-4 | Baixa | Exportação CSV abre em planilha: um nome ou observação começando com `=` viraria fórmula | Essas células recebem um apóstrofo na frente; aspas, `;` e quebras de linha vão entre aspas |
+| F-5 | Baixa | O BOM do CSV estava como caractere invisível no código-fonte (o ESLint recusou) | `String.fromCharCode(0xfeff)` |
+
+### Riscos que ficam
+
+1. **`accept_invite` em sessão `aal1`** (item 3 do Bloco A): continua como estava. Este bloco não mexeu em `accept_invite`.
+2. **Assinatura de `remove_member`.** Ela mudou: a versão de 1 argumento foi removida. Um cliente antigo (aba aberta antes do deploy) recebe erro ao remover alguém, até recarregar a página. O aviso de nova versão (Fase 1D) já pede essa recarga.
+
+### Arquivos
+
+- `supabase/migrations/20261210000003_phase2a_block_f.sql`, `supabase/tests/022_phase2a_block_f.test.sql` e a atualização do 009
+- Frontend:
+  - `lib/egressos.ts` e o teste;
+  - `features/egressos/` (página, ficha e exportação);
+  - diálogo de saída na aba "Membros";
+  - consentimento no perfil;
+  - rota e navegação;
+  - textos legais;
+  - fixturas e tela no banco de telas.
+- E2E: `fluxo-fase1c-bloco-a.spec.ts`
+- `.gitignore`: `.claude/settings.local.json` (permissões locais do Claude Code)

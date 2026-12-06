@@ -1,3 +1,5 @@
+import type { LeftReason } from '../lib/egressos';
+
 // Tipos das linhas do banco usados pelo frontend (espelham as migrações em supabase/migrations).
 // Quando houver Docker, prefira regenerar com: supabase gen types typescript --local
 
@@ -30,6 +32,8 @@ export interface ProfilePrivate {
   profile_id: string;
   matricula: string | null;
   matricula_orgao: string | null;
+  /** Fase 2A (Bloco F): manter o e-mail visível no banco de egressos. */
+  alumni_contact_consent?: boolean;
 }
 
 export type CurriculumKind =
@@ -81,6 +85,9 @@ export interface MemberRow {
   role: MemberRole;
   status: MembershipStatus;
   created_at: string;
+  /** Fase 2A (Bloco F): saída registrada (só em REMOVED). */
+  left_at?: string | null;
+  left_reason?: LeftReason | null;
   user_id: string;
   user: {
     full_name: string;

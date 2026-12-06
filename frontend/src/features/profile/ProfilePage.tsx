@@ -3,6 +3,7 @@ import {
   Aviso,
   Button,
   Carregando,
+  Checkbox,
   Dialog,
   ErrorState,
   LevelTag,
@@ -71,6 +72,7 @@ export function ProfilePage() {
         initialLevel={perfil.data.academic_level ?? 'IC'}
         initialMatricula={privado.data?.matricula ?? ''}
         initialOrgao={privado.data?.matricula_orgao ?? ''}
+        initialConsentimento={privado.data?.alumni_contact_consent ?? false}
       />
       <CurriculosSection userId={perfil.data.id} />
       <Senha />
@@ -88,12 +90,14 @@ function DadosPessoais({
   initialLevel,
   initialMatricula,
   initialOrgao,
+  initialConsentimento,
 }: {
   foto: ReactNode;
   initialName: string;
   initialLevel: AcademicLevel;
   initialMatricula: string;
   initialOrgao: string;
+  initialConsentimento: boolean;
 }) {
   const atualizar = useUpdateMyProfile();
   const salvarPrivado = useSaveMyPrivateData();
@@ -101,6 +105,7 @@ function DadosPessoais({
   const [nivel, setNivel] = useState<AcademicLevel>(initialLevel);
   const [matricula, setMatricula] = useState(initialMatricula);
   const [orgao, setOrgao] = useState(initialOrgao);
+  const [consentimento, setConsentimento] = useState(initialConsentimento);
   const [erroNome, setErroNome] = useState<string | null>(null);
   const [erroMatricula, setErroMatricula] = useState<string | null>(null);
   const [erroOrgao, setErroOrgao] = useState<string | null>(null);
@@ -135,7 +140,11 @@ function DadosPessoais({
           }
           void Promise.all([
             atualizar.mutateAsync({ full_name: nome, academic_level: nivel }),
-            salvarPrivado.mutateAsync({ matricula, matricula_orgao: orgao }),
+            salvarPrivado.mutateAsync({
+              matricula,
+              matricula_orgao: orgao,
+              alumni_contact_consent: consentimento,
+            }),
           ])
             .then(() => setSalvo(true))
             .catch(() => undefined);
@@ -191,6 +200,14 @@ function DadosPessoais({
               onChange={(e) => setOrgao(e.target.value)}
             />
           </div>
+          <Checkbox
+            id="perfil-contato-egresso"
+            className="mt-2"
+            label="Manter meu contato no banco de egressos"
+            hint="Se você sair do laboratório, a coordenação continua vendo seu e-mail para falar com você."
+            checked={consentimento}
+            onChange={(e) => setConsentimento(e.target.checked)}
+          />
         </fieldset>
         {erro ? (
           <Aviso tom="erro">

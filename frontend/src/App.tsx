@@ -54,6 +54,9 @@ const PilotMetricsPage = lazy(() =>
 const AdminPage = lazy(() =>
   import('./features/admin/AdminPage').then((m) => ({ default: m.AdminPage })),
 );
+const EgressosPage = lazy(() =>
+  import('./features/egressos/EgressosPage').then((m) => ({ default: m.EgressosPage })),
+);
 const ProjectPage = lazy(() =>
   import('./features/lab/ProjectPage').then((m) => ({ default: m.ProjectPage })),
 );
@@ -176,6 +179,7 @@ export function App() {
                       <Route path="/lab" element={protegida(<LabPage />)} />
                       <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
                       <Route path="/lab/:labId/piloto" element={protegida(<PilotMetricsPage />)} />
+                      <Route path="/lab/:labId/egressos" element={protegida(<EgressosPage />)} />
                       <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
                       <Route
                         path="/lab/projetos/:id"

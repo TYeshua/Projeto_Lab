@@ -188,3 +188,68 @@ As migrações desta fase começam em `20261210…`, para ficar depois da `20261
 ### Decisões humanas pendentes
 
 Nenhuma nova.
+
+---
+
+## Bloco F — Banco de egressos
+
+**Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-f` (a partir da `main` com os Blocos A e E) · **Migração:** `20261210000003_phase2a_block_f.sql`
+
+### O que foi feito
+
+**Saída registrada**
+- O vínculo (`memberships`) ganhou:
+  - data de saída (`left_at`);
+  - motivo (`left_reason`): conclusão, desligamento, transferência ou outro;
+  - observação (`left_notes`, até 500 caracteres);
+  - nomes de quem orientava a pessoa no projeto (`left_mentor_names`). As orientações são encerradas na saída, e sem esse registro a ficha perderia essa informação.
+- `remove_member` agora **exige data e motivo**. A data não pode ser no futuro nem anterior à entrada, sempre no fuso do laboratório. Continua bloqueando a saída de quem tem plano ativo.
+- **Na aba "Membros":**
+  - "Remover do projeto" abre o diálogo "Registrar a saída do projeto", com data (hoje por padrão), motivo e observação;
+  - se a pessoa tem plano ativo, o fluxo de encerrar o plano e remover reaproveita esses dados;
+  - a lista de removidos mostra "Saiu em … · motivo".
+- `leave_project` (saída pelo próprio perfil) registra a saída com o motivo "Outro". Quem desiste de um pedido ainda pendente não vira egresso.
+
+**Reativação com histórico**
+- `reactivate_member` copia a saída para `membership_history` antes de reativar. O histórico só é visível para a coordenação.
+- Uma nova saída não apaga a anterior. A ficha mostra quantas saídas anteriores a pessoa teve.
+
+**Vínculos antigos**
+- Quem já estava `REMOVED` e **chegou a ficar ativo** (conferido no `audit_log`) recebeu como data de saída a data de `updated_at`, no fuso do laboratório. O motivo fica "Não informado".
+- Pedidos recusados (de pendente direto para `REMOVED`) não viram egressos.
+- A função `_preencher_saidas_antigas` é idempotente.
+
+**Tela "Egressos"** (`/lab/:id/egressos`, item "Egressos" na navegação do laboratório, só para coordenação e vice com `aal2`)
+- **Lista:** foto, nome, nível, projeto, período, motivo, orientação, último relatório validado e contato.
+- **Filtros:** nome, ano de saída, motivo e projeto.
+- **Ficha:** período, motivo, observação, orientação, planos no projeto, planos concluídos, relatórios validados, saídas anteriores e os **currículos do Bloco A** (links e PDF). A coordenação continua lendo os currículos de ex-membros.
+- **Contato:** o e-mail só aparece se a pessoa marcar **"Manter meu contato no banco de egressos"** em *Meu perfil → Vínculo institucional*. A opção vem desmarcada.
+- **Exportar CSV:** só coordenação e vice. A RPC `export_lab_alumni` registra no `audit_log` quem exportou, quando e quantas linhas.
+  - O arquivo usa ponto e vírgula e BOM, para abrir certo no Excel em português.
+  - Células que começam com `=`, `+`, `-` ou `@` são neutralizadas, para a planilha não executar fórmulas.
+  - Exporta o que está filtrado na tela.
+
+**Privacidade:** `PrivacyPage`, `TermsPage` e o quadro "O que mudou" da versão `2027-01` explicam o banco de egressos e o consentimento. Os Blocos A, E e F entram juntos nessa versão.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `022_phase2a_block_f` | ✅ 29/29: data e motivo obrigatórios, datas inválidas, orientadores guardados, histórico na reativação, saída pelo perfil, desistência de pedido pendente, vínculos antigos, egressos, contato só com consentimento, exportação no `audit_log` e isolamento entre laboratórios |
+| pgTAP 001–021 | ✅ 770/770. O teste 009 passou a chamar `remove_member` com data e motivo |
+| Vitest | ✅ 163. Novos: filtros e CSV, incluindo a proteção contra fórmulas |
+| Banco de telas (sem imagens) | ✅ 483, com a tela "Egressos" nova (acessibilidade, reflow, responsividade e proporção). `/entrar` em 179,0 kB |
+| E2E | O fluxo 1C-A agora registra a saída do mestrando (com a validação do motivo), confere "Saiu em … · Transferência", abre o banco de egressos e a ficha, e passa o axe |
+
+### O que ficou de fora e por quê
+
+- **"Último relatório validado" é a data, não o relatório.** A ficha não abre o relatório: depois da saída, a pessoa não tem mais plano visível no projeto para a coordenação navegar. Os números (planos concluídos e relatórios validados) estão na ficha.
+- **Contato além do e-mail** (telefone, LinkedIn). Não há esses dados no app; o e-mail é o da conta.
+
+### Migração para aplicar (precisa de aprovação humana)
+
+`20261210000003_phase2a_block_f.sql`, depois das dos Blocos A e E, primeiro em homologação.
+
+### Decisões humanas pendentes
+
+Nenhuma nova.

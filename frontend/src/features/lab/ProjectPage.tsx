@@ -7,6 +7,7 @@ import {
   Checkbox,
   Confirmacao,
   CountBadge,
+  Data,
   DataTable,
   Dialog,
   EmptyState,
@@ -34,6 +35,7 @@ import {
   precisaAvisoNivelOrientacao,
 } from '../../lib/academicLevel';
 import { db, mensagemParaUsuario, unwrap } from '../../lib/db';
+import { MOTIVOS, ROTULO_MOTIVO_SAIDA, rotuloDoMotivo, type LeftReason } from '../../lib/egressos';
 import { formatarData } from '../../lib/formatos';
 import type {
   AcademicLevel,
@@ -46,6 +48,7 @@ import type {
 } from '../../types/domain';
 import { AvatarDaPessoa } from '../profile/AvatarDaPessoa';
 import { useMatriculasDosMembros } from '../profile/profileApi';
+import { hojeIsoLocal } from '../reports/reportUtils';
 import { InviteQrCode } from './InviteQrCode';
 import {
   inviteLink,
@@ -64,6 +67,7 @@ import {
   useRevokeInvite,
   useSaveProject,
   useSetMemberRole,
+  type SaidaDoMembro,
 } from './labApi';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
@@ -191,7 +195,9 @@ export function ProjectPage() {
           { id: 'convites', rotulo: 'Convites' },
         ]}
       >
-        {aba === 'membros' ? <MembersTab projectId={id} /> : null}
+        {aba === 'membros' ? (
+          <MembersTab projectId={id} fuso={projeto.data?.lab?.timezone} />
+        ) : null}
         {aba === 'orientacoes' ? <MentorshipsTab projectId={id} /> : null}
         {aba === 'convites' ? <InvitesTab projectId={id} /> : null}
       </Tabs>
@@ -260,7 +266,7 @@ function AtivacaoDoProjeto({
 
 // ---------------------------------------------------------------- membros
 
-function MembersTab({ projectId }: { projectId: string }) {
+function MembersTab({ projectId, fuso }: { projectId: string; fuso?: string }) {
   const membros = useProjectMembers(projectId);
   const aprovar = useApproveMembership(projectId);
   const recusar = useRejectMembership(projectId);
@@ -276,7 +282,10 @@ function MembersTab({ projectId }: { projectId: string }) {
   const [bloqueioRemocao, setBloqueioRemocao] = useState<{
     member: MemberRow;
     planos: RemoveMemberResult['planos_ativos'];
+    saida: SaidaDoMembro;
   } | null>(null);
+  // Fase 2A (Bloco F): a saída pede data, motivo e observação.
+  const [saindo, setSaindo] = useState<MemberRow | null>(null);
 
   const lista = useMemo(() => membros.data ?? [], [membros.data]);
   const pendentes = lista.filter((m) => m.status === 'PENDING');
@@ -319,16 +328,15 @@ function MembersTab({ projectId }: { projectId: string }) {
     reativar.error;
 
   const nomeDe = (m: MemberRow) => m.user?.full_name ?? 'este membro';
-  const pedirRemocao = (m: MemberRow) =>
-    setConfirmacao({
-      titulo: 'Remover do projeto?',
-      texto: `${nomeDe(m)} deixa de ver os planos e relatórios deste projeto. Você pode reativar depois.`,
-      rotulo: 'Remover do projeto',
-      acao: async () => {
-        const res = await remover.mutateAsync(m.id);
-        if (!res.ok) setBloqueioRemocao({ member: m, planos: res.planos_ativos });
-      },
-    });
+  const pedirRemocao = (m: MemberRow) => {
+    remover.reset();
+    setSaindo(m);
+  };
+  const registrarSaida = async (m: MemberRow, saida: SaidaDoMembro) => {
+    const res = await remover.mutateAsync({ membershipId: m.id, ...saida });
+    setSaindo(null);
+    if (!res.ok) setBloqueioRemocao({ member: m, planos: res.planos_ativos, saida });
+  };
   const pedirRecusa = (m: MemberRow) =>
     setConfirmacao({
       titulo: 'Recusar o pedido?',
@@ -505,7 +513,15 @@ function MembersTab({ projectId }: { projectId: string }) {
           <ul className="divide-y divide-linha">
             {removidos.map((m) => (
               <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <NomeDoMembro member={m} />
+                <div className="min-w-0">
+                  <NomeDoMembro member={m} />
+                  {m.left_at ? (
+                    <p className="text-texto-meta text-tinta-suave">
+                      Saiu em <Data valor={m.left_at} fuso={fuso} /> ·{' '}
+                      {rotuloDoMotivo(m.left_reason)}
+                    </p>
+                  ) : null}
+                </div>
                 <Button
                   variante="secundario"
                   disabled={reativar.isPending}
@@ -518,6 +534,32 @@ function MembersTab({ projectId }: { projectId: string }) {
           </ul>
         </section>
       ) : null}
+
+      <Dialog
+        aberto={saindo !== null}
+        onFechar={() => setSaindo(null)}
+        titulo="Registrar a saída do projeto"
+        descricao={
+          saindo
+            ? `${nomeDe(saindo)} deixa de ver os planos e relatórios deste projeto e passa para o banco de egressos. Você pode reativar depois.`
+            : undefined
+        }
+      >
+        {saindo ? (
+          <FormularioDeSaida
+            key={saindo.id}
+            hoje={hojeIsoLocal(new Date(), fuso)}
+            carregando={remover.isPending}
+            erro={
+              remover.error
+                ? mensagemParaUsuario(remover.error, 'Não foi possível registrar a saída.')
+                : null
+            }
+            onCancelar={() => setSaindo(null)}
+            onConfirmar={(saida) => void registrarSaida(saindo, saida).catch(() => undefined)}
+          />
+        ) : null}
+      </Dialog>
 
       <Confirmacao
         pedido={confirmacao}
@@ -543,12 +585,96 @@ function MembersTab({ projectId }: { projectId: string }) {
           <EncerrarPlanosERemover
             key={bloqueioRemocao.member.id}
             bloqueio={bloqueioRemocao}
-            remover={(id) => remover.mutateAsync(id)}
+            remover={(id) => remover.mutateAsync({ membershipId: id, ...bloqueioRemocao.saida })}
             onPronto={() => setBloqueioRemocao(null)}
           />
         ) : null}
       </Dialog>
     </div>
+  );
+}
+
+/** Data (hoje por padrão), motivo e observação da saída (Fase 2A, Bloco F). */
+function FormularioDeSaida({
+  hoje,
+  carregando,
+  erro,
+  onCancelar,
+  onConfirmar,
+}: {
+  hoje: string;
+  carregando: boolean;
+  erro: string | null;
+  onCancelar: () => void;
+  onConfirmar: (saida: SaidaDoMembro) => void;
+}) {
+  const [data, setData] = useState(hoje);
+  const [motivo, setMotivo] = useState<LeftReason | ''>('');
+  const [notas, setNotas] = useState('');
+  const [erros, setErros] = useState<{ data?: string; motivo?: string }>({});
+  return (
+    <form
+      noValidate
+      className="flex flex-col gap-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const novos = {
+          data: !data
+            ? 'Informe a data da saída.'
+            : data > hoje
+              ? 'A data de saída não pode ser no futuro.'
+              : undefined,
+          motivo: motivo ? undefined : 'Escolha o motivo da saída.',
+        };
+        setErros(novos);
+        if (novos.data || novos.motivo || !motivo) return;
+        onConfirmar({ leftAt: data, reason: motivo, notes: notas });
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField
+          id="saida-data"
+          label="Data da saída"
+          type="date"
+          max={hoje}
+          value={data}
+          error={erros.data}
+          onChange={(e) => setData(e.target.value)}
+        />
+        <SelectField
+          id="saida-motivo"
+          label="Motivo"
+          value={motivo}
+          error={erros.motivo}
+          onChange={(e) => setMotivo(e.target.value as LeftReason | '')}
+        >
+          <option value="">Escolha o motivo</option>
+          {MOTIVOS.map((m) => (
+            <option key={m} value={m}>
+              {ROTULO_MOTIVO_SAIDA[m]}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+      <TextAreaField
+        id="saida-notas"
+        label="Observação (opcional)"
+        hint="Fica na ficha do egresso. Até 500 caracteres."
+        maxLength={500}
+        rows={3}
+        value={notas}
+        onChange={(e) => setNotas(e.target.value)}
+      />
+      {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <Button variante="secundario" onClick={onCancelar}>
+          Cancelar
+        </Button>
+        <Button type="submit" variante="perigo" carregando={carregando}>
+          Registrar saída
+        </Button>
+      </div>
+    </form>
   );
 }
 

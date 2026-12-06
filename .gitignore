@@ -43,3 +43,6 @@ Thumbs.db
 .agents/skills/
 frontend/dist-telas/
 frontend/tests/visual/saida/
+
+# Permissões locais do Claude Code (cada pessoa tem as suas)
+.claude/settings.local.json

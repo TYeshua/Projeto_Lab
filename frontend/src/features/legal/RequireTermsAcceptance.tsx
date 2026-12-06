@@ -70,6 +70,10 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
               Bolsas: a coordenação registra agência, modalidade, prazo e valor; o valor é visto só
               pela coordenação.
             </li>
+            <li>
+              Banco de egressos: data e motivo da saída de um projeto ficam registrados para a
+              coordenação; o e-mail só aparece se você autorizar no perfil.
+            </li>
           </ul>
         </Aviso>
       ) : null}

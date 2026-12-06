@@ -231,12 +231,12 @@ select throws_ok(
 );
 
 select is(
-  (public.remove_member((select m_a1 from tmp_mem)))->>'ok',
+  (public.remove_member((select m_a1 from tmp_mem), (now() at time zone 'America/Belem')::date, 'CONCLUSAO'))->>'ok',
   'false',
   'T-DB-1C-A3b: remove_member recusa quando há plano APPROVED'
 );
 select is(
-  jsonb_array_length((public.remove_member((select m_a1 from tmp_mem)))->'planos_ativos'),
+  jsonb_array_length((public.remove_member((select m_a1 from tmp_mem), (now() at time zone 'America/Belem')::date, 'CONCLUSAO'))->'planos_ativos'),
   1,
   'T-DB-1C-A3c: remove_member devolve a lista de planos ativos'
 );
@@ -247,7 +247,7 @@ select lives_ok(
 );
 
 select is(
-  (public.remove_member((select m_sem_plano from tmp_mem)))->>'ok',
+  (public.remove_member((select m_sem_plano from tmp_mem), (now() at time zone 'America/Belem')::date, 'CONCLUSAO'))->>'ok',
   'true',
   'T-DB-1C-A3e: remove_member remove membro sem plano ativo'
 );
@@ -609,7 +609,7 @@ begin
     end;
 
     begin
-      perform public.remove_member(c.member_id);
+      perform public.remove_member(c.member_id, (now() at time zone 'America/Belem')::date, 'CONCLUSAO');
       insert into tmp_falhas_isolamento values (c.rotulo || '->L' || c.alvo_lab, 'removeu membro alheio');
     exception when others then null;
     end;

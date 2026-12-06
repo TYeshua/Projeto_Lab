@@ -77,7 +77,7 @@ export function useMyPrivateData() {
       unwrap(
         await db()
           .from('profile_private')
-          .select('profile_id, matricula, matricula_orgao')
+          .select('profile_id, matricula, matricula_orgao, alumni_contact_consent')
           .eq('profile_id', uid)
           .maybeSingle(),
       ) as ProfilePrivate | null,
@@ -88,7 +88,11 @@ export function useSaveMyPrivateData() {
   const qc = useQueryClient();
   const { user } = useAuth();
   return useMutation({
-    mutationFn: async (input: { matricula: string; matricula_orgao: string }) => {
+    mutationFn: async (input: {
+      matricula: string;
+      matricula_orgao: string;
+      alumni_contact_consent: boolean;
+    }) => {
       const uid = user?.id;
       if (!uid) throw erroParaUsuario('Entre na sua conta para atualizar o perfil.');
       unwrap(
@@ -99,6 +103,7 @@ export function useSaveMyPrivateData() {
               profile_id: uid,
               matricula: input.matricula.trim() || null,
               matricula_orgao: input.matricula_orgao.trim() || null,
+              alumni_contact_consent: input.alumni_contact_consent,
             },
             { onConflict: 'profile_id' },
           ),
