@@ -2,7 +2,7 @@
   "descricao": "Administrador da plataforma que também coordena um laboratório pequeno.",
   "usuario": {
     "id": "a1000000-0000-4000-8000-000000000007",
-    "email": "paulo.cardoso@ufpa.br",
+    "email": "paulo.cardoso@universidade.example",
     "nome": "Paulo Roberto Cardoso"
   },
   "tabelas": {

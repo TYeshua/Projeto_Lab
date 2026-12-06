@@ -272,7 +272,7 @@ export function DesignPage() {
             <TextField
               id="d-erro"
               label="E-mail"
-              error="Informe um e-mail válido, como nome@ufpa.br."
+              error="Informe um e-mail válido, como nome@universidade.example."
               defaultValue="ana@"
             />
             <SelectField id="d-sel" label="Nível acadêmico" defaultValue="IC">

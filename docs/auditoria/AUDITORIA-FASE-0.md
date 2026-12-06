@@ -20,7 +20,7 @@
 
 ### Alta prioridade
 
-**A1. `supabase db reset --remote` rodou em um projeto chamado "thiagoyeshua01@gmail.com's Project", marcado como `production` pela CLI.**
+**A1. `supabase db reset --remote` rodou em um projeto chamado "<e-mail do mantenedor>'s Project", marcado como `production` pela CLI.**
 Esse comando apaga o banco inteiro do projeto na nuvem. Se esse projeto guardava dados de outro trabalho, eles foram perdidos. Daqui para a frente: um projeto **só** de desenvolvimento (`lab-manager-dev`), e comandos destrutivos na nuvem ficam proibidos sem autorização explícita.
 
 **A2. O seed criou na nuvem 5 contas com e-mail confirmado e o mesmo hash de senha fixo, que está publicado no repositório.**
