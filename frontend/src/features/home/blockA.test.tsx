@@ -43,6 +43,7 @@ function planoFake(overrides: Partial<LoadedPlan['meta']> & { title?: string }):
       objectives: [],
       steps: [],
       activities: [],
+      dependencies: [],
       references: [],
     },
   };

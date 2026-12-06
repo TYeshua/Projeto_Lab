@@ -12,6 +12,8 @@ from typing import Any
 
 LIMITE_MESES = 48
 TAMANHO_MINIMO_TITULO = 10
+NIVEIS = ("MACRO", "ETAPA", "SUBETAPA", "MICRO")
+ROTULOS_NIVEL = ("Macro", "Etapa", "Subetapa", "Micro")
 TOTAL_ITENS_COMPLETUDE = 11
 TAMANHO_RESUMO_AVISO = 60
 
@@ -82,6 +84,177 @@ def _chave_posicao(item: dict[str, Any]) -> tuple[bool, int, str]:
     )
 
 
+def _validar_vigencia(
+    atividades: list[dict[str, Any]],
+    inicio: date | None,
+    fim: date | None,
+    meses: int,
+    erros: list[dict[str, Any]],
+) -> bool:
+    """Atividade sem datas: confere o mês final; com datas: confere início e fim da vigência."""
+    fora = False
+    for atividade in atividades:
+        titulo = atividade.get("title")
+        comeco = _data(atividade.get("start_date"), "start_date")
+        termino = _data(atividade.get("end_date"), "end_date")
+        if comeco is None or termino is None:
+            fim_atividade = _inteiro(atividade.get("end_month"), "end_month")
+            if fim_atividade > meses:
+                fora = True
+                erros.append(
+                    _item(
+                        5,
+                        "activities",
+                        f'A atividade "{titulo}" termina depois do fim da vigência '
+                        f"(mês {fim_atividade} de {meses}).",
+                    )
+                )
+            continue
+        if inicio is not None and comeco < inicio:
+            fora = True
+            erros.append(
+                _item(
+                    5, "activities", f'A atividade "{titulo}" começa antes do início da vigência.'
+                )
+            )
+        if fim is not None and termino > fim:
+            fora = True
+            erros.append(
+                _item(5, "activities", f'A atividade "{titulo}" termina depois do fim da vigência.')
+            )
+    return fora
+
+
+def _profundidade(
+    atividade: dict[str, Any], por_id: dict[object, dict[str, Any]], limite: int
+) -> tuple[str, int]:
+    """Sobe pelos pais: ("ciclo" | "orfa" | "longa" | "ok", profundidade)."""
+    atual = atividade.get("parent_id") or None
+    profundidade = 0
+    while atual is not None:
+        if atual == atividade.get("id"):
+            return "ciclo", profundidade
+        if atual not in por_id:
+            return "orfa", profundidade
+        profundidade += 1
+        if profundidade > limite:
+            return "longa", profundidade
+        atual = por_id[atual].get("parent_id") or None
+    return "ok", profundidade
+
+
+def _validar_hierarquia(atividades: list[dict[str, Any]], erros: list[dict[str, Any]]) -> None:
+    """Pai existente, sem ciclo, nível pela profundidade e filho dentro do período do pai."""
+    por_id = {a.get("id"): a for a in atividades if a.get("id") is not None}
+    for atividade in atividades:
+        titulo = atividade.get("title")
+        situacao, profundidade = _profundidade(atividade, por_id, len(atividades))
+        if situacao == "ciclo":
+            erros.append(
+                _item(
+                    5,
+                    "activities",
+                    f'A atividade "{titulo}" está dentro dela mesma (ciclo na hierarquia).',
+                )
+            )
+            continue
+        if situacao == "orfa":
+            erros.append(
+                _item(
+                    5,
+                    "activities",
+                    f'A atividade "{titulo}" está dentro de uma atividade que não existe.',
+                )
+            )
+            continue
+        if situacao == "longa":
+            continue
+        nivel = atividade.get("level") or "MACRO"
+        if profundidade > len(NIVEIS) - 1:
+            erros.append(_item(5, "activities", f'A hierarquia de "{titulo}" passa de 4 níveis.'))
+        elif nivel != NIVEIS[profundidade]:
+            erros.append(
+                _item(
+                    5,
+                    "activities",
+                    f'A atividade "{titulo}" deve ser do nível {ROTULOS_NIVEL[profundidade]} '
+                    "pela posição na hierarquia.",
+                )
+            )
+
+        pai = por_id.get(atividade.get("parent_id")) if atividade.get("parent_id") else None
+        if pai is None:
+            continue
+        comeco = _data(atividade.get("start_date"), "start_date")
+        termino = _data(atividade.get("end_date"), "end_date")
+        pai_comeco = _data(pai.get("start_date"), "start_date")
+        pai_termino = _data(pai.get("end_date"), "end_date")
+        if (
+            comeco is not None
+            and termino is not None
+            and pai_comeco is not None
+            and pai_termino is not None
+            and (comeco < pai_comeco or termino > pai_termino)
+        ):
+            erros.append(
+                _item(
+                    5,
+                    "activities",
+                    f'A atividade "{titulo}" fica fora do período de "{pai.get("title")}".',
+                )
+            )
+
+
+def _dependencias_em_ciclo(dependencias: list[dict[str, Any]]) -> bool:
+    """Há ciclo no grafo predecessora → sucessora?"""
+    saidas: dict[object, list[object]] = {}
+    for dep in dependencias:
+        saidas.setdefault(dep.get("predecessor_id"), []).append(dep.get("successor_id"))
+    visitando: set[object] = set()
+    concluidos: set[object] = set()
+
+    def visitar(no: object) -> bool:
+        if no in visitando:
+            return True
+        if no in concluidos:
+            return False
+        visitando.add(no)
+        if any(visitar(prox) for prox in saidas.get(no, [])):
+            return True
+        visitando.discard(no)
+        concluidos.add(no)
+        return False
+
+    return any(visitar(no) for no in list(saidas))
+
+
+def _avisar_dependencias_fora_de_ordem(
+    atividades: list[dict[str, Any]],
+    dependencias: list[dict[str, Any]],
+    avisos: list[dict[str, Any]],
+) -> None:
+    """Dependência FS: a sucessora deveria começar depois do fim da predecessora."""
+    por_id = {a.get("id"): a for a in atividades if a.get("id") is not None}
+    for dep in dependencias:
+        if (dep.get("kind") or "FS") != "FS":
+            continue
+        antes = por_id.get(dep.get("predecessor_id"))
+        depois = por_id.get(dep.get("successor_id"))
+        if antes is None or depois is None:
+            continue
+        fim_antes = _data(antes.get("end_date"), "end_date")
+        inicio_depois = _data(depois.get("start_date"), "start_date")
+        if fim_antes is not None and inicio_depois is not None and inicio_depois <= fim_antes:
+            avisos.append(
+                _item(
+                    5,
+                    "dependencies",
+                    f'A atividade "{depois.get("title")}" começa antes do fim de '
+                    f'"{antes.get("title")}", da qual depende.',
+                )
+            )
+
+
 def validar_plano(plano: dict[str, Any]) -> dict[str, Any]:
     """Valida um plano no formato do snapshot e devolve erros, avisos e completude."""
     if not isinstance(plano, dict):
@@ -150,19 +323,14 @@ def validar_plano(plano: dict[str, Any]) -> dict[str, Any]:
     atividades_fora = False
     if not atividades:
         erros.append(_item(5, "activities", "Cadastre ao menos uma atividade no cronograma."))
-    elif meses is not None:
-        for atividade in atividades:
-            fim_atividade = _inteiro(atividade.get("end_month"), "end_month")
-            if fim_atividade > meses:
-                atividades_fora = True
-                erros.append(
-                    _item(
-                        5,
-                        "activities",
-                        f'A atividade "{atividade.get("title")}" termina depois do fim da vigência '
-                        f"(mês {fim_atividade} de {meses}).",
-                    )
-                )
+    else:
+        if meses is not None:
+            atividades_fora = _validar_vigencia(atividades, inicio, fim, meses, erros)
+        _validar_hierarquia(atividades, erros)
+        dependencias = _lista(plano, "dependencies")
+        if _dependencias_em_ciclo(dependencias):
+            erros.append(_item(5, "dependencies", "As dependências do cronograma formam um ciclo."))
+        _avisar_dependencias_fora_de_ordem(atividades, dependencias, avisos)
 
     etapas_com_atividade = {a.get("step_id") for a in atividades}
     for etapa in sorted(etapas, key=_chave_posicao):

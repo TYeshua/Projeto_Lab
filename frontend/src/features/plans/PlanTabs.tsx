@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { Button, IconButton, SelectField, TextAreaField, TextField } from '../../components';
+import { useState, type ReactNode } from 'react';
+import { Button, IconButton, SelectField, Tabs, TextAreaField, TextField } from '../../components';
 import { ArrowDown, ArrowUp, Plus } from '../../components/icones';
 import { ComentarioDoCampo } from './ComentarioDoCampo';
 import type { ActivityCategory, ObjectiveType } from '../../types/domain';
@@ -8,6 +8,9 @@ import { mesesDaVigencia } from './cronograma';
 import { atualizarItem, moverItem, proximaPosicao, removerItem, renumerar } from './listas';
 import { CATEGORIA_LABEL, type ActivityDraft, type PlanDraft } from './planTypes';
 import { ScheduleGrid } from './ScheduleGrid';
+import { GanttCronograma } from './gantt/GanttCronograma';
+import { excluirComFilhas, normalizarCronograma } from './hierarquia';
+import { hojeIsoLocal } from '../reports/reportUtils';
 
 export interface TabProps {
   draft: PlanDraft;
@@ -79,7 +82,16 @@ function BotoesItem({
 
 export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabProps) {
   const set = (campo: keyof PlanDraft) => (e: { target: { value: string } }) =>
-    onChange({ ...draft, [campo]: e.target.value });
+    onChange(
+      campo === 'start_date'
+        ? // Fase 2A (Bloco B): os meses das atividades acompanham o início da vigência.
+          {
+            ...draft,
+            start_date: e.target.value,
+            activities: normalizarCronograma(draft.activities, e.target.value, draft.end_date),
+          }
+        : { ...draft, [campo]: e.target.value },
+    );
   return (
     <div className="grid gap-5 sm:grid-cols-2">
       <div className="sm:col-span-2">
@@ -404,17 +416,73 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
 }
 
 export function TabCronograma({ draft, onChange }: TabProps) {
-  const meses = mesesDaVigencia(draft.start_date, draft.end_date);
-  const total = meses.length;
-  const atualizar = (atividade: ActivityDraft) =>
-    onChange({ ...draft, activities: atualizarItem(draft.activities, atividade.id, atividade) });
-
+  // Fase 2A (Bloco B): a grade de meses continua e o Gantt fica na aba ao lado.
+  const [visao, setVisao] = useState<'grade' | 'gantt'>('grade');
   return (
     <Secao
       campo="activities"
       titulo="Atividades do cronograma"
-      dica="Clique e arraste na grade para marcar os meses de cada atividade, ou use os campos de mês."
+      dica={
+        visao === 'grade'
+          ? 'Clique e arraste na grade para marcar os meses de cada atividade, ou use os campos de mês.'
+          : 'Monte etapas dentro de etapas, ligue atividades que dependem de outras e ajuste as datas na linha do tempo.'
+      }
     >
+      <Tabs
+        rotulo="Visão do cronograma"
+        idBase="visao-cronograma"
+        abas={[
+          { id: 'grade', rotulo: 'Grade' },
+          { id: 'gantt', rotulo: 'Gantt' },
+        ]}
+        ativa={visao}
+        onMudar={(v) => setVisao(v as 'grade' | 'gantt')}
+      >
+        <div className="pt-4">
+          {visao === 'grade' ? (
+            <GradeDoCronograma draft={draft} onChange={onChange} />
+          ) : (
+            <GanttCronograma
+              atividades={draft.activities}
+              dependencias={draft.dependencies}
+              inicioVigencia={draft.start_date}
+              fimVigencia={draft.end_date}
+              hoje={hojeIsoLocal(new Date())}
+              etapas={draft.steps}
+              onChange={(activities, dependencies) =>
+                onChange({ ...draft, activities, dependencies })
+              }
+            />
+          )}
+        </div>
+      </Tabs>
+    </Secao>
+  );
+}
+
+function GradeDoCronograma({ draft, onChange }: Pick<TabProps, 'draft' | 'onChange'>) {
+  const meses = mesesDaVigencia(draft.start_date, draft.end_date);
+  const total = meses.length;
+  // Mudou o mês pela grade ou pelos campos: as datas passam a vir dos meses.
+  const atualizar = (atividade: ActivityDraft) => {
+    const anterior = draft.activities.find((a) => a.id === atividade.id);
+    const mudouMes =
+      anterior &&
+      (anterior.start_month !== atividade.start_month ||
+        anterior.end_month !== atividade.end_month);
+    const base = mudouMes ? { ...atividade, start_date: null, end_date: null } : atividade;
+    onChange({
+      ...draft,
+      activities: normalizarCronograma(
+        atualizarItem(draft.activities, atividade.id, base),
+        draft.start_date,
+        draft.end_date,
+      ),
+    });
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
       <ScheduleGrid meses={meses} atividades={draft.activities} onChange={atualizar} />
       <ol className="flex flex-col gap-3">
         {draft.activities.map((a, i) => (
@@ -429,9 +497,10 @@ export function TabCronograma({ draft, onChange }: TabProps) {
                 onDescer={() =>
                   onChange({ ...draft, activities: moverItem(draft.activities, a.id, 1) })
                 }
-                onRemover={() =>
-                  onChange({ ...draft, activities: removerItem(draft.activities, a.id) })
-                }
+                onRemover={() => {
+                  const r = excluirComFilhas(draft.activities, draft.dependencies, a.id);
+                  onChange({ ...draft, activities: r.atividades, dependencies: r.dependencias });
+                }}
               />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -499,24 +568,34 @@ export function TabCronograma({ draft, onChange }: TabProps) {
         onClick={() =>
           onChange({
             ...draft,
-            activities: [
-              ...draft.activities,
-              {
-                id: novoId(),
-                step_id: null,
-                title: '',
-                category: 'METHODOLOGY',
-                start_month: 1,
-                end_month: 1,
-                position: proximaPosicao(draft.activities),
-              },
-            ],
+            activities: normalizarCronograma(
+              [
+                ...draft.activities,
+                {
+                  id: novoId(),
+                  step_id: null,
+                  title: '',
+                  category: 'METHODOLOGY',
+                  start_month: 1,
+                  end_month: 1,
+                  position: proximaPosicao(draft.activities),
+                  parent_id: null,
+                  level: 'MACRO',
+                  start_date: null,
+                  end_date: null,
+                  is_milestone: false,
+                  responsible_id: null,
+                },
+              ],
+              draft.start_date,
+              draft.end_date,
+            ),
           })
         }
       >
         Adicionar atividade
       </Button>
-    </Secao>
+    </div>
   );
 }
 

@@ -198,3 +198,39 @@ def test_paridade_sql_atualizado() -> None:
     modulo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(modulo)
     assert SQL_PARIDADE.read_text(encoding="utf-8") == modulo.gerar_sql()
+
+
+def test_t_eng_2a_b_aviso_de_dependencia_fora_de_ordem() -> None:
+    """Fase 2A (Bloco B): sucessora que começa antes do fim da predecessora (FS) gera aviso."""
+    plano = _plano_completo()
+    plano["activities"] = [
+        {
+            **plano["activities"][0],
+            "id": "x1",
+            "title": "Coleta",
+            "position": 1,
+            "start_date": "2026-09-01",
+            "end_date": "2026-11-30",
+        },
+        {
+            **plano["activities"][0],
+            "id": "x2",
+            "title": "Análise",
+            "position": 2,
+            "start_date": "2026-11-01",
+            "end_date": "2026-12-31",
+        },
+    ]
+    plano["dependencies"] = [
+        {"id": "d1", "predecessor_id": "x1", "successor_id": "x2", "kind": "FS"},
+        {"id": "d2", "predecessor_id": "x1", "successor_id": "x2", "kind": "SS"},
+        {"id": "d3", "predecessor_id": "x1", "successor_id": "nao-existe", "kind": "FS"},
+    ]
+    resultado = validar_plano(plano)
+    assert resultado["erros"] == []
+    assert {
+        "aba": 5,
+        "campo": "dependencies",
+        "mensagem": 'A atividade "Análise" começa antes do fim de "Coleta", da qual depende.',
+    } in resultado["avisos"]
+    assert sum(1 for a in resultado["avisos"] if a["campo"] == "dependencies") == 1

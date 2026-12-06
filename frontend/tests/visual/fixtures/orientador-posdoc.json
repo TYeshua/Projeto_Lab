@@ -119,7 +119,13 @@
             "category": "METHODOLOGY",
             "start_month": 1,
             "end_month": 3,
-            "position": 0
+            "position": 0,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-01-04",
+            "end_date": "2027-03-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-0000000000fe",
@@ -128,7 +134,13 @@
             "category": "METHODOLOGY",
             "start_month": 3,
             "end_month": 7,
-            "position": 1
+            "position": 1,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-03-01",
+            "end_date": "2027-07-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-0000000000ff",
@@ -137,7 +149,13 @@
             "category": "METHODOLOGY",
             "start_month": 6,
             "end_month": 9,
-            "position": 2
+            "position": 2,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-06-01",
+            "end_date": "2027-09-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000100",
@@ -146,7 +164,13 @@
             "category": "IP_SOFTWARE",
             "start_month": 9,
             "end_month": 10,
-            "position": 3
+            "position": 3,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-09-01",
+            "end_date": "2027-10-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000101",
@@ -155,7 +179,13 @@
             "category": "PUBLICATION",
             "start_month": 10,
             "end_month": 11,
-            "position": 4
+            "position": 4,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-10-01",
+            "end_date": "2027-11-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000102",
@@ -164,7 +194,21 @@
             "category": "INSTITUTIONAL",
             "start_month": 11,
             "end_month": 12,
-            "position": 5
+            "position": 5,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-11-01",
+            "end_date": "2027-12-17",
+            "is_milestone": false,
+            "responsible_id": null
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "af100000-0000-4000-8000-00000000002b",
+            "predecessor_id": "41000000-0000-4000-8000-0000000000ff",
+            "successor_id": "41000000-0000-4000-8000-000000000100",
+            "kind": "FS"
           }
         ],
         "references": [
@@ -277,7 +321,13 @@
             "category": "METHODOLOGY",
             "start_month": 1,
             "end_month": 3,
-            "position": 0
+            "position": 0,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-08-10",
+            "end_date": "2026-10-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000104",
@@ -286,7 +336,13 @@
             "category": "METHODOLOGY",
             "start_month": 3,
             "end_month": 7,
-            "position": 1
+            "position": 1,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-10-01",
+            "end_date": "2027-02-28",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000105",
@@ -295,7 +351,13 @@
             "category": "METHODOLOGY",
             "start_month": 6,
             "end_month": 9,
-            "position": 2
+            "position": 2,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-01-01",
+            "end_date": "2027-04-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000106",
@@ -304,7 +366,13 @@
             "category": "IP_SOFTWARE",
             "start_month": 9,
             "end_month": 10,
-            "position": 3
+            "position": 3,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-04-01",
+            "end_date": "2027-05-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000107",
@@ -313,7 +381,13 @@
             "category": "PUBLICATION",
             "start_month": 10,
             "end_month": 11,
-            "position": 4
+            "position": 4,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-05-01",
+            "end_date": "2027-06-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000108",
@@ -322,7 +396,21 @@
             "category": "INSTITUTIONAL",
             "start_month": 11,
             "end_month": 12,
-            "position": 5
+            "position": 5,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-06-01",
+            "end_date": "2027-07-30",
+            "is_milestone": false,
+            "responsible_id": null
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "af100000-0000-4000-8000-00000000002c",
+            "predecessor_id": "41000000-0000-4000-8000-000000000105",
+            "successor_id": "41000000-0000-4000-8000-000000000106",
+            "kind": "FS"
           }
         ],
         "references": [
@@ -445,7 +533,13 @@
             "category": "METHODOLOGY",
             "start_month": 1,
             "end_month": 3,
-            "position": 0
+            "position": 0,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-08-10",
+            "end_date": "2026-10-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000010a",
@@ -454,7 +548,13 @@
             "category": "METHODOLOGY",
             "start_month": 3,
             "end_month": 7,
-            "position": 1
+            "position": 1,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-10-01",
+            "end_date": "2027-02-28",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000010b",
@@ -463,7 +563,13 @@
             "category": "METHODOLOGY",
             "start_month": 6,
             "end_month": 9,
-            "position": 2
+            "position": 2,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-01-01",
+            "end_date": "2027-04-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000010c",
@@ -472,7 +578,13 @@
             "category": "IP_SOFTWARE",
             "start_month": 9,
             "end_month": 10,
-            "position": 3
+            "position": 3,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-04-01",
+            "end_date": "2027-05-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000010d",
@@ -481,7 +593,13 @@
             "category": "PUBLICATION",
             "start_month": 10,
             "end_month": 11,
-            "position": 4
+            "position": 4,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-05-01",
+            "end_date": "2027-06-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000010e",
@@ -490,7 +608,21 @@
             "category": "INSTITUTIONAL",
             "start_month": 11,
             "end_month": 12,
-            "position": 5
+            "position": 5,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-06-01",
+            "end_date": "2027-07-30",
+            "is_milestone": false,
+            "responsible_id": null
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "af100000-0000-4000-8000-00000000002d",
+            "predecessor_id": "41000000-0000-4000-8000-00000000010b",
+            "successor_id": "41000000-0000-4000-8000-00000000010c",
+            "kind": "FS"
           }
         ],
         "references": [
@@ -613,7 +745,13 @@
             "category": "METHODOLOGY",
             "start_month": 1,
             "end_month": 3,
-            "position": 0
+            "position": 0,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-08-10",
+            "end_date": "2026-10-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000110",
@@ -622,7 +760,13 @@
             "category": "METHODOLOGY",
             "start_month": 3,
             "end_month": 7,
-            "position": 1
+            "position": 1,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-10-01",
+            "end_date": "2027-02-28",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000111",
@@ -631,7 +775,13 @@
             "category": "METHODOLOGY",
             "start_month": 6,
             "end_month": 9,
-            "position": 2
+            "position": 2,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-01-01",
+            "end_date": "2027-04-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000112",
@@ -640,7 +790,13 @@
             "category": "IP_SOFTWARE",
             "start_month": 9,
             "end_month": 10,
-            "position": 3
+            "position": 3,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-04-01",
+            "end_date": "2027-05-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000113",
@@ -649,7 +805,13 @@
             "category": "PUBLICATION",
             "start_month": 10,
             "end_month": 11,
-            "position": 4
+            "position": 4,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-05-01",
+            "end_date": "2027-06-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000114",
@@ -658,7 +820,21 @@
             "category": "INSTITUTIONAL",
             "start_month": 11,
             "end_month": 12,
-            "position": 5
+            "position": 5,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-06-01",
+            "end_date": "2027-07-30",
+            "is_milestone": false,
+            "responsible_id": null
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "af100000-0000-4000-8000-00000000002e",
+            "predecessor_id": "41000000-0000-4000-8000-000000000111",
+            "successor_id": "41000000-0000-4000-8000-000000000112",
+            "kind": "FS"
           }
         ],
         "references": [

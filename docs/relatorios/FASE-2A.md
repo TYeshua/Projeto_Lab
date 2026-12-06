@@ -255,3 +255,83 @@ Nenhuma nova.
 ### Decisões humanas pendentes
 
 Nenhuma nova.
+
+---
+
+## Bloco B — Cronograma com Gantt e hierarquia
+
+**Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-b` (a partir da `main`) · **Migração:** `20261210000004_phase2a_block_b.sql`
+
+O Bloco G (avisos) continua esperando o PR #5. Por isso o B veio antes, como previsto no plano.
+
+### O que foi feito
+
+**Modelo (B1)**
+- `schedule_activities` ganhou:
+  - `parent_id`, para a hierarquia;
+  - `level` (Macro, Etapa, Subetapa, Micro), definido pela **profundidade na hierarquia**: indentar e desindentar muda o nível, com limite de 4 níveis;
+  - `start_date` e `end_date`;
+  - `percent_complete`;
+  - `responsible_id`;
+  - `is_milestone` (o marco termina no dia em que começa).
+- **Datas são a fonte; meses continuam.** `start_month`/`end_month` são calculados das datas, relativos ao início da vigência, por um gatilho e pela mesma conta no front. Assim o motor, a grade, a aderência e a validação continuam funcionando. Se a vigência muda, os meses acompanham.
+- **Atividades antigas** ganharam datas a partir dos meses: do primeiro dia do mês inicial ao último dia do mês final. A função `_datas_das_atividades_antigas` é idempotente e tem teste.
+- **Dependências** (`schedule_dependencies`): predecessora e sucessora, tipo FS por padrão, sempre no mesmo plano.
+- **Ciclos** na hierarquia e nas dependências são barrados por gatilhos verificados no fim da transação. O editor grava em lote, e estados intermediários de uma indentação não disparam erro falso.
+- **Avanço (`percent_complete`)**: o das folhas vem do progresso validado, porque só relatório validado conta. O dos pais é a média das filhas ponderada pela duração. É recalculado quando o cronograma muda e quando um relatório é validado. Fica fora do retrato da versão, para não gerar diferença entre versões.
+- **Retrato da versão**: entram a hierarquia, as datas, o marco e as dependências.
+- **Validação**, no motor e no SQL com paridade, mensagens em português, bloqueando o envio:
+  - pai inexistente;
+  - ciclo na hierarquia;
+  - nível incompatível com a profundidade;
+  - mais de 4 níveis;
+  - início antes ou fim depois da vigência;
+  - filha fora do período do pai;
+  - ciclo nas dependências.
+- **Aviso** (só no motor, não bloqueia): sucessora que começa antes do fim da predecessora.
+- **Aderência no motor**: numa hierarquia, só as folhas contam. O pai é a soma delas e contá-lo dobraria o planejado.
+- **Relatório**: o formulário lista só as folhas. Num cronograma sem hierarquia, nada muda.
+
+**Interface (B2)**
+- **Abas "Grade" e "Gantt"** no cronograma, tanto no editor quanto na leitura do plano. A grade continua sendo a visão inicial, então quem já usa não muda de hábito.
+- **Gantt, na tela larga**:
+  - linha do tempo com zoom por mês ou por semana;
+  - barras mais grossas nos níveis mais altos, preenchidas com o avanço validado;
+  - marcos em losango, setas de dependência e linha de "hoje";
+  - árvore à esquerda, com recolher e expandir.
+- **Gantt, edição**:
+  - arrastar move a barra, e as bordas mudam o início e o fim;
+  - no teclado, com a barra em foco, as setas movem (1 dia no zoom de semana, 1 semana no de mês), Shift+setas mudam o fim e Enter abre o formulário;
+  - barra de ferramentas: adicionar, adicionar dentro, editar, colocar dentro da de cima, tirar de dentro, subir, descer e excluir (com confirmação, levando as filhas e as dependências);
+  - o formulário edita título, categoria, etapa, datas, marco e "depende de" (só oferece as predecessoras que não fecham ciclo);
+  - **o pai cresce sozinho** para cobrir uma filha que passou do período dele;
+  - a linha do tempo rola até a barra selecionada.
+- **Gantt, no celular**: lista hierárquica recolhível, com datas e avanço. A edição é pela barra de ferramentas e pelo formulário, sem arrastar.
+- **Leitura do plano**: a tabela do cronograma segue a ordem da hierarquia, com recuo e nível, e mostra o avanço agregado.
+- **Diff de versões e homologação**: a edição segue o fluxo de homologação (só em rascunho ou ajuste) e entra no diff de salvamento (`planDiff.ts`), com as dependências como mais uma lista de filhos. Os prazos dos relatórios continuam vindo da vigência, não do cronograma.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `023_phase2a_block_b` | ✅ 27/27: datas para meses e meses para datas, marco, mudança de vigência, pai de outro plano, ciclos (hierarquia e dependências), dependência entre planos e quem pode criá-la, avanço do pai (25%) a partir de um relatório validado de verdade, retrato e migração das atividades antigas |
+| Paridade motor × SQL | ✅ 11 fixturas (4 novas: hierarquia, datas fora da vigência, dependências em ciclo e mais de 4 níveis) |
+| pgTAP (todos) | ✅ 15 arquivos |
+| Motor | ✅ 63 testes, cobertura de 97% (Python 3.12) |
+| Vitest | ✅ 173. Novos: hierarquia (paridade de meses, indentar e desindentar, ajuste dos pais, ciclos e avanço agregado) e Gantt (teclado, colocar dentro, só leitura e marco) |
+| Banco de telas (sem imagens) | ✅ 483. `/entrar` em 179,0 kB. O axe passou no Gantt do editor e da leitura, nos temas claro e escuro |
+| E2E | O fluxo 1A agora passa pelo Gantt: cadastra um marco pelo formulário, move uma semana pelo teclado, passa o axe e segue até a homologação com a estrutura nova no retrato |
+
+### O que ficou de fora e por quê
+
+- **Escolher o responsável pela atividade na tela.** A coluna existe, mas a escolha deve sair da equipe do plano (`work_plan_members`), que chega com o PR #5. Hoje a única opção seria o próprio bolsista.
+- **Arrastar a linha para reordenar.** A ordem muda pelos botões subir e descer, que funcionam com teclado e no celular, como a especificação pede.
+- **Tipos de dependência além de FS na tela.** O banco aceita SS, FF e SF; o formulário cria FS, que é o caso do laboratório.
+
+### Migração para aplicar (precisa de aprovação humana)
+
+`20261210000004_phase2a_block_b.sql`, depois das dos Blocos A, E e F, primeiro em homologação. Ela preenche as datas das atividades existentes a partir dos meses e do início da vigência de cada plano.
+
+### Decisões humanas pendentes
+
+Nenhuma nova.

@@ -51,6 +51,23 @@ async function preencherPlanoMinimo(page: Page) {
   await page.getByLabel('Título', { exact: true }).fill('Leitura dirigida');
   await page.getByLabel('Mês de fim').selectOption('12');
 
+  // Fase 2A (Bloco B): no Gantt, um marco pelo formulário, movido uma semana pelo teclado.
+  await page.getByRole('tab', { name: 'Gantt' }).click();
+  await page.getByRole('button', { name: 'Adicionar atividade' }).click();
+  const novaAtividade = page.getByRole('dialog', { name: 'Nova atividade' });
+  await novaAtividade.getByLabel('Título').fill('Seminário de meio de vigência');
+  await novaAtividade.getByLabel(/É um marco/).check();
+  await novaAtividade.getByLabel('Data do marco').fill('2027-03-15');
+  await novaAtividade.getByRole('button', { name: 'Adicionar atividade' }).click();
+  const marco = page.getByRole('button', {
+    name: /Seminário de meio de vigência, Macro: marco em/,
+  });
+  await expect(marco).toHaveAccessibleName(/marco em 15 mar\./);
+  await marco.press('ArrowRight');
+  await expect(marco).toHaveAccessibleName(/marco em 22 mar\./);
+  await semViolacoesGraves(page, 'Gantt do cronograma no editor');
+  await page.getByRole('tab', { name: 'Grade' }).click();
+
   await abrirAba(page, /6\. Referências/);
   await page.getByRole('button', { name: 'Adicionar referência' }).click();
   await page

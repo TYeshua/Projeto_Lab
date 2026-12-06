@@ -134,3 +134,49 @@ E2E, imagens e `perf` ficam para o CI.
   - fixturas e tela no banco de telas.
 - E2E: `fluxo-fase1c-bloco-a.spec.ts`
 - `.gitignore`: `.claude/settings.local.json` (permissões locais do Claude Code)
+
+---
+
+## Bloco B — Cronograma com Gantt e hierarquia
+
+**Data:** 06/12/2026 · **Base auditada:** `fase-2a-bloco-b`
+
+### Veredito
+
+A entrega cumpre a especificação. A escolha central foi manter os meses: eles são calculados das datas e por isso não quebram o motor, a grade, a aderência nem a paridade. Reproduzi aqui:
+- **banco:** 15 arquivos de teste, com 27 novos e 4 fixturas de paridade novas;
+- **motor:** 63 testes com Python 3.12;
+- **frontend:** Prettier, ESLint, `tsc`, Vitest (173), build e o banco de telas (483).
+
+E2E, imagens e `perf` ficam para o CI.
+
+### Achados durante o bloco (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| B-1 | **Alta** | A validação de relatório muda o status por dentro de outro gatilho (revisão → status), na profundidade 2. A trava contra recursão do avanço (`pg_trigger_depth() > 1`) pularia justamente esse caso, e o avanço nunca seria atualizado | A trava vale só para o ramo do cronograma. O teste `T-DB-2A-B4` valida um relatório de verdade e confere o pai em 25% |
+| B-2 | **Média** | A aderência do motor somava todas as atividades. Com hierarquia, pai e filhas seriam contados juntos e o planejado dobraria | O motor conta só as folhas quando a entrada traz `parent_id` (teste `T-ENG-2A-B`). O formulário de relatório também lista só as folhas |
+| B-3 | Média | Checar ciclo linha a linha recusaria uma indentação feita em lote: o editor grava várias atividades de uma vez, e o estado intermediário parece um ciclo | Gatilhos de restrição adiados para o fim da transação (`deferrable initially deferred`) |
+| B-4 | Baixa | O `ruff format` local reformatou arquivos que o bloco não tocava, e um deles perdeu um comentário que o lint precisava | Os arquivos foram restaurados; entraram só as mudanças do bloco |
+| B-5 | Baixa | No editor, a coluna é estreita, e a barra selecionada podia ficar fora da área visível da linha do tempo | A linha do tempo rola até a barra selecionada |
+| B-6 | **Alta** (achado pelo E2E do CI) | O salvamento automático do cronograma falhava no Supabase com `DELETE requires a WHERE clause`. O Supabase carrega a extensão `pg-safeupdate` nas conexões da API, e a função de avanço limpava a tabela temporária com `delete` sem `where`. O Postgres emulado não tem essa extensão, por isso os testes locais passaram | `truncate` na tabela temporária. Fica a lição para os próximos blocos: nada de `delete`/`update` sem `where`, mesmo em tabela temporária |
+| B-7 | **Alta** (achado pelo E2E do CI) | Atividade só com meses virava "do dia 1 do mês" ao "último dia do mês". Numa vigência que começa ou termina no meio do mês (o caso comum), ela "começava antes da vigência", e o envio para homologação era recusado | As datas calculadas dos meses ficam presas à vigência (`schedule_dates_of_months`, com a mesma regra no front e nas fixturas). Um mês além da vigência continua acusando erro. Testes `T-DB-2A-B1j` e `T-FE-2A-B1` |
+
+### Riscos que ficam
+
+1. **Conflito com o PR #5.** O #5 cria `schedule_activity_assignees` e mexe em `PlanTabs.tsx`, `planApi.ts`, `planTypes.ts` e `PlanView.tsx`, todos tocados aqui. O conflito, se houver, é localizado (aba 5 e tipos da atividade). O responsável pela atividade deve usar a equipe do plano que o #5 traz.
+2. **Atividade já citada em relatório não pode ser excluída.** `report_activities.activity_id` não tem `on delete`. Na prática, isso só aparece em plano homologado, que não é editável. Fica registrado.
+3. **Desempenho do avanço.** `refresh_schedule_progress` roda por linha em gravações de cronograma, com tabela temporária. Para planos de dezenas de atividades é imperceptível. Se surgirem cronogramas de centenas de linhas, vale passar para gatilho por instrução.
+
+### Arquivos
+
+- `supabase/migrations/20261210000004_phase2a_block_b.sql`, `supabase/tests/023_phase2a_block_b.test.sql`, `supabase/tests/004_validation_parity.test.sql` (regerado)
+- `engine/engine/validacao.py`, `engine/engine/api.py`, `engine/tests/` (fixturas 08 a 11 e testes)
+- Frontend:
+  - `features/plans/hierarquia.ts` e o teste;
+  - `features/plans/gantt/` (Gantt, formulário e teste);
+  - abas no editor e na leitura;
+  - tipos, salvamento e diff com dependências;
+  - formulário de relatório só com folhas;
+  - fixturas com datas e uma dependência.
+- E2E: `fluxo-fase1a.spec.ts`

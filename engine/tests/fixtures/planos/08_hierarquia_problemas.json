@@ -1,0 +1,177 @@
+{
+  "nome": "08_hierarquia_problemas",
+  "plano": {
+    "title": "Simulador de perfuração offshore",
+    "start_date": "2026-09-01",
+    "end_date": "2027-08-31",
+    "summary": "Resumo do plano.",
+    "introduction": "Introdução.",
+    "justification": "Justificativa.",
+    "general_objective": "Desenvolver o simulador.",
+    "objectives": [
+      {
+        "id": "o1",
+        "type": "SPECIFIC_OBJECTIVE",
+        "description": "Revisar a literatura",
+        "position": 1
+      },
+      {
+        "id": "o2",
+        "type": "EXPECTED_RESULT",
+        "description": "Protótipo funcional",
+        "position": 2
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "objective_id": "o1",
+        "title": "Levantamento",
+        "description": null,
+        "position": 1
+      }
+    ],
+    "activities": [
+      {
+        "id": "m1",
+        "step_id": "s1",
+        "title": "Fase de modelagem",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 6,
+        "position": 1,
+        "parent_id": null,
+        "level": "MACRO",
+        "start_date": "2026-09-01",
+        "end_date": "2027-02-28",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "e1",
+        "step_id": "s1",
+        "title": "Implementação do modelo",
+        "category": "METHODOLOGY",
+        "start_month": 2,
+        "end_month": 7,
+        "position": 2,
+        "parent_id": "m1",
+        "level": "ETAPA",
+        "start_date": "2026-10-01",
+        "end_date": "2027-03-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "e2",
+        "step_id": "s1",
+        "title": "Etapa com nível errado",
+        "category": "METHODOLOGY",
+        "start_month": 2,
+        "end_month": 4,
+        "position": 3,
+        "parent_id": "m1",
+        "level": "MACRO",
+        "start_date": "2026-10-01",
+        "end_date": "2026-12-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "o1",
+        "step_id": "s1",
+        "title": "Atividade órfã",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 1,
+        "position": 4,
+        "parent_id": "nao-existe",
+        "level": "ETAPA",
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "c1",
+        "step_id": "s1",
+        "title": "Ciclo A",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 1,
+        "position": 5,
+        "parent_id": "c2",
+        "level": "ETAPA",
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "c2",
+        "step_id": "s1",
+        "title": "Ciclo B",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 1,
+        "position": 6,
+        "parent_id": "c1",
+        "level": "ETAPA",
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "p1",
+        "step_id": "s1",
+        "title": "Pendurada no ciclo",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 1,
+        "position": 7,
+        "parent_id": "c1",
+        "level": "SUBETAPA",
+        "start_date": "2026-09-01",
+        "end_date": "2026-09-30",
+        "is_milestone": false,
+        "responsible_id": null
+      }
+    ],
+    "references": [
+      {
+        "id": "r1",
+        "citation": "AUTOR, A. Título. 2020.",
+        "position": 1
+      }
+    ],
+    "dependencies": []
+  },
+  "erros_esperados": [
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Implementação do modelo\" fica fora do período de \"Fase de modelagem\"."
+    },
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Etapa com nível errado\" deve ser do nível Etapa pela posição na hierarquia."
+    },
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Atividade órfã\" está dentro de uma atividade que não existe."
+    },
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Ciclo A\" está dentro dela mesma (ciclo na hierarquia)."
+    },
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Ciclo B\" está dentro dela mesma (ciclo na hierarquia)."
+    }
+  ]
+}

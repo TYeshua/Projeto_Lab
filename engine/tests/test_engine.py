@@ -429,3 +429,46 @@ def test_t_eng_13_script_notificar_dry_run() -> None:
         check=False,
     )
     assert sem_dry_run.returncode == 2
+
+
+def test_t_eng_2a_b_aderencia_conta_so_as_folhas() -> None:
+    """Fase 2A (Bloco B): numa hierarquia, o pai não entra na conta (dobraria o planejado)."""
+    base = {
+        "inicio": "2026-09-01",
+        "hoje": "2027-02-15",
+        "total_meses": 12,
+        "silencio": 0,
+        "pct_fora": 0,
+    }
+    plana = api.status_pesquisador(
+        {
+            **base,
+            "atividades": [
+                {"id": "f1", "start_month": 1, "end_month": 6, "progresso_validado": 50},
+                {"id": "f2", "start_month": 7, "end_month": 12, "progresso_validado": 0},
+            ],
+        }
+    )
+    com_pai = api.status_pesquisador(
+        {
+            **base,
+            "atividades": [
+                {"id": "p", "start_month": 1, "end_month": 12, "progresso_validado": 25},
+                {
+                    "id": "f1",
+                    "parent_id": "p",
+                    "start_month": 1,
+                    "end_month": 6,
+                    "progresso_validado": 50,
+                },
+                {
+                    "id": "f2",
+                    "parent_id": "p",
+                    "start_month": 7,
+                    "end_month": 12,
+                    "progresso_validado": 0,
+                },
+            ],
+        }
+    )
+    assert com_pai == plana

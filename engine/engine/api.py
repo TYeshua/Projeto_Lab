@@ -90,9 +90,18 @@ def _construir_atividades(bruto: object) -> list[Atividade]:
     """Constrói a lista de Atividade a partir de uma lista JSON de objetos."""
     if not isinstance(bruto, list):
         raise ValueError("O campo 'atividades' deve ser uma lista de objetos.")
+    # Fase 2A (Bloco B): numa hierarquia, só as atividades sem filhas entram na conta; o pai é a
+    # soma delas e contá-lo também dobraria o planejado.
+    pais = {
+        item.get("parent_id")
+        for item in bruto
+        if isinstance(item, dict) and item.get("parent_id") is not None
+    }
     resultado: list[Atividade] = []
     for indice, item in enumerate(bruto):
         dados_item = _exigir_dict(item, f"O item {indice} de 'atividades'")
+        if dados_item.get("id") is not None and dados_item.get("id") in pais:
+            continue
         resultado.append(
             Atividade(
                 start_month=_ler_inteiro(dados_item, "start_month"),

@@ -1,10 +1,13 @@
-import type { ReactNode } from 'react';
-import { BarraProgresso, DataTable } from '../../components';
+import { useState, type ReactNode } from 'react';
+import { BarraProgresso, DataTable, Tabs } from '../../components';
 import { ROTULO_MODALIDADE, type ScholarshipModality } from '../../lib/bolsas';
 import { formatarData } from '../../lib/formatos';
 import { mesesDaVigencia } from './cronograma';
 import { CATEGORIA_LABEL, type ActivityDraft, type PlanDraft } from './planTypes';
 import { ScheduleGrid } from './ScheduleGrid';
+import { GanttCronograma } from './gantt/GanttCronograma';
+import { arvore, avancoAgregado, ROTULO_NIVEL, type NoDaArvore } from './hierarquia';
+import { hojeIsoLocal } from '../reports/reportUtils';
 
 function dataOuPendente(iso: string): string {
   return iso ? formatarData(iso) : 'não informado';
@@ -72,6 +75,12 @@ export function PlanView({
   const especificos = draft.objectives.filter((o) => o.type === 'SPECIFIC_OBJECTIVE');
   const resultados = draft.objectives.filter((o) => o.type === 'EXPECTED_RESULT');
   const mesesDoPlano = mesesDaVigencia(draft.start_date, draft.end_date);
+  // Fase 2A (Bloco B): avanço dos pais agregado das filhas; tabela na ordem da hierarquia.
+  const [visao, setVisao] = useState<'grade' | 'gantt'>('grade');
+  const avanco = progressoPorAtividade
+    ? avancoAgregado(draft.activities, new Map(Object.entries(progressoPorAtividade)))
+    : undefined;
+  const ordenadas = arvore(draft.activities);
   const objetivoDe = (id: string | null) => especificos.findIndex((o) => o.id === id);
 
   return (
@@ -164,30 +173,72 @@ export function PlanView({
         {extraPorAba?.(4)}
       </Parte>
       <Parte n={5} titulo="Cronograma">
-        <ScheduleGrid
-          meses={mesesDoPlano}
-          atividades={draft.activities}
-          onChange={() => undefined}
-          readOnly
-        />
+        <Tabs
+          rotulo="Visão do cronograma"
+          idBase="visao-cronograma-leitura"
+          abas={[
+            { id: 'grade', rotulo: 'Grade' },
+            { id: 'gantt', rotulo: 'Gantt' },
+          ]}
+          ativa={visao}
+          onMudar={(v) => setVisao(v as 'grade' | 'gantt')}
+        >
+          <div className="pt-4">
+            {visao === 'grade' ? (
+              <ScheduleGrid
+                meses={mesesDoPlano}
+                atividades={draft.activities}
+                onChange={() => undefined}
+                readOnly
+              />
+            ) : (
+              <GanttCronograma
+                atividades={draft.activities}
+                dependencias={draft.dependencies}
+                inicioVigencia={draft.start_date}
+                fimVigencia={draft.end_date}
+                hoje={hojeIsoLocal(new Date())}
+                avanco={avanco}
+              />
+            )}
+          </div>
+        </Tabs>
         <DataTable
           legenda="Atividades do cronograma"
-          chave={(a) => a.id}
-          linhas={draft.activities}
+          chave={(n) => n.atividade.id}
+          linhas={ordenadas}
           colunas={[
-            { chave: 'titulo', titulo: 'Atividade', principal: true, render: (a) => a.title },
-            { chave: 'categoria', titulo: 'Categoria', render: (a) => CATEGORIA_LABEL[a.category] },
-            { chave: 'meses', titulo: 'Meses', numerico: true, render: meses },
+            {
+              chave: 'titulo',
+              titulo: 'Atividade',
+              principal: true,
+              render: (n) => (
+                <span style={{ paddingLeft: n.profundidade * 14 }} className="inline-block">
+                  {n.atividade.title}
+                  {n.profundidade > 0 || n.temFilhas ? (
+                    <span className="ml-2 text-texto-meta text-tinta-suave">
+                      {ROTULO_NIVEL[n.atividade.level]}
+                    </span>
+                  ) : null}
+                </span>
+              ),
+            },
+            {
+              chave: 'categoria',
+              titulo: 'Categoria',
+              render: (n) => CATEGORIA_LABEL[n.atividade.category],
+            },
+            { chave: 'meses', titulo: 'Meses', numerico: true, render: (n) => meses(n.atividade) },
             ...(progressoPorAtividade
               ? [
                   {
                     chave: 'progresso',
                     titulo: 'Progresso validado',
-                    render: (a: ActivityDraft) => (
+                    render: (n: NoDaArvore) => (
                       <div className="min-w-36">
                         <BarraProgresso
-                          valor={progressoPorAtividade[a.id] ?? 0}
-                          label={`Progresso validado de ${a.title}`}
+                          valor={avanco?.get(n.atividade.id) ?? 0}
+                          label={`Progresso validado de ${n.atividade.title}`}
                           mostrarValor
                         />
                       </div>
