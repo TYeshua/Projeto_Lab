@@ -269,8 +269,8 @@ A coordenação e a vice-coordenação só usam a gestão com a verificação em
 
 ### 15.1 Ligar no Supabase (homologação e produção, antes de aplicar a migração)
 
-1. No painel do projeto, abra **Authentication → Sign In / Providers → Multi-Factor Authentication** (em versões antigas do painel: **Authentication → Providers → Multi-Factor**).
-2. Em **Authenticator app (TOTP)**, deixe **Enabled** (cadastro e verificação ligados). No plano gratuito, o TOTP está incluído; o fator por SMS não é usado.
+1. No painel do projeto, abra **Authentication → Multi-Factor** (lista *Configuration*; endereço `https://supabase.com/dashboard/project/<id-do-projeto>/auth/mfa`).
+2. Em **TOTP (App Authenticator)**, deixe **Enabled** (cadastro e verificação ligados; "Verify Enabled" não deixa cadastrar). Nos projetos hospedados ele costuma já vir ligado; no plano gratuito, está incluído. O fator por SMS não é usado.
 3. Mantenha o limite de fatores por usuário em 10 (padrão).
 4. Salve. Localmente, o equivalente já está em `supabase/config.toml` (`[auth.mfa.totp]`).
 

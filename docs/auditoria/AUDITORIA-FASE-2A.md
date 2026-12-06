@@ -36,7 +36,7 @@ O ponto mais sensível é a exigência de `aal2` dentro de `is_lab_coordinator`,
 1. **Permissões no `auth` do Supabase real.** A migração cria um gatilho em `auth.mfa_factors` e `use_mfa_recovery_code` apaga linhas dessa tabela, como `postgres`. O repositório já tem gatilho em `auth.users`, e o CI usa a pilha local do Supabase. Se o projeto na nuvem recusar, a falha aparece ao aplicar em homologação, e o gatilho de auditoria vira uma chamada pela RPC.
 2. **Lockout.** Quem perde o celular e os códigos depende de atendimento manual (`docs/PILOTO.md`, seção 15.3). Sem SMTP próprio, não há recuperação por e-mail.
 3. **`accept_invite` em sessão `aal1`.** A checagem "Você já coordena este projeto" usa `is_project_coordinator`, que agora exige `aal2`. A coordenação poderia, em teoria, aceitar convite do próprio projeto como membro numa sessão só com senha. Não dá poder novo (nenhuma tela de gestão abre sem `aal2`). Fica registrado para o Bloco F, que mexe em `memberships`.
-4. **Termos de uso.** O texto mudou (dados opcionais e 2FA), mas a versão continua `2026-12`. Subir a versão obriga todos a aceitar de novo. Decisão humana.
+4. **Termos de uso.** O texto mudou, e a versão subiu para `2027-01` por decisão do usuário: todos aceitam de novo no próximo acesso.
 
 ### Arquivos
 

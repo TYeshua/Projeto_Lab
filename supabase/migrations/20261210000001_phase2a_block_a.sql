@@ -921,3 +921,16 @@ $$;
 revoke all on function public._migrar_lattes_para_curriculos() from public, anon, authenticated;
 
 select public._migrar_lattes_para_curriculos();
+
+-- ============================================================================
+-- A5. Termos de uso e privacidade: versão 2027-01 (dados opcionais do perfil e 2FA)
+-- ============================================================================
+-- Quem aceitou 2026-12 volta à tela de aceite no próximo acesso (decisão do usuário, 06/12/2026).
+create or replace function public.current_terms_version()
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select '2027-01'::text;
+$$;

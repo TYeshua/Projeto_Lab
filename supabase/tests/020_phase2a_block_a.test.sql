@@ -469,5 +469,24 @@ select pg_temp.entrar('2a000000-0000-0000-0000-000000000001');
 select is(public.is_platform_admin(), true, 'T-DB-2A-A4z2: com aal2 o painel abre');
 select pg_temp.sair();
 
+-- ============================================================================
+-- T-DB-2A-A5: termos na versão 2027-01; quem aceitou 2026-12 precisa aceitar de novo
+-- ============================================================================
+select is(public.current_terms_version(), '2027-01', 'T-DB-2A-A5a: versão vigente dos termos é 2027-01');
+select pg_temp.entrar('00000000-0000-0000-0000-000000000004');
+select throws_ok(
+  $$ select public.accept_terms('2026-12') $$,
+  'P0001',
+  'Versão do termo inválida ou desatualizada. Versão vigente: 2027-01.',
+  'T-DB-2A-A5b: aceite da versão antiga é recusado'
+);
+select lives_ok($$ select public.accept_terms('2027-01') $$, 'T-DB-2A-A5c: aceite da versão nova');
+select is(
+  (select terms_version from public.profiles where id = '00000000-0000-0000-0000-000000000004'),
+  '2027-01',
+  'T-DB-2A-A5d: o perfil passa a registrar 2027-01'
+);
+select pg_temp.sair();
+
 select * from finish();
 rollback;

@@ -660,7 +660,7 @@ function perfil(pessoa) {
       pessoa.nivel === 'IC'
         ? null
         : `http://lattes.cnpq.br/${(pessoa.id.replace(/\D/g, '') + '4172093361').slice(-16)}`,
-    terms_version: '2026-12',
+    terms_version: '2027-01',
     terms_accepted_at: emBelem('2026-11-04', 14, 22),
   };
 }

@@ -1,6 +1,6 @@
 import { DocumentoLegal, LinkDoDocumento } from './DocumentoLegal';
 
-/** B4: Termos de uso públicos (versão 2026-12) em linguagem simples. */
+/** B4: Termos de uso públicos (versão 2027-01) em linguagem simples. */
 export function TermsPage() {
   return (
     <DocumentoLegal

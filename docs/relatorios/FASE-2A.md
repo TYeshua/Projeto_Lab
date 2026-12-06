@@ -12,6 +12,9 @@ Ordem de execução: A → E → F → G → B → D → C. Uma branch e um PR p
 | Acúmulo de bolsas | Opção por laboratório, **bloqueado por padrão** (Bloco E) |
 | Quem vê os valores das bolsas | Só a coordenação (coordenador e vice, que tem os poderes da coordenação) |
 | 2FA do administrador desde o primeiro dia | Obrigatório já para coordenação e vice. O administrador tem **14 dias** de carência, para ninguém ficar trancado antes de guardar os códigos |
+| Versão dos termos (06/12/2026) | **Subir para `2027-01`**: todos aceitam de novo no próximo acesso, vendo o que mudou |
+| Matrícula de ex-membros (06/12/2026) | **Mantida** para a coordenação, pensando no banco de egressos (Bloco F) |
+| Próximo bloco (06/12/2026) | A meu critério: o Bloco E começa numa branch em cima da `fase-2a-bloco-a`, como na Fase 1E |
 
 ## Estado de partida reconferido
 
@@ -104,7 +107,8 @@ As migrações desta fase começam em `20261210…`, para ficar depois da `20261
 2. Aplicar `20261210000001_phase2a_block_a.sql` em **homologação** pelo workflow *Aplicar migrações*, e só depois em produção.
 3. Avisar coordenação e vice: no primeiro acesso, o app pede o cadastro do aplicativo (cerca de 2 minutos).
 
-### Decisões humanas pendentes
+### Decisões humanas
 
-1. **Versão dos termos.** O texto mudou, mas a versão segue `2026-12`. Subir para `2027-01` obriga todos a aceitar de novo. Faço?
-2. **Matrícula de ex-membros.** A coordenação continua vendo a matrícula de quem saiu do laboratório, pensando no banco de egressos do Bloco F. Mantém?
+1. **Versão dos termos:** subiu para `2027-01` (`current_terms_version()` na mesma migração, `termsConfig.ts`, fixturas e carga). Quem aceitou `2026-12` vê a tela de aceite com um quadro "O que mudou desde a versão que você aceitou". Teste `T-DB-2A-A5`.
+2. **Matrícula de ex-membros:** mantida para a coordenação.
+3. **TOTP no Supabase:** já estava ligado nos projetos hospedados (confirmado pelo usuário).
