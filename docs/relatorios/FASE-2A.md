@@ -119,6 +119,8 @@ As migrações desta fase começam em `20261210…`, para ficar depois da `20261
 
 **Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-e` (criada em cima da `fase-2a-bloco-a`, PR #7) · **Migração:** `20261210000002_phase2a_block_e.sql`
 
+**CI do pull request:** [execução `#47657455933`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47657455933), PR [#8](https://github.com/TYeshua/Projeto_Lab/pull/8). Os seis jobs estão verdes. As duas imagens de desktop do laboratório mudaram de propósito (o painel de bolsas aparece na primeira dobra); foram geradas de novo pelo CI e trazidas do artefato `linha-de-base`.
+
 ### O que foi feito
 
 **Modalidade da bolsa no plano**
