@@ -1,0 +1,116 @@
+{
+  "nome": "10_dependencias_em_ciclo",
+  "plano": {
+    "title": "Simulador de perfuração offshore",
+    "start_date": "2026-09-01",
+    "end_date": "2027-08-31",
+    "summary": "Resumo do plano.",
+    "introduction": "Introdução.",
+    "justification": "Justificativa.",
+    "general_objective": "Desenvolver o simulador.",
+    "objectives": [
+      {
+        "id": "o1",
+        "type": "SPECIFIC_OBJECTIVE",
+        "description": "Revisar a literatura",
+        "position": 1
+      },
+      {
+        "id": "o2",
+        "type": "EXPECTED_RESULT",
+        "description": "Protótipo funcional",
+        "position": 2
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "objective_id": "o1",
+        "title": "Levantamento",
+        "description": null,
+        "position": 1
+      }
+    ],
+    "activities": [
+      {
+        "id": "a1",
+        "step_id": "s1",
+        "title": "Coleta",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 2,
+        "position": 1,
+        "parent_id": null,
+        "level": "MACRO",
+        "start_date": "2026-09-01",
+        "end_date": "2026-10-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "a2",
+        "step_id": "s1",
+        "title": "Análise",
+        "category": "METHODOLOGY",
+        "start_month": 3,
+        "end_month": 5,
+        "position": 2,
+        "parent_id": null,
+        "level": "MACRO",
+        "start_date": "2026-11-01",
+        "end_date": "2027-01-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "a3",
+        "step_id": "s1",
+        "title": "Escrita",
+        "category": "METHODOLOGY",
+        "start_month": 6,
+        "end_month": 8,
+        "position": 3,
+        "parent_id": null,
+        "level": "MACRO",
+        "start_date": "2027-02-01",
+        "end_date": "2027-04-30",
+        "is_milestone": false,
+        "responsible_id": null
+      }
+    ],
+    "references": [
+      {
+        "id": "r1",
+        "citation": "AUTOR, A. Título. 2020.",
+        "position": 1
+      }
+    ],
+    "dependencies": [
+      {
+        "id": "d1",
+        "predecessor_id": "a1",
+        "successor_id": "a2",
+        "kind": "FS"
+      },
+      {
+        "id": "d2",
+        "predecessor_id": "a2",
+        "successor_id": "a3",
+        "kind": "FS"
+      },
+      {
+        "id": "d3",
+        "predecessor_id": "a3",
+        "successor_id": "a1",
+        "kind": "FS"
+      }
+    ]
+  },
+  "erros_esperados": [
+    {
+      "aba": 5,
+      "campo": "dependencies",
+      "mensagem": "As dependências do cronograma formam um ciclo."
+    }
+  ]
+}

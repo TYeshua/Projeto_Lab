@@ -1,7 +1,14 @@
 import { PLAN_FIELD_KEYS, type PlanDraft, type PlanFields } from './planTypes';
 
-type ChildKey = 'objectives' | 'steps' | 'activities' | 'references';
-export const CHILD_KEYS: ChildKey[] = ['objectives', 'steps', 'activities', 'references'];
+type ChildKey = 'objectives' | 'steps' | 'activities' | 'dependencies' | 'references';
+/** Ordem de gravação: cada lista depende das anteriores (apagar segue a ordem inversa). */
+export const CHILD_KEYS: ChildKey[] = [
+  'objectives',
+  'steps',
+  'activities',
+  'dependencies',
+  'references',
+];
 
 export interface PlanDiff {
   fields: Partial<PlanFields>;
@@ -24,12 +31,14 @@ export function computePlanDiff(salvo: PlanDraft, atual: PlanDraft): PlanDiff {
     objectives: [],
     steps: [],
     activities: [],
+    dependencies: [],
     references: [],
   } as unknown as PlanDiff['upserts'];
   const deletes: PlanDiff['deletes'] = {
     objectives: [],
     steps: [],
     activities: [],
+    dependencies: [],
     references: [],
   };
 

@@ -1,3 +1,4 @@
+import { folhas } from '../plans/hierarquia';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   Carregando,
@@ -166,7 +167,8 @@ export function ReportSlotPage() {
           periodEnd={slot.period_end}
           dueDate={slot.due_date}
           requireImage={meta.require_image}
-          scheduleActivities={draft.activities}
+          // Fase 2A (Bloco B): só folhas recebem relatório; o pai é a média delas.
+          scheduleActivities={folhas(draft.activities)}
           existingReport={existing}
           submitting={enviar.isPending || reenviar.isPending}
           submitError={mensagemDeEnvio}

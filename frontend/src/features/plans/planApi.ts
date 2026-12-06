@@ -8,6 +8,7 @@ import { hojeIsoLocal } from '../reports/reportUtils';
 import {
   PLAN_FIELD_KEYS,
   type ActivityDraft,
+  type DependencyDraft,
   type ObjectiveDraft,
   type PlanDraft,
   type PlanFields,
@@ -24,7 +25,8 @@ const PLAN_SELECT = `
   researcher:profiles(full_name, academic_level),
   objectives:plan_objectives(id, type, description, position),
   steps:methodology_steps(id, objective_id, title, description, position),
-  activities:schedule_activities(id, step_id, title, category, start_month, end_month, position),
+  activities:schedule_activities(id, step_id, title, category, start_month, end_month, position, parent_id, level, start_date, end_date, is_milestone, responsible_id),
+  dependencies:schedule_dependencies(id, predecessor_id, successor_id, kind),
   references:plan_references(id, citation, position)
 `;
 
@@ -32,7 +34,12 @@ type PlanRow = PlanMeta &
   Record<keyof PlanFields, string | null> & {
     objectives: ObjectiveDraft[];
     steps: (Omit<StepDraft, 'description'> & { description: string | null })[];
-    activities: ActivityDraft[];
+    activities: (Omit<
+      ActivityDraft,
+      'parent_id' | 'level' | 'is_milestone' | 'start_date' | 'end_date' | 'responsible_id'
+    > &
+      Partial<ActivityDraft>)[];
+    dependencies?: DependencyDraft[] | null;
     references: ReferenceDraft[];
   };
 
@@ -69,7 +76,17 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       steps: [...row.steps]
         .sort(porPosicao)
         .map((s) => ({ ...s, description: s.description ?? '' })),
-      activities: [...row.activities].sort(porPosicao),
+      // Fase 2A (Bloco B): os campos novos têm padrão (dados antigos e fixturas não os trazem).
+      activities: [...row.activities].sort(porPosicao).map((a) => ({
+        ...a,
+        parent_id: a.parent_id ?? null,
+        level: a.level ?? 'MACRO',
+        start_date: a.start_date ?? null,
+        end_date: a.end_date ?? null,
+        is_milestone: a.is_milestone ?? false,
+        responsible_id: a.responsible_id ?? null,
+      })),
+      dependencies: [...(row.dependencies ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
       references: [...row.references].sort(porPosicao),
     },
   };
@@ -125,6 +142,7 @@ const TABELA: Record<(typeof CHILD_KEYS)[number], string> = {
   objectives: 'plan_objectives',
   steps: 'methodology_steps',
   activities: 'schedule_activities',
+  dependencies: 'schedule_dependencies',
   references: 'plan_references',
 };
 

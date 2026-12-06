@@ -48,6 +48,7 @@ const PREFIXO = {
   erro: 'ac100000',
   relAtividade: 'ad100000',
   bolsa: 'ae100000',
+  dependencia: 'af100000',
 };
 const contadores = {};
 function id(tipo, n) {
@@ -432,15 +433,36 @@ function conteudoPlano(chaveProjeto, titulo, inicio, fim, sementes) {
       end_month: 12,
       step: 2,
     },
-  ].map((a, i) => ({
-    id: id('atividade'),
-    step_id: etapas[a.step].id,
-    title: a.title,
-    category: a.category,
-    start_month: a.start_month,
-    end_month: a.end_month,
-    position: i,
-  }));
+  ].map((a, i) => {
+    // Fase 2A (Bloco B): datas a partir dos meses, com a mesma conta do banco.
+    const ano = Number(inicio.slice(0, 4));
+    const mes = Number(inicio.slice(5, 7)) - 1;
+    const dia = (d) => d.toISOString().slice(0, 10);
+    return {
+      id: id('atividade'),
+      step_id: etapas[a.step].id,
+      title: a.title,
+      category: a.category,
+      start_month: a.start_month,
+      end_month: a.end_month,
+      position: i,
+      parent_id: null,
+      level: 'MACRO',
+      start_date: dia(new Date(Date.UTC(ano, mes + a.start_month - 1, 1))),
+      end_date: dia(new Date(Date.UTC(ano, mes + a.end_month, 0))),
+      is_milestone: false,
+      responsible_id: null,
+    };
+  });
+  // O registro no INPI depende dos testes com dados de campo.
+  const dependencias = [
+    {
+      id: id('dependencia'),
+      predecessor_id: atividades[2].id,
+      successor_id: atividades[3].id,
+      kind: 'FS',
+    },
+  ];
   const referencias = [
     'BOURGOYNE, A. T. et al. Applied Drilling Engineering. Richardson: SPE, 1986.',
     'AADNØY, B. S. Modern Well Design. 2. ed. Boca Raton: CRC Press, 2010.',
@@ -467,6 +489,7 @@ function conteudoPlano(chaveProjeto, titulo, inicio, fim, sementes) {
     objectives: objetivos,
     steps: etapas,
     activities: atividades,
+    dependencies: dependencias,
     references: referencias,
   };
 }

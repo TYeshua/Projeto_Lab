@@ -119,7 +119,13 @@
             "category": "METHODOLOGY",
             "start_month": 1,
             "end_month": 3,
-            "position": 0
+            "position": 0,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-08-01",
+            "end_date": "2026-10-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000008",
@@ -128,7 +134,13 @@
             "category": "METHODOLOGY",
             "start_month": 3,
             "end_month": 7,
-            "position": 1
+            "position": 1,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-10-01",
+            "end_date": "2027-02-28",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-000000000009",
@@ -137,7 +149,13 @@
             "category": "METHODOLOGY",
             "start_month": 6,
             "end_month": 9,
-            "position": 2
+            "position": 2,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-01-01",
+            "end_date": "2027-04-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000000a",
@@ -146,7 +164,13 @@
             "category": "IP_SOFTWARE",
             "start_month": 9,
             "end_month": 10,
-            "position": 3
+            "position": 3,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-04-01",
+            "end_date": "2027-05-31",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000000b",
@@ -155,7 +179,13 @@
             "category": "PUBLICATION",
             "start_month": 10,
             "end_month": 11,
-            "position": 4
+            "position": 4,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-05-01",
+            "end_date": "2027-06-30",
+            "is_milestone": false,
+            "responsible_id": null
           },
           {
             "id": "41000000-0000-4000-8000-00000000000c",
@@ -164,7 +194,21 @@
             "category": "INSTITUTIONAL",
             "start_month": 11,
             "end_month": 12,
-            "position": 5
+            "position": 5,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-06-01",
+            "end_date": "2027-07-31",
+            "is_milestone": false,
+            "responsible_id": null
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "af100000-0000-4000-8000-000000000002",
+            "predecessor_id": "41000000-0000-4000-8000-000000000009",
+            "successor_id": "41000000-0000-4000-8000-00000000000a",
+            "kind": "FS"
           }
         ],
         "references": [

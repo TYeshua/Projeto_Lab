@@ -1,0 +1,101 @@
+{
+  "nome": "09_datas_fora_da_vigencia",
+  "plano": {
+    "title": "Simulador de perfuração offshore",
+    "start_date": "2026-09-01",
+    "end_date": "2027-08-31",
+    "summary": "Resumo do plano.",
+    "introduction": "Introdução.",
+    "justification": "Justificativa.",
+    "general_objective": "Desenvolver o simulador.",
+    "objectives": [
+      {
+        "id": "o1",
+        "type": "SPECIFIC_OBJECTIVE",
+        "description": "Revisar a literatura",
+        "position": 1
+      },
+      {
+        "id": "o2",
+        "type": "EXPECTED_RESULT",
+        "description": "Protótipo funcional",
+        "position": 2
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "objective_id": "o1",
+        "title": "Levantamento",
+        "description": null,
+        "position": 1
+      }
+    ],
+    "activities": [
+      {
+        "id": "a1",
+        "step_id": "s1",
+        "title": "Leitura antes da hora",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 4,
+        "position": 1,
+        "parent_id": null,
+        "level": "MACRO",
+        "start_date": "2026-08-15",
+        "end_date": "2026-12-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "a2",
+        "step_id": "s1",
+        "title": "Relatório que passa do fim",
+        "category": "METHODOLOGY",
+        "start_month": 10,
+        "end_month": 13,
+        "position": 2,
+        "parent_id": null,
+        "level": "MACRO",
+        "start_date": "2027-06-01",
+        "end_date": "2027-09-15",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "a3",
+        "step_id": "s1",
+        "title": "Atividade antiga sem datas",
+        "category": "METHODOLOGY",
+        "start_month": 12,
+        "end_month": 13,
+        "position": 3
+      }
+    ],
+    "references": [
+      {
+        "id": "r1",
+        "citation": "AUTOR, A. Título. 2020.",
+        "position": 1
+      }
+    ],
+    "dependencies": []
+  },
+  "erros_esperados": [
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Leitura antes da hora\" começa antes do início da vigência."
+    },
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Relatório que passa do fim\" termina depois do fim da vigência."
+    },
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A atividade \"Atividade antiga sem datas\" termina depois do fim da vigência (mês 13 de 12)."
+    }
+  ]
+}

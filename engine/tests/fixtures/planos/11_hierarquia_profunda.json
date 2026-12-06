@@ -1,0 +1,127 @@
+{
+  "nome": "11_hierarquia_profunda",
+  "plano": {
+    "title": "Simulador de perfuração offshore",
+    "start_date": "2026-09-01",
+    "end_date": "2027-08-31",
+    "summary": "Resumo do plano.",
+    "introduction": "Introdução.",
+    "justification": "Justificativa.",
+    "general_objective": "Desenvolver o simulador.",
+    "objectives": [
+      {
+        "id": "o1",
+        "type": "SPECIFIC_OBJECTIVE",
+        "description": "Revisar a literatura",
+        "position": 1
+      },
+      {
+        "id": "o2",
+        "type": "EXPECTED_RESULT",
+        "description": "Protótipo funcional",
+        "position": 2
+      }
+    ],
+    "steps": [
+      {
+        "id": "s1",
+        "objective_id": "o1",
+        "title": "Levantamento",
+        "description": null,
+        "position": 1
+      }
+    ],
+    "activities": [
+      {
+        "id": "n1",
+        "step_id": "s1",
+        "title": "Nível 1",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 12,
+        "position": 1,
+        "parent_id": null,
+        "level": "MACRO",
+        "start_date": "2026-09-01",
+        "end_date": "2027-08-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "n2",
+        "step_id": "s1",
+        "title": "Nível 2",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 12,
+        "position": 2,
+        "parent_id": "n1",
+        "level": "ETAPA",
+        "start_date": "2026-09-01",
+        "end_date": "2027-08-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "n3",
+        "step_id": "s1",
+        "title": "Nível 3",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 12,
+        "position": 3,
+        "parent_id": "n2",
+        "level": "SUBETAPA",
+        "start_date": "2026-09-01",
+        "end_date": "2027-08-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "n4",
+        "step_id": "s1",
+        "title": "Nível 4",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 12,
+        "position": 4,
+        "parent_id": "n3",
+        "level": "MICRO",
+        "start_date": "2026-09-01",
+        "end_date": "2027-08-31",
+        "is_milestone": false,
+        "responsible_id": null
+      },
+      {
+        "id": "n5",
+        "step_id": "s1",
+        "title": "Nível 5",
+        "category": "METHODOLOGY",
+        "start_month": 1,
+        "end_month": 12,
+        "position": 5,
+        "parent_id": "n4",
+        "level": "MICRO",
+        "start_date": "2026-09-01",
+        "end_date": "2027-08-31",
+        "is_milestone": false,
+        "responsible_id": null
+      }
+    ],
+    "references": [
+      {
+        "id": "r1",
+        "citation": "AUTOR, A. Título. 2020.",
+        "position": 1
+      }
+    ],
+    "dependencies": []
+  },
+  "erros_esperados": [
+    {
+      "aba": 5,
+      "campo": "activities",
+      "mensagem": "A hierarquia de \"Nível 5\" passa de 4 níveis."
+    }
+  ]
+}

@@ -21,14 +21,33 @@ export interface StepDraft {
   position: number;
 }
 
+/** Fase 2A (Bloco B): nível pela profundidade na hierarquia do cronograma. */
+export type ScheduleLevel = 'MACRO' | 'ETAPA' | 'SUBETAPA' | 'MICRO';
+
 export interface ActivityDraft {
   id: string;
   step_id: string | null;
   title: string;
   category: ActivityCategory;
+  /** Meses da vigência (1 = mês do início), calculados das datas quando há datas. */
   start_month: number;
   end_month: number;
   position: number;
+  /** Fase 2A (Bloco B): hierarquia, datas e marco. */
+  parent_id: string | null;
+  level: ScheduleLevel;
+  start_date: string | null;
+  end_date: string | null;
+  is_milestone: boolean;
+  responsible_id: string | null;
+}
+
+/** Fase 2A (Bloco B): a sucessora depende da predecessora (FS: termina para começar). */
+export interface DependencyDraft {
+  id: string;
+  predecessor_id: string;
+  successor_id: string;
+  kind: 'FS' | 'SS' | 'FF' | 'SF';
 }
 
 export interface ReferenceDraft {
@@ -73,6 +92,7 @@ export interface PlanDraft extends PlanFields {
   objectives: ObjectiveDraft[];
   steps: StepDraft[];
   activities: ActivityDraft[];
+  dependencies: DependencyDraft[];
   references: ReferenceDraft[];
 }
 
@@ -164,6 +184,7 @@ export function emptyDraft(): PlanDraft {
     objectives: [],
     steps: [],
     activities: [],
+    dependencies: [],
     references: [],
   };
 }

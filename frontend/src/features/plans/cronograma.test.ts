@@ -12,6 +12,12 @@ const atividade: ActivityDraft = {
   start_month: 3,
   end_month: 4,
   position: 1,
+  parent_id: null,
+  level: 'MACRO',
+  start_date: null,
+  end_date: null,
+  is_milestone: false,
+  responsible_id: null,
 };
 
 describe('T-FE-1A-01: aplicarArraste', () => {
