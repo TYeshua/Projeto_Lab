@@ -46,6 +46,16 @@ describe('Fase 2A — cronograma com hierarquia (Bloco B)', () => {
       start_date: '2027-08-01',
       end_date: '2027-08-31',
     });
+    // Vigência no meio do mês: as datas ficam presas a ela; mês além da vigência fica como está.
+    expect(datasDosMeses('2026-09-15', 1, 1, '2027-09-14')).toEqual({
+      start_date: '2026-09-15',
+      end_date: '2026-09-30',
+    });
+    expect(datasDosMeses('2026-09-15', 13, 13, '2027-09-14')).toEqual({
+      start_date: '2027-09-01',
+      end_date: '2027-09-14',
+    });
+    expect(datasDosMeses('2026-09-15', 14, 14, '2027-09-14').end_date).toBe('2027-10-31');
     expect(
       normalizarAtividade(
         a('x', { start_date: '2026-10-15', end_date: '2027-01-10' }),

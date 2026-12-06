@@ -52,6 +52,37 @@ $$;
 revoke all on function public.schedule_month_of(date, date) from public, anon;
 grant execute on function public.schedule_month_of(date, date) to authenticated;
 
+-- Data de um mês da vigência: o início do mês (sem passar do início da vigência) ou o fim do
+-- mês (no último mês da vigência, sem passar do fim dela). Um mês além da vigência fica como
+-- está, para a validação acusar.
+create or replace function public.schedule_dates_of_months(
+  p_plan_start date, p_plan_end date, p_month int, p_inicio boolean
+)
+returns date
+language sql
+immutable
+set search_path = ''
+as $$
+  select case
+    when p_inicio then greatest(
+      (date_trunc('month', p_plan_start)::date + make_interval(months => p_month - 1))::date,
+      p_plan_start)
+    else case
+      when p_plan_end is not null
+           and p_month <= public.plan_total_months(p_plan_start, p_plan_end)
+        then least(
+          (date_trunc('month', p_plan_start)::date + make_interval(months => p_month)
+            - interval '1 day')::date,
+          p_plan_end)
+      else (date_trunc('month', p_plan_start)::date + make_interval(months => p_month)
+            - interval '1 day')::date
+    end
+  end;
+$$;
+
+revoke all on function public.schedule_dates_of_months(date, date, int, boolean) from public, anon;
+grant execute on function public.schedule_dates_of_months(date, date, int, boolean) to authenticated;
+
 -- Datas: a fonte. Meses: calculados delas (ou, sem datas, datas calculadas dos meses).
 create or replace function public.enforce_schedule_activity_rules()
 returns trigger
@@ -61,7 +92,7 @@ set search_path = ''
 as $$
 declare
   v_inicio_plano date;
-  v_base date;
+  v_fim_plano date;
 begin
   if tg_op = 'UPDATE' and new.plan_id is distinct from old.plan_id then
     raise exception 'Não é permitido mover uma atividade para outro plano.';
@@ -74,7 +105,8 @@ begin
     raise exception 'A atividade só pode ficar dentro de outra atividade do mesmo plano.';
   end if;
 
-  select wp.start_date into v_inicio_plano from public.work_plans wp where wp.id = new.plan_id;
+  select wp.start_date, wp.end_date into v_inicio_plano, v_fim_plano
+  from public.work_plans wp where wp.id = new.plan_id;
 
   if new.is_milestone and new.start_date is not null then
     new.end_date := new.start_date;
@@ -89,9 +121,8 @@ begin
       new.end_month := public.schedule_month_of(v_inicio_plano, new.end_date);
     end if;
   elsif v_inicio_plano is not null and new.start_month is not null and new.end_month is not null then
-    v_base := date_trunc('month', v_inicio_plano)::date;
-    new.start_date := (v_base + make_interval(months => new.start_month - 1))::date;
-    new.end_date := (v_base + make_interval(months => new.end_month) - interval '1 day')::date;
+    new.start_date := public.schedule_dates_of_months(v_inicio_plano, v_fim_plano, new.start_month, true);
+    new.end_date := public.schedule_dates_of_months(v_inicio_plano, v_fim_plano, new.end_month, false);
     if new.is_milestone then
       new.end_date := new.start_date;
     end if;
@@ -180,10 +211,11 @@ declare
   v_n int;
 begin
   update public.schedule_activities a
-     set start_date = (date_trunc('month', wp.start_date)::date
-                       + make_interval(months => a.start_month - 1))::date,
-         end_date = (date_trunc('month', wp.start_date)::date
-                     + make_interval(months => a.end_month) - interval '1 day')::date
+     set start_date = public.schedule_dates_of_months(wp.start_date, wp.end_date, a.start_month, true),
+         end_date = case when a.is_milestone
+                         then public.schedule_dates_of_months(wp.start_date, wp.end_date, a.start_month, true)
+                         else public.schedule_dates_of_months(wp.start_date, wp.end_date, a.end_month, false)
+                    end
     from public.work_plans wp
    where wp.id = a.plan_id
      and wp.start_date is not null

@@ -448,8 +448,11 @@ function conteudoPlano(chaveProjeto, titulo, inicio, fim, sementes) {
       position: i,
       parent_id: null,
       level: 'MACRO',
-      start_date: dia(new Date(Date.UTC(ano, mes + a.start_month - 1, 1))),
-      end_date: dia(new Date(Date.UTC(ano, mes + a.end_month, 0))),
+      // Presas à vigência, como no banco (schedule_dates_of_months).
+      start_date: ((d) => (d < inicio ? inicio : d))(
+        dia(new Date(Date.UTC(ano, mes + a.start_month - 1, 1))),
+      ),
+      end_date: ((d) => (d > fim ? fim : d))(dia(new Date(Date.UTC(ano, mes + a.end_month, 0)))),
       is_milestone: false,
       responsible_id: null,
     };

@@ -111,8 +111,8 @@ export function GanttCronograma({
     novasDeps: DependencyDraft[] = dependencias,
     id?: string,
   ) => {
-    let lista = niveisPelaProfundidade(normalizarCronograma(novas, inicioVigencia));
-    if (id) lista = normalizarCronograma(ajustarPais(lista, id), inicioVigencia);
+    let lista = niveisPelaProfundidade(normalizarCronograma(novas, inicioVigencia, fimVigencia));
+    if (id) lista = normalizarCronograma(ajustarPais(lista, id), inicioVigencia, fimVigencia);
     onChange?.(lista, novasDeps);
   };
 

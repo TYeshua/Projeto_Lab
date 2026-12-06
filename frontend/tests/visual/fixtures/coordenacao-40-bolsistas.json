@@ -625,7 +625,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -701,7 +701,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -837,7 +837,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -1049,7 +1049,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -1261,7 +1261,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -1473,7 +1473,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -1549,7 +1549,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -1685,7 +1685,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -1897,7 +1897,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -2109,7 +2109,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -2321,7 +2321,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -2397,7 +2397,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -2533,7 +2533,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -2745,7 +2745,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -2957,7 +2957,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -3169,7 +3169,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -3245,7 +3245,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -3381,7 +3381,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -3593,7 +3593,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -3805,7 +3805,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -4017,7 +4017,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -4093,7 +4093,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -4229,7 +4229,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -4441,7 +4441,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -4653,7 +4653,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -4865,7 +4865,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -4941,7 +4941,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -5077,7 +5077,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -5289,7 +5289,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -5501,7 +5501,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -5713,7 +5713,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -5789,7 +5789,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -5925,7 +5925,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -6137,7 +6137,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -6349,7 +6349,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -6561,7 +6561,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -6637,7 +6637,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -6773,7 +6773,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -6985,7 +6985,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -7197,7 +7197,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -7409,7 +7409,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -7485,7 +7485,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -7621,7 +7621,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -7833,7 +7833,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -8045,7 +8045,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -8257,7 +8257,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-03",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -8333,7 +8333,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -8469,7 +8469,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -8681,7 +8681,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-09-01",
+            "start_date": "2026-09-07",
             "end_date": "2026-11-30",
             "is_milestone": false,
             "responsible_id": null
@@ -8893,7 +8893,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-17",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null

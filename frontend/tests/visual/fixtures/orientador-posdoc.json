@@ -122,7 +122,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2027-01-01",
+            "start_date": "2027-01-04",
             "end_date": "2027-03-31",
             "is_milestone": false,
             "responsible_id": null
@@ -198,7 +198,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-11-01",
-            "end_date": "2027-12-31",
+            "end_date": "2027-12-17",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -324,7 +324,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -400,7 +400,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -536,7 +536,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -612,7 +612,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }
@@ -748,7 +748,7 @@
             "position": 0,
             "parent_id": null,
             "level": "MACRO",
-            "start_date": "2026-08-01",
+            "start_date": "2026-08-10",
             "end_date": "2026-10-31",
             "is_milestone": false,
             "responsible_id": null
@@ -824,7 +824,7 @@
             "parent_id": null,
             "level": "MACRO",
             "start_date": "2027-06-01",
-            "end_date": "2027-07-31",
+            "end_date": "2027-07-30",
             "is_milestone": false,
             "responsible_id": null
           }

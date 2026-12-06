@@ -64,6 +64,20 @@ select results_eq(
   $$ values ('2026-11-01'::date, '2026-12-31'::date) $$,
   'T-DB-2A-B1d: datas calculadas dos meses (do primeiro ao último dia)'
 );
+-- Vigência no meio do mês: as datas calculadas dos meses ficam presas a ela.
+select pg_temp.sair();
+update public.work_plans set start_date = '2026-09-15', end_date = '2027-09-14'
+ where id = '2b000000-0000-0000-0000-000000000002';
+insert into public.schedule_activities (id, plan_id, title, category, start_month, end_month, position)
+values ('2b000000-0000-0000-0000-0000000000c5', '2b000000-0000-0000-0000-000000000002',
+        'Primeiro e último mês', 'METHODOLOGY', 1, 13, 1);
+select results_eq(
+  $$ select start_date, end_date from public.schedule_activities
+      where id = '2b000000-0000-0000-0000-0000000000c5' $$,
+  $$ values ('2026-09-15'::date, '2027-09-14'::date) $$,
+  'T-DB-2A-B1j: vigência no meio do mês — datas não passam do início nem do fim dela'
+);
+select pg_temp.entrar('00000000-0000-0000-0000-000000000004');
 select lives_ok(
   $$ insert into public.schedule_activities (id, plan_id, title, category, start_month, end_month, position, start_date, end_date, is_milestone)
      values ('2b000000-0000-0000-0000-0000000000a3', '2b000000-0000-0000-0000-000000000001',

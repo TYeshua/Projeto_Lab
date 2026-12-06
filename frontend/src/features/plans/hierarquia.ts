@@ -38,19 +38,29 @@ export function mesDaData(inicioPlano: string, dia: string): number {
   return Math.max(1, meses);
 }
 
-/** Primeiro dia do mês de início e último dia do mês de fim, contados do início da vigência. */
+/**
+ * Datas de um intervalo de meses da vigência (paridade com schedule_dates_of_months): do início
+ * do mês inicial (sem passar do início da vigência) ao fim do mês final (no último mês da
+ * vigência, sem passar do fim dela). Um mês além da vigência fica como está, para a validação.
+ */
 export function datasDosMeses(
   inicioPlano: string,
   mesInicio: number,
   mesFim: number,
+  fimPlano?: string,
 ): { start_date: string; end_date: string } {
   const ano = Number(inicioPlano.slice(0, 4));
   const mes = Number(inicioPlano.slice(5, 7)) - 1;
-  const primeiro = new Date(Date.UTC(ano, mes + mesInicio - 1, 1));
-  const ultimo = new Date(Date.UTC(ano, mes + mesFim, 0));
+  const primeiro = new Date(Date.UTC(ano, mes + mesInicio - 1, 1)).toISOString().slice(0, 10);
+  const ultimo = new Date(Date.UTC(ano, mes + mesFim, 0)).toISOString().slice(0, 10);
+  const total =
+    ehData(fimPlano) && fimPlano >= inicioPlano ? mesDaData(inicioPlano, fimPlano) : null;
   return {
-    start_date: primeiro.toISOString().slice(0, 10),
-    end_date: ultimo.toISOString().slice(0, 10),
+    start_date: primeiro < inicioPlano ? inicioPlano : primeiro,
+    end_date:
+      total !== null && mesFim <= total && ehData(fimPlano) && ultimo > fimPlano
+        ? fimPlano
+        : ultimo,
   };
 }
 
@@ -58,7 +68,11 @@ export function datasDosMeses(
  * Deixa datas e meses coerentes, como o banco faz: com datas, os meses vêm delas; sem datas
  * (e com o início da vigência), as datas vêm dos meses. Marco termina no dia em que começa.
  */
-export function normalizarAtividade(a: ActivityDraft, inicioPlano: string): ActivityDraft {
+export function normalizarAtividade(
+  a: ActivityDraft,
+  inicioPlano: string,
+  fimPlano?: string,
+): ActivityDraft {
   let resultado = a;
   if (resultado.is_milestone && ehData(resultado.start_date)) {
     resultado = { ...resultado, end_date: resultado.start_date };
@@ -71,7 +85,7 @@ export function normalizarAtividade(a: ActivityDraft, inicioPlano: string): Acti
       return resultado;
     return { ...resultado, start_month, end_month };
   }
-  const datas = datasDosMeses(inicioPlano, resultado.start_month, resultado.end_month);
+  const datas = datasDosMeses(inicioPlano, resultado.start_month, resultado.end_month, fimPlano);
   return {
     ...resultado,
     ...datas,
@@ -82,8 +96,9 @@ export function normalizarAtividade(a: ActivityDraft, inicioPlano: string): Acti
 export function normalizarCronograma(
   atividades: ActivityDraft[],
   inicioPlano: string,
+  fimPlano?: string,
 ): ActivityDraft[] {
-  return atividades.map((a) => normalizarAtividade(a, inicioPlano));
+  return atividades.map((a) => normalizarAtividade(a, inicioPlano, fimPlano));
 }
 
 export interface NoDaArvore {

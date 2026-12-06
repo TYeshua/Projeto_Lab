@@ -88,7 +88,7 @@ export function TabDadosInstitucionais({ draft, onChange, projectLabel }: TabPro
           {
             ...draft,
             start_date: e.target.value,
-            activities: normalizarCronograma(draft.activities, e.target.value),
+            activities: normalizarCronograma(draft.activities, e.target.value, draft.end_date),
           }
         : { ...draft, [campo]: e.target.value },
     );
@@ -476,6 +476,7 @@ function GradeDoCronograma({ draft, onChange }: Pick<TabProps, 'draft' | 'onChan
       activities: normalizarCronograma(
         atualizarItem(draft.activities, atividade.id, base),
         draft.start_date,
+        draft.end_date,
       ),
     });
   };
@@ -587,6 +588,7 @@ function GradeDoCronograma({ draft, onChange }: Pick<TabProps, 'draft' | 'onChan
                 },
               ],
               draft.start_date,
+              draft.end_date,
             ),
           })
         }
