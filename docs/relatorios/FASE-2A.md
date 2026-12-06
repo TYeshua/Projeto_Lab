@@ -195,6 +195,8 @@ Nenhuma nova.
 
 **Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-f` (a partir da `main` com os Blocos A e E) · **Migração:** `20261210000003_phase2a_block_f.sql`
 
+**CI do pull request:** [execução `#47674087739`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47674087739), PR [#9](https://github.com/TYeshua/Projeto_Lab/pull/9). Os seis jobs estão verdes. A primeira execução não chegou a começar: a conta tinha esgotado os 2.000 minutos mensais de Actions de repositório privado. O usuário tornou o repositório público, e os minutos passaram a ser ilimitados. As quatro imagens do perfil mudaram de propósito (caixa de consentimento) e foram geradas de novo pelo CI.
+
 ### O que foi feito
 
 **Saída registrada**
