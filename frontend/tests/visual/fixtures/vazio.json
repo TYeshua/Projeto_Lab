@@ -2,7 +2,7 @@
   "descricao": "Conta nova, sem laboratório nem convite.",
   "usuario": {
     "id": "a1000000-0000-4000-8000-000000000008",
-    "email": "beatriz.amaral@discente.ufpa.br",
+    "email": "beatriz.amaral@discente.universidade.example",
     "nome": "Beatriz Nogueira Amaral"
   },
   "tabelas": {

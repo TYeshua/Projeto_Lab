@@ -2,7 +2,7 @@
   "descricao": "Coordenadora de um laboratório com 3 projetos e 40 bolsistas.",
   "usuario": {
     "id": "a1000000-0000-4000-8000-000000000001",
-    "email": "helena.vasconcelos@ufpa.br",
+    "email": "helena.vasconcelos@universidade.example",
     "nome": "Helena Duarte Vasconcelos"
   },
   "tabelas": {
@@ -30538,7 +30538,7 @@
             "validated_reports": 41,
             "last_validated_at": "2026-08-22T19:40:00+00:00",
             "previous_exits": 0,
-            "contact_email": "beatriz.tavares@exemplo.edu.br"
+            "contact_email": "beatriz.tavares@universidade.example"
           },
           {
             "membership_id": "11000000-0000-4000-8000-000000000386",
@@ -30604,7 +30604,7 @@
             "validated_reports": 87,
             "last_validated_at": "2025-11-21T18:30:00+00:00",
             "previous_exits": 1,
-            "contact_email": "elisa.andrade@exemplo.org"
+            "contact_email": "elisa.andrade@outra-universidade.example"
           }
         ]
       },
