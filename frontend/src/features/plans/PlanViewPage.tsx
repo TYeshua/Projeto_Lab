@@ -14,6 +14,7 @@ import {
 } from '../../components';
 import { formatarPeriodo, formatarNumero } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
+import { BolsasDoPlano } from '../bolsas/BolsasDoPlano';
 import { useActivityProgress, useReportSlots } from '../reports/reportApi';
 import { hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
 import { usePlan, useUpcomingSlots } from './planApi';
@@ -192,6 +193,13 @@ export function PlanViewPage() {
           progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
         />
       </Section>
+      <BolsasDoPlano
+        planId={id}
+        researcherId={meta.researcher_id}
+        modalidadeDoPlano={draft.grant_modality}
+        administra={papel.administra}
+        fuso={meta.project?.lab?.timezone}
+      />
     </Pagina>
   );
 }

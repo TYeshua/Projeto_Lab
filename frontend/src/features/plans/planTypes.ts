@@ -41,6 +41,9 @@ export interface ReferenceDraft {
 export interface PlanFields {
   title: string;
   call_notice: string;
+  /** Fase 2A: modalidade da bolsa (ScholarshipModality) ou ''. */
+  grant_modality: string;
+  /** Desde a Fase 2A, observação livre sobre a bolsa. */
   grant_type: string;
   knowledge_area: string;
   start_date: string;
@@ -54,6 +57,7 @@ export interface PlanFields {
 export const PLAN_FIELD_KEYS: (keyof PlanFields)[] = [
   'title',
   'call_notice',
+  'grant_modality',
   'grant_type',
   'knowledge_area',
   'start_date',
@@ -106,7 +110,8 @@ export const TABS = [
 export const CAMPOS_POR_ABA: Record<number, { campo: string; rotulo: string }[]> = {
   1: [
     { campo: 'call_notice', rotulo: 'Edital' },
-    { campo: 'grant_type', rotulo: 'Tipo de bolsa' },
+    { campo: 'grant_modality', rotulo: 'Modalidade da bolsa' },
+    { campo: 'grant_type', rotulo: 'Observação sobre a bolsa' },
     { campo: 'knowledge_area', rotulo: 'Grande área' },
     { campo: 'start_date', rotulo: 'Início da vigência' },
     { campo: 'end_date', rotulo: 'Fim da vigência' },
@@ -147,6 +152,7 @@ export function emptyDraft(): PlanDraft {
   return {
     title: '',
     call_notice: '',
+    grant_modality: '',
     grant_type: '',
     knowledge_area: '',
     start_date: '',

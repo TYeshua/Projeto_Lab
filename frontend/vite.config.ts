@@ -109,6 +109,14 @@ export default defineConfig({
               name: 'vendor-react',
               test: /node_modules[\\/](react|react-dom|react-router|@tanstack)[\\/]/,
             },
+            {
+              // Fase 2A: só o que a tela de entrada importa de verdade. Sem este grupo, os
+              // componentes compartilhados pelas páginas da área logada (menus, tabelas,
+              // diálogos) iam num pedaço só, baixado já em /entrar.
+              name: 'entrada',
+              test: /[\\/]src[\\/]/,
+              tags: ['$initial'],
+            },
           ],
         },
       },

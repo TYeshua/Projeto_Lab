@@ -50,3 +50,44 @@ O ponto mais sensível é a exigência de `aal2` dentro de `is_lab_coordinator`,
   - `lib/curriculos.ts`, `lib/duasEtapas.ts`, `lib/sessaoIncompleta.ts`;
   - termos e privacidade;
   - E2E `fluxo-fase2a-bloco-a.spec.ts` e 2FA nos fluxos que criam laboratório.
+
+---
+
+## Bloco E — Bolsas
+
+**Data:** 06/12/2026 · **Base auditada:** `fase-2a-bloco-e`
+
+### Veredito
+
+A entrega cumpre a especificação, com duas mudanças de desenho: o valor fica numa tabela à parte (E-1) e a modalidade fica numa coluna nova do plano (E-2). Reproduzi aqui:
+- **banco:** 770 testes no PostgreSQL 17 emulado, 37 deles novos;
+- **frontend:** Prettier, ESLint, `tsc`, Vitest (161) e build.
+
+E2E, imagens e `perf` ficam para o CI.
+
+### Achados durante o bloco (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| E-1 | **Alta** (de desenho) | A especificação põe `monthly_amount_cents` em `scholarships`, mas a bolsa é visível ao bolsista e ao orientador, e o valor só pode ser visto pela coordenação. Com RLS por linha, a coluna vazaria | Tabela `scholarship_values`, com política só para a coordenação |
+| E-2 | **Média** (de desenho) | Trocar o texto de `grant_type` pela modalidade mudaria os planos homologados em relação ao retrato da versão, e a revisão mostraria uma diferença que o bolsista não fez | Coluna nova `grant_modality`. O texto antigo fica como observação, e o "atualizado em" dos planos não muda na migração |
+| E-3 | Baixa | A função auxiliar das políticas estava sem permissão de execução para `authenticated`: a coordenação não conseguia cadastrar | `grant execute` (ela só devolve o projeto de um plano) |
+| E-4 | Baixa | Período invertido chegava ao `daterange` antes da `check` e devolvia erro técnico em inglês | O gatilho valida o período primeiro, com mensagem em português |
+| E-5 | Baixa | O painel do laboratório aparecia com erro para um membro que abrisse a página pelo endereço | O painel só é montado para coordenação e vice |
+| E-6 | Média | O orçamento de 180 kB de `/entrar` voltou a estourar (180,3 kB). O `Switch`, agora compartilhado, foi para o pedaço comum de componentes, que a entrada baixa inteiro: menus, tabelas e diálogos que a tela de login não usa | O `Switch` virou `Checkbox`, e o grupo `entrada` (`tags: ['$initial']`) no `vite.config.ts` põe num pedaço só o que a entrada importa. Resultado: **178,9 kB** (era 179,7 kB na `main`), cerca de 1,1 kB de folga para os próximos blocos |
+
+### Riscos que ficam
+
+1. **Sobreposição entre laboratórios.** A regra de acúmulo vale dentro do laboratório. Uma pessoa com bolsa em dois laboratórios não é bloqueada, porque uma coordenação não vê as bolsas do outro laboratório.
+2. **Conflito com o PR #5.** Este bloco mexe pouco em `PlanTabs.tsx`, `PlanView.tsx`, `PlanViewPage.tsx`, `planTypes.ts` e `planApi.ts`, que o #5 também altera. O conflito, se houver, é de poucas linhas.
+
+### Arquivos
+
+- `supabase/migrations/20261210000002_phase2a_block_e.sql`, `supabase/tests/021_phase2a_block_e.test.sql`
+- Frontend:
+  - `lib/bolsas.ts` e o teste;
+  - `features/bolsas/` (dados, seção do plano e painel do laboratório);
+  - modalidade no editor e na visão do plano;
+  - termos, privacidade e quadro "O que mudou";
+  - fixturas.
+- E2E: `fluxo-fase1a.spec.ts`

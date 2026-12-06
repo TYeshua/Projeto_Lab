@@ -48,6 +48,7 @@
         "title": "Simulador didático de perfuração direcional",
         "call_notice": "Edital PIBIC/PROPESP 2026–2027",
         "grant_type": "PIBIC/CNPq",
+        "grant_modality": "IC_PIBIC",
         "knowledge_area": "Engenharias · Engenharia de Petróleo",
         "start_date": "2026-08-10",
         "end_date": "2027-07-30",
@@ -1323,6 +1324,20 @@
         ],
         "evidences": [],
         "reviews": []
+      }
+    ],
+    "scholarships": [
+      {
+        "id": "ae100000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000001",
+        "profile_id": "a1000000-0000-4000-8000-000000000003",
+        "agency": "CNPQ",
+        "agency_detail": null,
+        "modality": "IC_PIBIC",
+        "start_date": "2026-08-01",
+        "end_date": "2027-07-31",
+        "status": "ATIVA",
+        "notes": null
       }
     ]
   },

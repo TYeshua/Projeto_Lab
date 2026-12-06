@@ -112,3 +112,77 @@ As migrações desta fase começam em `20261210…`, para ficar depois da `20261
 1. **Versão dos termos:** subiu para `2027-01` (`current_terms_version()` na mesma migração, `termsConfig.ts`, fixturas e carga). Quem aceitou `2026-12` vê a tela de aceite com um quadro "O que mudou desde a versão que você aceitou". Teste `T-DB-2A-A5`.
 2. **Matrícula de ex-membros:** mantida para a coordenação.
 3. **TOTP no Supabase:** já estava ligado nos projetos hospedados (confirmado pelo usuário).
+
+---
+
+## Bloco E — Bolsas
+
+**Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-e` (criada em cima da `fase-2a-bloco-a`, PR #7) · **Migração:** `20261210000002_phase2a_block_e.sql`
+
+### O que foi feito
+
+**Modalidade da bolsa no plano**
+- O campo livre "Tipo de bolsa" virou dois campos:
+  - **Modalidade da bolsa**, escolhida numa lista: PIBIC, PIBITI, IC institucional, mestrado, doutorado, pós-doutorado, apoio técnico, produtividade, extensão, outra ou sem bolsa;
+  - **Observação sobre a bolsa**, que guarda o texto antigo.
+- A modalidade fica na coluna nova `work_plans.grant_modality`. A migração preenche essa coluna a partir do texto antigo (`_modalidade_do_texto`), sem mudar o "atualizado em" dos planos.
+- O texto antigo continua em `grant_type` e no retrato das versões. Por isso, nenhum plano homologado ganha uma diferença que o bolsista não fez.
+
+**Bolsas do plano** (`scholarships`)
+- Cada bolsa registra:
+  - bolsista (a pessoa responsável pelo plano);
+  - agência (CNPq, CAPES, FAP, institucional ou outra) e o nome do programa;
+  - modalidade, início e fim;
+  - situação (ativa, suspensa ou encerrada) e observações.
+- **Quem vê a bolsa:** a coordenação e a vice (com `aal2`), o orientador designado do bolsista no projeto e o próprio bolsista. O revisor e os outros pesquisadores não veem.
+- **Quem cadastra e edita:** só a coordenação.
+- Cadastro e mudanças vão para `audit_log`.
+
+**Valor mensal** (`scholarship_values`)
+- O valor fica em centavos, em reais, de R$ 0,01 a R$ 100.000,00.
+- **Só a coordenação vê o valor**, por decisão sua de 05/12. Por isso ele fica numa tabela à parte: o RLS do Postgres filtra linhas, não colunas.
+- Toda mudança de valor vai para `audit_log`.
+
+**Regras**
+- O fim da bolsa precisa ser igual ou posterior ao início.
+- O mesmo bolsista nunca tem duas bolsas ativas sobrepostas no mesmo plano.
+- **Acúmulo:** no mesmo laboratório, duas bolsas ativas sobrepostas só passam se a opção "Permitir acúmulo de bolsas" estiver ligada. Ela fica desligada por padrão.
+- Duas gravações simultâneas para a mesma pessoa esperam uma pela outra (trava por pessoa).
+
+**Telas**
+- **No plano**, seção "Bolsa":
+  - modalidade, agência, período, meses e meses restantes;
+  - para a coordenação, também o valor mensal, o total previsto e os botões de cadastrar e editar.
+  - Some para quem não tem bolsa nem papel de coordenação.
+- **No laboratório**, painel "Bolsas" (só coordenação e vice):
+  - ordem por vencimento, com destaque para as faixas de **90, 60 e 30 dias**;
+  - meses restantes, valor mensal e total no período;
+  - o interruptor de acúmulo.
+  - A RPC `lab_scholarships` calcula tudo no fuso do laboratório.
+- **Alerta de vencimento:** a faixa (90/60/30) já sai da RPC. A notificação automática entra no Bloco G, que usa a mesma conta.
+- **Demonstração e banco de telas:** a bolsista de IC tem bolsa no plano, e a coordenação vê 6 bolsas, 4 delas nas faixas de alerta.
+- **Termos e privacidade:** explicam quem vê a bolsa e o valor. O quadro "O que mudou" da versão `2027-01` também cita as bolsas, já que os Blocos A e E entram juntos nessa versão.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `021_phase2a_block_e` | ✅ 37/37: modalidade, quem cadastra, período, sobreposição, acúmulo, quem vê a bolsa e o valor, meses, total e faixas |
+| pgTAP 001–020 | ✅ 733/733 |
+| Vitest | ✅ 161. Novos: meses, meses restantes, total, leitura e formatação de reais e faixas de alerta |
+| E2E | O fluxo da Fase 1A agora termina com a coordenação cadastrando a bolsa (R$ 700,00 × 12 = R$ 8.400,00) e o bolsista vendo a bolsa sem nenhum valor |
+
+### O que ficou de fora e por quê
+
+- **Opção de mostrar o valor a outras pessoas.** Você decidiu que só a coordenação vê; a opção por laboratório prevista na especificação não foi criada.
+- **Notificações de vencimento.** Entram no Bloco G, que espera o merge do PR #5.
+- **"Duplicar plano" não copia a modalidade.** A função `duplicate_plan` é antiga e longa. O bolsista escolhe a modalidade de novo no rascunho duplicado.
+- **Bolsista diferente do responsável pelo plano.** Hoje a bolsa é sempre da pessoa responsável. Se o PR #5 (planos compartilhados) entrar, essa regra pode precisar aceitar os membros do plano.
+
+### Migração para aplicar (precisa de aprovação humana)
+
+`20261210000002_phase2a_block_e.sql`, depois da do Bloco A, primeiro em homologação.
+
+### Decisões humanas pendentes
+
+Nenhuma nova.

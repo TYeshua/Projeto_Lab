@@ -31,6 +31,7 @@ function planoFake(overrides: Partial<LoadedPlan['meta']> & { title?: string }):
     draft: {
       title,
       call_notice: '',
+      grant_modality: '',
       grant_type: '',
       knowledge_area: '',
       start_date: '2026-09-01',

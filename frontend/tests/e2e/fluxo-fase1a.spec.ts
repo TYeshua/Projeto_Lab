@@ -139,8 +139,29 @@ test('T-FE-1A-05: fluxo completo do convite à homologação', async ({ page }) 
   await expect(page.getByText('Plano homologado (versão 1).')).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText(/relatórios previstos/)).toBeVisible();
   await semViolacoesGraves(page, 'página do plano homologado');
+
+  // Fase 2A (Bloco E): a coordenação cadastra a bolsa com valor mensal.
+  await page.goto(estado.planoUrl!);
+  await page.getByRole('button', { name: 'Cadastrar bolsa' }).click();
+  const dialogo = page.getByRole('dialog', { name: 'Cadastrar bolsa' });
+  await dialogo.getByLabel('Início').fill('2026-09-01');
+  await dialogo.getByLabel('Fim').fill('2027-08-31');
+  await dialogo.getByLabel('Valor mensal em R$ (opcional)').fill('700,00');
+  await dialogo.getByRole('button', { name: 'Salvar bolsa' }).click();
+  await expect(page.getByText(/total previsto/)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('R$ 8.400,00')).toBeVisible();
+  await semViolacoesGraves(page, 'bolsa no plano (coordenação)');
+
   await page.goto(estado.projetoUrl);
   await semViolacoesGraves(page, '/lab/projetos/:id');
+  await sair(page);
+
+  // O bolsista vê a própria bolsa, sem o valor.
+  await entrar(page, pesq.email);
+  await page.goto(estado.planoUrl!);
+  await expect(page.getByRole('heading', { name: 'Bolsa' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText('12 meses', { exact: false })).toBeVisible();
+  await expect(page.getByText(/R\$/)).toHaveCount(0);
   await sair(page);
 });
 
