@@ -53,6 +53,13 @@ export function PrivacyPage() {
                 vinculada ao plano. Você e quem orienta você veem agência, modalidade e prazo; o
                 valor é visto só pela coordenação e pela vice-coordenação.
               </p>
+              <p className="mt-3">
+                Banco de egressos: quando você sai de um projeto, a coordenação registra a data, o
+                motivo e uma observação. Ela continua vendo seu nome, o período, o motivo, seus
+                planos e relatórios validados e seus currículos. Seu e-mail só aparece se você
+                marcar “Manter meu contato no banco de egressos” em Meu perfil, e você pode
+                desmarcar a qualquer momento.
+              </p>
             </>
           ),
         },

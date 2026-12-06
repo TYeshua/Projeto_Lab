@@ -1066,6 +1066,96 @@ function cenarioCoordenacao() {
   c.rpc.supervised_plan_ids = c.tabelas.work_plans.map((p) => p.id);
   c.rpc.my_memberships = [];
   c.rpc.pilot_facts = fatosPiloto(c, pessoas);
+  // Fase 2A (Bloco F): egressos do LASP. Ids com número fixo, para não mudar os contadores
+  // dos outros cenários.
+  const egresso = (n, nome, nivel, pr, entrada, saida, motivo, extras = {}) => ({
+    membership_id: id('vinculo', 900 + n),
+    profile_id: id('usuario', 900 + n),
+    full_name: nome,
+    academic_level: nivel,
+    avatar_updated_at: null,
+    project_id: pr.id,
+    project_code: pr.code,
+    project_title: pr.title,
+    role: 'RESEARCHER',
+    joined_at: emBelem(entrada, 10, 0),
+    left_at: saida,
+    left_reason: motivo,
+    left_notes: null,
+    mentor_names: [],
+    plan_titles: [],
+    plans_completed: 0,
+    validated_reports: 0,
+    last_validated_at: null,
+    previous_exits: 0,
+    contact_email: null,
+    ...extras,
+  });
+  c.rpc.lab_alumni = {
+    __porArg: 'p_lab',
+    valores: {
+      [LAB_LASP.id]: [
+        egresso(
+          1,
+          'Beatriz Nunes Tavares',
+          'MESTRADO',
+          PROJ.perf,
+          '2024-03-04',
+          '2026-08-29',
+          'CONCLUSAO',
+          {
+            mentor_names: [P.rafael.nome],
+            plan_titles: ['Modelo de torque e arraste para poços direcionais'],
+            plans_completed: 1,
+            validated_reports: 41,
+            last_validated_at: emBelem('2026-08-22', 16, 40),
+            left_notes: 'Defendeu a dissertação em agosto; segue no doutorado na USP.',
+            contact_email: 'beatriz.tavares@exemplo.edu.br',
+          },
+        ),
+        egresso(2, 'Caio Pereira Lobo', 'IC', PROJ.hidra, '2025-08-11', '2026-07-31', 'CONCLUSAO', {
+          mentor_names: [P.marina.nome],
+          plan_titles: ['Simulação de influxo em poços rasos'],
+          plans_completed: 1,
+          validated_reports: 38,
+          last_validated_at: emBelem('2026-07-24', 18, 5),
+        }),
+        egresso(
+          3,
+          'Diego Farias Montenegro',
+          'IC',
+          PROJ.reserv,
+          '2025-08-11',
+          '2026-02-13',
+          'DESLIGAMENTO',
+          {
+            plan_titles: ['Porosidade a partir de perfis de imagem'],
+            validated_reports: 9,
+            last_validated_at: emBelem('2026-01-30', 17, 12),
+          },
+        ),
+        egresso(
+          4,
+          'Elisa Rocha Andrade',
+          'DOUTORADO',
+          PROJ.perf,
+          '2023-03-06',
+          '2025-11-28',
+          'TRANSFERENCIA',
+          {
+            mentor_names: [P.rafael.nome],
+            plan_titles: ['Vibração torcional em colunas longas'],
+            validated_reports: 87,
+            last_validated_at: emBelem('2025-11-21', 15, 30),
+            previous_exits: 1,
+            contact_email: 'elisa.andrade@exemplo.org',
+          },
+        ),
+      ],
+    },
+    padrao: [],
+  };
+
   // Fase 2A (Bloco E): bolsas do LASP, com vencimentos nas faixas de 30, 60 e 90 dias.
   const fins = ['2026-12-20', '2027-01-22', '2027-02-26', '2027-02-28', '2027-07-31', '2027-07-31'];
   const comBolsa = c.tabelas.work_plans
@@ -1156,6 +1246,7 @@ function cenarioCoordenacao() {
     laboratorio: `/lab/${LAB_LASP.id}`,
     projeto: `/lab/${LAB_LASP.id}/projetos/${projeto.id}`,
     metricas: `/lab/${LAB_LASP.id}/piloto`,
+    egressos: `/lab/${LAB_LASP.id}/egressos`,
     planoRevisar: `/planos/${planoSubmetido.id}/revisar`,
     planoDeOutro: `/planos/${planosAprovados[0].id}`,
   };

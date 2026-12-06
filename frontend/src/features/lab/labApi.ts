@@ -1,3 +1,4 @@
+import type { LeftReason } from '../../lib/egressos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { db, erroParaUsuario, unwrap } from '../../lib/db';
 import type {
@@ -119,7 +120,7 @@ export function useProjectMembers(projectId: string) {
         await db()
           .from('memberships')
           .select(
-            'id,role,status,created_at,user_id,user:profiles(full_name,academic_level,avatar_updated_at)',
+            'id,role,status,created_at,left_at,left_reason,user_id,user:profiles(full_name,academic_level,avatar_updated_at)',
           )
           .eq('project_id', projectId)
           .order('created_at')
@@ -282,11 +283,25 @@ export function useSetMemberRole(projectId: string) {
   });
 }
 
+/** Fase 2A (Bloco F): data, motivo e observação da saída, exigidos por remove_member. */
+export interface SaidaDoMembro {
+  leftAt: string;
+  reason: LeftReason;
+  notes: string;
+}
+
 export function useRemoveMember(projectId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (membershipId: string) =>
-      unwrap(await db().rpc('remove_member', { p_membership: membershipId })) as RemoveMemberResult,
+    mutationFn: async (input: SaidaDoMembro & { membershipId: string }) =>
+      unwrap(
+        await db().rpc('remove_member', {
+          p_membership: input.membershipId,
+          p_left_at: input.leftAt,
+          p_reason: input.reason,
+          p_notes: input.notes.trim() || null,
+        }),
+      ) as RemoveMemberResult,
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: chaves.membros(projectId) });
       void qc.invalidateQueries({ queryKey: chaves.orientacoes(projectId) });

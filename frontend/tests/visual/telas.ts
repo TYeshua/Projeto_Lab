@@ -89,6 +89,7 @@ export const TELAS: Tela[] = [
     chave: true,
     trabalho: true,
   },
+  { nome: 'egressos', cenario: 'coordenacao-40-bolsistas', rota: 'egressos', trabalho: true },
   {
     nome: 'metricas',
     cenario: 'coordenacao-40-bolsistas',

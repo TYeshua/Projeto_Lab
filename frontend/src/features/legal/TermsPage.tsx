@@ -63,6 +63,11 @@ export function TermsPage() {
                 coordenação e pela vice-coordenação.
               </li>
               <li>
+                <strong className="font-semibold">Saída do laboratório:</strong> data, motivo e
+                observação da saída ficam no banco de egressos, visto só pela coordenação e pela
+                vice-coordenação. O e-mail aparece lá apenas com a sua autorização.
+              </li>
+              <li>
                 <strong className="font-semibold">Mantenedor(a) do aplicativo:</strong> acompanha
                 números agregados de uso da plataforma, opiniões enviadas e registros técnicos de
                 erro para corrigir problemas, sem ler o texto dos relatórios pelo painel

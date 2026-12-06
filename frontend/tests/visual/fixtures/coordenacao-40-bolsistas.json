@@ -30514,6 +30514,102 @@
         }
       ]
     },
+    "lab_alumni": {
+      "__porArg": "p_lab",
+      "valores": {
+        "b1000000-0000-4000-8000-000000000001": [
+          {
+            "membership_id": "11000000-0000-4000-8000-000000000385",
+            "profile_id": "a1000000-0000-4000-8000-000000000385",
+            "full_name": "Beatriz Nunes Tavares",
+            "academic_level": "MESTRADO",
+            "avatar_updated_at": null,
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "project_code": "PERF-02",
+            "project_title": "Perfuração direcional em águas profundas",
+            "role": "RESEARCHER",
+            "joined_at": "2024-03-04T13:00:00+00:00",
+            "left_at": "2026-08-29",
+            "left_reason": "CONCLUSAO",
+            "left_notes": "Defendeu a dissertação em agosto; segue no doutorado na USP.",
+            "mentor_names": ["Rafael Tavares Monteiro"],
+            "plan_titles": ["Modelo de torque e arraste para poços direcionais"],
+            "plans_completed": 1,
+            "validated_reports": 41,
+            "last_validated_at": "2026-08-22T19:40:00+00:00",
+            "previous_exits": 0,
+            "contact_email": "beatriz.tavares@exemplo.edu.br"
+          },
+          {
+            "membership_id": "11000000-0000-4000-8000-000000000386",
+            "profile_id": "a1000000-0000-4000-8000-000000000386",
+            "full_name": "Caio Pereira Lobo",
+            "academic_level": "IC",
+            "avatar_updated_at": null,
+            "project_id": "c1000000-0000-4000-8000-000000000003",
+            "project_code": "HIDRA-04",
+            "project_title": "Hidráulica de poços e controle de kick",
+            "role": "RESEARCHER",
+            "joined_at": "2025-08-11T13:00:00+00:00",
+            "left_at": "2026-07-31",
+            "left_reason": "CONCLUSAO",
+            "left_notes": null,
+            "mentor_names": ["Marina Assunção Farias"],
+            "plan_titles": ["Simulação de influxo em poços rasos"],
+            "plans_completed": 1,
+            "validated_reports": 38,
+            "last_validated_at": "2026-07-24T21:05:00+00:00",
+            "previous_exits": 0,
+            "contact_email": null
+          },
+          {
+            "membership_id": "11000000-0000-4000-8000-000000000387",
+            "profile_id": "a1000000-0000-4000-8000-000000000387",
+            "full_name": "Diego Farias Montenegro",
+            "academic_level": "IC",
+            "avatar_updated_at": null,
+            "project_id": "c1000000-0000-4000-8000-000000000002",
+            "project_code": "RESERV-01",
+            "project_title": "Caracterização de reservatórios carbonáticos",
+            "role": "RESEARCHER",
+            "joined_at": "2025-08-11T13:00:00+00:00",
+            "left_at": "2026-02-13",
+            "left_reason": "DESLIGAMENTO",
+            "left_notes": null,
+            "mentor_names": [],
+            "plan_titles": ["Porosidade a partir de perfis de imagem"],
+            "plans_completed": 0,
+            "validated_reports": 9,
+            "last_validated_at": "2026-01-30T20:12:00+00:00",
+            "previous_exits": 0,
+            "contact_email": null
+          },
+          {
+            "membership_id": "11000000-0000-4000-8000-000000000388",
+            "profile_id": "a1000000-0000-4000-8000-000000000388",
+            "full_name": "Elisa Rocha Andrade",
+            "academic_level": "DOUTORADO",
+            "avatar_updated_at": null,
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "project_code": "PERF-02",
+            "project_title": "Perfuração direcional em águas profundas",
+            "role": "RESEARCHER",
+            "joined_at": "2023-03-06T13:00:00+00:00",
+            "left_at": "2025-11-28",
+            "left_reason": "TRANSFERENCIA",
+            "left_notes": null,
+            "mentor_names": ["Rafael Tavares Monteiro"],
+            "plan_titles": ["Vibração torcional em colunas longas"],
+            "plans_completed": 0,
+            "validated_reports": 87,
+            "last_validated_at": "2025-11-21T18:30:00+00:00",
+            "previous_exits": 1,
+            "contact_email": "elisa.andrade@exemplo.org"
+          }
+        ]
+      },
+      "padrao": []
+    },
     "lab_scholarships": {
       "__porArg": "p_lab",
       "valores": {
@@ -30644,6 +30740,7 @@
     "laboratorio": "/lab/b1000000-0000-4000-8000-000000000001",
     "projeto": "/lab/b1000000-0000-4000-8000-000000000001/projetos/c1000000-0000-4000-8000-000000000001",
     "metricas": "/lab/b1000000-0000-4000-8000-000000000001/piloto",
+    "egressos": "/lab/b1000000-0000-4000-8000-000000000001/egressos",
     "planoRevisar": "/planos/d1000000-0000-4000-8000-000000000005/revisar",
     "planoDeOutro": "/planos/d1000000-0000-4000-8000-000000000003"
   }
