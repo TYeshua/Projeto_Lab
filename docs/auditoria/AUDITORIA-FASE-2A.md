@@ -159,6 +159,7 @@ E2E, imagens e `perf` ficam para o CI.
 | B-3 | Média | Checar ciclo linha a linha recusaria uma indentação feita em lote: o editor grava várias atividades de uma vez, e o estado intermediário parece um ciclo | Gatilhos de restrição adiados para o fim da transação (`deferrable initially deferred`) |
 | B-4 | Baixa | O `ruff format` local reformatou arquivos que o bloco não tocava, e um deles perdeu um comentário que o lint precisava | Os arquivos foram restaurados; entraram só as mudanças do bloco |
 | B-5 | Baixa | No editor, a coluna é estreita, e a barra selecionada podia ficar fora da área visível da linha do tempo | A linha do tempo rola até a barra selecionada |
+| B-6 | **Alta** (achado pelo E2E do CI) | O salvamento automático do cronograma falhava no Supabase com `DELETE requires a WHERE clause`. O Supabase carrega a extensão `pg-safeupdate` nas conexões da API, e a função de avanço limpava a tabela temporária com `delete` sem `where`. O Postgres emulado não tem essa extensão, por isso os testes locais passaram | `truncate` na tabela temporária. Fica a lição para os próximos blocos: nada de `delete`/`update` sem `where`, mesmo em tabela temporária |
 
 ### Riscos que ficam
 

@@ -319,7 +319,8 @@ begin
     duracao int,
     avanco numeric
   ) on commit drop;
-  delete from tmp_avanco;
+  -- truncate, não delete sem where: o Supabase usa pg-safeupdate nas conexões da API.
+  truncate tmp_avanco;
 
   insert into tmp_avanco (id, parent_id, profundidade, duracao, avanco)
   with recursive arvore as (
