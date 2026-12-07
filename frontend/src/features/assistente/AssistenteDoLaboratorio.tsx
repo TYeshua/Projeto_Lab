@@ -1,8 +1,10 @@
 // Fase 2A (IA-2): a coordenação liga ou desliga os assistentes de IA externos no laboratório.
 // Desligado (o padrão), nenhuma ferramenta do conector devolve pessoas, planos ou eventos dele.
+import { Link } from 'react-router-dom';
 import { Aviso, Section, Switch, useToast } from '../../components';
 import { mensagemParaUsuario } from '../../lib/db';
 import { useDefinirAssistenteDoLab, useLabsDoAssistente } from './assistenteApi';
+import { EnderecoDoConector } from './EnderecoDoConector';
 
 export function AssistenteDoLaboratorio({ labId }: { labId: string }) {
   const toast = useToast();
@@ -32,6 +34,25 @@ export function AssistenteDoLaboratorio({ labId }: { labId: string }) {
             })
           }
         />
+        {lab.permitido ? (
+          <div className="flex flex-col gap-2">
+            <p className="medida text-texto-pequeno text-tinta">
+              Passe este endereço aos membros. Cada pessoa adiciona o conector no próprio Claude ou
+              ChatGPT e entra com a conta dela do lab-manager.
+            </p>
+            <EnderecoDoConector id={`lab-ia-endereco-${labId}`} />
+            <p className="text-texto-pequeno text-tinta-suave">
+              Passo a passo por plataforma em{' '}
+              <Link
+                to="/perfil#assistentes"
+                className="font-medium text-petroleo-link underline underline-offset-2"
+              >
+                Meu perfil → Assistentes de IA
+              </Link>
+              .
+            </p>
+          </div>
+        ) : null}
         {definir.isError ? (
           <Aviso tom="erro">
             {mensagemParaUsuario(definir.error, 'Não foi possível alterar esta opção.')}

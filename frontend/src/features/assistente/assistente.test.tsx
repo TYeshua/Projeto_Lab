@@ -190,6 +190,8 @@ describe('T-AI-C10 · assistentes de IA', () => {
     const chave = await screen.findByRole('switch', {
       name: /Permitir que membros usem assistentes de IA externos/,
     });
+    expect(screen.getByLabelText('Endereço do conector')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Copiar endereço' })).toBeTruthy();
     fireEvent.click(chave);
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith('set_lab_external_ai', { p_lab: 'l1', p_allow: false }),
