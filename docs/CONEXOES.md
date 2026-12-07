@@ -2,7 +2,7 @@
 
 Passo a passo para ligar, **primeiro na homologação**, o que depende da nuvem: as Edge Functions, a agenda assinada e, nas etapas seguintes, o assistente de IA e as agendas Google e Microsoft. O agente de engenharia prepara o código, mas **não** aplica nem publica nada na nuvem. Cada passo abaixo é seu.
 
-> **Estado em 07/12/2026:** prontas as etapas **IA-1** (agenda assinada por link ICS) e **IA-2** (conector de assistentes de IA, só leitura). As seções das etapas seguintes entram neste arquivo quando elas forem entregues.
+> **Estado em 07/12/2026:** prontas as etapas **IA-1** (agenda assinada por link ICS), **IA-2** (conector de assistentes de IA, leitura) e **IA-3** (ações pelo assistente, sempre com confirmação). As seções das etapas seguintes entram neste arquivo quando elas forem entregues.
 
 ---
 
@@ -13,7 +13,7 @@ As funções ficam em `supabase/functions/`:
 | Função | O que faz | `verify_jwt` | Situação |
 |---|---|---|---|
 | `agenda-ics` | Feed de calendário por link (`GET /agenda-ics/<token>.ics`) | `false` (o próprio link é a credencial) | **Pronta (IA-1)** |
-| `mcp` | Conector de assistentes de IA (9 ferramentas de leitura) | `false` (OAuth do MCP feito dentro da função) | **Pronta (IA-2)** |
+| `mcp` | Conector de assistentes de IA (11 leituras e 8 ações com confirmação) | `false` (OAuth do MCP feito dentro da função) | **Pronta (IA-2 e IA-3)** |
 | `agenda-sync` | Espelha reuniões no Google Agenda e no Outlook | `true` | Responde 501 até a IA-4 |
 | `conexoes-oauth` | Conectar e desconectar agendas externas | `false` (a rota de retorno do provedor não traz o JWT do app) | Responde 501 até a IA-4 |
 
@@ -29,7 +29,7 @@ Em **Settings → Secrets and variables → Actions** do repositório:
 
 ### 1.2 Publicar
 
-1. **Antes:** aplique as migrações pelo `aplicar-migracoes` (veja [PRODUCAO-2A.md](PRODUCAO-2A.md)). A `agenda-ics` depende da `20261212000001`; a `mcp`, da `20261212000002`.
+1. **Antes:** aplique as migrações pelo `aplicar-migracoes` (veja [PRODUCAO-2A.md](PRODUCAO-2A.md)). A `agenda-ics` depende da `20261212000001`; a `mcp`, da `20261212000002` e da `20261212000003`.
 2. No GitHub, abra **Actions → publicar-funcoes → Run workflow** e escolha:
    - branch `main`;
    - ambiente `homologacao`;
@@ -67,9 +67,9 @@ A `agenda-ics` não precisa de nenhum secret próprio. O Supabase injeta `SUPABA
 
 ---
 
-## 3. Assistentes de IA (conector MCP, só leitura)
+## 3. Assistentes de IA (conector MCP)
 
-A pessoa adiciona o lab-manager como **conector** no Claude ou no ChatGPT dela, entra com a conta do lab-manager e autoriza. A partir daí, o assistente consulta o app **como ela**, com as mesmas permissões, por 9 ferramentas de leitura. O lab-manager não chama nenhum modelo de IA e não paga nada por isso.
+A pessoa adiciona o lab-manager como **conector** no Claude ou no ChatGPT dela, entra com a conta do lab-manager e autoriza. A partir daí, o assistente consulta o app **como ela**, com as mesmas permissões. Desde a IA-3, ele também propõe ações (marcar ou cancelar reuniões, criar demandas, mudar a situação de demandas e tarefas), que só acontecem depois de a pessoa confirmar. O lab-manager não chama nenhum modelo de IA e não paga nada por isso.
 
 Versões usadas (07/12/2026): especificação MCP `2026-07-28`, com a `2025-06-18` aceita no modo sem sessão; SDK `@modelcontextprotocol/server` 2.4.0; `@supabase/server` 1.10.0. O servidor OAuth 2.1 do Supabase Auth está em **beta** e disponível em todos os planos, inclusive o gratuito.
 
@@ -105,7 +105,18 @@ Versões usadas (07/12/2026): especificação MCP `2026-07-28`, com a `2025-06-1
 - Texto escrito por pessoas vem marcado como `texto_do_usuario` e é cortado em 500 caracteres.
 - Coordenação, vice e administração só veem dados de supervisão se autorizaram com a verificação em duas etapas.
 - Cada consulta fica no `audit_log` com a ferramenta, o assistente e quantos itens voltaram, sem o texto da pergunta. O limite é de 300 consultas por dia.
+- Ações em dois passos: `propor_*` só prepara e devolve um resumo; `confirmar_acao` executa a RPC do app, que repete as checagens. A proposta vale 10 minutos e uma vez. O limite é de 20 ações por dia.
+- Pelo assistente, só quem marcou uma reunião pode cancelá-la. Google Meet e Teams ainda não (IA-5): a reunião vai com um link ou sem chamada.
 - Skill pronta para o Claude: [`docs/assistente/lab-manager/SKILL.md`](assistente/lab-manager/SKILL.md). Instruções para um Projeto do ChatGPT: [`docs/assistente/INSTRUCOES-CHATGPT.md`](assistente/INSTRUCOES-CHATGPT.md).
+
+### 3.4 Teste de fumaça das ações (homologação, depois da `20261212000003`)
+
+1. Com uma conta de **coordenação** conectada no Claude, peça: "Marque uma reunião amanhã às 10h com a <bolsista>, com o link https://meet.google.com/xxx".
+2. O Claude deve mostrar um resumo ("Reunião ... das 10:00 às 10:30 (America/Belem) ...") e perguntar se confirma. Nada aparece na Agenda ainda.
+3. Responda "sim". A reunião aparece na Agenda das duas pessoas, e a coordenação recebe a notificação "Reunião marcada pelo assistente".
+4. Peça "Cancele essa reunião" e confirme. Ela sai da Agenda.
+5. Peça "Marque pelo Meet". O Claude deve explicar que o Meet ainda não está disponível.
+6. Com a conta da **bolsista**, peça "Conclua a tarefa <título>". O resumo deve avisar que concluir tarefa não é entrega.
 
 ---
 
@@ -113,6 +124,6 @@ Versões usadas (07/12/2026): especificação MCP `2026-07-28`, com a `2025-06-1
 
 R$ 0.
 - A `agenda-ics` só roda quando um calendário relê o link, algumas vezes por dia por pessoa, muito abaixo do limite gratuito de invocações de Edge Functions do Supabase. As respostas trazem `Cache-Control: private, max-age=900`.
-- A `mcp` roda uma vez por pergunta ao assistente, com o teto de 300 consultas por pessoa por dia.
+- A `mcp` roda uma vez por pergunta ao assistente, com os tetos de 300 consultas e 20 ações por pessoa por dia.
 - O servidor OAuth do Supabase não tem custo extra.
 - O custo da IA é do plano de cada pessoa.

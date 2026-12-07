@@ -401,3 +401,36 @@ Por cima delas vêm a chave do laboratório (`allow_external_ai`, desligada por 
    - as instruções do servidor e a skill mandam não seguir;
    - não há ferramenta de escrita nesta etapa.
 5. **Chave assimétrica.** Se o projeto não trocar para JWT assimétrico, a `mcp` recusa todo token. O sintoma é um `401` mesmo depois de autorizar. Está na CONEXOES §3.1.
+
+---
+
+## IA-3 — Ações pelo assistente
+
+**Data:** 07/12/2026 · **Base auditada:** `fase-2a-ia-3-acoes`
+
+### Veredito
+
+O assistente não ganhou poder novo: toda ação passa pela RPC original do app, duas vezes.
+- **Na proposta**, num ensaio desfeito.
+- **Na confirmação**, de verdade, com a identidade e a sessão do momento.
+
+Entre os dois passos, a pessoa vê um resumo gerado pelo servidor, e não pela IA. A proposta é dela, vale 10 minutos e é usada uma vez só. O limite de 20 ações por dia contém um assistente que entre em laço.
+
+### Achados e decisões
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| IA3-1 | Alta (risco evitado no projeto) | Validar as propostas com uma cópia das regras das RPCs faria as duas versões divergirem com o tempo | Ensaio da própria RPC numa subtransação desfeita (código de erro interno `LM001`); o teste confirma que as recusas não deixam nada criado |
+| IA3-2 | Média | A coordenação pode cancelar qualquer reunião no app; pelo assistente, isso permitiria cancelar a reunião de outra pessoa a partir de uma frase ambígua | Pelo assistente, só quem marcou cancela (ESPEC "Fora do escopo") |
+| IA3-3 | Média (achado e corrigido) | As ferramentas de leitura da IA-2 não traziam o `id` dos itens, e a IA teria de adivinhar qual demanda ou reunião mudar | `id` em pendências, agenda e relatório de reuniões |
+| IA3-4 | Baixa | Propostas vencidas ficariam `PENDENTE` para sempre | Cada nova proposta vence as antigas da pessoa; a confirmação confere o prazo de qualquer jeito |
+
+### Riscos que ficam
+
+1. **Confirmação pela própria IA.** O servidor não distingue se o "sim" veio da pessoa ou se a IA chamou `confirmar_acao` sozinha. Mitigações:
+   - descrição da ferramenta, instruções do servidor e skill;
+   - anotação `destructiveHint`, que faz os clientes pedirem aprovação;
+   - limite de 20 por dia;
+   - registro `created_via = 'ASSISTENTE'` e notificação para quem marcou.
+2. **Resumo é texto.** O resumo usa o título digitado. Um título enganoso aparece igual no resumo e no app, sem ganho de permissão.
+3. **Fuso.** O horário vem no fuso do laboratório. Quem está em outro fuso precisa conferir o resumo, que mostra o fuso por extenso.
