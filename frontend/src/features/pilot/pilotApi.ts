@@ -57,7 +57,9 @@ export function useLabFeedback(labId: string, limite = 20) {
       unwrap(
         await db()
           .from('app_feedback')
-          .select('id,kind,page,message,created_at,user:profiles(full_name)')
+          .select(
+            'id,kind,page,message,created_at,user:profiles!app_feedback_user_id_fkey(full_name)',
+          )
           .eq('lab_id', labId)
           .in('kind', ['OPINIAO', 'PROBLEMA'])
           .order('created_at', { ascending: false })
