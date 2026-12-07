@@ -112,7 +112,7 @@ jobs:
           DB_URL=$(grep -E '^DB_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f scripts/carga/gerar_carga.sql
       - name: Executar testes de desempenho pgTAP (<= 150 ms) e capturar medianas
-        run: supabase test db supabase/tests/perf/001_carga.test.sql
+        run: supabase test db supabase/tests/perf/0*.test.sql
       - name: Registrar medianas e EXPLAIN (antes/depois dos índices) para o relatório
         run: |
           supabase status -o env > /tmp/supabase.env
