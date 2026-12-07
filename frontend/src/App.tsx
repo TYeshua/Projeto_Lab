@@ -108,6 +108,11 @@ const TarefasDoProjetoPage = lazy(() =>
 const MinhasTarefasPage = lazy(() =>
   import('./features/tarefas/TarefasPages').then((m) => ({ default: m.MinhasTarefasPage })),
 );
+const NotificacoesPage = lazy(() =>
+  import('./features/notificacoes/NotificacoesPage').then((m) => ({
+    default: m.NotificacoesPage,
+  })),
+);
 const OrientandosPage = lazy(() =>
   import('./features/home/OrientandosPage').then((m) => ({ default: m.OrientandosPage })),
 );
@@ -249,6 +254,7 @@ export function App() {
                       />
                       <Route path="/orientandos" element={protegida(<OrientandosPage />)} />
                       <Route path="/tarefas" element={protegida(<MinhasTarefasPage />)} />
+                      <Route path="/notificacoes" element={protegida(<NotificacoesPage />)} />
                       <Route path="/lab/:labId/projetos" element={protegida(<LabProjectsPage />)} />
                       <Route path="*" element={<NaoEncontradaPage />} />
                     </Routes>

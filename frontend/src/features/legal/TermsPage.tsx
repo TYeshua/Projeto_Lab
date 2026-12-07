@@ -73,6 +73,10 @@ export function TermsPage() {
                 responsável vê a própria tarefa. Revisores sem orientação só leem.
               </li>
               <li>
+                <strong className="font-semibold">Notificações:</strong> cada pessoa vê só as
+                próprias, no app. Aviso de bolsa vai só a quem já vê a bolsa, sem valor.
+              </li>
+              <li>
                 <strong className="font-semibold">Relatório geral:</strong> quem vê um plano pode
                 gerar e salvar em PDF um relatório geral com o que já vê. A geração fica registrada,
                 e o arquivo salvo passa a ser responsabilidade de quem o gerou.

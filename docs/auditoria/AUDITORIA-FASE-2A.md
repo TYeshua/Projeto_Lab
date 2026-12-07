@@ -307,3 +307,31 @@ A fusão preserva as regras das duas pontas. O risco central era a ordem das mig
 
 1. **`responsible_id` (Bloco B) e encarregados por atividade (#5)** são dois conceitos de "responsável pela atividade". A tela usa os do #5. O `responsible_id` continua sem uso na interface e pode ser removido numa migração futura.
 2. **Imagens de base:** a barra lateral ganha "Agenda". As imagens de desktop são geradas de novo no CI.
+
+---
+
+## Bloco G2 — Notificações
+
+**Data:** 07/12/2026 · **Base auditada:** `fase-2a-bloco-g2`
+
+### Veredito
+
+As notificações seguem as regras de visibilidade que já existem:
+- revisão vai a quem supervisiona, com a mesma lista de `supervised_plan_ids`;
+- bolsa vai a quem a vê, pela mesma regra de `can_view_scholarship`;
+- a tarefa e a menção respeitam quem acompanha a tarefa.
+
+Nada é escrito ou lido fora das RPCs.
+
+### Achados (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| G2-1 | Média | O contador da barra contava só as notificações, e a página mostrava também os avisos do mural. Os dois números não batiam | O contador soma os avisos ainda sem ciência (testes `G2y`/`G2z`) |
+| G2-2 | Baixa | "Relatório atrasado" diário viraria ruído | Uma vez por prazo, com janela de 30 dias |
+
+### Riscos que ficam
+
+1. **Duplicação de regra de quem supervisiona.** `_plan_supervisors` repete, vista pelo plano, a lista de `supervised_plan_ids`. Se uma mudar, a outra precisa acompanhar. Os testes `028` e `029` cobrem as duas.
+2. **Sem limpeza de notificações antigas.** Uma rotina pode apagar as lidas há mais de 180 dias, no mesmo `robo-diario`.
+3. **Notificações diárias só em produção.** O robô usa o banco de produção.

@@ -70,6 +70,13 @@ export function PrivacyPage() {
                 Concluir uma tarefa não conta como entrega no acompanhamento do plano.
               </p>
               <p className="mt-3">
+                Notificações: o app guarda, para cada pessoa, avisos sobre os próprios prazos,
+                revisões que ela acompanha, bolsas que ela já vê, planos devolvidos, tarefas
+                atribuídas e menções em comentários de tarefa (quem mencionou fica registrado à
+                parte do texto). Só a própria pessoa lê as suas notificações. Avisos de bolsa nunca
+                trazem valor. Nada é enviado por e-mail.
+              </p>
+              <p className="mt-3">
                 Relatório geral: quem pode ver o seu plano (você, quem orienta você, a revisão do
                 projeto e a coordenação) pode gerar um relatório geral para imprimir ou salvar em
                 PDF. Ele reúne só o que essa pessoa já vê no aplicativo: o plano, os relatórios
