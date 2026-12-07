@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AgendaItemRow, PlanTeamMember } from '../../types/domain';
@@ -146,7 +148,49 @@ describe('Agenda · utilitários de calendário e exportação .ics', () => {
     expect(ics).toContain('DTEND:20261210T183000Z');
     expect(ics).toContain('LOCATION:Sala 204');
     expect(ics).toContain('URL:https://meet.example.org/ind-01');
-    expect(ics).toContain('Ana Costa\\, Bruno Lima');
+    // Fase 2A (IA-1): o evento leva só título, horário, local, chamada e laboratório.
+    expect(ics).not.toContain('Ana Costa');
+    expect(ics).not.toContain('Levar gráficos');
+  });
+
+  it('T-CX-A05: paridade com o feed assinado (mesmo VEVENT do arquivo de referência)', () => {
+    const referencia = readFileSync(
+      resolve(process.cwd(), '../supabase/functions/_shared/testdata/referencia.ics'),
+      'utf8',
+    ).replace(/\r?\n/g, '\r\n');
+    const primeiroVevent = referencia.slice(
+      referencia.indexOf('BEGIN:VEVENT'),
+      referencia.indexOf('END:VEVENT') + 'END:VEVENT'.length,
+    );
+    const item: AgendaItemRow = {
+      item_id: 'e1000000-0000-4000-8000-000000000001',
+      item_type: 'EVENT',
+      subtype: 'MEETING',
+      agenda_date: '2026-12-06',
+      starts_at: '2026-12-06T13:00:00Z',
+      ends_at: '2026-12-06T13:30:00Z',
+      title: 'Reunião de andamento, revisão; plano',
+      description: 'Texto livre que não pode ir para o calendário',
+      lab_id: 'lab',
+      lab_name: 'Laboratório de Simulação de Poços',
+      lab_timezone: 'America/Belem',
+      project_id: 'p',
+      project_code: 'PERF-02',
+      project_title: 'Perfuração',
+      plan_id: null,
+      status: null,
+      priority: null,
+      location: 'Sala 204 — Bloco de Engenharia',
+      meeting_url: 'https://meet.example.org/abc',
+      creator_name: 'Coordenação',
+      can_manage: false,
+      people: [{ user_id: 'u', full_name: 'Outra Pessoa' }],
+      link_to: null,
+      updated_at: '2026-12-05T10:00:00Z',
+      cancelled: false,
+    };
+    const ics = montarArquivoIcs(item, new Date('2026-12-06T12:00:00Z'));
+    expect(ics).toContain(primeiroVevent);
   });
 
   it('gera evento de dia inteiro no .ics para demandas sem horário', () => {

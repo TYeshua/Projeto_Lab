@@ -74,3 +74,18 @@ max_enrolled_factors = 10
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
+
+# Fase 2A (IA-1): Edge Functions. verify_jwt = false onde a autenticação é feita dentro da função:
+# agenda-ics (token do link), mcp (OAuth do MCP) e conexoes-oauth (a rota de retorno do provedor
+# não traz o JWT do app; as rotas iniciar/desconectar validam o JWT por dentro).
+[functions.agenda-ics]
+verify_jwt = false
+
+[functions.agenda-sync]
+verify_jwt = true
+
+[functions.conexoes-oauth]
+verify_jwt = false
+
+[functions.mcp]
+verify_jwt = false

@@ -13,3 +13,4 @@ Itens conhecidos que ficaram fora das etapas entregues, com a origem e o motivo.
 | Desfazer em ações reversíveis | Análise do Planner (proposta 9) | Fora do escopo da 2A | Exclusões já pedem confirmação |
 | "Virar tarefa do quadro" a partir de uma demanda | Prompt de fechamento, decisão 4 | Opcional | Demandas e tarefas continuam separadas |
 | Limpeza periódica de anexos órfãos no Storage | Auditoria do Bloco C (risco 1) | Excluir plano ou projeto em cascata não apaga os arquivos | Uma rotina de limpeza resolve |
+| Tirar o `supabase-js` de `/entrar` (login por `fetch` direto ao Auth) | ESPEC-IA A0 (meta de ≤ −8% do JS de `/entrar`) | Mudança de segurança no login; merece etapa própria | Hoje: 178,8 kB, com teto de 180 |

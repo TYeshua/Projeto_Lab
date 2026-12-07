@@ -171,7 +171,7 @@ export type DemandStatus = 'OPEN' | 'IN_PROGRESS' | 'DONE' | 'CANCELLED';
 export type DemandPriority = 'NORMAL' | 'HIGH' | 'URGENT';
 export type AnnouncementSeverity = 'INFO' | 'IMPORTANT' | 'URGENT';
 export type AgendaEventKind = 'MEETING' | 'PRESENTATION' | 'DEADLINE' | 'SEMINAR' | 'OTHER';
-export type AgendaItemType = 'EVENT' | 'DEMAND' | 'ANNOUNCEMENT' | 'REPORT_SLOT';
+export type AgendaItemType = 'EVENT' | 'DEMAND' | 'ANNOUNCEMENT' | 'REPORT_SLOT' | 'TASK';
 
 export interface PersonRef {
   user_id: string;
@@ -250,6 +250,9 @@ export interface AgendaItemRow {
   can_manage: boolean;
   people: PersonRef[];
   link_to: string | null;
+  /** Fase 2A (IA-1): última mudança (SEQUENCE do ICS) e compromisso cancelado (só no feed). */
+  updated_at?: string | null;
+  cancelled?: boolean;
 }
 
 export interface CreatableScopes {

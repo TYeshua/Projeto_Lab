@@ -32,6 +32,7 @@ import {
   useUpdateMyProfile,
 } from './profileApi';
 import { SegurancaSection } from './SegurancaSection';
+import { ConexoesSection } from '../conexoes/ConexoesSection';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
@@ -77,6 +78,7 @@ export function ProfilePage() {
       <CurriculosSection userId={perfil.data.id} />
       <Senha />
       <SegurancaSection />
+      <ConexoesSection />
       <Aparencia />
       <MeusVinculos />
       <Conta />

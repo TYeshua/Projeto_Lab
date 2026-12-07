@@ -669,3 +669,77 @@ Autorizadas pela seção 0 do prompt de fechamento. São aplicadas depois do mer
 
 - O `robo-diario` usa o segredo `SUPABASE_DB_URL`, que é de **produção**. As notificações diárias só começam lá depois de a 2A ser aplicada em produção.
 - Na homologação, para ver as notificações diárias, rode no SQL Editor: `select public.generate_notifications();`.
+
+---
+
+## IA-1 — Feed de calendário (ICS), Edge Functions e orçamento de `/entrar`
+
+**Data:** 07/12/2026 · **Branch:** `fase-2a-ia-1-ics` · **Migração:** `20261212000001_ia1_calendar_feed.sql` · **ESPEC-IA:** `docs/prompts/PROMPT-AGENTE-IA-E-CONEXOES.md` (A0, A3, A5)
+
+### O que foi feito
+
+- **Agenda com tarefas.** `my_agenda_items` passa a trazer as tarefas com prazo atribuídas à pessoa e ainda não concluídas (tipo `TASK`, com selo próprio na Agenda). Para o ICS, traz também `updated_at` (usado no `SEQUENCE`) e, só no feed, os compromissos cancelados (`STATUS:CANCELLED`).
+- **Feed por assinatura.**
+  - `calendar_feed_tokens` guarda só o hash SHA-256 do token, sem grants.
+  - `rotate_my_calendar_feed()` gera 32 bytes aleatórios e devolve o token **uma vez**; trocar invalida o anterior.
+  - `revoke_my_calendar_feed()` desliga o link, e `my_calendar_feed()` informa o estado sem o token.
+  - Geração e revogação ficam no `audit_log`.
+- **Funções internas, só para o service role:**
+  - `_calendar_feed_resolve(hash)` acha a pessoa e marca o último uso no máximo uma vez por hora;
+  - `_agenda_items_for(p_user, de, até)` assume a identidade da pessoa (sessão `aal1`) dentro da transação, chama a **mesma** `my_agenda_items` e restaura a sessão. O feed nunca mostra mais do que o app mostraria.
+- **Edge Functions** (`supabase/functions/`, nova):
+  - `_shared/ics.ts`: gerador RFC 5545 **único**, usado pela função e pelo navegador. Faz:
+    - dobra em 75 octetos sem cortar acentos;
+    - escape de `,` `;` `\` e quebras;
+    - horários em UTC;
+    - `UID` estável;
+    - `SEQUENCE` a partir da última mudança;
+    - `STATUS:CANCELLED`;
+    - `X-WR-CALNAME`.
+
+    Em cada evento entram só título, horário, local, link da chamada e laboratório.
+  - `_shared/cofre.ts`: AES-GCM de 256 bits (secret `CONEXOES_CHAVE`), com IV novo de 12 bytes a cada cifragem. Fica pronto para as conexões da IA-4.
+  - `agenda-ics`: `GET /agenda-ics/<token>.ics`, janela de 30 dias atrás a 120 à frente, `Cache-Control: private, max-age=900`. Token desconhecido ou malformado responde 404.
+  - `mcp`, `agenda-sync` e `conexoes-oauth`: estrutura criada; respondem 501 até as etapas delas.
+  - `deno.json`, `.env.example` (só os nomes) e `verify_jwt` de cada função no `config.toml`.
+- **CI:** job `funcoes`, com Deno 2.6.3 e cache: `deno fmt`, `deno lint`, `deno check`, `deno test` e a **varredura** que reprova `service_role` na função `mcp` e segredo escrito no código (T-AI-C08).
+- **Workflow `publicar-funcoes`:** disparo manual (`homologacao`/`producao`, confirmação `PUBLICAR`); produção só a partir da `main`; não define secrets das funções.
+- **Tela:** Meu perfil → **Conexões → Assinar a agenda**, com:
+  - "Gerar link" (o link aparece uma vez), "Copiar link", "Adicionar ao Google Agenda" (`webcal`) e "Adicionar ao Outlook";
+  - "Trocar link" e "Desligar link", com confirmação;
+  - o aviso de que os calendários assinados atualizam a cada algumas horas.
+- **Paridade com o navegador:** o `.ics` de um item baixado na Agenda agora usa o mesmo gerador. Com isso, deixou de levar a descrição livre e a lista de participantes, como a ESPEC exige.
+- **Documentos:**
+  - `docs/CONEXOES.md` (primeira parte): publicar as funções, os secrets do GitHub e o teste de fumaça do feed;
+  - Privacidade e Termos explicam a agenda assinada;
+  - `PRODUCAO-2A.md` com a migração nova.
+
+### JS de `/entrar` (A0)
+
+| Momento | JS (gzip) |
+|---|---|
+| `main` antes da fusão do #5 (`e94df9d`) | 179,3 kB |
+| Fusão do #5, sem ajuste | 180,3 kB (acima do teto de 180) |
+| G1: motor fora de `/entrar` | 178,7 kB |
+| G2 e IA-1 | 178,8 kB |
+
+**Desvio da ESPEC-IA.** A meta relativa (≤ −8%, cerca de 165 kB, antes dos botões de login social) **não** foi alcançada. O que sobra em `/entrar`:
+- `vendor-react` (React, React DOM, rotas e React Query): 88,8 kB;
+- `vendor-supabase`: 55,0 kB;
+- o pacote da entrada: 34,2 kB.
+
+Cortar mais 14 kB exigiria tirar o `supabase-js` da tela de login e falar direto com o Auth por `fetch`. É uma mudança de segurança que merece etapa própria e foi registrada no `BACKLOG.md`. O teto do CI (180 kB) não foi alterado. A IA-4, que acrescenta os botões Google e Microsoft, mede de novo, com o limite de +3 kB.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `030_ia1_calendar_feed` | ✅ 16/16. Cobre: T-CX-A01 (tokens fechados); T-CX-A03 (funções internas fechadas para `authenticated`); T-CX-A04 (trocar invalida o anterior, só o hash é guardado, revogar); tarefa atribuída na agenda e tarefa concluída fora dela; feed **igual** à agenda da pessoa no app; sessão restaurada |
+| Deno (`supabase/functions`) | ✅ 13. Cobre: T-CX-A05 (arquivo de referência, dobra com acentos, escape, cancelado, `SEQUENCE`, a função com dependências simuladas, sem vazar texto livre nem participantes, 404 e 405) e T-CX-A06 (cofre: ida e volta, 2.000 IVs sem repetição, adulteração, IV e chave errados) |
+| Varredura (T-AI-C08) | ✅ Reprova `service_role` na `mcp` (conferido com um arquivo de teste) |
+| Vitest | ✅ Paridade do `.ics` do navegador com o arquivo de referência; links de assinatura |
+
+### O que fica para você na nuvem
+
+1. Aplicar `20261212000001` na homologação (pedido de autorização na mensagem final desta etapa).
+2. Cadastrar os secrets do GitHub `SUPABASE_ACCESS_TOKEN`, `HOMOLOG_PROJECT_REF` e `PROD_PROJECT_REF`, e rodar o `publicar-funcoes` ([CONEXOES §1](../CONEXOES.md)).

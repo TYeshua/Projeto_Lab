@@ -77,6 +77,11 @@ export function TermsPage() {
                 próprias, no app. Aviso de bolsa vai só a quem já vê a bolsa, sem valor.
               </li>
               <li>
+                <strong className="font-semibold">Agenda assinada:</strong> o link da sua agenda
+                funciona como uma senha. Quem o tiver vê seus compromissos; troque o link se ele
+                vazar.
+              </li>
+              <li>
                 <strong className="font-semibold">Relatório geral:</strong> quem vê um plano pode
                 gerar e salvar em PDF um relatório geral com o que já vê. A geração fica registrada,
                 e o arquivo salvo passa a ser responsabilidade de quem o gerou.

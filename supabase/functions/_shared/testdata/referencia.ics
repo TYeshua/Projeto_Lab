@@ -1,0 +1,42 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//lab-manager//Agenda//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:lab-manager — Ana Souza
+BEGIN:VEVENT
+UID:event-e1000000-0000-4000-8000-000000000001@lab-manager
+DTSTAMP:20261206T120000Z
+SEQUENCE:487320
+SUMMARY:Reunião de andamento\, revisão\; plano
+DTSTART:20261206T130000Z
+DTEND:20261206T133000Z
+DESCRIPTION:Reunião de andamento\, revisão\; plano\nLocal: Sala 204 — B
+ loco de Engenharia\nChamada: https://meet.example.org/abc\nLaboratório de
+  Simulação de Poços · PERF-02
+LOCATION:Sala 204 — Bloco de Engenharia
+URL:https://meet.example.org/abc
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:report_slot-e2000000-0000-4000-8000-000000000002@lab-manager
+DTSTAMP:20261206T120000Z
+SEQUENCE:0
+SUMMARY:Relatório: Simulador didático de perfuração
+DTSTART;VALUE=DATE:20261210
+DTEND;VALUE=DATE:20261211
+DESCRIPTION:Relatório: Simulador didático de perfuração\nLaboratório d
+ e Simulação de Poços
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:event-e1000000-0000-4000-8000-000000000003@lab-manager
+DTSTAMP:20261206T120000Z
+SEQUENCE:487380
+SUMMARY:Seminário cancelado
+DTSTART:20261207T170000Z
+DTEND:20261207T180000Z
+DESCRIPTION:Seminário cancelado\nLaboratório de Simulação de Poços
+STATUS:CANCELLED
+END:VEVENT
+END:VCALENDAR
