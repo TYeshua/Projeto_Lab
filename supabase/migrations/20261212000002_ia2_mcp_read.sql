@@ -249,7 +249,7 @@ begin
     else null end;
 
   with itens as (
-    select 'demanda' as tipo, d.title as titulo, d.due_date as prazo, d.priority::text as prioridade,
+    select d.id, 'demanda' as tipo, d.title as titulo, d.due_date as prazo, d.priority::text as prioridade,
            d.status::text as situacao, l.name as laboratorio, l.timezone as fuso,
            creator.full_name as pedido_por, null::text as plano,
            public._ai_texto(d.description) as descricao
@@ -262,7 +262,7 @@ begin
       and (p_lab is null or d.lab_id = p_lab)
       and (v_fim is null or d.due_date <= v_fim)
     union all
-    select 'tarefa', t.title, t.due_date, t.priority::text, t.status::text, l.name, l.timezone,
+    select t.id, 'tarefa', t.title, t.due_date, t.priority::text, t.status::text, l.name, l.timezone,
            creator.full_name, wp.title, public._ai_texto(t.notes)
     from public.tasks t
     join public.task_assignees ta on ta.task_id = t.id and ta.profile_id = (select auth.uid())
@@ -300,6 +300,7 @@ begin
     raise exception 'A janela da agenda vai de 1 a 62 dias.';
   end if;
   select coalesce(jsonb_agg(jsonb_build_object(
+      'id', i ->> 'item_id',
       'tipo', i ->> 'item_type',
       'titulo', i ->> 'title',
       'data', i ->> 'agenda_date',
