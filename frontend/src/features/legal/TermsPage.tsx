@@ -121,8 +121,10 @@ export function TermsPage() {
                 dia.
               </li>
               <li>
-                Agendas conectadas (Google Agenda e Outlook) chegam numa próxima etapa, com um
-                consentimento próprio na hora de conectar.
+                Conectar a agenda Google é opcional e tem um consentimento próprio. As reuniões que
+                você marcar vão para o seu Google Agenda e convidam os participantes pelo e-mail
+                deles; o que estiver lá passa a seguir também os termos do Google. Outlook e Teams
+                chegam numa próxima etapa.
               </li>
             </ul>
           ),

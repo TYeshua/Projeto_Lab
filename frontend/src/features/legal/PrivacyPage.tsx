@@ -133,8 +133,13 @@ export function PrivacyPage() {
                 laboratório.
               </p>
               <p className="mt-3">
-                Agendas conectadas (Google Agenda e Outlook) chegam numa próxima etapa. Até lá, a
-                única forma de levar a agenda para fora é o link de assinatura descrito acima.
+                Agenda Google conectada: se você conectar a sua agenda Google (Meu perfil →
+                Conexões), as reuniões que você marcar vão para o seu Google Agenda com título,
+                pauta, horário, local, link da chamada e o e-mail dos participantes, que recebem o
+                convite do Google. O lab-manager guarda o e-mail da conta conectada e uma chave de
+                acesso cifrada, nunca a sua senha do Google, e não lê seus outros eventos. Dados de
+                planos e relatórios não vão para o Google. Você desconecta quando quiser, e a chave
+                é apagada e revogada no Google. Outlook e Teams chegam numa próxima etapa.
               </p>
             </>
           ),

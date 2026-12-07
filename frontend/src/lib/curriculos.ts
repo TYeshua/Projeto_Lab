@@ -47,11 +47,15 @@ export function validarLinkCurriculo(kind: CurriculumKind, bruto: string): Resul
   if (!url) return { ok: false, erro: 'Informe o link.' };
   if (url.length > 500) return { ok: false, erro: 'O link pode ter no máximo 500 caracteres.' };
   if (kind === 'LATTES') {
-    return /^https?:\/\/lattes\.cnpq\.br\/\S+$/.test(url)
-      ? { ok: true, url }
+    if (/^https?:\/\/lattes\.cnpq\.br\/\S+$/.test(url)) return { ok: true, url };
+    // Outros endereços do CNPq com o número do currículo (16 dígitos), como
+    // busca-cv-lattes.cnpq.br/curriculo/<número>: vira o endereço oficial do Lattes.
+    const numero = /^https?:\/\/(?:[a-z0-9-]+\.)*cnpq\.br\/\S*?(\d{16})(?!\d)/i.exec(url)?.[1];
+    return numero
+      ? { ok: true, url: `http://lattes.cnpq.br/${numero}` }
       : {
           ok: false,
-          erro: 'O link do Lattes deve começar com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/.',
+          erro: 'O link do Lattes deve começar com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/ (ou ser um link do CNPq com o número do currículo).',
         };
   }
   if (kind === 'ORCID') {

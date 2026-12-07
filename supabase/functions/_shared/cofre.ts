@@ -47,3 +47,25 @@ export async function decifrar(chave: CryptoKey, cifrado: Cifrado): Promise<stri
   );
   return new TextDecoder().decode(resultado);
 }
+
+// --- Texto em base64 (como fica guardado no banco: external_connections.token_*) ---
+
+function paraBase64(bytes: Uint8Array): string {
+  let binario = '';
+  for (const b of bytes) binario += String.fromCharCode(b);
+  return btoa(binario);
+}
+
+export interface CifradoEmTexto {
+  ciphertext: string;
+  iv: string;
+}
+
+export async function cifrarTexto(chave: CryptoKey, texto: string): Promise<CifradoEmTexto> {
+  const c = await cifrar(chave, texto);
+  return { ciphertext: paraBase64(c.ciphertext), iv: paraBase64(c.iv) };
+}
+
+export async function decifrarTexto(chave: CryptoKey, c: CifradoEmTexto): Promise<string> {
+  return await decifrar(chave, { ciphertext: deBase64(c.ciphertext), iv: deBase64(c.iv) });
+}

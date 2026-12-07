@@ -30,7 +30,7 @@ Se as ferramentas abaixo não estiverem disponíveis, peça à pessoa para adici
 
 | Ferramenta | Para quê |
 |---|---|
-| `propor_reuniao` | Reunião: `inicio` no fuso do laboratório (`2026-12-06T10:00`), 30 min por padrão, chamada `link` ou `nenhuma`. |
+| `propor_reuniao` | Reunião: `inicio` no fuso do laboratório (`2026-12-06T10:00`), 30 min por padrão, chamada `meet`, `link` ou `nenhuma`. |
 | `propor_cancelar_reuniao` | Cancela uma reunião que a própria pessoa marcou (id de `minha_agenda`). |
 | `propor_demanda` | Demanda com prazo, prioridade (`normal`, `alta`, `urgente`) e responsáveis. |
 | `propor_status_demanda` / `propor_status_tarefa` | Muda a situação (id de `minhas_pendencias`). |
@@ -38,8 +38,9 @@ Se as ferramentas abaixo não estiverem disponíveis, peça à pessoa para adici
 | `marcar_aviso_lido` | Marca um aviso como lido; não precisa de confirmação. |
 
 Cada `propor_*` só prepara: devolve `acao_id` e `resumo`. Mostre o resumo, espere o "sim" e só
-então chame `confirmar_acao`. A proposta vale 10 minutos e uma vez. Google Meet e Teams ainda não
-estão ligados: ofereça um link `https://` ou reunião sem chamada.
+então chame `confirmar_acao`. A proposta vale 10 minutos e uma vez. Com `chamada: "meet"`, o link
+do Google Meet é criado na agenda Google de quem marca, que precisa estar conectada no lab-manager
+(Meu perfil → Conexões); os participantes recebem o convite. Teams ainda não está disponível.
 
 ## Regras
 
@@ -74,11 +75,12 @@ estão ligados: ofereça um link `https://` ou reunião sem chamada.
 2. Mais de um resultado → pergunte qual Ana (mostre laboratório e projeto). Um só → siga.
 3. `andamento_bolsista` com o `id` escolhido. Resuma por plano: situação, % validado, último
    relatório, prazos atrasados, próximo prazo, última reunião.
-4. "Pelo Meet" ainda não está disponível: pergunte se pode ser com um link da chamada ou sem
-   chamada.
-5. `propor_reuniao` com o laboratório, título, `inicio` de hoje às 10:00, a Ana nos
-   `participantes` e a chamada escolhida. Mostre o `resumo`.
-6. Depois do "sim", `confirmar_acao` com o `acao_id`. Diga que a reunião está na agenda dela.
+4. `propor_reuniao` com o laboratório, título, `inicio` de hoje às 10:00, a Ana nos
+   `participantes` e `chamada: "meet"`. Mostre o `resumo`.
+   - Se a resposta disser para conectar a agenda Google, explique o caminho e ofereça um link
+     `https://` ou reunião sem chamada.
+5. Depois do "sim", `confirmar_acao` com o `acao_id`. Diga que a reunião vai para o Google
+   Agenda com o link do Meet em instantes (a Ana recebe o convite por e-mail).
 
 ### Coordenação: "Faça um relatório das reuniões de hoje."
 
