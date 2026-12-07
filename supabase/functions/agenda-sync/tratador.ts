@@ -152,10 +152,28 @@ async function processar(dep: Dependencias, item: ItemDaFila): Promise<Resultado
   };
 }
 
+/** O app chama o carteiro do navegador (functions.invoke): precisa de CORS para o endereço do app. */
+function cors(dep: Dependencias, req: Request): Record<string, string> {
+  const origem = req.headers.get('origin') ?? '';
+  const permitida = origem === dep.appUrl.replace(/\/$/, '') ||
+    /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origem);
+  return {
+    'access-control-allow-origin': permitida ? origem : dep.appUrl.replace(/\/$/, ''),
+    'access-control-allow-headers': 'authorization, content-type, apikey, x-client-info',
+    'access-control-allow-methods': 'POST, OPTIONS',
+    vary: 'origin',
+  };
+}
+
 export function criarTratador(dep: Dependencias) {
   return async (req: Request): Promise<Response> => {
+    const cabecalhos = cors(dep, req);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabecalhos });
     if (req.method !== 'POST') {
-      return new Response('Método não permitido.', { status: 405, headers: { allow: 'POST' } });
+      return new Response('Método não permitido.', {
+        status: 405,
+        headers: { ...cabecalhos, allow: 'POST, OPTIONS' },
+      });
     }
     const itens = await dep.reservar(20);
     let ok = 0;
@@ -169,6 +187,6 @@ export function criarTratador(dep: Dependencias) {
       await dep.registrar(item.id, r);
       if (r.ok) ok++;
     }
-    return Response.json({ processados: itens.length, enviados: ok });
+    return Response.json({ processados: itens.length, enviados: ok }, { headers: cabecalhos });
   };
 }

@@ -189,3 +189,40 @@ Deno.test('quem marcou não tem agenda conectada: nada vai para fora', async () 
   assertEquals(r, { ok: false, semConexao: true });
   assertEquals(g.chamadas.length, 0);
 });
+
+Deno.test('CORS: o app chama do navegador (preflight e resposta com o endereço do app)', async () => {
+  const dep: Dependencias = {
+    reservar: () => Promise.resolve([]),
+    pacote: () => Promise.resolve(null),
+    conexao: () => Promise.resolve(null),
+    registrar: () => Promise.resolve(),
+    chave: CHAVE,
+    google: { clientId: 'c', clientSecret: 's' },
+    appUrl: 'https://app.exemplo',
+    fetch: fetch,
+  };
+  const tratar = criarTratador(dep);
+  const preflight = await tratar(
+    new Request('http://x/agenda-sync', {
+      method: 'OPTIONS',
+      headers: { origin: 'https://app.exemplo' },
+    }),
+  );
+  assertEquals(preflight.status, 204);
+  assertEquals(preflight.headers.get('access-control-allow-origin'), 'https://app.exemplo');
+  assertMatch(preflight.headers.get('access-control-allow-headers') ?? '', /authorization/);
+  const r = await tratar(
+    new Request('http://x/agenda-sync', {
+      method: 'POST',
+      headers: { origin: 'https://app.exemplo' },
+    }),
+  );
+  assertEquals(r.headers.get('access-control-allow-origin'), 'https://app.exemplo');
+  const outra = await tratar(
+    new Request('http://x/agenda-sync', {
+      method: 'OPTIONS',
+      headers: { origin: 'https://malicioso.exemplo' },
+    }),
+  );
+  assertEquals(outra.headers.get('access-control-allow-origin'), 'https://app.exemplo');
+});
