@@ -3,7 +3,7 @@
 Roteiro para a pessoa responsável pelo lab-manager. O agente de engenharia **não** tem acesso a segredos e **não** aplica nada em produção: cada passo abaixo é feito por você.
 
 > **Estado em 07/12/2026**
-> - Homologação: migrações da 2A até `20261211000003` aplicadas (G2 em 07/12, execução 47831312415). As das etapas IA (`20261212…`) esperam autorização, uma por vez.
+> - Homologação (`qwdbdiokhafrvcwairjc`): todas as migrações da 2A aplicadas, até `20261212000003` (IA-3, execução 47886651310, em 07/12).
 > - Produção: nenhuma migração da 2A aplicada.
 
 ---
