@@ -334,3 +334,29 @@ Nada é escrito ou lido fora das RPCs.
 1. **Duplicação de regra de quem supervisiona.** `_plan_supervisors` repete, vista pelo plano, a lista de `supervised_plan_ids`. Se uma mudar, a outra precisa acompanhar. Os testes `028` e `029` cobrem as duas.
 2. **Sem limpeza de notificações antigas.** Uma rotina pode apagar as lidas há mais de 180 dias, no mesmo `robo-diario`.
 3. **Notificações diárias só em produção.** O robô usa o banco de produção.
+
+---
+
+## IA-1 — Feed ICS e Edge Functions
+
+**Data:** 07/12/2026 · **Base auditada:** `fase-2a-ia-1-ics`
+
+### Veredito
+
+O feed reaproveita a agenda do app em vez de recriar as regras. `_agenda_items_for` chama a mesma `my_agenda_items` com a identidade da pessoa, e o teste compara os dois resultados.
+- O token só existe na tela, no momento de gerar.
+- O ICS não leva texto livre nem nomes de outras pessoas.
+- A chave de serviço fica restrita às funções que precisam dela, com varredura no CI.
+
+### Achados (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| IA1-1 | Média | O `.ics` baixado na Agenda (vindo do #5) levava a descrição livre e os nomes dos participantes | O navegador passa a usar o gerador do servidor; o teste do #5 foi invertido (não pode conter os nomes) |
+| IA1-2 | Baixa | Sem dobra em 75 octetos, linhas longas com acentos quebravam alguns leitores de calendário | Dobra por octeto, sem cortar caractere UTF-8; teste com 200 octetos de "ação" |
+
+### Riscos que ficam
+
+1. **Link vazado.** Quem tiver o link lê a agenda até ele ser trocado. Mitigação: o link aparece uma vez, e a tela e os Termos explicam como trocar.
+2. **Sessão `aal1` no feed.** Itens que dependem da segunda etapa da coordenação (a visão de laboratório inteiro) não entram no feed. É intencional: o feed é pessoal e não tem como pedir o código.
+3. **Funções reservadas.** `mcp`, `agenda-sync` e `conexoes-oauth` respondem 501 se forem publicadas antes das etapas delas. É inofensivo.
