@@ -120,7 +120,7 @@ export function useProjectMembers(projectId: string) {
         await db()
           .from('memberships')
           .select(
-            'id,role,status,created_at,left_at,left_reason,user_id,user:profiles(full_name,academic_level,avatar_updated_at)',
+            'id,role,status,created_at,left_at,left_reason,user_id,user:profiles!memberships_user_id_fkey(full_name,academic_level,avatar_updated_at)',
           )
           .eq('project_id', projectId)
           .order('created_at')
@@ -404,7 +404,7 @@ export function useLabPeople(labId: string, projectIds: string[]) {
       const linhas = unwrap(
         await db()
           .from('memberships')
-          .select('user_id, user:profiles(full_name,academic_level)')
+          .select('user_id, user:profiles!memberships_user_id_fkey(full_name,academic_level)')
           .in('project_id', projectIds)
           .eq('status', 'ACTIVE')
           .range(0, 499),

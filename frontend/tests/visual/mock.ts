@@ -202,6 +202,19 @@ function resolverRpc(dados: DadosCenario, nome: string, args: Record<string, unk
   if (nome === 'health') {
     return { ok: true, server_time: AGORA.toISOString(), version: 'telas-simuladas' };
   }
+  if (nome === 'my_creatable_scopes' && bruto === undefined) {
+    return { labs: [], projects: [] };
+  }
+  if (
+    (nome === 'my_agenda_items' ||
+      nome === 'list_my_demands' ||
+      nome === 'list_my_announcements' ||
+      nome === 'list_project_researchers' ||
+      nome === 'list_lab_people') &&
+    bruto === undefined
+  ) {
+    return [];
+  }
   if (bruto && typeof bruto === 'object' && '__porArg' in (bruto as object)) {
     const r = bruto as RpcPorArg;
     const chave = String(args[r.__porArg] ?? '');

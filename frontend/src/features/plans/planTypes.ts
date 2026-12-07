@@ -40,6 +40,8 @@ export interface ActivityDraft {
   end_date: string | null;
   is_milestone: boolean;
   responsible_id: string | null;
+  /** Encarregados específicos desta atividade (vazio = toda a equipe do plano). */
+  assignee_ids?: string[];
 }
 
 /** Fase 2A (Bloco B): a sucessora depende da predecessora (FS: termina para começar). */
@@ -115,6 +117,11 @@ export interface PlanMeta {
     lab?: { id: string; name: string; timezone: string } | null;
   } | null;
   researcher: { full_name: string; academic_level: AcademicLevel | null } | null;
+  /** Co-encarregados adicionais além do responsável principal (planos compartilhados). */
+  co_members?: {
+    user_id: string;
+    user: { full_name: string; academic_level: AcademicLevel | null } | null;
+  }[];
 }
 
 export const TABS = [

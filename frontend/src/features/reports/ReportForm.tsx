@@ -15,10 +15,11 @@ import {
   type PedidoDeConfirmacao,
 } from '../../components';
 import { Camera, Link as LinkIcone, Plus, Trash } from '../../components/icones';
-import type { PeriodicReportDetail } from '../../types/domain';
+import type { PeriodicReportDetail, PlanTeamMember } from '../../types/domain';
 import type { ActivityDraft } from '../plans/planTypes';
 import {
   clearLocalReportDraft,
+  rascunhoAindaValido,
   readLocalReportDraft,
   saveLocalReportDraft,
   type LocalDraftLink,
@@ -76,6 +77,7 @@ export interface ReportFormProps {
   dueDate: string;
   requireImage: boolean;
   scheduleActivities: readonly ActivityDraft[];
+  equipe?: readonly PlanTeamMember[];
   existingReport?: PeriodicReportDetail | null;
   submitting?: boolean;
   submitError?: string | null;
@@ -112,6 +114,7 @@ export function ReportForm({
   periodEnd,
   requireImage,
   scheduleActivities,
+  equipe = [],
   existingReport = null,
   submitting = false,
   submitError = null,
@@ -205,9 +208,22 @@ export function ReportForm({
   const [dragging, setDragging] = useState(false);
   const [rascunhoSalvoEm, setRascunhoSalvoEm] = useState<Date | null>(null);
   const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
-  const [pendingDraft, setPendingDraft] = useState<LocalReportDraft | null>(() =>
-    readLocalReportDraft(planId, slotId),
-  );
+  // Rascunho do aparelho só se for mais novo que a última versão enviada (plano compartilhado:
+  // outra pessoa pode ter reenviado depois). O velho é descartado no efeito abaixo.
+  const ultimaVersaoNoServidor = existingReport
+    ? (existingReport.resubmitted_at ?? existingReport.submitted_at)
+    : null;
+  const [rascunhoVencido] = useState<boolean>(() => {
+    const lido = readLocalReportDraft(planId, slotId);
+    return Boolean(lido && !rascunhoAindaValido(lido, ultimaVersaoNoServidor));
+  });
+  const [pendingDraft, setPendingDraft] = useState<LocalReportDraft | null>(() => {
+    const lido = readLocalReportDraft(planId, slotId);
+    return lido && rascunhoAindaValido(lido, ultimaVersaoNoServidor) ? lido : null;
+  });
+  useEffect(() => {
+    if (rascunhoVencido) clearLocalReportDraft(planId, slotId);
+  }, [rascunhoVencido, planId, slotId]);
   const { getElapsedSeconds, addDraftSeconds } = useComposeTimer(0);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -659,6 +675,16 @@ export function ReportForm({
             const currentProgress = selectedActivities[act.id] ?? 0;
             const checkboxId = `ativ-check-${act.id}`;
             const selectId = `ativ-prog-${act.id}`;
+            const responsaveis =
+              equipe.length > 1
+                ? (act.assignee_ids ?? []).length > 0
+                  ? (act.assignee_ids ?? [])
+                      .map(
+                        (uid) => equipe.find((m) => m.user_id === uid)?.full_name ?? 'Integrante',
+                      )
+                      .join(', ')
+                  : 'Toda a equipe'
+                : null;
             return (
               <li
                 key={act.id}
@@ -673,6 +699,11 @@ export function ReportForm({
                     <>
                       <span className="font-medium text-tinta">{act.title}</span>{' '}
                       <span className="dado text-texto-meta text-tinta-suave">({meses(act)})</span>
+                      {responsaveis ? (
+                        <span className="block text-texto-meta text-tinta-suave">
+                          Responsável: {responsaveis}
+                        </span>
+                      ) : null}
                     </>
                   }
                 />

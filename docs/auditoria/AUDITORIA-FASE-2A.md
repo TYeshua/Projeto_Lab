@@ -282,3 +282,28 @@ E2E e imagens ficam para o CI.
   - Privacidade e Termos.
 - Banco de telas: fixturas com tarefas e três telas novas; 22 imagens de desktop removidas para o CI gerar de novo
 - E2E: `fluxo-fase1b.spec.ts`
+
+---
+
+## Bloco G1 — Integração do PR #5
+
+**Data:** 07/12/2026 · **Base auditada:** `fase-2a-bloco-g`
+
+### Veredito
+
+A fusão preserva as regras das duas pontas. O risco central era a ordem das migrações: a do #5, escrita antes da 2A, roda depois dela. Isso foi tratado com uma migração de reconciliação e um teste que falha sem ela.
+
+### Achados (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| G1-1 | **Alta** | Renumerada para depois da 2A, a migração do #5 redefiniria `supervised_plan_ids` **sem** a exigência de `aal2` da coordenação (Bloco A). A coordenação sem a segunda etapa voltaria a supervisionar planos | `20261211000002` define a soma das regras; teste `T-DB-2A-G1a` |
+| G1-2 | Média | `my_creatable_scopes` (do #5) oferecia o escopo de laboratório inteiro à coordenação sem `aal2`. A criação falharia depois, na RPC | Mesma exigência de `aal2`; teste `G1d`/`G1e` |
+| G1-3 | Média | O quadro de tarefas do plano (Bloco C) não conhecia os co-encarregados do #5 | `can_manage_task_board` usa `is_plan_assignee`; teste `G1f` |
+| G1-4 | Baixa | Os testes do #5 tinham número `011`/`012`, já usados | Renumerados para `026`/`027` |
+| G1-5 | **Alta** | No banco real, o início não carregava: `GET /work_plans` respondia **300**. `work_plan_members`, do #5, liga `work_plans` a `profiles` e cria um segundo caminho, o que deixa `researcher:profiles(...)` ambíguo. O modo de demonstração não percebe (os testes de tela passaram); só o E2E pegou | Todo embed de `profiles` passa a nomear a chave (`profiles!work_plans_researcher_id_fkey` e outras), e um teste de unidade recusa embed sem a chave |
+
+### Riscos que ficam
+
+1. **`responsible_id` (Bloco B) e encarregados por atividade (#5)** são dois conceitos de "responsável pela atividade". A tela usa os do #5. O `responsible_id` continua sem uso na interface e pode ser removido numa migração futura.
+2. **Imagens de base:** a barra lateral ganha "Agenda". As imagens de desktop são geradas de novo no CI.

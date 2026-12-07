@@ -1,5 +1,5 @@
 import type { Laboratory, MenteeSummary, MyMembership } from '../../types/domain';
-import type { LoadedPlan } from '../plans/planApi';
+import { ehEncarregadoDoPlano, type LoadedPlan } from '../plans/planApi';
 
 export interface LabHomeContext {
   labId: string;
@@ -94,7 +94,7 @@ export function agruparContextosPorLab({
     const labTz = p.meta.project?.lab?.timezone ?? 'America/Belem';
     const ctx = garantir(labId, labName, labTz);
 
-    if (p.meta.researcher_id === userId) {
+    if (ehEncarregadoDoPlano(p.meta, userId)) {
       ctx.meusPlanos.push(p);
     } else if (labAdminIds.has(labId)) {
       ctx.planosCoordenacao.push(p);

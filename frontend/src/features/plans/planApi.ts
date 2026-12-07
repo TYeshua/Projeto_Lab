@@ -1,6 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { db, unwrap } from '../../lib/db';
-import type { FieldComment, PlanStatus, ReportFrequency } from '../../types/domain';
+import type {
+  AcademicLevel,
+  FieldComment,
+  PlanStatus,
+  PlanTeamMember,
+  ReportFrequency,
+} from '../../types/domain';
 import type { EngineSlotItem } from '../../types/engine';
 import { useAuth } from '../auth/AuthContext';
 import { CHILD_KEYS, isEmptyDiff, type PlanDiff } from './planDiff';
@@ -22,23 +28,35 @@ const PLAN_SELECT = `
   id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image, editor_last_tab,
   title, call_notice, grant_modality, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
   project:umbrella_projects(id, code, title, lab_id, lab:laboratories(id, name, timezone)),
-  researcher:profiles(full_name, academic_level),
+  researcher:profiles!work_plans_researcher_id_fkey(full_name, academic_level),
+  co_members:work_plan_members(user_id, user:profiles!work_plan_members_user_id_fkey(full_name, academic_level)),
   objectives:plan_objectives(id, type, description, position),
   steps:methodology_steps(id, objective_id, title, description, position),
-  activities:schedule_activities(id, step_id, title, category, start_month, end_month, position, parent_id, level, start_date, end_date, is_milestone, responsible_id),
+  activities:schedule_activities(id, step_id, title, category, start_month, end_month, position, parent_id, level, start_date, end_date, is_milestone, responsible_id, assignees:schedule_activity_assignees(user_id)),
   dependencies:schedule_dependencies(id, predecessor_id, successor_id, kind),
   references:plan_references(id, citation, position)
 `;
+
+// Fase 2A (Bloco B): os campos novos têm padrão (dados antigos e fixturas não os trazem).
+type RawActivityRow = Omit<
+  ActivityDraft,
+  | 'assignee_ids'
+  | 'parent_id'
+  | 'level'
+  | 'is_milestone'
+  | 'start_date'
+  | 'end_date'
+  | 'responsible_id'
+> &
+  Partial<ActivityDraft> & {
+    assignees?: { user_id: string }[];
+  };
 
 type PlanRow = PlanMeta &
   Record<keyof PlanFields, string | null> & {
     objectives: ObjectiveDraft[];
     steps: (Omit<StepDraft, 'description'> & { description: string | null })[];
-    activities: (Omit<
-      ActivityDraft,
-      'parent_id' | 'level' | 'is_milestone' | 'start_date' | 'end_date' | 'responsible_id'
-    > &
-      Partial<ActivityDraft>)[];
+    activities: RawActivityRow[];
     dependencies?: DependencyDraft[] | null;
     references: ReferenceDraft[];
   };
@@ -69,27 +87,76 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       editor_last_tab: row.editor_last_tab ?? null,
       project: row.project,
       researcher: row.researcher,
+      co_members: row.co_members ?? [],
     },
     draft: {
       ...fields,
-      objectives: [...row.objectives].sort(porPosicao),
-      steps: [...row.steps]
+      objectives: [...(row.objectives ?? [])].sort(porPosicao),
+      steps: [...(row.steps ?? [])]
         .sort(porPosicao)
         .map((s) => ({ ...s, description: s.description ?? '' })),
-      // Fase 2A (Bloco B): os campos novos têm padrão (dados antigos e fixturas não os trazem).
-      activities: [...row.activities].sort(porPosicao).map((a) => ({
-        ...a,
-        parent_id: a.parent_id ?? null,
-        level: a.level ?? 'MACRO',
-        start_date: a.start_date ?? null,
-        end_date: a.end_date ?? null,
-        is_milestone: a.is_milestone ?? false,
-        responsible_id: a.responsible_id ?? null,
-      })),
+      activities: [...(row.activities ?? [])].sort(porPosicao).map((a) => {
+        const ids = (a.assignees ?? []).map((x) => x.user_id);
+        const base: ActivityDraft = {
+          id: a.id,
+          step_id: a.step_id,
+          title: a.title,
+          category: a.category,
+          start_month: a.start_month,
+          end_month: a.end_month,
+          position: a.position,
+          parent_id: a.parent_id ?? null,
+          level: a.level ?? 'MACRO',
+          start_date: a.start_date ?? null,
+          end_date: a.end_date ?? null,
+          is_milestone: a.is_milestone ?? false,
+          responsible_id: a.responsible_id ?? null,
+        };
+        return ids.length > 0 ? { ...base, assignee_ids: ids } : base;
+      }),
       dependencies: [...(row.dependencies ?? [])].sort((a, b) => a.id.localeCompare(b.id)),
-      references: [...row.references].sort(porPosicao),
+      references: [...(row.references ?? [])].sort(porPosicao),
     },
   };
+}
+
+/** Lista ordenada dos encarregados do plano (responsável principal + co-encarregados). */
+export function equipeDoPlano(meta: PlanMeta): PlanTeamMember[] {
+  const equipe: PlanTeamMember[] = [
+    {
+      user_id: meta.researcher_id,
+      full_name: meta.researcher?.full_name ?? 'Pesquisador(a)',
+      academic_level: meta.researcher?.academic_level ?? null,
+      is_primary: true,
+    },
+  ];
+  const vistos = new Set<string>([meta.researcher_id]);
+  for (const m of meta.co_members ?? []) {
+    if (vistos.has(m.user_id)) continue;
+    vistos.add(m.user_id);
+    equipe.push({
+      user_id: m.user_id,
+      full_name: m.user?.full_name ?? 'Pesquisador(a)',
+      academic_level: m.user?.academic_level ?? null,
+      is_primary: false,
+    });
+  }
+  return equipe;
+}
+
+/** Verdadeiro se o usuário é o responsável principal ou co-encarregado do plano. */
+export function ehEncarregadoDoPlano(meta: PlanMeta, userId: string | undefined): boolean {
+  if (!userId) return false;
+  if (meta.researcher_id === userId) return true;
+  return (meta.co_members ?? []).some((m) => m.user_id === userId);
+}
+
+/** Nomes curtos da equipe para exibir em listas e cabeçalhos. */
+export function rotuloEquipe(meta: PlanMeta): string {
+  const equipe = equipeDoPlano(meta);
+  if (equipe.length <= 1) return equipe[0]?.full_name ?? '';
+  if (equipe.length === 2) return `${equipe[0]?.full_name} e ${equipe[1]?.full_name}`;
+  return `${equipe[0]?.full_name} + ${equipe.length - 1} encarregados`;
 }
 
 export async function fetchPlan(id: string): Promise<LoadedPlan> {
@@ -159,9 +226,22 @@ export async function savePlanDiff(planId: string, diff: PlanDiff): Promise<void
       const comPlano = (linhas as { id: string }[]).map((l) => {
         const linha: Record<string, unknown> = { ...l, plan_id: planId };
         if (key === 'steps') linha.description = vazioParaNulo(String(linha.description ?? ''));
+        if (key === 'activities') delete linha.assignee_ids;
         return linha;
       });
       unwrap(await client.from(TABELA[key]).upsert(comPlano));
+      if (key === 'activities') {
+        for (const a of linhas as ActivityDraft[]) {
+          if (a.assignee_ids !== undefined) {
+            unwrap(
+              await client.rpc('set_activity_assignees', {
+                p_activity: a.id,
+                p_user_ids: a.assignee_ids,
+              }),
+            );
+          }
+        }
+      }
     }
   }
   for (const key of [...CHILD_KEYS].reverse()) {
@@ -362,5 +442,65 @@ export function useSupervisedPlanIds() {
     queryKey: ['planos-supervisionados', user?.id],
     enabled: Boolean(user),
     queryFn: async () => unwrap(await db().rpc('supervised_plan_ids')) as string[],
+  });
+}
+
+export interface ProjectResearcherOption {
+  user_id: string;
+  full_name: string;
+  academic_level: AcademicLevel | null;
+}
+
+export function useProjectResearchers(projectId: string | undefined) {
+  return useQuery({
+    queryKey: ['projeto-pesquisadores', projectId],
+    enabled: Boolean(projectId),
+    queryFn: async () =>
+      (unwrap(
+        await db().rpc('list_project_researchers', { p_project: projectId }),
+      ) as unknown as ProjectResearcherOption[]) ?? [],
+  });
+}
+
+export function useAddPlanMember(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      unwrap(await db().rpc('add_plan_member', { p_plan: planId, p_user: userId }));
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['plano', planId] });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
+    },
+  });
+}
+
+export function useRemovePlanMember(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (userId: string) => {
+      unwrap(await db().rpc('remove_plan_member', { p_plan: planId, p_user: userId }));
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['plano', planId] });
+      void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
+    },
+  });
+}
+
+export function useSetActivityAssignees(planId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ activityId, userIds }: { activityId: string; userIds: string[] }) => {
+      unwrap(
+        await db().rpc('set_activity_assignees', {
+          p_activity: activityId,
+          p_user_ids: userIds,
+        }),
+      );
+    },
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['plano', planId] });
+    },
   });
 }

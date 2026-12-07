@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { BarraProgresso, DataTable, Tabs } from '../../components';
 import { ROTULO_MODALIDADE, type ScholarshipModality } from '../../lib/bolsas';
 import { formatarData } from '../../lib/formatos';
+import type { PlanTeamMember } from '../../types/domain';
 import { mesesDaVigencia } from './cronograma';
 import { CATEGORIA_LABEL, type ActivityDraft, type PlanDraft } from './planTypes';
 import { ScheduleGrid } from './ScheduleGrid';
@@ -66,11 +67,13 @@ export function PlanView({
   projectLabel,
   extraPorAba,
   progressoPorAtividade,
+  equipe,
 }: {
   draft: PlanDraft;
   projectLabel: string;
   extraPorAba?: (aba: number) => ReactNode;
   progressoPorAtividade?: Record<string, number>;
+  equipe?: PlanTeamMember[];
 }) {
   const especificos = draft.objectives.filter((o) => o.type === 'SPECIFIC_OBJECTIVE');
   const resultados = draft.objectives.filter((o) => o.type === 'EXPECTED_RESULT');
@@ -82,12 +85,22 @@ export function PlanView({
     : undefined;
   const ordenadas = arvore(draft.activities);
   const objetivoDe = (id: string | null) => especificos.findIndex((o) => o.id === id);
+  const compartilhado = (equipe?.length ?? 0) > 1;
+  const mapaEquipe = new Map((equipe ?? []).map((m) => [m.user_id, m.full_name]));
+  const responsaveisDaAtividade = (a: ActivityDraft) => {
+    const ids = a.assignee_ids ?? [];
+    if (ids.length === 0) return 'Toda a equipe';
+    return ids.map((uid) => mapaEquipe.get(uid) ?? 'Integrante').join(', ');
+  };
 
   return (
     <div className="flex flex-col gap-8">
       <Parte n={1} titulo="Dados institucionais">
         <Resumo>
           <Linha rotulo="Projeto guarda-chuva" valor={projectLabel} />
+          {compartilhado && equipe ? (
+            <Linha rotulo="Equipe encarregada" valor={equipe.map((m) => m.full_name).join(' · ')} />
+          ) : null}
           <Linha rotulo="Edital" valor={draft.call_notice} />
           <Linha
             rotulo="Modalidade da bolsa"
@@ -223,6 +236,15 @@ export function PlanView({
                 </span>
               ),
             },
+            ...(compartilhado
+              ? [
+                  {
+                    chave: 'responsaveis',
+                    titulo: 'Responsáveis',
+                    render: (n: NoDaArvore) => responsaveisDaAtividade(n.atividade),
+                  },
+                ]
+              : []),
             {
               chave: 'categoria',
               titulo: 'Categoria',
