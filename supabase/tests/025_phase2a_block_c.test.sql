@@ -68,6 +68,13 @@ select throws_ok(
   'O responsável precisa ser membro ativo do projeto.',
   'T-DB-2A-C1d: quem não é do projeto não pode ser responsável'
 );
+select lives_ok(
+  $$ insert into public.tasks (project_id, plan_id, bucket_id, title)
+     values ('20000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001',
+             (select id from tmp_colunas where name = 'Feito'), 'Criada pela API')
+     returning id $$,
+  'T-DB-2A-C1f: criar com RETURNING (como a API faz) devolve a linha nova'
+);
 select throws_ok(
   $$ insert into public.tasks (project_id, plan_id, bucket_id, title)
      values ('20000000-0000-0000-0000-000000000001', null,
@@ -134,7 +141,7 @@ select pg_temp.sair();
 select pg_temp.entrar('00000000-0000-0000-0000-000000000003');
 select is(
   (select count(*)::int from public.tasks where plan_id = '40000000-0000-0000-0000-000000000001'),
-  2,
+  3,
   'T-DB-2A-C3b: o revisor do projeto vê as tarefas do plano'
 );
 update public.tasks set title = 'Mudado pelo revisor' where id = '2c000000-0000-0000-0000-000000000001';

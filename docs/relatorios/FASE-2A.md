@@ -508,7 +508,7 @@ O CI do Bloco D (PR [#12](https://github.com/TYeshua/Projeto_Lab/pull/12)) ficou
 
 | Conjunto | Resultado |
 |---|---|
-| pgTAP `025_phase2a_block_c` | ✅ 38/38. Cobre: três colunas iniciais; criação ligada à atividade; responsável fora do projeto; coluna de outro quadro; concluir e reabrir; concluir não mexe no avanço; colega responsável vê só a própria tarefa e não o plano; revisor só lê e não comenta; outro laboratório não vê; orientador edita e comenta; coordenação sem a segunda etapa não gerencia; responsável muda a situação e a lista, mas não exclui nem troca responsáveis; rótulos (só a coordenação cria, outro laboratório é recusado); integridade; anexos no Storage; auditoria |
+| pgTAP `025_phase2a_block_c` | ✅ 39/39. Cobre: três colunas iniciais; criação ligada à atividade; criação com `RETURNING`, como a API faz; responsável fora do projeto; coluna de outro quadro; concluir e reabrir; concluir não mexe no avanço; colega responsável vê só a própria tarefa e não o plano; revisor só lê e não comenta; outro laboratório não vê; orientador edita e comenta; coordenação sem a segunda etapa não gerencia; responsável muda a situação e a lista, mas não exclui nem troca responsáveis; rótulos (só a coordenação cria, outro laboratório é recusado); integridade; anexos no Storage; auditoria |
 | pgTAP (todos) | ✅ 17 arquivos |
 | Vitest | ✅ 197. Novos: prazos e semana, arrastar edita o campo, posição entre vizinhas, filtros da URL, resumo, planilha, e o quadro pelo teclado (Alt+setas com anúncio, sem permissão não move) |
 | Banco de telas (sem imagens) | ✅ 491, com o orçamento de `/entrar`. As três telas novas passam no axe e no reflow em 320 px, nos dois temas |

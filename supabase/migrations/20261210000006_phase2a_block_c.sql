@@ -689,8 +689,10 @@ create policy task_buckets_update on public.task_buckets for update to authentic
 create policy task_buckets_delete on public.task_buckets for delete to authenticated
   using (public.can_manage_task_board(project_id, plan_id));
 
+-- Pelas colunas da própria linha (e não por can_view_task(id)): no RETURNING de um insert, uma
+-- função stable relê a tabela com a fotografia de antes e não enxerga a linha nova (403).
 create policy tasks_select on public.tasks for select to authenticated
-  using (public.can_view_task(id));
+  using (public.can_view_task_scope(project_id, plan_id) or public.is_task_assignee_or_mentor(id));
 create policy tasks_insert on public.tasks for insert to authenticated
   with check (created_by = (select auth.uid()) and public.can_create_task(project_id, plan_id));
 create policy tasks_update on public.tasks for update to authenticated

@@ -242,7 +242,7 @@ E2E e imagens ficam para o CI.
 A entrega cumpre a especificação e corrige lacunas de acessibilidade que o próprio Planner tem: mover cartão pelo teclado, e concluir só no passar do mouse. As regras de acesso ficam no banco, e a interface só as consulta.
 
 Reproduzido aqui:
-- **banco:** 17 arquivos de teste, com 38 novos;
+- **banco:** 17 arquivos de teste, com 39 novos;
 - **frontend:** Prettier, ESLint, `tsc`, Vitest (197) e build;
 - **banco de telas:** 491 testes sem imagens.
 
@@ -256,6 +256,7 @@ E2E e imagens ficam para o CI.
 | C-2 | Média | Um gatilho que barrava excluir coluna com tarefas, somado a `on delete restrict`, impediria excluir um plano: a cascata leva colunas e tarefas juntas | Chave estrangeira padrão, verificada no fim do comando. Coluna com tarefas continua barrada (`C7c`), e excluir o plano funciona (`C7e`) |
 | C-3 | Média | Em 320 px, os textos para leitor de tela (`sr-only`, posicionados) dos cartões em colunas fora da tela alargavam o documento, apesar da rolagem própria do quadro | Cartão e coluna com `position: relative`: o recorte da rolagem passa a valer para eles |
 | C-4 | Baixa | No celular, os filtros ocupavam a primeira tela inteira | Recolhidos atrás de "Filtros (n)" abaixo de 600 px |
+| C-6 | **Alta** | Criar tarefa pela API dava 403. O `insert … returning` passa pela política de leitura, que chamava `can_view_task(id)`; essa função `stable` relê a tabela com a fotografia de antes do insert e não enxerga a linha nova. Os testes SQL não pegaram porque não usavam `RETURNING`; o E2E pegou | A política de leitura checa o quadro pelas colunas da própria linha (`can_view_task_scope(project_id, plan_id)`) ou a atribuição. Teste `T-DB-2A-C1f` com `RETURNING`, que falha com a política antiga |
 | C-5 | Baixa | Soltar um cartão em "Hoje", no agrupamento por prazo, podia deixar o início depois do prazo e o banco recusaria | O início acompanha o novo prazo (teste de unidade) |
 
 ### Riscos que ficam
