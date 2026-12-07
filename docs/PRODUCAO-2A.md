@@ -3,7 +3,7 @@
 Roteiro para a pessoa responsável pelo lab-manager. O agente de engenharia **não** tem acesso a segredos e **não** aplica nada em produção: cada passo abaixo é feito por você.
 
 > **Estado em 07/12/2026**
-> - Homologação: migrações da 2A até `20261211000003` aplicadas (G2 em 07/12, execução 47831312415). As das etapas IA (`20261212…`) esperam autorização, uma por vez.
+> - Homologação (`qwdbdiokhafrvcwairjc`): todas as migrações da 2A aplicadas, até `20261212000003` (IA-3, execução 47886651310, em 07/12).
 > - Produção: nenhuma migração da 2A aplicada.
 
 ---
@@ -14,8 +14,8 @@ O workflow `aplicar-migracoes` só aplica em produção com o segredo `PROD_DB_U
 
 1. No painel do Supabase de **produção**, abra **Project Settings → Database → Connection string**.
 2. Escolha **Session pooler** e copie a URI com a senha do banco.
-3. No GitHub, abra **Settings → Environments → `producao` → Secrets** (se o ambiente não existir, crie-o) e cadastre `PROD_DB_URL` com essa URI.
-   - Se preferir, cadastre em **Settings → Secrets and variables → Actions**, como já está o `HOMOLOG_DB_URL`.
+3. No GitHub, abra **Settings → Secrets and variables → Actions → New repository secret** e cadastre `PROD_DB_URL` com essa URI, ao lado do `HOMOLOG_DB_URL`.
+   - **Não** use **Settings → Environments**: os workflows leem só os segredos do repositório, e um segredo de ambiente ficaria invisível para eles.
 4. Não cole a URI em nenhum arquivo do repositório.
 
 ---
