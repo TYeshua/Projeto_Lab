@@ -42,6 +42,7 @@ export type DetalhesDaAutorizacao =
   | {
       tipo: 'pedir';
       id: string;
+      clienteId: string;
       app: string;
       site: string | null;
       retorno: string;
@@ -69,6 +70,7 @@ export function useAutorizacao(id: string | null) {
       return {
         tipo: 'pedir',
         id: data.authorization_id,
+        clienteId: data.client.id,
         app: data.client.name || 'Assistente sem nome',
         site: data.client.uri || null,
         retorno: data.redirect_uri,
@@ -78,10 +80,21 @@ export function useAutorizacao(id: string | null) {
   });
 }
 
-export function useDecidirAutorizacao(id: string) {
+export function useDecidirAutorizacao(id: string, clienteId: string | null) {
   return useMutation({
     mutationFn: async (permitir: boolean) => {
       const oauth = db().auth.oauth;
+      // IA-3b: o servidor OAuth entrega ao assistente um token aal1. Registrar o consentimento
+      // dado nesta sessão (aal2) faz a sessão do assistente valer como verificada por 30 dias.
+      // Se falhar, a autorização segue; só a gestão pelo assistente fica limitada.
+      if (permitir && clienteId) {
+        await db()
+          .rpc('ai_register_consent', { p_client_id: clienteId })
+          .then(
+            () => undefined,
+            () => undefined,
+          );
+      }
       const { data, error } = permitir
         ? await oauth.approveAuthorization(id, { skipBrowserRedirect: true })
         : await oauth.denyAuthorization(id, { skipBrowserRedirect: true });

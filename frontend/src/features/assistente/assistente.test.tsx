@@ -75,6 +75,7 @@ describe('T-AI-C10 · assistentes de IA', () => {
       if (nome === 'my_mfa_status') return { data: mfa, error: null };
       if (nome === 'my_labs_external_ai') return { data: LABS, error: null };
       if (nome === 'set_lab_external_ai') return { data: null, error: null };
+      if (nome === 'ai_register_consent') return { data: true, error: null };
       return { data: null, error: { message: `rpc inesperada ${nome}` } };
     });
     oauth.getAuthorizationDetails.mockResolvedValue({
@@ -111,6 +112,8 @@ describe('T-AI-C10 · assistentes de IA', () => {
       expect(assign).toHaveBeenCalledWith('https://claude.ai/api/mcp/auth_callback?code=abc'),
     );
     expect(oauth.approveAuthorization).toHaveBeenCalledWith('az1', { skipBrowserRedirect: true });
+    // IA-3b: registra o consentimento (aal2) para a sessão do assistente valer como verificada.
+    expect(rpc).toHaveBeenCalledWith('ai_register_consent', { p_client_id: 'c1' });
   });
 
   it('Recusar nega e volta ao assistente', async () => {
@@ -123,6 +126,7 @@ describe('T-AI-C10 · assistentes de IA', () => {
     await waitFor(() => expect(assign).toHaveBeenCalled());
     expect(oauth.denyAuthorization).toHaveBeenCalledWith('az1', { skipBrowserRedirect: true });
     expect(oauth.approveAuthorization).not.toHaveBeenCalled();
+    expect(rpc).not.toHaveBeenCalledWith('ai_register_consent', expect.anything());
   });
 
   it('coordenação sem 2FA não autoriza: precisa ativar antes', async () => {

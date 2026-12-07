@@ -49,7 +49,10 @@ export function ConsentimentoPage() {
   const situacao = useSituacaoDuasEtapas();
   const autorizacao = useAutorizacao(id);
   const labs = useLabsDoAssistente();
-  const decidir = useDecidirAutorizacao(id ?? '');
+  const decidir = useDecidirAutorizacao(
+    id ?? '',
+    autorizacao.data?.tipo === 'pedir' ? autorizacao.data.clienteId : null,
+  );
 
   if (!id) {
     return (
