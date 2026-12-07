@@ -14,7 +14,7 @@ export function AssistenteDoLaboratorio({ labId }: { labId: string }) {
   return (
     <Section
       titulo="Assistentes de IA"
-      descricao="Membros podem consultar o lab-manager pelo Claude ou pelo ChatGPT deles, só para leitura e com as mesmas permissões do app."
+      descricao="Membros podem consultar o lab-manager pelo Claude ou pelo ChatGPT deles, com as mesmas permissões do app. Toda ação (marcar reunião, criar demanda) passa por um resumo e pela confirmação da pessoa."
     >
       <div className="flex max-w-2xl flex-col gap-4">
         <Switch

@@ -49,6 +49,7 @@ Todas vão no mesmo `supabase db push`, na ordem dos nomes. A tabela é para con
 | 9 | `20261211000003_phase2a_block_g2_notifications.sql` | Notificações (geradas todo dia pelo `robo-diario`) |
 | 10 | `20261212000001_ia1_calendar_feed.sql` | Agenda assinada (ICS) e tarefas na agenda; depois dela, publique as funções (`docs/CONEXOES.md`) |
 | 11 | `20261212000002_ia2_mcp_read.sql` | Conector de assistentes de IA (só leitura). O recurso vem desligado em todos os laboratórios. Antes de publicar a função `mcp`, siga a `docs/CONEXOES.md` §3.1 (chave JWT assimétrica e servidor OAuth) |
+| 12 | `20261212000003_ia3_actions.sql` | Ações pelo assistente em dois passos (propor → confirmar) e relatórios. Depois dela, publique as funções de novo |
 
 > As etapas seguintes (notificações e assistente de IA) acrescentam migrações a esta lista. O relatório da Fase 2A traz a lista final.
 

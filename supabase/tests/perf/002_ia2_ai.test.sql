@@ -1,11 +1,12 @@
--- IA-2 (T-AI-C09): desempenho das 9 RPCs ai_* do servidor MCP com a carga de 150 bolsistas
+-- IA-2 (T-AI-C09): desempenho das 9 RPCs ai_* do servidor MCP com a carga de 150 bolsistas,
+-- mais os 2 relatórios da IA-3
 -- (scripts/carga/gerar_carga.sql). Como coordenação do Lab 1 (40 bolsistas), com aal2, e com o
 -- assistente ligado em todos os laboratórios da carga. Mediana de 5 execuções <= 150 ms.
 
 create extension if not exists pgtap;
 
 begin;
-select plan(10);
+select plan(12);
 
 -- O assistente vem desligado; liga nos laboratórios da carga (como dono do banco, antes de entrar).
 update public.laboratories set allow_external_ai = true where name like 'Lab Carga %';
@@ -64,7 +65,9 @@ declare
     ['revisoes_pendentes', $q$ select public.ai_pending_reviews() $q$],
     ['resumo_do_dia', $q$ select public.ai_day_summary(null, null) $q$],
     ['avisos_nao_lidos', $q$ select public.ai_unread_announcements() $q$],
-    ['minhas_notificacoes', $q$ select public.ai_my_notifications() $q$]
+    ['minhas_notificacoes', $q$ select public.ai_my_notifications() $q$],
+    ['relatorio_reunioes', $q$ select public.ai_meetings_report(current_date, current_date + 30, null) $q$],
+    ['relatorio_andamento_equipe', $q$ select public.ai_team_progress(null) $q$]
   ];
   i int;
   v_ms numeric;
@@ -86,6 +89,9 @@ select ok((select ms from medidas where ferramenta = 'revisoes_pendentes') <= 15
 select ok((select ms from medidas where ferramenta = 'resumo_do_dia') <= 150, 'T-AI-C09 (7/9): resumo_do_dia <= 150 ms');
 select ok((select ms from medidas where ferramenta = 'avisos_nao_lidos') <= 150, 'T-AI-C09 (8/9): avisos_nao_lidos <= 150 ms');
 select ok((select ms from medidas where ferramenta = 'minhas_notificacoes') <= 150, 'T-AI-C09 (9/9): minhas_notificacoes <= 150 ms');
+
+select ok((select ms from medidas where ferramenta = 'relatorio_reunioes') <= 150, 'IA-3: relatorio_reunioes (31 dias) <= 150 ms');
+select ok((select ms from medidas where ferramenta = 'relatorio_andamento_equipe') <= 150, 'IA-3: relatorio_andamento_equipe (40 bolsistas) <= 150 ms');
 
 select * from finish(true);
 rollback;

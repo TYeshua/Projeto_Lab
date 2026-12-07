@@ -102,9 +102,9 @@ export function TermsPage() {
             <ul className="flex list-disc flex-col gap-2 pl-5">
               <li>
                 Ligar um assistente de IA seu (Claude, ChatGPT) ao lab-manager é opcional e depende
-                de a coordenação do laboratório permitir. O assistente age como você, só lê, e vê
-                apenas o que você já vê no app, sem e-mail, telefone ou Lattes de outras pessoas e
-                sem valores de bolsa.
+                de a coordenação do laboratório permitir. O assistente age como você, só muda algo
+                depois de mostrar um resumo e receber o seu sim, e vê apenas o que você já vê no
+                app, sem e-mail, telefone ou Lattes de outras pessoas e sem valores de bolsa.
               </li>
               <li>
                 O que o assistente ler passa a seguir também os termos da empresa da IA. Planos
@@ -117,7 +117,8 @@ export function TermsPage() {
               </li>
               <li>
                 Você revoga o acesso em Meu perfil → Assistentes de IA. As consultas ficam
-                registradas, sem o texto das perguntas, com limite de 300 por dia.
+                registradas, sem o texto das perguntas, com limites de 300 consultas e 20 ações por
+                dia.
               </li>
               <li>
                 Agendas conectadas (Google Agenda e Outlook) chegam numa próxima etapa, com um

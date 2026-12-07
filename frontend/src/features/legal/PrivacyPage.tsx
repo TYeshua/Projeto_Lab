@@ -120,13 +120,17 @@ export function PrivacyPage() {
                 telefone, fotos, currículo ou Lattes de outras pessoas; valores de bolsa; dados de
                 saúde ou motivos de saída de membros; anexos de tarefas e imagens de relatórios; e
                 dados de laboratórios com o recurso desligado. Ele também não aprova, devolve nem
-                envia relatórios e planos, e não mexe em membros, convites ou papéis.
+                envia relatórios e planos, e não mexe em membros, convites ou papéis. Ações como
+                marcar ou cancelar as suas reuniões, criar demandas e mudar a situação de demandas e
+                tarefas só acontecem depois de o assistente mostrar um resumo e você confirmar, e
+                ficam registradas como feitas pelo assistente.
               </p>
               <p className="mt-3">
                 Cada consulta do assistente fica no histórico de auditoria com o nome da ferramenta,
                 o assistente que consultou e quantos itens voltaram, sem o texto da sua pergunta. Há
-                um limite de 300 consultas por dia. Você revoga o acesso quando quiser, em Meu
-                perfil → Assistentes de IA, e a coordenação pode desligar o recurso no laboratório.
+                limites de 300 consultas e 20 ações por dia. Você revoga o acesso quando quiser, em
+                Meu perfil → Assistentes de IA, e a coordenação pode desligar o recurso no
+                laboratório.
               </p>
               <p className="mt-3">
                 Agendas conectadas (Google Agenda e Outlook) chegam numa próxima etapa. Até lá, a

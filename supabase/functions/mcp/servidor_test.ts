@@ -1,5 +1,6 @@
 // T-AI-C07: função mcp. Sem token → 401 com WWW-Authenticate; tools/list traz as 9 ferramentas
-// com readOnlyHint; cada ferramenta chama a RPC certa (cliente simulado); erros viram isError.
+// de leitura com readOnlyHint (e, desde a IA-3, as 10 de ação e relatório); cada ferramenta chama
+// a RPC certa (cliente simulado); erros viram isError.
 import { assert, assertEquals, assertMatch } from 'jsr:@std/assert@1';
 import { createMcpHandler } from 'npm:@modelcontextprotocol/server@2.4.0';
 import { type Chamar, criarServidor, FERRAMENTAS, INSTRUCOES, mensagemDoErro } from './servidor.ts';
@@ -48,34 +49,62 @@ Deno.test('initialize devolve as instruções do servidor', async () => {
   assertMatch(INSTRUCOES, /Nunca invente dados/);
 });
 
-Deno.test('tools/list traz as 9 ferramentas, todas só de leitura e com outputSchema', async () => {
+const LEITURAS = [
+  'andamento_bolsista',
+  'avisos_nao_lidos',
+  'buscar_pessoa',
+  'minha_agenda',
+  'minhas_notificacoes',
+  'minhas_pendencias',
+  'quem_sou_eu',
+  'relatorio_andamento_equipe',
+  'relatorio_reunioes',
+  'resumo_do_dia',
+  'revisoes_pendentes',
+];
+const ACOES = [
+  'confirmar_acao',
+  'descartar_acao',
+  'marcar_aviso_lido',
+  'propor_cancelar_reuniao',
+  'propor_demanda',
+  'propor_reuniao',
+  'propor_status_demanda',
+  'propor_status_tarefa',
+];
+
+Deno.test('tools/list: 9 leituras da IA-2, 2 relatórios e 8 ações, todas com outputSchema', async () => {
   const r = await rpcMcp(semBanco, 'tools/list');
   const tools = r.result?.tools as {
     name: string;
-    annotations?: { readOnlyHint?: boolean; openWorldHint?: boolean };
+    description?: string;
+    annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean; openWorldHint?: boolean };
     outputSchema?: unknown;
     inputSchema?: unknown;
   }[];
-  assertEquals(tools.map((t) => t.name).sort(), [
-    'andamento_bolsista',
-    'avisos_nao_lidos',
-    'buscar_pessoa',
-    'minha_agenda',
-    'minhas_notificacoes',
-    'minhas_pendencias',
-    'quem_sou_eu',
-    'resumo_do_dia',
-    'revisoes_pendentes',
-  ]);
+  assertEquals(tools.map((t) => t.name).sort(), [...LEITURAS, ...ACOES].sort());
   for (const t of tools) {
-    assertEquals(t.annotations?.readOnlyHint, true, t.name);
+    assertEquals(t.annotations?.readOnlyHint, LEITURAS.includes(t.name), t.name);
     assertEquals(t.annotations?.openWorldHint, false, t.name);
     assert(t.outputSchema, `${t.name} sem outputSchema`);
     assert(t.inputSchema, `${t.name} sem inputSchema`);
   }
-  // Concluir tarefa não é entrega: a descrição diz isso à IA.
+  const confirmar = tools.find((t) => t.name === 'confirmar_acao')!;
+  assertEquals(confirmar.annotations?.destructiveHint, true);
+  assertMatch(confirmar.description ?? '', /Só chame depois que a pessoa ler o resumo/);
+  for (const nome of ['propor_reuniao', 'propor_demanda']) {
+    assertEquals(tools.find((t) => t.name === nome)!.annotations?.destructiveHint, false, nome);
+  }
+  // Concluir tarefa não é entrega: as descrições dizem isso à IA.
   assertMatch(FERRAMENTAS.find((f) => f.nome === 'minhas_pendencias')!.descricao, /não é entrega/);
+  assertMatch(
+    FERRAMENTAS.find((f) => f.nome === 'propor_status_tarefa')!.descricao,
+    /não é entrega/,
+  );
 });
+
+const LAB = '00000000-0000-4000-8000-000000000001';
+const PESSOA = '00000000-0000-4000-8000-000000000002';
 
 const CASOS: {
   nome: string;
@@ -162,6 +191,101 @@ const CASOS: {
     args: {},
     dados: { itens: [] },
   },
+  {
+    nome: 'propor_reuniao',
+    argumentos: {
+      laboratorio: LAB,
+      titulo: 'Andamento',
+      inicio: '2026-12-08T10:00',
+      participantes: [PESSOA],
+    },
+    rpc: 'ai_propose_meeting',
+    args: {
+      p_lab: LAB,
+      p_titulo: 'Andamento',
+      p_inicio: '2026-12-08T10:00',
+      p_fim: null,
+      p_participantes: [PESSOA],
+      p_chamada: 'nenhuma',
+      p_link: null,
+      p_plano: null,
+      p_projeto: null,
+      p_local: null,
+    },
+    dados: { acao_id: 'a1', resumo: 'x', valida_por_minutos: 10, proximo_passo: 'y' },
+  },
+  {
+    nome: 'propor_cancelar_reuniao',
+    argumentos: { evento: PESSOA },
+    rpc: 'ai_propose_cancel_meeting',
+    args: { p_evento: PESSOA },
+    dados: { acao_id: 'a1', resumo: 'x', valida_por_minutos: 10, proximo_passo: 'y' },
+  },
+  {
+    nome: 'propor_demanda',
+    argumentos: { laboratorio: LAB, titulo: 'Planilha', prazo: '2026-12-10', prioridade: 'alta' },
+    rpc: 'ai_propose_demand',
+    args: {
+      p_lab: LAB,
+      p_titulo: 'Planilha',
+      p_prazo: '2026-12-10',
+      p_prioridade: 'alta',
+      p_responsaveis: null,
+      p_descricao: null,
+      p_projeto: null,
+      p_plano: null,
+    },
+    dados: { acao_id: 'a1', resumo: 'x', valida_por_minutos: 10, proximo_passo: 'y' },
+  },
+  {
+    nome: 'propor_status_demanda',
+    argumentos: { demanda: PESSOA, situacao: 'concluida' },
+    rpc: 'ai_propose_demand_status',
+    args: { p_demanda: PESSOA, p_situacao: 'concluida' },
+    dados: { acao_id: 'a1', resumo: 'x', valida_por_minutos: 10, proximo_passo: 'y' },
+  },
+  {
+    nome: 'propor_status_tarefa',
+    argumentos: { tarefa: PESSOA, situacao: 'em_andamento' },
+    rpc: 'ai_propose_task_status',
+    args: { p_tarefa: PESSOA, p_situacao: 'em_andamento' },
+    dados: { acao_id: 'a1', resumo: 'x', valida_por_minutos: 10, proximo_passo: 'y' },
+  },
+  {
+    nome: 'confirmar_acao',
+    argumentos: { acao_id: PESSOA },
+    rpc: 'ai_confirm_action',
+    args: { p_acao: PESSOA },
+    dados: { feito: true, resumo: 'x', id: null },
+  },
+  {
+    nome: 'descartar_acao',
+    argumentos: { acao_id: PESSOA },
+    rpc: 'ai_discard_action',
+    args: { p_acao: PESSOA },
+    dados: { descartada: true },
+  },
+  {
+    nome: 'marcar_aviso_lido',
+    argumentos: { aviso: PESSOA },
+    rpc: 'ai_mark_announcement_read',
+    args: { p_aviso: PESSOA },
+    dados: { lido: true },
+  },
+  {
+    nome: 'relatorio_reunioes',
+    argumentos: { de: '2026-12-07', ate: '2026-12-07' },
+    rpc: 'ai_meetings_report',
+    args: { p_de: '2026-12-07', p_ate: '2026-12-07', p_lab: null },
+    dados: { de: '2026-12-07', ate: '2026-12-07', reunioes: [] },
+  },
+  {
+    nome: 'relatorio_andamento_equipe',
+    argumentos: {},
+    rpc: 'ai_team_progress',
+    args: { p_lab: null },
+    dados: { equipe: [] },
+  },
 ];
 
 for (const caso of CASOS) {
@@ -224,6 +348,14 @@ Deno.test('mensagemDoErro só repassa mensagens das RPCs ai_*', () => {
     mensagemDoErro({ code: 'PGRST303', message: 'JWT expired' }),
     /Conecte o lab-manager de novo/,
   );
+});
+
+Deno.test('propor_reuniao recusa horário fora do formato antes do banco', async () => {
+  const r = await rpcMcp(semBanco, 'tools/call', {
+    name: 'propor_reuniao',
+    arguments: { laboratorio: LAB, titulo: 'Andamento', inicio: 'amanhã às 10' },
+  });
+  assert(r.error !== undefined || r.result?.isError === true, JSON.stringify(r));
 });
 
 Deno.test('argumento inválido é recusado antes de chegar ao banco', async () => {

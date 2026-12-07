@@ -9,7 +9,8 @@ export type TipoNotificacao =
   | 'BOLSA_VENCENDO'
   | 'PLANO_DEVOLVIDO'
   | 'TAREFA_ATRIBUIDA'
-  | 'MENCAO';
+  | 'MENCAO'
+  | 'REUNIAO_PELO_ASSISTENTE';
 
 export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   RELATORIO_VENCENDO: 'Relatório vencendo',
@@ -19,6 +20,7 @@ export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   PLANO_DEVOLVIDO: 'Plano devolvido',
   TAREFA_ATRIBUIDA: 'Tarefa atribuída',
   MENCAO: 'Menção',
+  REUNIAO_PELO_ASSISTENTE: 'Reunião marcada pelo assistente',
 };
 
 export interface Notificacao {

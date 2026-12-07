@@ -14,10 +14,12 @@ const PODE = [
   'Ver suas demandas, tarefas, agenda, avisos e notificações.',
   'Procurar pessoas que você já vê no lab-manager (só o nome, o nível e o laboratório).',
   'Para quem orienta, revisa ou coordena: o andamento dos planos acompanhados e os relatórios esperando revisão.',
+  'Com a sua confirmação, a cada vez: marcar e cancelar as suas reuniões, criar demandas e mudar a situação de demandas e tarefas, como você faria no app.',
 ];
 
 const NAO_PODE = [
   'Aprovar, devolver ou enviar relatórios e planos.',
+  'Fazer qualquer mudança sem mostrar um resumo e esperar o seu "sim".',
   'Mudar membros, convites, papéis ou excluir qualquer coisa.',
   'Ver e-mail, telefone, fotos ou Lattes de outras pessoas, nem valores de bolsa.',
 ];

@@ -106,7 +106,7 @@ export function AssistentesSection() {
     <Section
       id="assistentes"
       titulo="Assistentes de IA"
-      descricao="Use o Claude ou o ChatGPT que você já tem para consultar o lab-manager, com as mesmas permissões que você tem aqui. O assistente só lê: não aprova, não envia e não apaga nada."
+      descricao="Use o Claude ou o ChatGPT que você já tem para consultar o lab-manager, com as mesmas permissões que você tem aqui. Antes de qualquer ação (marcar reunião, criar demanda, mudar uma situação), o assistente mostra um resumo e espera o seu sim. Ele não aprova, não envia relatórios e não apaga nada."
     >
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
@@ -155,7 +155,7 @@ export function AssistentesSection() {
         <p className="medida text-texto-meta text-tinta-suave">
           O que o assistente ler passa a seguir também os termos da empresa da IA. Planos gratuitos
           dessas IAs podem usar conversas para treinar modelos. Cada consulta fica registrada, sem o
-          texto da sua pergunta, e há um limite de 300 consultas por dia.
+          texto da sua pergunta, e há limites de 300 consultas e 20 ações por dia.
         </p>
       </div>
     </Section>

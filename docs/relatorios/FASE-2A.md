@@ -855,3 +855,76 @@ Versões:
    - conferir o Site URL;
    - publicar as funções.
 3. Fazer o teste de fumaça (§3.2) com o Claude.
+
+---
+
+## IA-3 — Ações pelo assistente, sempre com confirmação
+
+**Data:** 07/12/2026 · **Branch:** `fase-2a-ia-3-acoes` · **Migração:** `20261212000003_ia3_actions.sql` · **ESPEC-IA:** Bloco D, sem Meet e Teams (ficam para a IA-5)
+
+### O que foi feito
+
+- **Dois passos para toda ação (D1).**
+  - `ai_pending_actions` não tem grants. Cada linha guarda: pessoa, `client_id`, tipo, `payload`, resumo, validade de 10 minutos e situação (`PENDENTE`, `CONFIRMADA`, `EXPIRADA` ou `DESCARTADA`).
+  - Cada `propor_*`:
+    - valida com um **ensaio** da RPC original numa subtransação desfeita. As regras são exatamente as do app (escopo, permissão, título, participantes do escopo), sem cópia que possa divergir;
+    - grava a proposta;
+    - devolve `{ acao_id, resumo }`, com o resumo legível no fuso do laboratório.
+  - `confirmar_acao`:
+    - só a mesma pessoa, uma vez e dentro do prazo;
+    - executa a RPC **original** (`create_agenda_event`, `cancel_agenda_event`, `create_lab_demand`, `update_lab_demand_status`; para tarefas, `can_edit_task` e o mesmo `update` do app), que repete todas as checagens;
+    - reconfere o laboratório (`allow_external_ai`);
+    - marca `created_via = 'ASSISTENTE'` em reuniões e demandas;
+    - grava `AI_ACTION_CONFIRMED` no `audit_log`.
+  - `descartar_acao`.
+  - O limite de **20 ações confirmadas por dia** usa `ai_usage.escritas`. Propor e descartar não contam.
+- **Ações (D2):**
+  - `propor_reuniao`:
+    - o horário chega no fuso do laboratório e o servidor converte;
+    - dura 30 minutos por padrão;
+    - a chamada é `nenhuma` ou `link`; `meet` e `teams` recusam com a explicação de que ainda não estão ligados;
+    - recusa horário no passado e participante fora do escopo.
+  - `propor_cancelar_reuniao`: só a reunião que a **própria** pessoa marcou. Pelo assistente, nem a coordenação cancela a de outra pessoa.
+  - `propor_demanda`, com prioridade `normal`, `alta` ou `urgente`.
+  - `propor_status_demanda`.
+  - `propor_status_tarefa`. O resumo e a descrição da ferramenta avisam: **concluir tarefa não é entrega**.
+  - `marcar_aviso_lido`, sem confirmação.
+- **Notificação.** Reunião criada pelo assistente gera, para quem marcou, a notificação "Reunião marcada pelo assistente" (`REUNIAO_PELO_ASSISTENTE`, na tabela do G2).
+- **Relatórios (D3).** O servidor entrega os dados, e a IA escreve o texto.
+  - `relatorio_reunioes`: até 62 dias, com participantes, link e situação (realizada, cancelada, futura).
+  - `relatorio_andamento_equipe`: só para quem supervisiona (`supervised_plan_ids()`), com `aal2` para a gestão. Uma linha por plano: % validado, relatórios em dia, atrasados e aguardando revisão.
+- **Leitura da IA-2 com `id`.** Pendências e agenda passam a trazer o `id` de cada item, para a IA poder propor mudanças. A mudança foi feita na própria migração da IA-2, que ainda não foi aplicada em lugar nenhum.
+- **Conector:**
+  - 10 ferramentas novas, 19 no total;
+  - `propor_*` com `readOnlyHint: false` e `destructiveHint: false`;
+  - `confirmar_acao` com `destructiveHint: true` e a frase da ESPEC ("Só chame depois que a pessoa ler o resumo e disser que confirma");
+  - instruções do servidor atualizadas.
+- **Textos:**
+  - a tela de consentimento lista as ações e diz que nenhuma acontece sem o "sim";
+  - o mesmo vale para o interruptor do laboratório, o perfil, a Privacidade §3 e os Termos §4 (limites de 300 consultas e 20 ações);
+  - skill (110 linhas) e instruções do ChatGPT (991 caracteres) com os roteiros completos.
+
+### Desvios da ESPEC
+
+| ESPEC | Feito | Por quê |
+|---|---|---|
+| `propor_reuniao` com Meet, Teams e "enviar convite" | Só `nenhuma` ou `link`; sem convite | Prompt de fechamento: IA-3 sem Meet e Teams. O convite depende da sincronização de agenda (IA-4) |
+| T-AI-D07 com Google simulado e Meet | Com link: proposta → confirmação → reunião com o link em `minha_agenda` do participante | O Meet entra na IA-5, que completa o D07 |
+| `confirmar_acao` "destructiveHint quando a ação for cancelamento" | Sempre `true` | A anotação é da ferramenta, não da chamada. Marcar como possivelmente destrutiva é o lado seguro |
+| T-AI-D03 "permissão perdida" | Testado com o laboratório desligado e com a coordenação sem `aal2` | A troca de papel no meio do teste exigiria desfazer vínculos do seed; as duas vias provam que a confirmação repete as checagens |
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `032_ia3_actions` | ✅ 37. Cobre: D01 (propor não cria; confirma uma vez; `created_via`; notificação); D02 (outra pessoa, proposta vencida, Meet recusado, passado, participante de fora, ensaio sem resíduo); D03 (laboratório desligado e coordenação sem `aal2` entre propor e confirmar; depois confirma); D04; D05 (20 por dia; descartar não conta); D06 (10:00 em Belém = 13:00Z); D07 com link; D08 (igual a `supervised_plan_ids()`, recusa quem não supervisiona e `aal1` da gestão); concluir tarefa pela IA não muda o avanço do plano; aviso lido; relatório de reuniões |
+| pgTAP, suíte inteira | ✅ 24 arquivos, 1.028 testes, nenhuma falha (banco local com as migrações até a IA-3) |
+| pgTAP de desempenho `perf/002` | ✅ 12/12. `relatorio_andamento_equipe` com 40 bolsistas em 29 ms; `relatorio_reunioes` em 16 ms |
+| Deno `mcp/` | ✅ 30 (total de funções: 43). Cobre: 19 ferramentas com as anotações certas; cada uma chama a RPC certa; horário fora do formato barrado antes do banco |
+| Vitest | ✅ Textos e testes da IA-2 mantidos |
+
+### O que fica para você na nuvem
+
+1. Aplicar `20261212000003` na homologação, depois da `20261212000002` (pedido de autorização na mensagem final).
+2. Publicar de novo as funções (`publicar-funcoes`), porque a `mcp` ganhou as ferramentas de ação.
+3. Teste de fumaça das ações: [CONEXOES §3.4](../CONEXOES.md).
