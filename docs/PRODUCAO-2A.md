@@ -14,8 +14,8 @@ O workflow `aplicar-migracoes` só aplica em produção com o segredo `PROD_DB_U
 
 1. No painel do Supabase de **produção**, abra **Project Settings → Database → Connection string**.
 2. Escolha **Session pooler** e copie a URI com a senha do banco.
-3. No GitHub, abra **Settings → Environments → `producao` → Secrets** (se o ambiente não existir, crie-o) e cadastre `PROD_DB_URL` com essa URI.
-   - Se preferir, cadastre em **Settings → Secrets and variables → Actions**, como já está o `HOMOLOG_DB_URL`.
+3. No GitHub, abra **Settings → Secrets and variables → Actions → New repository secret** e cadastre `PROD_DB_URL` com essa URI, ao lado do `HOMOLOG_DB_URL`.
+   - **Não** use **Settings → Environments**: os workflows leem só os segredos do repositório, e um segredo de ambiente ficaria invisível para eles.
 4. Não cole a URI em nenhum arquivo do repositório.
 
 ---
