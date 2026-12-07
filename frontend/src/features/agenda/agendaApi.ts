@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { db, unwrap } from '../../lib/db';
+import { sincronizarAgenda } from '../conexoes/conexoesApi';
 import type {
   AgendaEventKind,
   AgendaItemRow,
@@ -215,6 +216,9 @@ export interface CreateAgendaEventInput {
   location: string | null;
   meetingUrl: string | null;
   participantIds: string[];
+  /** IA-4: NONE, LINK ou GOOGLE_MEET (o link do Meet é criado pelo Google). */
+  callProvider?: 'NONE' | 'LINK' | 'GOOGLE_MEET' | 'TEAMS';
+  sendInvites?: boolean;
 }
 
 export function useCreateAgendaEvent() {
@@ -234,9 +238,14 @@ export function useCreateAgendaEvent() {
           p_location: input.location || null,
           p_meeting_url: input.meetingUrl || null,
           p_participant_ids: input.participantIds.length > 0 ? input.participantIds : null,
+          p_call_provider: input.callProvider ?? null,
+          p_send_invites: input.sendInvites ?? true,
         }),
       ) as unknown as string,
-    onSuccess: () => invalidarAgenda(qc),
+    onSuccess: () => {
+      sincronizarAgenda();
+      invalidarAgenda(qc);
+    },
   });
 }
 
@@ -246,6 +255,9 @@ export function useCancelAgendaEvent() {
     mutationFn: async (eventId: string) => {
       unwrap(await db().rpc('cancel_agenda_event', { p_event: eventId }));
     },
-    onSuccess: () => invalidarAgenda(qc),
+    onSuccess: () => {
+      sincronizarAgenda();
+      invalidarAgenda(qc);
+    },
   });
 }

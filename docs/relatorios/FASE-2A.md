@@ -928,3 +928,91 @@ Versões:
 1. Aplicar `20261212000003` na homologação, depois da `20261212000002` (pedido de autorização na mensagem final).
 2. Publicar de novo as funções (`publicar-funcoes`), porque a `mcp` ganhou as ferramentas de ação.
 3. Teste de fumaça das ações: [CONEXOES §3.4](../CONEXOES.md).
+
+---
+
+## IA-3b — Ajustes depois do primeiro teste real (PR #21)
+
+**Data:** 07/12/2026 · **Migração:** `20261212000004_ia3b_trusted_oauth_consent.sql`
+
+O primeiro teste com o Claude, na homologação, mostrou três problemas. O responsável decidiu cada um.
+
+1. **Coordenação recusada pelo assistente.**
+   - Causa: o servidor OAuth do Supabase entrega ao assistente um token `aal1`, mesmo quando a autorização é dada com a verificação em duas etapas. A documentação só mostra exemplos com `aal1`.
+   - Decisão: "confiar na autorização".
+   - O que foi feito:
+     - `/oauth/consentir` registra o consentimento numa sessão **direta** em `aal2` (`ai_register_consent`);
+     - a função `mcp` vincula a **primeira** sessão OAuth do mesmo assistente nos 10 minutos seguintes (`ai_bind_session`);
+     - `session_aal()` vale `aal2` para essa sessão por até 30 dias.
+   - Teste: pgTAP `033` (20 testes).
+2. **Assistente dentro do app.**
+   - Decisão: um botão que abre o assistente da pessoa, com custo zero. A especificação deixou o chat embutido com chave de API fora por custo e privacidade.
+   - O que foi feito: o botão flutuante "Perguntar à IA", só para quem tem um laboratório com o recurso ligado. A pessoa escreve ou dita pela voz (reconhecimento de fala do navegador) e abre o Claude ou o ChatGPT com a pergunta pronta.
+3. **Endereço do conector com "Copiar"** na tela do laboratório.
+
+---
+
+## IA-4 — Agenda Google e Google Meet
+
+**Data:** 07/12/2026 · **Branch:** `fase-2a-ia-4-conexoes` · **Migração:** `20261213000001_ia4_google_calendar.sql` · **ESPEC-IA:** A2, A4 e Bloco B, **só Google** (decisão do responsável)
+
+### O que foi feito
+- **Conexões (A2):**
+  - `external_connections`, sem grants, com o refresh token cifrado (AES-GCM, `CONEXOES_CHAVE`);
+  - `my_connections()`, que nunca devolve tokens;
+  - `disconnect_connection`.
+- **`conexoes-oauth` (A4):**
+  - `iniciar` monta o consentimento do Google com PKCE, `access_type=offline`, `prompt=consent` e `include_granted_scopes`. O `state` vai **cifrado** com AES-GCM e vale 10 minutos.
+  - `retorno` troca o código, recusa a conexão se faltar o escopo da agenda, cifra o refresh token e volta para `/perfil?conexao=ok|recusado|erro`.
+  - `desconectar` revoga no Google e apaga o token.
+- **Reuniões (B2):**
+  - `call_provider` (`NONE`, `LINK`, `GOOGLE_MEET`, `TEAMS`) e `send_invites`;
+  - `create_agenda_event` recusa Meet sem agenda Google, Teams (ainda) e `LINK` sem URL.
+- **Fila e espelhos:**
+  - `agenda_sync_outbox`, preenchida por gatilho (UPSERT na criação, CANCEL no cancelamento), e `agenda_event_mirrors`, ambas sem grants;
+  - funções do carteiro só para o service role;
+  - `my_event_sync_status` e `retry_agenda_sync`.
+- **Carteiro `agenda-sync` (B3):**
+  - cria o evento no Google Agenda de quem marcou, com os participantes convidados, `conferenceDataVersion=1` e `createRequest` do Meet;
+  - grava o link do Meet de volta;
+  - cancela com `DELETE`;
+  - é idempotente (o id no Google é o uuid da reunião; 409 vira atualização);
+  - recua em 1 minuto, 5, 30, 2 horas e 12 horas;
+  - em `invalid_grant`, marca a conexão como `PRECISA_RECONECTAR`;
+  - o `pg_cron` a cada 10 minutos é opcional (`CONEXOES.md` §4.3).
+- **Assistente:** `propor_reuniao` aceita `chamada: "meet"`, e a `mcp` chama o carteiro depois de uma ação confirmada.
+- **Telas (B4):**
+  - Meu perfil → Conexões → **Agenda Google** (conectar com consentimento curto, reconectar, desconectar);
+  - na criação de reunião, o grupo **Chamada** (Nenhuma, Colar link, Google Meet, Microsoft Teams), com as opções indisponíveis desabilitadas e o motivo, mais "Enviar convite por e-mail aos participantes".
+- **Documentos:**
+  - Privacidade §3 e Termos §4 dizem o que vai para o Google;
+  - `CONEXOES.md` §4 traz o roteiro do Google Cloud, os secrets, o pg_cron e o teste de fumaça;
+  - a skill foi atualizada para o Meet.
+
+### Ficou de fora (e por quê)
+- **Login com Google (A1):** não foi pedido, e pesaria no `/entrar`, que está a 0,5 kB do teto.
+- **Microsoft, Outlook e Teams:** decisão do responsável: depois, numa etapa própria.
+- **Selo do espelho na tela da reunião** ("No seu Google Agenda", "tentar de novo"): a RPC existe (`my_event_sync_status`, `retry_agenda_sync`), mas a tela fica para a próxima etapa.
+
+### Desvios da ESPEC
+| ESPEC | Feito | Por quê |
+|---|---|---|
+| `token_ciphertext bytea` | `text` (base64) | O PostgREST serializa `bytea` como texto hex; em base64, o cofre lê e grava sem conversão |
+| `state` assinado com HMAC | `state` **cifrado** com AES-GCM | O AES-GCM já garante a integridade e esconde o verificador PKCE que vai dentro dele |
+
+### Testes
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `034` | ✅ 31. Cobre: T-CX-A02; B01 (recusas e chamadas antigas); B02 (gatilho); B03 (tabelas e funções fechadas); B04 (convidados por e-mail, nada de plano, link de volta); B06 (reserva); B07 (recuo, ERRO depois de 5, `invalid_grant`); o assistente com Meet; desconectar |
+| pgTAP, suíte inteira | ✅ 26 arquivos, 1.079 testes, nenhuma falha |
+| Deno | ✅ 55. O carteiro com Google simulado (Meet, 409 vira atualização, PATCH com espelho, cancelamento, `invalid_grant`, Meet pendente, sem conexão) e a conexão (PKCE, troca, token cifrado, `state` adulterado ou vencido, escopo desmarcado, desconectar) |
+| Vitest | ✅ 232 (T-CX-B08: Meet e Teams desabilitados com o motivo; cartão Google) |
+
+### JS de `/entrar`
+179,5 kB, abaixo do teto de 180.
+
+### O que fica para você na nuvem
+1. Google Cloud e secrets do Supabase: `CONEXOES.md` §4.1 e §4.2.
+2. Autorizar a aplicação de `20261213000001` na homologação e a publicação das funções.
+3. Opcional: ligar o pg_cron (§4.3).
+4. Teste de fumaça (§4.4).

@@ -5,6 +5,8 @@ export interface OpcaoRadio<T extends string> {
   valor: T;
   rotulo: ReactNode;
   dica?: ReactNode;
+  /** Opção indisponível: fica visível, desabilitada, com o motivo na dica. */
+  desabilitada?: boolean;
 }
 
 /** Grupo de opções exclusivas: fieldset + legend, cada opção com alvo de 44 px. */
@@ -35,7 +37,9 @@ export function RadioGroup<T extends string>({
             <label
               key={o.valor}
               htmlFor={id}
-              className="flex min-h-11 cursor-pointer items-start gap-3 py-2.5"
+              className={`flex min-h-11 items-start gap-3 py-2.5 ${
+                o.desabilitada ? 'cursor-not-allowed' : 'cursor-pointer'
+              }`}
             >
               <input
                 id={id}
@@ -43,11 +47,16 @@ export function RadioGroup<T extends string>({
                 name={nome}
                 value={o.valor}
                 checked={valor === o.valor}
+                disabled={o.desabilitada}
                 onChange={() => onChange(o.valor)}
-                className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none rounded-pilula border border-linha-forte bg-gelo-superficie transition-[border-width] duration-[var(--duracao-rapida)] checked:border-[6px] checked:border-petroleo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
+                className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none rounded-pilula border border-linha-forte bg-gelo-superficie transition-[border-width] duration-[var(--duracao-rapida)] checked:border-[6px] checked:border-petroleo disabled:cursor-not-allowed disabled:bg-gelo-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco"
               />
               <span className="flex flex-col">
-                <span className="text-texto-pequeno text-tinta">{o.rotulo}</span>
+                <span
+                  className={`text-texto-pequeno ${o.desabilitada ? 'text-tinta-suave' : 'text-tinta'}`}
+                >
+                  {o.rotulo}
+                </span>
                 {o.dica ? <span className="text-texto-meta text-tinta-suave">{o.dica}</span> : null}
               </span>
             </label>

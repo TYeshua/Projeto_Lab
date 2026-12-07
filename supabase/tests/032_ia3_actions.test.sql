@@ -145,8 +145,8 @@ select throws_ok(
   $$ select public.ai_propose_meeting('10000000-0000-0000-0000-000000000001', 'Conversa',
        ((current_date + 1)::text || 'T10:00')::timestamp, null, null, 'meet') $$,
   'P0001',
-  'Google Meet e Microsoft Teams ainda não estão ligados no lab-manager. Marque com um link (https://) ou sem chamada.',
-  'T-AI-D02a: Meet e Teams ficam para a IA-5'
+  'Para criar o link do Google Meet, conecte sua agenda Google no lab-manager (Meu perfil → Conexões).',
+  'T-AI-D02a: Meet sem agenda Google conectada é recusado (IA-4 liga o Meet)'
 );
 select throws_ok(
   $$ select public.ai_propose_meeting('10000000-0000-0000-0000-000000000001', 'Conversa',

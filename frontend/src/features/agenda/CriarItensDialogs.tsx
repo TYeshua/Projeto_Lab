@@ -1,15 +1,19 @@
 import { useMemo, useState } from 'react';
+
+type Chamada = 'NONE' | 'LINK' | 'GOOGLE_MEET' | 'TEAMS';
 import {
   Aviso,
   Button,
   Checkbox,
   Dialog,
   LevelTag,
+  RadioGroup,
   SelectField,
   TextAreaField,
   TextField,
   useToast,
 } from '../../components';
+import { useGoogleAtivo } from '../conexoes/conexoesApi';
 import { mensagemParaUsuario } from '../../lib/db';
 import { hojeNoFuso } from '../../lib/formatos';
 import type {
@@ -350,6 +354,9 @@ export function CriarEventoDialog({
   const [horaFim, setHoraFim] = useState('15:00');
   const [location, setLocation] = useState('');
   const [meetingUrl, setMeetingUrl] = useState('');
+  const [chamada, setChamada] = useState<Chamada>('NONE');
+  const [enviarConvites, setEnviarConvites] = useState(true);
+  const googleAtivo = useGoogleAtivo();
   const [participants, setParticipants] = useState<string[]>([]);
   const [erroLocal, setErroLocal] = useState<string | null>(null);
 
@@ -372,7 +379,11 @@ export function CriarEventoDialog({
       setErroLocal('Informe a data e o horário de início.');
       return;
     }
-    const urlLimpa = meetingUrl.trim();
+    const urlLimpa = chamada === 'LINK' ? meetingUrl.trim() : '';
+    if (chamada === 'LINK' && !urlLimpa) {
+      setErroLocal('Cole o link da chamada (https://).');
+      return;
+    }
     if (urlLimpa && !/^https:\/\/\S+/.test(urlLimpa)) {
       setErroLocal('O link da reunião precisa começar com https://.');
       return;
@@ -400,10 +411,16 @@ export function CriarEventoDialog({
         location: location.trim() || null,
         meetingUrl: urlLimpa || null,
         participantIds: participants,
+        callProvider: chamada,
+        sendInvites: enviarConvites,
       },
       {
         onSuccess: () => {
-          avisar('Compromisso salvo na agenda.');
+          avisar(
+            googleAtivo
+              ? 'Compromisso salvo. Enviando para o seu Google Agenda…'
+              : 'Compromisso salvo na agenda.',
+          );
           onFechar();
         },
       },
@@ -481,24 +498,57 @@ export function CriarEventoDialog({
             onChange={(e) => setHoraFim(e.target.value)}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField
-            id="evento-local"
-            label="Local (opcional)"
-            placeholder="Ex.: Sala 204 · Bloco de Engenharia"
-            maxLength={240}
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-          />
+        <TextField
+          id="evento-local"
+          label="Local (opcional)"
+          placeholder="Ex.: Sala 204 · Bloco de Engenharia"
+          maxLength={240}
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+        />
+        <RadioGroup<Chamada>
+          nome="evento-chamada"
+          legenda="Chamada"
+          valor={chamada}
+          onChange={setChamada}
+          opcoes={[
+            { valor: 'NONE', rotulo: 'Nenhuma' },
+            { valor: 'LINK', rotulo: 'Colar link' },
+            {
+              valor: 'GOOGLE_MEET',
+              rotulo: 'Google Meet',
+              desabilitada: !googleAtivo,
+              dica: googleAtivo
+                ? 'O link é criado no seu Google Agenda e aparece aqui.'
+                : 'Conecte sua agenda Google em Meu perfil → Conexões.',
+            },
+            {
+              valor: 'TEAMS',
+              rotulo: 'Microsoft Teams',
+              desabilitada: true,
+              dica: 'Ainda não disponível no lab-manager.',
+            },
+          ]}
+        />
+        {chamada === 'LINK' ? (
           <TextField
             id="evento-link"
-            label="Link da videochamada (opcional)"
+            label="Link da videochamada"
             type="url"
-            placeholder="https://meet.google.com/…"
+            placeholder="https://…"
             value={meetingUrl}
             onChange={(e) => setMeetingUrl(e.target.value)}
           />
-        </div>
+        ) : null}
+        {googleAtivo ? (
+          <Checkbox
+            id="evento-convites"
+            label="Enviar convite por e-mail aos participantes"
+            hint="O convite sai do seu Google Agenda e entra na agenda de cada participante."
+            checked={enviarConvites}
+            onChange={(e) => setEnviarConvites(e.target.checked)}
+          />
+        ) : null}
         <TextAreaField
           id="evento-pauta"
           label="Pauta ou orientações (opcional)"

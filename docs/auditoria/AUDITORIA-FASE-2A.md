@@ -435,3 +435,33 @@ Entre os dois passos, a pessoa vê um resumo gerado pelo servidor, e não pela I
    - registro `created_via = 'ASSISTENTE'` e notificação para quem marcou.
 2. **Resumo é texto.** O resumo usa o título digitado. Um título enganoso aparece igual no resumo e no app, sem ganho de permissão.
 3. **Fuso.** O horário vem no fuso do laboratório. Quem está em outro fuso precisa conferir o resumo, que mostra o fuso por extenso.
+
+---
+
+## IA-3b e IA-4 — Confiança no consentimento e agenda Google
+
+**Data:** 07/12/2026
+
+### Veredito
+- **IA-3b.** A confiança dada ao assistente nasce só de um ato em `aal2` numa sessão direta do app. Ela se prende a uma única sessão OAuth, criada nos 10 minutos seguintes, e vence em 30 dias.
+- **IA-4.**
+  - Os tokens do Google ficam cifrados e numa tabela sem grants.
+  - A função `mcp` continua sem a chave de serviço.
+  - O carteiro só manda para fora o que a reunião já mostra (título, pauta, horário, local, link) e os e-mails dos convidados, que o Google precisa para convidar.
+
+### Achados e decisões
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| IA3b-1 | Alta (achado no teste real) | O token OAuth chega `aal1`, e a coordenação não age pelo assistente | Registro do consentimento em `aal2` mais vínculo de uma sessão (decisão do responsável) |
+| IA4-1 | Média (risco evitado no projeto) | O verificador PKCE no `state` ficaria visível na URL | `state` cifrado (AES-GCM), não só assinado |
+| IA4-2 | Média (risco evitado no projeto) | Conectar sem o escopo da agenda, desmarcado pela pessoa, deixaria uma conexão inútil | O retorno recusa a conexão e revoga o token |
+| IA4-3 | Baixa | Dois carteiros ao mesmo tempo poderiam pegar o mesmo item | Reserva de 5 minutos com `for update skip locked`; o id do evento no Google é o uuid da reunião (409 vira atualização) |
+
+### Riscos que ficam
+1. **Sessão do assistente "verificada".** Um atacante só com a senha precisaria concluir um fluxo OAuth do **mesmo** assistente dentro dos 10 minutos depois de você autorizar. Mitigações:
+   - o registro serve a uma única sessão;
+   - você revoga em Meu perfil;
+   - cada consentimento fica no `audit_log` (`AI_CONSENT_AAL2`).
+2. **App do Google não verificado.** Aparece o aviso do Google, e o limite é de 100 pessoas. Para o piloto, isso basta. O checklist da verificação está na `CONEXOES.md` §4.1.
+3. **`CONEXOES_CHAVE`.** Quem tiver a chave e o banco lê os tokens. A chave fica só nos secrets do Supabase, e trocá-la obriga todos a reconectar.
+4. **E-mails dos convidados vão ao Google**, porque o convite depende deles. Isso está na Privacidade §3.

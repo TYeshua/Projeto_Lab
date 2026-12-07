@@ -16,3 +16,6 @@ Itens conhecidos que ficaram fora das etapas entregues, com a origem e o motivo.
 | Tirar o `supabase-js` de `/entrar` (login por `fetch` direto ao Auth) | ESPEC-IA A0 (meta de ≤ −8% do JS de `/entrar`) | Mudança de segurança no login; merece etapa própria | Hoje: 178,8 kB, com teto de 180 |
 | Gemini como assistente | ESPEC-IA C5 | O Gemini só aceita apps MCP personalizados para maiores de 18 anos nos EUA | A ajuda diz "Ainda não disponível no Brasil" |
 | Logotipo do assistente na tela de consentimento | IA-2 | O `logo_uri` vem do registro dinâmico, sem verificação; mostrar a imagem ajudaria um impostor | Hoje a tela mostra o nome e o domínio de retorno |
+| Login com Google e Microsoft (ESPEC A1) | IA-4 | Não pedido agora; pesaria no `/entrar`, a 0,5 kB do teto | Depende de tirar o `supabase-js` de `/entrar` (item acima) |
+| Outlook e Microsoft Teams | IA-4 | Decisão do responsável: depois, numa etapa própria | Precisa de app no Microsoft Entra |
+| Selo da sincronização na reunião ("No seu Google Agenda", "tentar de novo") | IA-4 | As RPCs existem; falta a tela | `my_event_sync_status`, `retry_agenda_sync` |

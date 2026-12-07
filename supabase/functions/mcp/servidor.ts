@@ -187,7 +187,7 @@ export const FERRAMENTAS: Ferramenta[] = [
     rpc: 'ai_propose_meeting',
     titulo: 'Propor reunião',
     descricao:
-      'Prepara uma reunião (não cria nada ainda). Horário no fuso do laboratório, como 2026-12-06T10:00; sem fim, 30 minutos. Devolve um resumo para a pessoa confirmar com confirmar_acao. Google Meet e Teams ainda não estão disponíveis: use chamada link (com https://) ou nenhuma.',
+      'Prepara uma reunião (não cria nada ainda). Horário no fuso do laboratório, como 2026-12-06T10:00; sem fim, 30 minutos. Devolve um resumo para a pessoa confirmar com confirmar_acao. Chamada: meet (cria o link do Google Meet na agenda Google de quem marca, que precisa estar conectada no lab-manager), link (com https://) ou nenhuma. Teams ainda não está disponível.',
     entrada: z.object({
       laboratorio: z.uuid().describe('Id do laboratório (de quem_sou_eu).'),
       titulo: z.string().min(3).max(160),

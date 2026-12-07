@@ -13,6 +13,7 @@ import { ArrowSquareOut, Copy } from '../../components/icones';
 import { db, mensagemParaUsuario, unwrap } from '../../lib/db';
 import { formatarDataHora } from '../../lib/formatos';
 import { enderecoDoFeed, linksDeAssinatura } from '../../lib/feedAgenda';
+import { AgendaGoogle } from './AgendaGoogle';
 
 interface EstadoDoFeed {
   ativo: boolean;
@@ -153,22 +154,26 @@ function AssinarAgenda() {
         )}
       </div>
       <p className="mt-3 text-texto-meta text-tinta-suave">
-        O Google e o Outlook atualizam agendas assinadas a cada algumas horas. A conexão direta com
-        a sua agenda, que mostra na hora, chega numa próxima etapa.
+        O Google e o Outlook atualizam agendas assinadas a cada algumas horas. Para as reuniões
+        aparecerem na hora no Google Agenda, conecte a agenda Google acima.
       </p>
       <Confirmacao pedido={confirmacao} onFechar={() => setConfirmacao(null)} />
     </div>
   );
 }
 
-/** Meu perfil → Conexões: a assinatura da agenda (IA-1). As agendas conectadas vêm na IA-4. */
+/** Meu perfil → Conexões: a agenda Google conectada (IA-4) e a assinatura da agenda (IA-1). */
 export function ConexoesSection() {
   return (
     <Section
       titulo="Conexões"
-      descricao="Leve sua agenda do lab-manager para o calendário que você já usa."
+      id="conexoes"
+      descricao="Leve suas reuniões do lab-manager para o calendário que você já usa."
     >
-      <AssinarAgenda />
+      <div className="flex flex-col gap-4">
+        <AgendaGoogle />
+        <AssinarAgenda />
+      </div>
     </Section>
   );
 }

@@ -2,7 +2,7 @@
 
 Passo a passo para ligar, **primeiro na homologação**, o que depende da nuvem: as Edge Functions, a agenda assinada e, nas etapas seguintes, o assistente de IA e as agendas Google e Microsoft. O agente de engenharia prepara o código, mas **não** aplica nem publica nada na nuvem. Cada passo abaixo é seu.
 
-> **Estado em 07/12/2026:** prontas as etapas **IA-1** (agenda assinada por link ICS), **IA-2** (conector de assistentes de IA, leitura) e **IA-3** (ações pelo assistente, sempre com confirmação). As seções das etapas seguintes entram neste arquivo quando elas forem entregues.
+> **Estado em 07/12/2026:** prontas as etapas **IA-1** (agenda assinada por link ICS), **IA-2** (conector de assistentes de IA, leitura) e **IA-3** (ações pelo assistente, sempre com confirmação) e **IA-4 com o Google** (agenda Google conectada e Google Meet). Microsoft e Teams vêm depois. As seções das etapas seguintes entram neste arquivo quando elas forem entregues.
 
 ---
 
@@ -14,8 +14,8 @@ As funções ficam em `supabase/functions/`:
 |---|---|---|---|
 | `agenda-ics` | Feed de calendário por link (`GET /agenda-ics/<token>.ics`) | `false` (o próprio link é a credencial) | **Pronta (IA-1)** |
 | `mcp` | Conector de assistentes de IA (11 leituras e 8 ações com confirmação) | `false` (OAuth do MCP feito dentro da função) | **Pronta (IA-2 e IA-3)** |
-| `agenda-sync` | Espelha reuniões no Google Agenda e no Outlook | `true` | Responde 501 até a IA-4 |
-| `conexoes-oauth` | Conectar e desconectar agendas externas | `false` (a rota de retorno do provedor não traz o JWT do app) | Responde 501 até a IA-4 |
+| `agenda-sync` | Espelha reuniões no Google Agenda (o Outlook vem depois) | `true` | **Pronta (IA-4, Google)** |
+| `conexoes-oauth` | Conectar e desconectar a agenda Google | `false` (a rota de retorno do provedor não traz o JWT do app) | **Pronta (IA-4, Google)** |
 
 ### 1.1 Secrets do GitHub (uma vez)
 
@@ -120,10 +120,113 @@ Versões usadas (07/12/2026): especificação MCP `2026-07-28`, com a `2025-06-1
 
 ---
 
-## 4. Custos esperados
+## 4. Agenda Google e Google Meet
+
+A pessoa conecta a agenda Google dela em **Meu perfil → Conexões**. A partir daí, cada reunião que ela marcar, no app ou pelo assistente, vai para o Google Agenda dela na hora:
+- os participantes entram como convidados e recebem o convite por e-mail;
+- com a chamada **Google Meet**, o Google cria o link, e ele volta para a reunião no lab-manager;
+- cancelar no lab-manager cancela no Google.
+
+O lab-manager é a fonte da verdade: ele não lê nenhum outro evento da agenda.
+
+**Como funciona por dentro:**
+- `conexoes-oauth` conecta e desconecta. O refresh token fica cifrado com AES-GCM.
+- O carteiro `agenda-sync` processa a fila `agenda_sync_outbox`. Ele é chamado pelo app logo depois de criar ou cancelar, pela função `mcp` depois de uma ação confirmada e, se ligado, pelo `pg_cron` a cada 10 minutos.
+- Em caso de falha, tenta de novo em 1 minuto, 5, 30, 2 horas e 12 horas.
+- Se o Google recusar o acesso (`invalid_grant`), o cartão pede para **reconectar**.
+
+### 4.1 Google Cloud (uma vez, gratuito)
+
+1. Em https://console.cloud.google.com, crie o projeto `lab-manager`.
+2. Em **APIs e serviços → Biblioteca**, ative a **Google Calendar API**.
+3. Em **Google Auth Platform**:
+   - **Começar**: nome `lab-manager`, público **Externo** e o seu e-mail de contato.
+   - **Branding**: em domínios autorizados, adicione `supabase.co`.
+   - **Data access**: adicione `openid`, `.../auth/userinfo.email` e o escopo da agenda. Use `.../auth/calendar.events.owned` se ele aparecer; senão, `.../auth/calendar.events`.
+   - **Audience**: **Publicar app** (Em produção). Em "teste", o Google corta o acesso à agenda a cada 7 dias.
+4. Em **Clients → Criar cliente**:
+   - tipo **Aplicativo da Web**;
+   - URI de redirecionamento: `https://<ref>.supabase.co/functions/v1/conexoes-oauth/retorno` (um por ambiente).
+   - Guarde o ID e a chave secreta.
+
+**Sem a verificação do Google:**
+- aparece a tela "O Google não verificou este app"; a pessoa clica em **Avançado → Acessar lab-manager**;
+- o limite é de **100 pessoas**.
+
+A verificação é gratuita. Ela pede:
+- política de privacidade publicada;
+- domínio próprio verificado;
+- um vídeo mostrando o uso.
+
+Se a UFPA usar Google Workspace, o administrador pode marcar o app como confiável.
+
+### 4.2 Supabase (cada ambiente)
+
+Em **Edge Functions → Secrets**, cadastre:
+
+| Secret | Valor |
+|---|---|
+| `GOOGLE_CLIENT_ID` | ID do cliente OAuth |
+| `GOOGLE_CLIENT_SECRET` | Chave secreta do cliente |
+| `CONEXOES_CHAVE` | 32 bytes aleatórios em base64 (veja o comando abaixo) |
+| `APP_URL` | Endereço do app, por exemplo `https://projeto-lab-iota.vercel.app` |
+| `GOOGLE_ESCOPO_AGENDA` | Só se usar `https://www.googleapis.com/auth/calendar.events.owned`. Sem ele, vale `calendar.events` |
+
+Para gerar a `CONEXOES_CHAVE` no PowerShell:
+
+```powershell
+$b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b)
+```
+
+**Não troque a `CONEXOES_CHAVE` depois de usar:** os tokens guardados deixam de abrir, e todos precisam reconectar.
+
+Depois aplique a migração `20261213000001` e publique as funções (§1.2).
+
+### 4.3 Rede de segurança: pg_cron (opcional, recomendado)
+
+Sem o `pg_cron`, a reunião vai para o Google quando o app (ou o assistente) chama o carteiro. Se essa chamada falhar, o item fica na fila até a próxima reunião marcada. Para tentar de novo sozinho a cada 10 minutos:
+
+1. Em **Database → Extensions**, ligue `pg_cron` e `pg_net`.
+2. No **SQL Editor**, rode o bloco abaixo, trocando `<ref>` e a chave:
+   - a chave é a **`service_role` antiga (JWT)**, em **Project Settings → API Keys → Legacy API keys**;
+   - ela fica guardada no Vault, não no código.
+
+```sql
+select vault.create_secret('https://<ref>.supabase.co/functions/v1/agenda-sync', 'agenda_sync_url');
+select vault.create_secret('<service_role JWT>', 'agenda_sync_key');
+select cron.schedule('lab-agenda-sync', '*/10 * * * *', $job$
+  select net.http_post(
+    url := s.url,
+    headers := jsonb_build_object('Authorization', 'Bearer ' || s.chave, 'Content-Type', 'application/json'),
+    body := '{}'::jsonb)
+  from (select
+      (select decrypted_secret from vault.decrypted_secrets where name = 'agenda_sync_url') as url,
+      (select decrypted_secret from vault.decrypted_secrets where name = 'agenda_sync_key') as chave) s
+  where s.url is not null and s.chave is not null
+    and exists (select 1 from public.agenda_sync_outbox o where o.done_at is null and o.next_attempt_at <= now());
+$job$);
+```
+
+### 4.4 Teste de fumaça (homologação)
+
+1. Em **Meu perfil → Conexões → Agenda Google**, clique em **Conectar agenda Google** → **Continuar no Google**.
+   - Na tela "O Google não verificou este app", siga **Avançado → Acessar lab-manager** e permita o acesso à agenda.
+   - Você volta para o perfil com "Agenda Google conectada".
+2. Na **Agenda**, marque uma reunião para amanhã com **Chamada: Google Meet** e um participante.
+   - Em instantes, ela aparece no seu Google Agenda.
+   - O link do Meet aparece na reunião do lab-manager. Atualize a página.
+   - O participante recebe o convite por e-mail.
+3. Cancele a reunião no lab-manager: ela some do Google Agenda.
+4. No Claude, peça "Marque uma reunião amanhã às 15h pelo Meet". O resumo deve dizer "pelo Google Meet". Confirme e confira no Google Agenda.
+5. Em **Desconectar**, a conexão some. Em https://myaccount.google.com/permissions, o lab-manager não aparece mais.
+
+---
+
+## 5. Custos esperados
 
 R$ 0.
 - A `agenda-ics` só roda quando um calendário relê o link, algumas vezes por dia por pessoa, muito abaixo do limite gratuito de invocações de Edge Functions do Supabase. As respostas trazem `Cache-Control: private, max-age=900`.
 - A `mcp` roda uma vez por pergunta ao assistente, com os tetos de 300 consultas e 20 ações por pessoa por dia.
 - O servidor OAuth do Supabase não tem custo extra.
+- A Google Calendar API é gratuita dentro da cota padrão, muito acima do uso de um laboratório.
 - O custo da IA é do plano de cada pessoa.
