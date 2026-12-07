@@ -26,6 +26,7 @@ import { rotuloDoPerfil, sairDaDemonstracao, type PerfilDemo } from '../demo/mod
 import { perfilDaDemonstracao } from '../lib/supabase';
 import { useTecladoAberto } from '../components/useTecladoAberto';
 import { displayName, useAuth } from '../features/auth/AuthContext';
+import { PerguntarAIA } from '../features/assistente/PerguntarAIA';
 import { FeedbackDialog } from '../features/feedback/FeedbackDialog';
 import { useMyMemberships } from '../features/lab/labApi';
 import { AvatarDaPessoa } from '../features/profile/AvatarDaPessoa';
@@ -862,6 +863,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div aria-hidden="true" className="sticky bottom-0 z-20 h-[var(--sa-base)] bg-gelo" />
         )}
       </div>
+      {teclado ? null : <PerguntarAIA compacta={compacta} />}
       <FeedbackDialog
         open={opiniao}
         onClose={() => setOpiniao(false)}

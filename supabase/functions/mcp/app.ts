@@ -11,6 +11,12 @@ import { criarServidor } from './servidor.ts';
 export function criarApp(): (req: Request) => Promise<Response> {
   return withOAuthProtectedResource(
     withSupabase({ auth: 'user' }, async (req, { supabase }) => {
+      // IA-3b: vincula esta sessão OAuth ao consentimento dado com a verificação em duas etapas
+      // (ver a migração 20261212000004). Sem consentimento recente, não muda nada.
+      await supabase.rpc('ai_bind_session').then(
+        () => undefined,
+        () => undefined,
+      );
       const mcp = createMcpHandler(() =>
         criarServidor(async (rpc, args) => {
           const { data, error } = await supabase.rpc(rpc, args);

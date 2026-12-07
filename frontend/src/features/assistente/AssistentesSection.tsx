@@ -7,13 +7,11 @@ import {
   Confirmacao,
   ErrorState,
   Section,
-  TextField,
   useToast,
   type PedidoDeConfirmacao,
 } from '../../components';
-import { Copy } from '../../components/icones';
-import { enderecoDoConector } from '../../lib/assistente';
 import { formatarDataHora } from '../../lib/formatos';
+import { EnderecoDoConector } from './EnderecoDoConector';
 import { useAppsAutorizados, useLabsDoAssistente, useRevogarApp } from './assistenteApi';
 
 const PASSOS: { plataforma: string; passos: string }[] = [
@@ -97,9 +95,7 @@ function AppsAutorizados() {
 }
 
 export function AssistentesSection() {
-  const toast = useToast();
   const labs = useLabsDoAssistente();
-  const endereco = enderecoDoConector();
   const desligados = (labs.data ?? []).filter((l) => !l.permitido);
 
   return (
@@ -109,30 +105,7 @@ export function AssistentesSection() {
       descricao="Use o Claude ou o ChatGPT que você já tem para consultar o lab-manager, com as mesmas permissões que você tem aqui. Antes de qualquer ação (marcar reunião, criar demanda, mudar uma situação), o assistente mostra um resumo e espera o seu sim. Ele não aprova, não envia relatórios e não apaga nada."
     >
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-2">
-          <TextField
-            id="conector-endereco"
-            label="Endereço do conector"
-            value={endereco}
-            readOnly
-          />
-          <div>
-            <Button
-              variante="secundario"
-              icone={<Copy size={18} />}
-              onClick={() =>
-                void navigator.clipboard
-                  .writeText(endereco)
-                  .then(() => toast.mostrar('Endereço copiado.'))
-                  .catch(() =>
-                    toast.mostrar('Não foi possível copiar. Selecione o endereço e copie.'),
-                  )
-              }
-            >
-              Copiar endereço
-            </Button>
-          </div>
-        </div>
+        <EnderecoDoConector id="conector-endereco" />
 
         <dl className="flex flex-col gap-3">
           {PASSOS.map((p) => (
