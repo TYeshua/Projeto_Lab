@@ -170,7 +170,7 @@ Em **Edge Functions → Secrets**, cadastre:
 | `GOOGLE_CLIENT_SECRET` | Chave secreta do cliente |
 | `CONEXOES_CHAVE` | 32 bytes aleatórios em base64 (veja o comando abaixo) |
 | `APP_URL` | Endereço do app, por exemplo `https://projeto-lab-iota.vercel.app` |
-| `GOOGLE_ESCOPO_AGENDA` | Só se usar `https://www.googleapis.com/auth/calendar.events.owned`. Sem ele, vale `calendar.events` |
+| `GOOGLE_ESCOPO_AGENDA` | Só se a tela de consentimento tiver `https://www.googleapis.com/auth/calendar.events` em vez do `calendar.events.owned` (o padrão) |
 
 Para gerar a `CONEXOES_CHAVE` no PowerShell:
 

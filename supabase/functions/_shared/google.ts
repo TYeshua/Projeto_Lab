@@ -5,8 +5,9 @@ export const AUTORIZACAO = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const TOKEN = 'https://oauth2.googleapis.com/token';
 export const REVOGAR = 'https://oauth2.googleapis.com/revoke';
 export const AGENDA = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
-/** Escopo mais estreito que cria e apaga eventos com Meet (ESPEC A4). */
-export const ESCOPO_PADRAO = 'https://www.googleapis.com/auth/calendar.events';
+/** Escopo mais estreito que cria e apaga eventos com Meet (ESPEC A4): só eventos das agendas da
+ * própria pessoa. É o que está cadastrado na tela de consentimento do projeto Google. */
+export const ESCOPO_PADRAO = 'https://www.googleapis.com/auth/calendar.events.owned';
 
 export type Fetch = typeof fetch;
 
