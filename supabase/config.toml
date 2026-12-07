@@ -75,6 +75,16 @@ max_enrolled_factors = 10
 enroll_enabled = true
 verify_enabled = true
 
+# Fase 2A (IA-2): servidor OAuth 2.1 do Supabase Auth (beta), que autoriza o conector MCP do
+# Claude/ChatGPT a agir COMO a pessoa (a função mcp só lê). A tela de consentimento é do app
+# (/oauth/consentir). Registro dinâmico de clientes: os assistentes se registram sozinhos.
+# Na nuvem: Authentication → OAuth Server (docs/CONEXOES.md); o projeto precisa assinar JWT com
+# chave assimétrica (Project Settings → JWT Keys).
+[auth.oauth_server]
+enabled = true
+authorization_url_path = "/oauth/consentir"
+allow_dynamic_registration = true
+
 # Fase 2A (IA-1): Edge Functions. verify_jwt = false onde a autenticação é feita dentro da função:
 # agenda-ics (token do link), mcp (OAuth do MCP) e conexoes-oauth (a rota de retorno do provedor
 # não traz o JWT do app; as rotas iniciar/desconectar validam o JWT por dentro).

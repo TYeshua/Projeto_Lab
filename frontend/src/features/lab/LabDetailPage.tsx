@@ -23,6 +23,7 @@ import { mensagemParaUsuario } from '../../lib/db';
 import { nomeDoFuso } from '../../lib/formatos';
 import type { Laboratory, UmbrellaProject } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
+import { AssistenteDoLaboratorio } from '../assistente/AssistenteDoLaboratorio';
 import { BolsasDoLaboratorio } from '../bolsas/BolsasDoLaboratorio';
 import {
   useLab,
@@ -131,6 +132,7 @@ export function LabDetailPage() {
       ) : null}
       <ViceCoordenacao lab={l} projectIds={lista.map((p) => p.id)} />
       <Configuracoes key={`${l.name}-${l.timezone}`} lab={l} />
+      <AssistenteDoLaboratorio labId={l.id} />
 
       <Dialog
         aberto={novoProjeto}

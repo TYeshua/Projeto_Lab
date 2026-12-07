@@ -96,8 +96,48 @@ export function PrivacyPage() {
           ),
         },
         {
+          id: 'assistentes',
+          titulo: '3. Assistentes de IA externos e agendas conectadas',
+          conteudo: (
+            <>
+              <p>
+                Você pode ligar o lab-manager a um assistente de IA seu (Claude, ChatGPT), em Meu
+                perfil → Assistentes de IA. O lab-manager não usa nenhum modelo de IA próprio: o
+                assistente é seu, no plano que você tem com a empresa da IA. Só funciona nos
+                laboratórios em que a coordenação ligou o recurso (ele vem desligado), e só depois
+                de você autorizar na tela de consentimento.
+              </p>
+              <p className="mt-3">
+                O assistente lê, em seu nome e com as suas permissões no app: seu nome, nível e
+                laboratórios; suas demandas, tarefas, agenda, avisos e notificações; o nome, o nível
+                e o laboratório de pessoas que você já vê; e, para quem orienta, revisa ou coordena,
+                o andamento dos planos acompanhados e os relatórios esperando revisão. O que o
+                assistente ler passa a seguir também os termos e a política da empresa da IA. Planos
+                gratuitos dessas IAs podem usar conversas para treinar modelos.
+              </p>
+              <p className="mt-3">
+                O assistente <strong className="font-semibold">nunca</strong> recebe: e-mail,
+                telefone, fotos, currículo ou Lattes de outras pessoas; valores de bolsa; dados de
+                saúde ou motivos de saída de membros; anexos de tarefas e imagens de relatórios; e
+                dados de laboratórios com o recurso desligado. Ele também não aprova, devolve nem
+                envia relatórios e planos, e não mexe em membros, convites ou papéis.
+              </p>
+              <p className="mt-3">
+                Cada consulta do assistente fica no histórico de auditoria com o nome da ferramenta,
+                o assistente que consultou e quantos itens voltaram, sem o texto da sua pergunta. Há
+                um limite de 300 consultas por dia. Você revoga o acesso quando quiser, em Meu
+                perfil → Assistentes de IA, e a coordenação pode desligar o recurso no laboratório.
+              </p>
+              <p className="mt-3">
+                Agendas conectadas (Google Agenda e Outlook) chegam numa próxima etapa. Até lá, a
+                única forma de levar a agenda para fora é o link de assinatura descrito acima.
+              </p>
+            </>
+          ),
+        },
+        {
           id: 'armazenamento',
-          titulo: '3. Armazenamento e diagnóstico de problemas',
+          titulo: '4. Armazenamento e diagnóstico de problemas',
           conteudo: (
             <p>
               O banco de dados e o armazenamento de imagens ficam hospedados no Supabase. Para
@@ -109,7 +149,7 @@ export function PrivacyPage() {
         },
         {
           id: 'tempo-de-guarda',
-          titulo: '4. Tempo de guarda',
+          titulo: '5. Tempo de guarda',
           conteudo: (
             <p>
               Os planos, relatórios e evidências podem ser mantidos por até 5 anos depois do fim da
@@ -123,7 +163,7 @@ export function PrivacyPage() {
         },
         {
           id: 'exclusao',
-          titulo: '5. Exclusão da conta e dos dados',
+          titulo: '6. Exclusão da conta e dos dados',
           conteudo: (
             <p>
               Para pedir a exclusão da sua conta, acesse{' '}

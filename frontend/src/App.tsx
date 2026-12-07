@@ -125,6 +125,9 @@ const ReviewQueuePage = lazy(() =>
 const ReportReviewPage = lazy(() =>
   import('./features/reports/ReportReviewPage').then((m) => ({ default: m.ReportReviewPage })),
 );
+const ConsentimentoPage = lazy(() =>
+  import('./features/assistente/ConsentimentoPage').then((m) => ({ default: m.ConsentimentoPage })),
+);
 const AgendaPage = lazy(() =>
   import('./features/agenda/AgendaPage').then((m) => ({ default: m.AgendaPage })),
 );
@@ -148,11 +151,12 @@ const GuardasDaRota = lazy(() =>
 );
 
 /**
- * Rotas sem o shell: entrada, cadastro e senha (tela dividida própria) e os relatórios gerais,
+ * Rotas sem o shell: entrada, cadastro e senha (tela dividida própria), o consentimento OAuth dos
+ * assistentes de IA (IA-2) e os relatórios gerais,
  * que são documentos para imprimir (Fase 2A, Bloco D).
  */
 const ROTAS_SEM_SHELL =
-  /^\/(entrar|cadastro|recuperar-senha|nova-senha)(\/|$)|\/relatorio-geral\/?$/;
+  /^\/(entrar|cadastro|recuperar-senha|nova-senha|oauth)(\/|$)|\/relatorio-geral\/?$/;
 
 /** Instala o registro de erros e, com sessão aberta, carrega a área logada (shell). */
 function Moldura({ children }: { children: ReactNode }) {
@@ -205,6 +209,7 @@ export function App() {
                       <Route path="/privacidade" element={<PrivacyPage />} />
                       <Route path="/" element={protegida(<HomePage />)} />
                       <Route path="/agenda" element={protegida(<AgendaPage />)} />
+                      <Route path="/oauth/consentir" element={protegida(<ConsentimentoPage />)} />
                       <Route path="/comecar" element={protegida(<StartPage />)} />
                       <Route path="/perfil" element={protegida(<ProfilePage />)} />
                       <Route path="/admin" element={protegida(<AdminPage />)} />

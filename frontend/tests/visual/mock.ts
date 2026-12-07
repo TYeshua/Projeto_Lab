@@ -334,6 +334,23 @@ export async function instalarMock(page: Page, cenario: Cenario, opcoes: OpcoesM
     if (url.pathname.endsWith('/logout')) {
       return route.fulfill({ status: 204, body: '' });
     }
+    // IA-2: assistentes autorizados (Meu perfil → Assistentes de IA).
+    if (url.pathname.endsWith('/user/oauth/grants')) {
+      return route.fulfill({
+        json: [
+          {
+            client: {
+              id: 'cliente-claude',
+              name: 'Claude',
+              uri: 'https://claude.ai',
+              logo_uri: '',
+            },
+            scopes: ['openid', 'email', 'profile'],
+            granted_at: '2026-11-20T13:00:00Z',
+          },
+        ],
+      });
+    }
     return route.fulfill({ json: {} });
   });
 
