@@ -84,6 +84,7 @@ const ROTULO_TIPO_ITEM: Record<AgendaItemType, string> = {
   DEMAND: 'Demanda',
   ANNOUNCEMENT: 'Aviso',
   REPORT_SLOT: 'Relatório',
+  TASK: 'Tarefa',
 };
 
 function situacaoDemanda(status: DemandStatus, dueDate: string, hoje: string) {
@@ -126,6 +127,21 @@ function seloDoItemNaAgenda(item: AgendaItemRow, hoje: string) {
       <StatusTag
         situacao={situacaoAviso(sev)}
         rotulo={`Aviso · ${ANNOUNCEMENT_SEVERITY_LABEL[sev] ?? sev}`}
+      />
+    );
+  }
+  if (item.item_type === 'TASK') {
+    // Fase 2A (IA-1): tarefa com prazo atribuída à pessoa (Bloco C).
+    return (
+      <StatusTag
+        situacao={
+          item.agenda_date < hoje
+            ? 'atrasado'
+            : item.status === 'EM_ANDAMENTO'
+              ? 'aguardando'
+              : 'vez'
+        }
+        rotulo={item.agenda_date < hoje ? 'Tarefa atrasada' : 'Tarefa'}
       />
     );
   }
@@ -286,10 +302,12 @@ function AbaAgenda({
             rotulo: 'Tipo',
             todos: 'Todos os itens',
             valor: filtroTipo,
-            opcoes: (['EVENT', 'DEMAND', 'ANNOUNCEMENT', 'REPORT_SLOT'] as const).map((t) => ({
-              valor: t,
-              rotulo: ROTULO_TIPO_ITEM[t],
-            })),
+            opcoes: (['EVENT', 'DEMAND', 'ANNOUNCEMENT', 'REPORT_SLOT', 'TASK'] as const).map(
+              (t) => ({
+                valor: t,
+                rotulo: ROTULO_TIPO_ITEM[t],
+              }),
+            ),
             onChange: (v) => setFiltroTipo(v as AgendaItemType | ''),
           },
           ...(labsDisponiveis.length > 1

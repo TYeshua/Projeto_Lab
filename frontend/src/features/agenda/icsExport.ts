@@ -1,3 +1,4 @@
+import { montarCalendario } from '../../../../supabase/functions/_shared/ics.ts';
 import type {
   AgendaEventKind,
   AgendaItemRow,
@@ -123,68 +124,13 @@ export function formatarHorarioNoFuso(iso: string | null, fuso?: string): string
   }).format(d);
 }
 
-function escaparIcs(texto: string): string {
-  return texto
-    .replace(/\\/g, '\\\\')
-    .replace(/\r?\n/g, '\\n')
-    .replace(/,/g, '\\,')
-    .replace(/;/g, '\\;');
-}
-
-function formatarUtcIcs(iso: string): string {
-  const d = new Date(iso);
-  return d
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d{3}Z$/, 'Z');
-}
-
-function proximoDiaIso(iso: string): string {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10).replace(/-/g, '');
-}
-
-/** Monta um arquivo iCalendar (.ics) compatível com Google Calendar, Outlook e Apple Calendar. */
-export function montarArquivoIcs(item: AgendaItemRow): string {
-  const dtStamp = formatarUtcIcs(new Date().toISOString());
-  const uid = `${item.item_type.toLowerCase()}-${item.item_id}@lab-manager`;
-  const linhas: string[] = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//lab-manager//Agenda//PT-BR',
-    'CALSCALE:GREGORIAN',
-    'BEGIN:VEVENT',
-    `UID:${uid}`,
-    `DTSTAMP:${dtStamp}`,
-    `SUMMARY:${escaparIcs(item.title)}`,
-  ];
-
-  if (item.starts_at) {
-    linhas.push(`DTSTART:${formatarUtcIcs(item.starts_at)}`);
-    const fim = item.ends_at ?? new Date(Date.parse(item.starts_at) + 60 * 60 * 1000).toISOString();
-    linhas.push(`DTEND:${formatarUtcIcs(fim)}`);
-  } else {
-    const dataCompacta = item.agenda_date.replace(/-/g, '');
-    linhas.push(`DTSTART;VALUE=DATE:${dataCompacta}`);
-    linhas.push(`DTEND;VALUE=DATE:${proximoDiaIso(item.agenda_date)}`);
-  }
-
-  const detalhes: string[] = [];
-  if (item.description) detalhes.push(item.description);
-  detalhes.push(item.project_code ? `${item.lab_name} · ${item.project_code}` : item.lab_name);
-  if (item.people.length > 0) {
-    detalhes.push(`Participantes/Encarregados: ${item.people.map((p) => p.full_name).join(', ')}`);
-  }
-  if (item.meeting_url) {
-    detalhes.push(`Link: ${item.meeting_url}`);
-  }
-  linhas.push(`DESCRIPTION:${escaparIcs(detalhes.join('\n'))}`);
-  if (item.location) linhas.push(`LOCATION:${escaparIcs(item.location)}`);
-  if (item.meeting_url) linhas.push(`URL:${item.meeting_url}`);
-
-  linhas.push('END:VEVENT', 'END:VCALENDAR');
-  return `${linhas.join('\r\n')}\r\n`;
+/**
+ * Monta um arquivo iCalendar (.ics) de um item. Usa o MESMO gerador do feed assinado (Edge
+ * Function agenda-ics): o bloco VEVENT do arquivo baixado e o do feed são iguais (paridade).
+ * No evento entram só título, horário, local, link da chamada e laboratório.
+ */
+export function montarArquivoIcs(item: AgendaItemRow, agora: Date = new Date()): string {
+  return montarCalendario([item], agora);
 }
 
 export function baixarArquivoIcs(item: AgendaItemRow): void {

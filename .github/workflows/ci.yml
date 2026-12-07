@@ -57,6 +57,30 @@ jobs:
       - name: Gerar build de produção (Vite)
         run: npm run build
 
+  # Fase 2A (IA-1): Edge Functions em Deno. Barato: só formatação, lint, tipos, testes de
+  # unidade (sem rede) e a varredura que impede a chave de serviço na função mcp (T-AI-C08).
+  funcoes:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: supabase/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: "2.6.3"
+          cache: true
+      - name: Verificar formatação (deno fmt)
+        run: deno fmt --check
+      - name: Verificar lint (deno lint)
+        run: deno lint
+      - name: Verificar tipos das funções
+        run: deno check agenda-ics/index.ts agenda-sync/index.ts conexoes-oauth/index.ts mcp/index.ts
+      - name: Executar testes das funções (Deno test)
+        run: deno test --allow-read --allow-env
+      - name: Varredura de segredos (service_role fora da função mcp)
+        run: deno run --allow-read verificar_segredos.ts
+
   database:
     runs-on: ubuntu-latest
     steps:

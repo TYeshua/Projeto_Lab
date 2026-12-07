@@ -77,6 +77,13 @@ export function PrivacyPage() {
                 trazem valor. Nada é enviado por e-mail.
               </p>
               <p className="mt-3">
+                Agenda assinada: se você gerar o link da sua agenda (Meu perfil → Conexões), quem
+                tiver o link vê os seus compromissos, prazos, demandas e tarefas com data, com
+                título, horário, local, link da chamada e laboratório. Guardamos só uma impressão
+                (hash) do link e a última vez que ele foi lido. Você troca ou desliga o link quando
+                quiser.
+              </p>
+              <p className="mt-3">
                 Relatório geral: quem pode ver o seu plano (você, quem orienta você, a revisão do
                 projeto e a coordenação) pode gerar um relatório geral para imprimir ou salvar em
                 PDF. Ele reúne só o que essa pessoa já vê no aplicativo: o plano, os relatórios
