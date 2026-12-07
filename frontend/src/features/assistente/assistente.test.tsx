@@ -134,6 +134,22 @@ describe('T-AI-C10 · assistentes de IA', () => {
     expect(screen.queryByRole('button', { name: 'Permitir' })).toBeNull();
   });
 
+  it('recusa assistente que volta para endereço sem https', async () => {
+    oauth.getAuthorizationDetails.mockResolvedValue({
+      data: {
+        authorization_id: 'az1',
+        redirect_uri: 'http://atacante.exemplo/cb',
+        client: { id: 'c9', name: 'Claude', uri: '', logo_uri: '' },
+        user: { id: 'eu', email: 'eu@lab' },
+        scope: 'openid',
+      },
+      error: null,
+    });
+    abrir(<ConsentimentoPage />, '/oauth/consentir?authorization_id=az1');
+    expect(await screen.findByText(/endereço sem https/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Permitir' })).toBeNull();
+  });
+
   it('pedido sem authorization_id explica o que fazer', async () => {
     abrir(<ConsentimentoPage />, '/oauth/consentir');
     expect(await screen.findByText('Pedido de autorização incompleto')).toBeTruthy();

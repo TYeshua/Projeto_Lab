@@ -1,6 +1,7 @@
 // Fase 2A (IA-2): dados do conector de assistentes de IA (OAuth 2.1 do Supabase Auth + RPCs).
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { OAuthGrant } from '@supabase/supabase-js';
+import { retornoSeguro } from '../../lib/assistente';
 import { db, erroParaUsuario, unwrap } from '../../lib/db';
 
 export interface LabDoAssistente {
@@ -57,6 +58,12 @@ export function useAutorizacao(id: string | null) {
     queryFn: async (): Promise<DetalhesDaAutorizacao> => {
       const { data, error } = await db().auth.oauth.getAuthorizationDetails(id!);
       if (error || !data) falhaOAuth(error);
+      const retorno = 'authorization_id' in data ? data.redirect_uri : data.redirect_url;
+      if (!retornoSeguro(retorno)) {
+        throw erroParaUsuario(
+          'Este assistente pediu para voltar a um endereço sem https. Por segurança, o lab-manager não autoriza esse pedido.',
+        );
+      }
       // Já autorizado antes: o Auth devolve direto o endereço de volta ao assistente.
       if (!('authorization_id' in data)) return { tipo: 'redirecionar', url: data.redirect_url };
       return {

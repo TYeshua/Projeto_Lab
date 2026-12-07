@@ -186,6 +186,33 @@ select throws_ok(
 );
 select pg_temp.sair();
 
+-- Orientador designado (sem papel de gestão, então sem exigir aal2) e pessoa com vínculo removido.
+insert into auth.users (id, email, aud, role) values
+  ('31000000-0000-0000-0000-000000000007', 'orientador.ia@teste.local', 'authenticated', 'authenticated'),
+  ('31000000-0000-0000-0000-000000000008', 'bruna.saiu@teste.local', 'authenticated', 'authenticated');
+insert into public.profiles (id, full_name, academic_level) values
+  ('31000000-0000-0000-0000-000000000007', 'Orientador da IA', 'DOUTORADO'),
+  ('31000000-0000-0000-0000-000000000008', 'Bruna Que Saiu', 'IC')
+on conflict (id) do update set full_name = excluded.full_name;
+insert into public.memberships (project_id, user_id, role, status) values
+  ('20000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000007', 'RESEARCHER', 'ACTIVE'),
+  ('20000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000008', 'RESEARCHER', 'REMOVED');
+insert into public.mentorships (project_id, mentor_id, mentee_id, created_by)
+values ('20000000-0000-0000-0000-000000000001', '31000000-0000-0000-0000-000000000007',
+        '00000000-0000-0000-0000-000000000004', '00000000-0000-0000-0000-000000000001');
+
+select pg_temp.entrar('31000000-0000-0000-0000-000000000007', 'aal1');
+select ok(
+  jsonb_array_length(public.ai_researcher_progress('00000000-0000-0000-0000-000000000004') -> 'planos') >= 1,
+  'T-AI-C03h: o orientador designado vê o andamento da orientanda'
+);
+select is(
+  jsonb_array_length(public.ai_find_person('bruna', null) -> 'candidatos'),
+  0,
+  'T-AI-C04b: quem teve o vínculo removido não aparece na busca'
+);
+select pg_temp.sair();
+
 -- ============================================================================
 -- T-AI-C02: laboratório com o recurso desligado não aparece em nada
 -- ============================================================================

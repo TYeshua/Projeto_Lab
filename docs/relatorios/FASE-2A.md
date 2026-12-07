@@ -738,3 +738,115 @@ Cortar mais 14 kB exigiria tirar o `supabase-js` da tela de login e falar direto
 
 1. Aplicar `20261212000001` na homologação (pedido de autorização na mensagem final desta etapa).
 2. Cadastrar os secrets do GitHub `SUPABASE_ACCESS_TOKEN`, `HOMOLOG_PROJECT_REF` e `PROD_PROJECT_REF`, e rodar o `publicar-funcoes` ([CONEXOES §1](../CONEXOES.md)).
+
+---
+
+## IA-2 — O lab-manager como servidor MCP (só leitura)
+
+**Data:** 07/12/2026 · **Branch:** `fase-2a-ia-2-mcp` · **Migração:** `20261212000002_ia2_mcp_read.sql` · **ESPEC-IA:** `docs/prompts/PROMPT-AGENTE-IA-E-CONEXOES.md` (Bloco C inteiro)
+
+**Disponibilidade (§11 do prompt de fechamento).** O servidor OAuth 2.1 do Supabase Auth está em **beta** e disponível em **todos os planos, inclusive o gratuito**, sem custo extra (documentação de 07/12/2026: "Deploy MCP servers → Add authentication" e "OAuth 2.1 Server"). Por isso a IA-2 seguiu.
+
+Versões:
+- especificação MCP `2026-07-28`, com a `2025-06-18` aceita no modo sem sessão;
+- `@modelcontextprotocol/server` 2.4.0;
+- `@supabase/server` 1.10.0;
+- `zod` 4.6.7;
+- Deno 2.6.3.
+
+### O que foi feito
+
+- **Chave do laboratório (C2).**
+  - `laboratories.allow_external_ai` (padrão `false`).
+  - `set_lab_external_ai(p_lab, p_allow)`: só a coordenação ou a vice, com `aal2`. Cada mudança vai para o `audit_log` (`IA_EXTERNA_ALTERADA`).
+  - Na tela do laboratório, o interruptor "Permitir que membros usem assistentes de IA externos (Claude, ChatGPT)", com o aviso da ESPEC.
+- **Nove RPCs `ai_*` (C3)**, cada uma `security definer` com `set search_path = ''`, fechadas para `anon` e abertas só para `authenticated`:
+
+  | Ferramenta MCP | RPC |
+  |---|---|
+  | `quem_sou_eu` | `ai_whoami()` |
+  | `minhas_pendencias` | `ai_my_pending(p_periodo, p_lab)`: demandas **e** tarefas, com `tipo` |
+  | `minha_agenda` | `ai_my_agenda(p_de, p_ate, p_lab)`: até 62 dias, com tarefas |
+  | `buscar_pessoa` | `ai_find_person(p_nome, p_lab)`: sem acento, até 10, só quem a pessoa já vê |
+  | `andamento_bolsista` | `ai_researcher_progress(p_pessoa)` |
+  | `revisoes_pendentes` | `ai_pending_reviews()` |
+  | `resumo_do_dia` | `ai_day_summary(p_data, p_lab)` |
+  | `avisos_nao_lidos` | `ai_unread_announcements()` |
+  | `minhas_notificacoes` | `ai_my_notifications()` (a 9ª, ver desvios) |
+
+  Todas as RPCs seguem as mesmas regras:
+  - só laboratórios com o recurso ligado e vínculos **ativos**;
+  - listas de no máximo 50 itens;
+  - texto escrito por pessoas em `texto_do_usuario`, cortado em 500 caracteres com `"cortado": true`;
+  - fuso do laboratório em cada item;
+  - nada de e-mail, telefone, foto, currículo, Lattes ou valor de bolsa.
+- **2FA (§1 do fechamento).** `andamento_bolsista` e `revisoes_pendentes` recusam token `aal1` de quem tem papel de coordenação, vice ou administração. A mensagem pede para reconectar entrando com o código do aplicativo. Orientador e revisor não precisam de `aal2`, como no app.
+- **Registro e limite (C4).**
+  - Cada chamada grava no `audit_log` (`mcp` / `AI_TOOL_CALL`) só `{ferramenta, client_id, contagem_de_resultados}`, sem argumentos de texto.
+  - `ai_usage(user_id, dia, leituras, escritas)` não tem grants. Acima de 300 leituras por dia, a resposta é "Limite diário do assistente atingido. Tente amanhã."
+- **Função `mcp` (C1).** A pilha é a do guia do Supabase:
+  - `withOAuthProtectedResource` publica os metadados RFC 9728 e põe `WWW-Authenticate` no `401`;
+  - `withSupabase({ auth: 'user' })` valida o token e cria o cliente com o token **da própria pessoa**;
+  - `createMcpHandler` serve por Streamable HTTP, sem sessão, com um servidor por requisição.
+
+  Cada ferramenta tem:
+  - `inputSchema` e `outputSchema` (zod);
+  - `readOnlyHint: true` e `openWorldHint: false`;
+  - as instruções do servidor em português.
+
+  Erros voltam com `isError: true`. Só as mensagens escritas nas RPCs passam; o resto vira "Tente de novo em instantes", sem pilha. A função **não** usa a chave de serviço (varredura T-AI-C08).
+- **Consentimento `/oauth/consentir` (C1).** Página carregada com `lazy`, fora do shell. Mostra:
+  - o nome do assistente e o domínio para onde ele volta;
+  - o que o assistente poderá e não poderá fazer;
+  - os laboratórios com o recurso desligado;
+  - o aviso sobre os termos da empresa da IA.
+
+  Permitir e Recusar usam `auth.oauth.approveAuthorization` e `denyAuthorization`. Regras:
+  - exige `aal2` de quem tem fator verificado (pela guarda da rota);
+  - coordenação, vice e administração precisam **ativar** a verificação antes de autorizar, mesmo no prazo de carência;
+  - recusa assistente que pede retorno para endereço sem https.
+- **Meu perfil → Assistentes de IA (C5).** Tem:
+  - o endereço do conector, com botão de copiar;
+  - o passo a passo do Claude, do ChatGPT e do Gemini (não disponível no Brasil);
+  - a lista de assistentes autorizados, com **Revogar** (`auth.oauth.listGrants` e `revokeGrant`);
+  - os laboratórios desligados, com "Peça à coordenação para ligar".
+- **Skill e instruções (C6).**
+  - `docs/assistente/lab-manager/SKILL.md` (90 linhas, com `minhas_pendencias`, os três roteiros e o modelo de relatório de reuniões);
+  - `docs/assistente/INSTRUCOES-CHATGPT.md` (956 caracteres).
+- **`config.toml`:** `[auth.oauth_server]` com `authorization_url_path = "/oauth/consentir"` e registro dinâmico.
+- **Documentos:**
+  - Privacidade §3 e Termos §4 trazem a seção "Assistentes de IA externos e agendas conectadas", que lista o que a IA **nunca** recebe. A versão dos termos **não** subiu;
+  - `docs/CONEXOES.md` §3 explica como ligar na nuvem e traz o teste de fumaça.
+
+### Desvios da ESPEC
+
+| ESPEC | Feito | Por quê |
+|---|---|---|
+| RPCs `ai_*` com `stable` | `volatile` | Cada chamada grava o contador e o `audit_log` (C4). Uma função `stable` não pode escrever |
+| `minhas_demandas` (8 ferramentas) | `minhas_pendencias` + `minhas_notificacoes` (9) | §3 do fechamento: demandas e tarefas juntas, com `tipo`; "9 ferramentas de leitura". A 9ª reaproveita as notificações do G2 |
+| `ai_pending_reviews` "os mesmos itens de `review_queue_page`" | Mesma regra de quem revisa, com pessoa, plano, período, envio e dias esperando | Resumo compacto para a IA, sem texto do relatório |
+| Escopos OAuth | `openid email profile` | O servidor OAuth do Supabase só tem esses escopos. A limitação real vem das RPCs `ai_*` |
+
+### JS de `/entrar`
+
+179,2 kB (soma local dos pedaços em gzip), antes 178,8. A página de consentimento e a seção do perfil ficam em pedaços `lazy`; o acréscimo em `/entrar` é a rota nova. O teto do CI (180 kB) não mudou.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `031_ia2_mcp_read` | ✅ 27/27. Cobre: T-AI-C01 (anon recebe 42501; a agenda bate com a do app); T-AI-C02 (laboratório desligado some de todas; só a coordenação liga, com registro); T-AI-C03 (orientador designado, revisor e coordenação veem; colega e co-encarregado não; `aal1` da coordenação recusado); T-AI-C04 (homônima de outro laboratório e vínculo removido não aparecem); T-AI-C05 (varredura das chaves: sem e-mail ou telefone); T-AI-C06 (limite de 300 e `audit_log` sem texto livre) |
+| pgTAP de desempenho `perf/002_ia2_ai` | ✅ 10/10 (T-AI-C09). Com 150 bolsistas, a mais lenta é `minha_agenda` com 31 dias (20 ms; teto de 150). O CI passa a rodar `perf/0*.test.sql` |
+| Deno `mcp/` | ✅ 19 (T-AI-C07): `401` com `WWW-Authenticate` e metadados; `tools/list` com 9 ferramentas `readOnlyHint` e `outputSchema`; cada ferramenta chama a RPC certa; erros sem vazamento; argumento inválido barrado antes do banco. Total de funções: 32 |
+| Varredura T-AI-C08 | ✅ |
+| Vitest | ✅ 13 novos (T-AI-C10): consentimento (mostra, permite, recusa, exige 2FA da coordenação, recusa retorno sem https, pedido incompleto), perfil (lista, revoga, laboratórios desligados), interruptor só para a coordenação. Total: 224 (mais 1 ignorado) |
+
+### O que fica para você na nuvem
+
+1. Aplicar `20261212000002` na homologação (pedido de autorização na mensagem final desta etapa).
+2. Seguir a [CONEXOES §3.1](../CONEXOES.md) na homologação:
+   - criar a chave assimétrica de JWT;
+   - ligar o servidor OAuth com o caminho `/oauth/consentir` e o registro dinâmico;
+   - conferir o Site URL;
+   - publicar as funções.
+3. Fazer o teste de fumaça (§3.2) com o Claude.

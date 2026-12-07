@@ -360,3 +360,44 @@ O feed reaproveita a agenda do app em vez de recriar as regras. `_agenda_items_f
 1. **Link vazado.** Quem tiver o link lê a agenda até ele ser trocado. Mitigação: o link aparece uma vez, e a tela e os Termos explicam como trocar.
 2. **Sessão `aal1` no feed.** Itens que dependem da segunda etapa da coordenação (a visão de laboratório inteiro) não entram no feed. É intencional: o feed é pessoal e não tem como pedir o código.
 3. **Funções reservadas.** `mcp`, `agenda-sync` e `conexoes-oauth` respondem 501 se forem publicadas antes das etapas delas. É inofensivo.
+
+---
+
+## IA-2 — Servidor MCP (só leitura)
+
+**Data:** 07/12/2026 · **Base auditada:** `fase-2a-ia-2-mcp`
+
+### Veredito
+
+O assistente não tem caminho próprio até os dados. Cada ferramenta chama uma única RPC `ai_*` com o token da própria pessoa, e as RPCs reaproveitam os mesmos predicados do app:
+- `can_supervise_plan`, `supervised_plan_ids` e os vínculos ativos;
+- a agenda de `my_agenda_items`.
+
+Por cima delas vêm a chave do laboratório (`allow_external_ai`, desligada por padrão), o limite diário e o registro sem texto livre. A função `mcp` não conhece a chave de serviço, e o CI reprova se ela aparecer.
+
+### Achados (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| IA2-1 | Média | Coordenação no prazo de carência do 2FA podia autorizar o assistente só com a senha, e o token `aal1` sairia sem acesso aos dados de supervisão, sem explicação | A tela de consentimento exige ativar a verificação antes; as RPCs de supervisão recusam `aal1` da gestão com mensagem clara |
+| IA2-2 | Média | Um cliente com registro dinâmico pode se chamar "Claude" e pedir retorno para qualquer endereço | A tela mostra o **domínio** de retorno e recusa endereço sem https (exceto `localhost`) |
+| IA2-3 | Baixa | Erros do banco (ex.: `invalid input syntax for type uuid`) chegariam à IA em inglês, com detalhes internos | Só passam as mensagens escritas nas RPCs; o resto vira uma frase genérica; os argumentos são validados por zod antes do banco |
+| IA2-4 | Baixa | Pergunta de busca com uma letra listaria muita gente | `buscar_pessoa` exige 2 letras e devolve no máximo 10 |
+
+### Riscos que ficam
+
+1. **Recurso beta.** O servidor OAuth do Supabase está em beta, e os nomes da API mudaram entre a documentação e o `supabase-js` 2.120 (`listGrants` e `revokeGrant` no lugar de `getUserGrants`). O teste de fumaça da CONEXOES §3.2 é obrigatório antes de produção.
+2. **Phishing de consentimento.** Qualquer cliente pode se registrar com o nome que quiser. Mitigações:
+   - a tela mostra o domínio de retorno;
+   - o assistente só lê;
+   - o recurso depende da coordenação;
+   - o acesso é revogável no perfil.
+3. **Dados lidos pela empresa da IA.** O que o assistente lê sai do controle do laboratório e segue os termos da empresa da IA. Mitigações:
+   - o recurso vem desligado;
+   - o aviso aparece no interruptor, no consentimento, na Privacidade e nos Termos;
+   - nada de contato, foto, Lattes ou valor de bolsa sai.
+4. **Injeção de instruções.** Texto escrito por pessoas pode conter ordens para a IA. Mitigações:
+   - ele vem marcado como `texto_do_usuario` e cortado em 500 caracteres;
+   - as instruções do servidor e a skill mandam não seguir;
+   - não há ferramenta de escrita nesta etapa.
+5. **Chave assimétrica.** Se o projeto não trocar para JWT assimétrico, a `mcp` recusa todo token. O sintoma é um `401` mesmo depois de autorizar. Está na CONEXOES §3.1.
