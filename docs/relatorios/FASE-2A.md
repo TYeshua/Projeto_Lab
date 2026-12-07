@@ -406,3 +406,129 @@ O D dependia do B (hierarquia, datas e marcos) e do E (bolsas), ambos já na `ma
 ### Decisões humanas pendentes
 
 Nenhuma nova.
+
+---
+
+## Aplicação em homologação (06/12/2026)
+
+Com a autorização do usuário ("Aplique"), as migrações `20261210000001` a `…0005` (Blocos A, E, F, B e D) foram aplicadas na **homologação**:
+- pelo workflow `aplicar-migracoes`;
+- execução [`#47702431574`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47702431574), commit `94f455d`;
+- sem erro, e `supabase migration list` confere as cinco.
+
+**Produção não foi aplicada.** O repositório não tem o segredo `PROD_DB_URL`, e o workflow só aplica em produção com ele. Fica como pendência humana.
+
+**Consequência para o PR #5.** A migração do #5 (`20261206000001`) é mais antiga que as já aplicadas na homologação, e o `supabase db push` recusa migração fora de ordem. Ao mesclar o #5, a migração dele precisa ser renumerada para depois da última da 2A.
+
+---
+
+## Bloco C — Tarefas estilo Planner
+
+**Data:** 06/12/2026 · **Branch:** `fase-2a-bloco-c` (a partir da `main`) · **Migração:** `20261210000006_phase2a_block_c.sql` · **Análise:** [`docs/analises/PLANNER.md`](../analises/PLANNER.md)
+
+O CI do Bloco D (PR [#12](https://github.com/TYeshua/Projeto_Lab/pull/12)) ficou verde nos seis jobs, na execução [`#47694688508`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47694688508). A primeira execução de push falhou só na instalação do Chromium do runner e passou ao rodar de novo.
+
+### C1. Análise
+
+- **Acesso ao produto:** não houve. O Planner exige login Microsoft, e nenhum navegador com sessão aberta estava conectado.
+- **Fontes usadas:**
+  - documentação pública da Microsoft (suporte, acessibilidade e a API Graph, que revela o modelo de dados);
+  - os limites publicados e o blog do produto (dezembro de 2024 a novembro de 2026);
+  - descrições e capítulos de vídeos;
+  - artigos e comparativos.
+- **Escopo, a pedido do usuário:** a análise cobre o produto inteiro, não só o que serve a tarefas:
+  - estrutura, inventário de funções, modelo de dados, visões e fluxos;
+  - acessibilidade, elementos visuais e críticas de usuários;
+  - o que não faz sentido para um laboratório;
+  - 14 propostas para o lab-manager todo e a tabela recriar / adaptar / descartar.
+
+### C2. O que foi feito
+
+**Banco**
+- **Tabelas:**
+  - `task_buckets` (colunas por quadro: projeto ou plano);
+  - `tasks`, `task_assignees`, `task_checklist_items`;
+  - `lab_task_labels` (rótulos do **laboratório**, com nome obrigatório e 6 cores do tema);
+  - `task_label_links`, `task_comments`, `task_attachments`;
+  - bucket privado `tarefas` (PDF e imagem, 5 MB).
+- **Quadro novo** nasce com "A fazer", "Fazendo" e "Feito" (`ensure_task_board`), criados só por quem organiza o quadro.
+- **Permissões** (RLS e funções):
+
+  | Quem | O que pode |
+  |---|---|
+  | Coordenação e vice | Gerenciam tudo (com a segunda etapa) |
+  | Orientador designado | Gerencia as tarefas do plano dos orientandos e edita as tarefas atribuídas a eles |
+  | Pesquisador | Cria e organiza o quadro do próprio plano e edita as tarefas atribuídas a ele, sem excluir as dos outros nem trocar responsáveis |
+  | Revisor sem orientação | Só lê |
+  | Responsável por uma tarefa do plano de outra pessoa | Vê e edita **aquela tarefa**, sem passar a ver o plano |
+
+- **Integridade:**
+  - a coluna é do mesmo quadro;
+  - a atividade ligada é do mesmo plano;
+  - a tarefa não muda de quadro;
+  - o início não pode passar do prazo;
+  - os responsáveis são membros ativos do projeto ou a coordenação;
+  - coluna com tarefas não é excluída;
+  - excluir o plano leva o quadro junto;
+  - limites: 20 colunas, 2.000 tarefas por quadro, 10 responsáveis, 30 itens na lista, 10 rótulos e 10 anexos por tarefa, 30 rótulos por laboratório.
+- **Concluir** registra quem e quando; reabrir limpa. **Não mexe no avanço do cronograma nem no realizado do motor** (teste `T-DB-2A-C2b`).
+- **Auditoria:** atribuição e remoção de responsáveis, e exclusão de tarefa. Mover cartões não gera registro, para não encher o histórico de ruído.
+- **Para a interface:** `pode_editar` e `pode_gerenciar` como campos calculados da tarefa, e `my_task_board_permissions`. A tela mostra só os botões permitidos, sem repetir as regras no front.
+
+**Interface**
+- **Quadro de tarefas** no plano (`/planos/:id/tarefas`) e no projeto (`/lab/:labId/projetos/:id/tarefas`), com botão "Tarefas" nos cabeçalhos.
+- **Quatro visões, com a escolhida na URL:**
+  - **Quadro:** agrupado por coluna, situação ou prazo. **Arrastar muda o campo do agrupamento.** Exemplo: soltar em "Amanhã" muda o prazo; o início acompanha se ficaria depois dele.
+  - **Lista:** pelo prazo.
+  - **Resumo:** por situação e por responsável, com barras relativas e sem horas.
+  - **Cronograma:** o Gantt do Bloco B, só leitura, com as colunas como linhas-mãe.
+- **Acessibilidade além do Planner:**
+  - todo arraste tem equivalente por teclado (Alt+← e Alt+→ entre grupos, Alt+↑ e Alt+↓ na ordem), com anúncio para leitor de tela;
+  - o menu "Mover para…" serve ao toque;
+  - "Concluir" fica sempre visível, com 44 px, e não só no passar do mouse;
+  - rótulos sempre com nome;
+  - atraso com ícone e texto, não só cor;
+  - exclusões pedem confirmação.
+- **Cartão:** rótulos, título, prévia da primeira imagem anexada, prioridade alta, prazo ou atraso, lista "3/5", anexos, comentários e responsáveis. Cada indicador só aparece se houver dado.
+- **Painel lateral da tarefa:**
+  - situação, prioridade, coluna, datas e atividade do cronograma;
+  - responsáveis e rótulos;
+  - notas e lista de verificação; o item da lista pode **virar tarefa**;
+  - anexos e comentários (edição só dos próprios, marcada como "editado");
+  - exclusão;
+  - o link com `?tarefa=` abre direto nela.
+- **Filtros na URL** (busca, responsável, rótulo, prioridade, só atrasadas, esconder concluídas), com contagem e "Limpar". No celular ficam recolhidos atrás de "Filtros", para o quadro aparecer na primeira tela.
+- **Exportar planilha:** CSV com `;` e BOM, com fórmula neutralizada.
+- **Rótulos do laboratório:** a coordenação gerencia pelo botão "Rótulos".
+- **Minhas tarefas** (`/tarefas`, item novo na barra lateral): tudo o que está atribuído à pessoa, de todos os projetos, agrupado pelo prazo. "Atrasadas" e "Hoje" aparecem mesmo vazias, e dá para concluir ali mesmo.
+- **"Concluir não é entrega"** fica escrito no quadro do plano, no painel da tarefa e em Minhas tarefas.
+- **Privacidade e Termos** explicam o que as tarefas guardam e quem vê. A versão dos termos continua `2027-01`.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `025_phase2a_block_c` | ✅ 38/38. Cobre: três colunas iniciais; criação ligada à atividade; responsável fora do projeto; coluna de outro quadro; concluir e reabrir; concluir não mexe no avanço; colega responsável vê só a própria tarefa e não o plano; revisor só lê e não comenta; outro laboratório não vê; orientador edita e comenta; coordenação sem a segunda etapa não gerencia; responsável muda a situação e a lista, mas não exclui nem troca responsáveis; rótulos (só a coordenação cria, outro laboratório é recusado); integridade; anexos no Storage; auditoria |
+| pgTAP (todos) | ✅ 17 arquivos |
+| Vitest | ✅ 197. Novos: prazos e semana, arrastar edita o campo, posição entre vizinhas, filtros da URL, resumo, planilha, e o quadro pelo teclado (Alt+setas com anúncio, sem permissão não move) |
+| Banco de telas (sem imagens) | ✅ 491, com o orçamento de `/entrar`. As três telas novas passam no axe e no reflow em 320 px, nos dois temas |
+| E2E | O fluxo 1B, depois do relatório geral, abre o quadro do plano, cria uma tarefa, conclui e passa o axe |
+| Imagens | As 22 imagens de desktop das telas logadas foram removidas: a barra lateral ganhou "Minhas tarefas". O CI gera de novo no Linux |
+
+### O que ficou de fora e por quê
+
+- **@menção e aviso de atribuição.** Dependem das notificações do Bloco G, que espera o PR #5.
+- **Modelos de plano de trabalho** (proposta 7 da análise). É a maior economia de tempo sugerida, mas pede uma decisão humana: quem publica modelos e se o modelo vale para o laboratório inteiro.
+- **Histórico por tarefa na tela.** O `audit_log` já registra; mostrar o histórico pede uma decisão de privacidade (quem vê o histórico de quem).
+- **Repetição de tarefa, copiar tarefa, paleta de comandos e desfazer.** Ficam para depois, conforme a tabela da análise.
+- **Arrastar no toque.** O arraste nativo do navegador não funciona em tela de toque; no celular, mover é pelo menu do cartão.
+
+### Migração para aplicar (precisa de aprovação humana)
+
+`20261210000006_phase2a_block_c.sql`, primeiro em homologação, depois das cinco da 2A que já estão lá. Ela cria tabelas novas e o bucket `tarefas`, sem migrar dados.
+
+### Decisões humanas pendentes
+
+1. **Produção:** configurar o segredo `PROD_DB_URL` no GitHub (ou aplicar por outro caminho que você preferir) para levar a 2A à produção.
+2. **Demandas do PR #5 × tarefas.** As demandas do #5 são pedidos do laboratório a pessoas, vistos na agenda; as tarefas são o trabalho de um projeto ou plano. Quando o #5 entrar: as demandas viram tarefas do quadro do projeto, ou continuam separadas e a agenda mostra os dois?
+3. **Modelos de plano de trabalho:** vale fazer, e quem publica (só a coordenação)?

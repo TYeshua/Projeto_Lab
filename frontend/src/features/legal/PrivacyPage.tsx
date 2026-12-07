@@ -61,6 +61,15 @@ export function PrivacyPage() {
                 desmarcar a qualquer momento.
               </p>
               <p className="mt-3">
+                Tarefas: os quadros de tarefas do projeto e do plano guardam título, notas, datas,
+                responsáveis, rótulos, lista de verificação, comentários e anexos (PDF ou imagem de
+                até 5 MB, em área privada, aberta por link temporário). As tarefas de um plano são
+                vistas por quem vê o plano; as do projeto, por quem participa dele; quem é
+                responsável por uma tarefa vê aquela tarefa, sem passar a ver o plano. A atribuição
+                e a remoção de responsáveis e a exclusão de tarefas ficam no histórico de auditoria.
+                Concluir uma tarefa não conta como entrega no acompanhamento do plano.
+              </p>
+              <p className="mt-3">
                 Relatório geral: quem pode ver o seu plano (você, quem orienta você, a revisão do
                 projeto e a coordenação) pode gerar um relatório geral para imprimir ou salvar em
                 PDF. Ele reúne só o que essa pessoa já vê no aplicativo: o plano, os relatórios

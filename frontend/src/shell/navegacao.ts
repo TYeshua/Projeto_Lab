@@ -20,7 +20,8 @@ export type NomeIconeNav =
   | 'ChartBar'
   | 'Gauge'
   | 'Pulse'
-  | 'UserCircle';
+  | 'UserCircle'
+  | 'CheckCircle';
 
 export interface ItemNav {
   id: string;
@@ -120,7 +121,20 @@ export function montarSecoes(p: Papeis, labEmFoco: Laboratory | null): SecaoNav[
     {
       id: 'inicio',
       titulo: null,
-      itens: [{ id: 'inicio', rotulo: 'Início', para: '/', icone: 'House', exato: true }],
+      itens: [
+        { id: 'inicio', rotulo: 'Início', para: '/', icone: 'House', exato: true },
+        // Fase 2A (Bloco C): tudo o que está atribuído à pessoa, de todos os projetos.
+        ...(p.pesquisador || p.supervisiona || p.coordena
+          ? [
+              {
+                id: 'tarefas',
+                rotulo: 'Minhas tarefas',
+                para: '/tarefas',
+                icone: 'CheckCircle' as const,
+              },
+            ]
+          : []),
+      ],
     },
   ];
   if (p.pesquisador) {

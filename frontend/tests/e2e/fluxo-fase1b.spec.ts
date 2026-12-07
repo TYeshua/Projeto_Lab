@@ -239,6 +239,22 @@ test('T-FE-1B-06, 07 e 09: fluxo completo do relatório com imagem, acessibilida
   await semViolacoesGraves(page, 'relatório geral do plano');
   // O relatório é um documento sem o shell: volta ao plano para sair da conta.
   await page.getByRole('link', { name: 'Voltar ao plano' }).click();
+
+  // Fase 2A (Bloco C): o bolsista organiza o quadro do próprio plano
+  await page.getByRole('link', { name: 'Tarefas', exact: true }).click();
+  await expect(page).toHaveURL(/\/planos\/.+\/tarefas$/);
+  await expect(page.getByRole('heading', { name: 'A fazer' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Concluir uma tarefa não é entrega/)).toBeVisible();
+  await page.getByRole('button', { name: 'Adicionar tarefa em A fazer' }).click();
+  await page.getByLabel('Nova tarefa em A fazer').fill('Pedir a cotação do reagente');
+  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  const cartao = page.getByRole('article', { name: 'Pedir a cotação do reagente' });
+  await expect(cartao).toBeVisible({ timeout: 20_000 });
+  await cartao.getByRole('button', { name: 'Concluir "Pedir a cotação do reagente"' }).click();
+  await expect(
+    cartao.getByRole('button', { name: 'Reabrir "Pedir a cotação do reagente"' }),
+  ).toBeVisible({ timeout: 20_000 });
+  await semViolacoesGraves(page, 'quadro de tarefas do plano');
   await sair(page);
 });
 

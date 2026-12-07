@@ -68,6 +68,11 @@ export function TermsPage() {
                 vice-coordenação. O e-mail aparece lá apenas com a sua autorização.
               </li>
               <li>
+                <strong className="font-semibold">Tarefas:</strong> as tarefas de um plano são
+                vistas por quem vê o plano, e as do projeto, por quem participa dele. A pessoa
+                responsável vê a própria tarefa. Revisores sem orientação só leem.
+              </li>
+              <li>
                 <strong className="font-semibold">Relatório geral:</strong> quem vê um plano pode
                 gerar e salvar em PDF um relatório geral com o que já vê. A geração fica registrada,
                 e o arquivo salvo passa a ser responsabilidade de quem o gerou.

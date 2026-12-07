@@ -27,7 +27,7 @@ import {
   type PedidoDeConfirmacao,
 } from '../../components';
 import { classesDeBotao } from '../../components/estilos';
-import { Copy, DotsThree, FileText, QrCode } from '../../components/icones';
+import { CheckCircle, Copy, DotsThree, FileText, QrCode } from '../../components/icones';
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_LEVEL_LABEL,
@@ -153,6 +153,14 @@ export function ProjectPage() {
       }
       acoes={
         <>
+          <LinkButton
+            variante="secundario"
+            sobreFaixa
+            to={`/lab/${effectiveLabId}/projetos/${id}/tarefas`}
+            icone={<CheckCircle size={18} />}
+          >
+            Tarefas
+          </LinkButton>
           <LinkButton
             variante="secundario"
             sobreFaixa
