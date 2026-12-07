@@ -32,6 +32,7 @@ import {
   useUpdateMyProfile,
 } from './profileApi';
 import { SegurancaSection } from './SegurancaSection';
+import { AssistentesSection } from '../assistente/AssistentesSection';
 import { ConexoesSection } from '../conexoes/ConexoesSection';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
@@ -79,6 +80,7 @@ export function ProfilePage() {
       <Senha />
       <SegurancaSection />
       <ConexoesSection />
+      <AssistentesSection />
       <Aparencia />
       <MeusVinculos />
       <Conta />

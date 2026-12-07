@@ -3,7 +3,7 @@
 Roteiro para a pessoa responsável pelo lab-manager. O agente de engenharia **não** tem acesso a segredos e **não** aplica nada em produção: cada passo abaixo é feito por você.
 
 > **Estado em 07/12/2026**
-> - Homologação: migrações da 2A até `20261210000006` aplicadas.
+> - Homologação: migrações da 2A até `20261211000003` aplicadas (G2 em 07/12, execução 47831312415). As das etapas IA (`20261212…`) esperam autorização, uma por vez.
 > - Produção: nenhuma migração da 2A aplicada.
 
 ---
@@ -48,6 +48,7 @@ Todas vão no mesmo `supabase db push`, na ordem dos nomes. A tabela é para con
 | 8 | `20261211000002_reconcile_2a_and_agenda.sql` | Reconciliação da 2A com a agenda |
 | 9 | `20261211000003_phase2a_block_g2_notifications.sql` | Notificações (geradas todo dia pelo `robo-diario`) |
 | 10 | `20261212000001_ia1_calendar_feed.sql` | Agenda assinada (ICS) e tarefas na agenda; depois dela, publique as funções (`docs/CONEXOES.md`) |
+| 11 | `20261212000002_ia2_mcp_read.sql` | Conector de assistentes de IA (só leitura). O recurso vem desligado em todos os laboratórios. Antes de publicar a função `mcp`, siga a `docs/CONEXOES.md` §3.1 (chave JWT assimétrica e servidor OAuth) |
 
 > As etapas seguintes (notificações e assistente de IA) acrescentam migrações a esta lista. O relatório da Fase 2A traz a lista final.
 

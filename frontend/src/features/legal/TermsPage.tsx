@@ -96,8 +96,39 @@ export function TermsPage() {
           ),
         },
         {
+          id: 'assistentes',
+          titulo: '4. Assistentes de IA externos e agendas conectadas',
+          conteudo: (
+            <ul className="flex list-disc flex-col gap-2 pl-5">
+              <li>
+                Ligar um assistente de IA seu (Claude, ChatGPT) ao lab-manager é opcional e depende
+                de a coordenação do laboratório permitir. O assistente age como você, só lê, e vê
+                apenas o que você já vê no app, sem e-mail, telefone ou Lattes de outras pessoas e
+                sem valores de bolsa.
+              </li>
+              <li>
+                O que o assistente ler passa a seguir também os termos da empresa da IA. Planos
+                gratuitos dessas IAs podem usar conversas para treinar modelos. A escolha do
+                assistente e do plano é sua.
+              </li>
+              <li>
+                Respostas de IA podem errar. Confira no lab-manager antes de decidir algo com base
+                nelas. Revisões, aprovações e envios continuam sendo feitos por pessoas, no app.
+              </li>
+              <li>
+                Você revoga o acesso em Meu perfil → Assistentes de IA. As consultas ficam
+                registradas, sem o texto das perguntas, com limite de 300 por dia.
+              </li>
+              <li>
+                Agendas conectadas (Google Agenda e Outlook) chegam numa próxima etapa, com um
+                consentimento próprio na hora de conectar.
+              </li>
+            </ul>
+          ),
+        },
+        {
           id: 'guarda',
-          titulo: '4. Onde os dados ficam e por quanto tempo',
+          titulo: '5. Onde os dados ficam e por quanto tempo',
           conteudo: (
             <p>
               Os dados e as imagens ficam armazenados na infraestrutura do Supabase, com acesso
@@ -108,7 +139,7 @@ export function TermsPage() {
         },
         {
           id: 'seguranca',
-          titulo: '5. Segurança da conta',
+          titulo: '6. Segurança da conta',
           conteudo: (
             <p>
               Quem coordena ou vice-coordena um laboratório precisa ativar a verificação em duas
@@ -120,7 +151,7 @@ export function TermsPage() {
         },
         {
           id: 'exclusao',
-          titulo: '6. Como pedir exclusão',
+          titulo: '7. Como pedir exclusão',
           conteudo: (
             <p>
               Você pode solicitar a exclusão da sua conta a qualquer momento pela página{' '}
