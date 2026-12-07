@@ -1213,6 +1213,61 @@ function cenarioPesquisadorIc() {
   });
   c.rotas.tarefasPlano = `/planos/${plano.id}/tarefas`;
   c.rotas.minhasTarefas = '/tarefas';
+  // Fase 2A (G2): notificações do app e um aviso do mural.
+  const tarefaComMencao = c.tabelas.tasks.find((t) => t.plan_id === plano.id);
+  c.rpc.my_notifications = [
+    {
+      id: 'c9000000-0000-4000-8000-000000000001',
+      kind: 'RELATORIO_VENCENDO',
+      title: 'O relatório vence em 2 dia(s)',
+      body: `Plano: ${plano.title}. Prazo: 04/12/2026.`,
+      created_at: emBelem(HOJE, 7, 17),
+      read_at: null,
+      lab_id: LAB_LASP.id,
+      link: `/planos/${plano.id}/relatorios`,
+    },
+    {
+      id: 'c9000000-0000-4000-8000-000000000002',
+      kind: 'MENCAO',
+      title: `${P.marina.nome} mencionou você`,
+      body: `Na tarefa "${tarefaComMencao.title}".`,
+      created_at: emBelem(addDias(HOJE, -1), 16, 40),
+      read_at: null,
+      lab_id: LAB_LASP.id,
+      link: `/planos/${plano.id}/tarefas?tarefa=${tarefaComMencao.id}`,
+    },
+    {
+      id: 'c9000000-0000-4000-8000-000000000003',
+      kind: 'BOLSA_VENCENDO',
+      title: 'Bolsa termina em 60 dia(s)',
+      body: `Bolsa de ${P.ana.nome}, até 31/07/2027.`,
+      created_at: emBelem(addDias(HOJE, -4), 7, 17),
+      read_at: emBelem(addDias(HOJE, -3), 9, 0),
+      lab_id: LAB_LASP.id,
+      link: `/planos/${plano.id}`,
+    },
+  ];
+  c.rpc.my_unread_notifications_count = 3;
+  c.rpc.list_my_announcements = [
+    {
+      id: 'c9100000-0000-4000-8000-000000000001',
+      lab_id: LAB_LASP.id,
+      lab_name: LAB_LASP.name,
+      lab_timezone: LAB_LASP.timezone,
+      project_id: null,
+      project_code: null,
+      project_title: null,
+      created_by: P.helena.id,
+      creator_name: P.helena.nome,
+      title: 'Seminário do laboratório na sexta',
+      body: 'Cada bolsista apresenta 10 minutos sobre o andamento do plano.',
+      severity: 'IMPORTANT',
+      reference_date: addDias(HOJE, 2),
+      created_at: emBelem(addDias(HOJE, -2), 10, 0),
+      is_read: false,
+    },
+  ];
+  c.rotas.notificacoes = '/notificacoes';
   return c;
 }
 

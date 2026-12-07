@@ -388,8 +388,9 @@ export function useAcoesDaTarefa(q: Quadro, taskId: string) {
     removerItem: acao(async (id: string) => {
       unwrap(await db().from('task_checklist_items').delete().eq('id', id));
     }),
-    comentar: acao(async (body: string) => {
-      unwrap(await db().from('task_comments').insert({ task_id: taskId, body }));
+    // Fase 2A (G2): o comentário passa pela RPC, que grava as @menções e avisa as pessoas.
+    comentar: acao(async ({ body, mencoes = [] }: { body: string; mencoes?: string[] }) => {
+      unwrap(await db().rpc('comment_task', { p_task: taskId, p_body: body, p_mentions: mencoes }));
     }),
     editarComentario: acao(async ({ id, body }: { id: string; body: string }) => {
       unwrap(await db().from('task_comments').update({ body }).eq('id', id));

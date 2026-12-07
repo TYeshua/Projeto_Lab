@@ -2828,7 +2828,59 @@
         "comentar": true,
         "rotulos": false
       }
-    }
+    },
+    "my_notifications": [
+      {
+        "id": "c9000000-0000-4000-8000-000000000001",
+        "kind": "RELATORIO_VENCENDO",
+        "title": "O relatório vence em 2 dia(s)",
+        "body": "Plano: Simulador didático de perfuração direcional. Prazo: 04/12/2026.",
+        "created_at": "2026-12-02T10:17:00+00:00",
+        "read_at": null,
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "link": "/planos/d1000000-0000-4000-8000-000000000001/relatorios"
+      },
+      {
+        "id": "c9000000-0000-4000-8000-000000000002",
+        "kind": "MENCAO",
+        "title": "Marina Assunção Farias mencionou você",
+        "body": "Na tarefa \"Pedir a planilha de sondagem do poço 3-RJS\".",
+        "created_at": "2026-12-01T19:40:00+00:00",
+        "read_at": null,
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "link": "/planos/d1000000-0000-4000-8000-000000000001/tarefas?tarefa=b3000000-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "c9000000-0000-4000-8000-000000000003",
+        "kind": "BOLSA_VENCENDO",
+        "title": "Bolsa termina em 60 dia(s)",
+        "body": "Bolsa de Ana Clara Ribeiro Lobato, até 31/07/2027.",
+        "created_at": "2026-11-28T10:17:00+00:00",
+        "read_at": "2026-11-29T12:00:00+00:00",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "link": "/planos/d1000000-0000-4000-8000-000000000001"
+      }
+    ],
+    "my_unread_notifications_count": 3,
+    "list_my_announcements": [
+      {
+        "id": "c9100000-0000-4000-8000-000000000001",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "lab_timezone": "America/Belem",
+        "project_id": null,
+        "project_code": null,
+        "project_title": null,
+        "created_by": "a1000000-0000-4000-8000-000000000001",
+        "creator_name": "Helena Duarte Vasconcelos",
+        "title": "Seminário do laboratório na sexta",
+        "body": "Cada bolsista apresenta 10 minutos sobre o andamento do plano.",
+        "severity": "IMPORTANT",
+        "reference_date": "2026-12-04",
+        "created_at": "2026-11-30T13:00:00+00:00",
+        "is_read": false
+      }
+    ]
   },
   "rotas": {
     "plano": "/planos/d1000000-0000-4000-8000-000000000001",
@@ -2837,6 +2889,7 @@
     "relatorioEnviado": "/planos/d1000000-0000-4000-8000-000000000001/relatorios/e1000000-0000-4000-8000-000000000010",
     "relatorioGeral": "/planos/d1000000-0000-4000-8000-000000000001/relatorio-geral",
     "tarefasPlano": "/planos/d1000000-0000-4000-8000-000000000001/tarefas",
-    "minhasTarefas": "/tarefas"
+    "minhasTarefas": "/tarefas",
+    "notificacoes": "/notificacoes"
   }
 }

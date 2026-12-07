@@ -87,6 +87,7 @@ export function PainelDaTarefa({
   const [notas, setNotas] = useState(tarefa.notes ?? '');
   const [novoItem, setNovoItem] = useState('');
   const [comentario, setComentario] = useState('');
+  const [mencoes, setMencoes] = useState<Pessoa[]>([]);
   const [editando, setEditando] = useState<{ id: string; texto: string } | null>(null);
   const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const edita = tarefa.pode_editar;
@@ -510,10 +511,16 @@ export function PainelDaTarefa({
             onSubmit={(e) => {
               e.preventDefault();
               if (!comentario.trim()) return;
-              acoes.comentar.mutate(comentario.trim(), {
-                onSuccess: () => setComentario(''),
-                onError: falhou,
-              });
+              acoes.comentar.mutate(
+                { body: comentario.trim(), mencoes: mencoes.map((p) => p.id) },
+                {
+                  onSuccess: () => {
+                    setComentario('');
+                    setMencoes([]);
+                  },
+                  onError: falhou,
+                },
+              );
             }}
           >
             <TextAreaField
@@ -524,6 +531,48 @@ export function PainelDaTarefa({
               value={comentario}
               onChange={(e) => setComentario(e.target.value)}
             />
+            {/* @menção: escolher a pessoa da lista (a menção fica registrada à parte do texto). */}
+            <SelectField
+              id="tarefa-mencionar"
+              label="Mencionar alguém"
+              hint="A pessoa recebe uma notificação no app. Só quem acompanha a tarefa pode ser mencionado."
+              value=""
+              onChange={(e) => {
+                const p = pessoas.find((x) => x.id === e.target.value);
+                if (!p || mencoes.some((x) => x.id === p.id) || mencoes.length >= 10) return;
+                setMencoes([...mencoes, p]);
+                setComentario((c) => `${c}${c && !c.endsWith(' ') ? ' ' : ''}@${p.full_name} `);
+              }}
+            >
+              <option value="">Escolha uma pessoa</option>
+              {pessoas
+                .filter((p) => p.id !== userId && !mencoes.some((x) => x.id === p.id))
+                .map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.full_name}
+                  </option>
+                ))}
+            </SelectField>
+            {mencoes.length > 0 ? (
+              <ul className="flex flex-wrap gap-2" aria-label="Pessoas mencionadas">
+                {mencoes.map((p) => (
+                  <li
+                    key={p.id}
+                    className="inline-flex items-center gap-1 rounded-selo bg-petroleo-tint py-0.5 pr-1 pl-2 text-texto-meta text-tinta"
+                  >
+                    @{p.full_name}
+                    <button
+                      type="button"
+                      aria-label={`Tirar a menção a ${p.full_name}`}
+                      className="inline-flex size-7 items-center justify-center rounded-selo hover:bg-gelo-3"
+                      onClick={() => setMencoes(mencoes.filter((x) => x.id !== p.id))}
+                    >
+                      ×
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <div>
               <Button
                 variante="secundario"

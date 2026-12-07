@@ -610,3 +610,57 @@ Autorizadas pela seção 0 do prompt de fechamento. São aplicadas depois do mer
 
 - **`docs/PRODUCAO-2A.md`:** roteiro de produção. Explica o segredo `PROD_DB_URL`, as conferências, a ordem das migrações, a cópia de segurança e como voltar atrás.
 - **`docs/BACKLOG.md`:** o que ficou fora.
+
+---
+
+## Bloco G2 — Notificações automáticas
+
+**Data:** 07/12/2026 · **Branch:** `fase-2a-bloco-g2` · **Migração:** `20261211000003_phase2a_block_g2_notifications.sql`
+
+### O que foi feito
+
+- **Tabela `notifications`.**
+  - Sem permissão de escrita nem de leitura direta para os usuários.
+  - Cada pessoa lê as suas por `my_notifications()`, com o link de cada aviso já montado, e marca com `mark_notification_read` ou `mark_all_notifications_read`.
+  - Uma chave de deduplicação impede repetir o mesmo aviso para a mesma pessoa.
+- **Tipos de aviso e quem recebe:**
+
+  | Tipo | Quem recebe | Quando |
+  |---|---|---|
+  | Relatório vencendo (até 2 dias) | Dono e co-encarregados | Diário, uma vez por prazo |
+  | Relatório atrasado | Dono e co-encarregados | Diário, uma vez por prazo (janela de 30 dias) |
+  | Revisão pendente há mais de 72 h | Quem supervisiona (coordenação, revisores, orientadores); nunca os encarregados | Diário, uma vez por envio (o reenvio conta de novo) |
+  | Bolsa a 90, 60 e 30 dias do fim | Só quem já vê a bolsa (bolsista, orientador ativo, coordenação) | Diário, uma vez por faixa; **sem valor em reais** |
+  | Plano devolvido para ajuste | Encarregados | Na hora (gatilho) |
+  | Tarefa atribuída | A pessoa atribuída (não quem se atribuiu) | Na hora (gatilho) |
+  | @menção em comentário de tarefa | A pessoa mencionada | Na hora (RPC `comment_task`) |
+
+- **Menções** ficam em `task_comment_mentions`, à parte do texto. A RPC recusa mencionar quem não acompanha a tarefa (por exemplo, alguém de outro laboratório) e limita a 10 menções por comentário.
+- **Gerador diário (`generate_notifications`), idempotente:**
+  - **Decisão:** é chamado pelo `robo-diario`, via `psql` com a conexão do dono do banco, logo depois do batimento das 7h17 de Belém.
+  - **Por que não `pg_cron`:** a extensão não está garantida no plano gratuito nem no banco emulado do CI, e o robô já tem essa conexão.
+  - **Proteção:** o passo só roda se a função existir, então não falha antes de a migração chegar ao banco do robô.
+  - A função não tem permissão para os usuários.
+- **Interface:**
+  - item **"Notificações"** na barra, com contador discreto (notificações e avisos do mural sem ciência, atualizado ao focar e a cada 5 minutos);
+  - página `/notificacoes`, que reúne num só lugar as notificações do app e os avisos do mural, com "Não lidas" e "Todas", "Marcar como lida" para cada tipo e um link para abrir o item;
+  - no painel da tarefa, o campo **"Mencionar alguém"** acrescenta `@Nome` ao texto e registra a menção.
+- **E-mail continua desligado.** Os textos de usuário aparecem como texto, sem HTML.
+- **Privacidade e Termos** atualizados; a versão continua `2027-01`.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `029_phase2a_block_g2_notifications` | ✅ 26/26. Cobre: idempotência (duas e três gerações no mesmo dia não duplicam); quem recebe cada tipo; bolsa só para quem a vê e sem valor; faixas de 90/60/30 dias; o gerador fechado para usuários; a tabela fechada para leitura direta; cada pessoa só lê e marca as suas; links; plano devolvido; tarefa atribuída (não a si mesmo); menção registrada à parte e recusada para quem é de fora; contador com avisos do mural |
+| Vitest | ✅ 208. Novos: a página de notificações (dois tipos num lugar; marcar usa a RPC certa para cada tipo) |
+| Banco de telas | A tela nova passa no axe e no reflow. `/entrar` em 178,8 kB |
+
+### Migração para aplicar (homologação)
+
+`20261211000003_phase2a_block_g2_notifications.sql`, depois das duas do G1.
+
+### O que fica para você na nuvem
+
+- O `robo-diario` usa o segredo `SUPABASE_DB_URL`, que é de **produção**. As notificações diárias só começam lá depois de a 2A ser aplicada em produção.
+- Na homologação, para ver as notificações diárias, rode no SQL Editor: `select public.generate_notifications();`.

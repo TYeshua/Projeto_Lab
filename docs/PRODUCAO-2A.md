@@ -46,6 +46,7 @@ Todas vão no mesmo `supabase db push`, na ordem dos nomes. A tabela é para con
 | 6 | `20261210000006_phase2a_block_c.sql` | Tarefas (bucket `tarefas`) |
 | 7 | `20261211000001_agenda_demands_and_shared_plans.sql` | Agenda, demandas, avisos e planos compartilhados (antigo PR #5) |
 | 8 | `20261211000002_reconcile_2a_and_agenda.sql` | Reconciliação da 2A com a agenda |
+| 9 | `20261211000003_phase2a_block_g2_notifications.sql` | Notificações (geradas todo dia pelo `robo-diario`) |
 
 > As etapas seguintes (notificações e assistente de IA) acrescentam migrações a esta lista. O relatório da Fase 2A traz a lista final.
 

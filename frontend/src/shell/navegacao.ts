@@ -7,11 +7,13 @@ import { useIsPlatformAdmin } from '../features/admin/adminApi';
 import { useMyLabs, useMyMemberships, useMyMentees } from '../features/lab/labApi';
 import { useSupervisedPlanIds } from '../features/plans/planApi';
 import { useReviewQueuePage } from '../features/reports/reportApi';
+import { useContagemNaoLidas } from '../features/notificacoes/notificacoesApi';
 import type { Laboratory } from '../types/domain';
 
 export type NomeIconeNav =
   | 'House'
   | 'CalendarBlank'
+  | 'Bell'
   | 'Notebook'
   | 'FileText'
   | 'Tray'
@@ -88,6 +90,8 @@ export interface Papeis {
   admin: boolean;
   labs: Laboratory[];
   pendentesNaFila: number;
+  /** Fase 2A (G2): notificações não lidas. */
+  notificacoes: number;
 }
 
 export function usePapeis(): Papeis {
@@ -98,6 +102,7 @@ export function usePapeis(): Papeis {
   const admin = useIsPlatformAdmin();
   const supervisiona = (supervisionados.data ?? []).length > 0;
   const fila = useReviewQueuePage({ limit: 1, offset: 0 });
+  const naoLidas = useContagemNaoLidas();
   return {
     carregando: labs.isLoading || vinculos.isLoading || supervisionados.isLoading,
     pesquisador: (vinculos.data ?? []).some(
@@ -109,6 +114,7 @@ export function usePapeis(): Papeis {
     admin: admin.data === true,
     labs: labs.data ?? [],
     pendentesNaFila: supervisiona ? (fila.data?.total ?? 0) : 0,
+    notificacoes: naoLidas.data ?? 0,
   };
 }
 
@@ -124,6 +130,17 @@ export function montarSecoes(p: Papeis, labEmFoco: Laboratory | null): SecaoNav[
       titulo: null,
       itens: [
         { id: 'inicio', rotulo: 'Início', para: '/', icone: 'House', exato: true },
+        {
+          id: 'notificacoes',
+          rotulo: 'Notificações',
+          para: '/notificacoes',
+          icone: 'Bell',
+          contador: p.notificacoes,
+          rotuloContador:
+            p.notificacoes === 1
+              ? '1 notificação não lida'
+              : `${p.notificacoes} notificações não lidas`,
+        },
         { id: 'agenda', rotulo: 'Agenda', para: '/agenda', icone: 'CalendarBlank' },
         // Fase 2A (Bloco C): tudo o que está atribuído à pessoa, de todos os projetos.
         ...(p.pesquisador || p.supervisiona || p.coordena
