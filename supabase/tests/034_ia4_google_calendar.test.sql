@@ -137,6 +137,22 @@ select is(
   (select status || ':' || external_id from public.agenda_event_mirrors where event_id = (select valor::uuid from tmp_v where nome = 'meet')),
   'SINCRONIZADO:abc123', 'T-CX-B04e: espelho sincronizado');
 
+-- A agenda assinada (ICS) não repete o que já está no Google: nem para quem marcou, nem para
+-- o convidado; quem não foi convidado (05, sem convite) continua vendo pelo link.
+set local role service_role;
+insert into tmp_v values
+  ('feed_org', (select count(*) from jsonb_array_elements(public._agenda_items_for(
+     '00000000-0000-0000-0000-000000000001', current_date, current_date + 10)) i
+     where i ->> 'item_id' = (select valor from tmp_v where nome = 'meet'))::text),
+  ('feed_conv', (select count(*) from jsonb_array_elements(public._agenda_items_for(
+     '00000000-0000-0000-0000-000000000004', current_date, current_date + 10)) i
+     where i ->> 'item_id' = (select valor from tmp_v where nome = 'meet'))::text);
+reset role;
+select is((select valor from tmp_v where nome = 'feed_org'), '0',
+  'T-CX-A03b: no link assinado de quem marcou, a reunião espelhada não se repete');
+select is((select valor from tmp_v where nome = 'feed_conv'), '0',
+  'T-CX-A03c: nem no do convidado, que recebe o convite do Google');
+
 select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
 select public.cancel_agenda_event((select valor::uuid from tmp_v where nome = 'meet'));
 select pg_temp.sair();

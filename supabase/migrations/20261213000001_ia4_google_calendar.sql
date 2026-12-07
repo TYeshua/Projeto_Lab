@@ -495,6 +495,64 @@ grant execute on function public._agenda_sync_payload(uuid) to service_role;
 grant execute on function public._agenda_sync_result(bigint, boolean, text, text, text, text, boolean, boolean) to service_role;
 
 -- ============================================================================
+-- 3b. Agenda assinada (ICS) sem repetir o que já foi para o Google
+--     A reunião que o carteiro já pôs no Google Agenda chega a quem marcou (na própria agenda)
+--     e aos convidados (pelo convite do Google). No link assinado, ela apareceria duas vezes.
+-- ============================================================================
+create or replace function public._agenda_items_for(p_user uuid, p_from date, p_to date)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_claims text := current_setting('request.jwt.claims', true);
+  v_sub text := current_setting('request.jwt.claim.sub', true);
+  v_resultado jsonb;
+begin
+  if p_user is null or p_to < p_from or p_to - p_from > 200 then
+    raise exception 'Janela inválida para a agenda.';
+  end if;
+  perform set_config(
+    'request.jwt.claims',
+    json_build_object('sub', p_user, 'role', 'authenticated', 'aal', 'aal1')::text,
+    true
+  );
+  perform set_config('request.jwt.claim.sub', p_user::text, true);
+  v_resultado := public.my_agenda_items(p_from, p_to, null, true);
+  perform set_config('request.jwt.claims', coalesce(v_claims, ''), true);
+  perform set_config('request.jwt.claim.sub', coalesce(v_sub, ''), true);
+
+  select coalesce(jsonb_agg(x.i order by x.n), '[]'::jsonb)
+    into v_resultado
+    from jsonb_array_elements(v_resultado) with ordinality as x(i, n)
+   where not (
+     x.i ->> 'item_type' = 'EVENT'
+     and exists (
+       select 1
+       from public.agenda_event_mirrors m
+       join public.agenda_events e on e.id = m.event_id
+       where m.event_id = (x.i ->> 'item_id')::uuid
+         and m.external_id is not null
+         and m.status in ('SINCRONIZADO', 'CANCELADO')
+         and (
+           e.created_by = p_user
+           or (e.send_invites and exists (
+             select 1 from public.agenda_event_participants ep
+             where ep.event_id = e.id and ep.user_id = p_user
+           ))
+         )
+     )
+   );
+  return v_resultado;
+end;
+$$;
+
+revoke all on function public._agenda_items_for(uuid, date, date) from public, anon, authenticated;
+grant execute on function public._agenda_items_for(uuid, date, date) to service_role;
+
+-- ============================================================================
 -- 4. Assistente: chamada "meet"
 -- ============================================================================
 create or replace function public.ai_propose_meeting(

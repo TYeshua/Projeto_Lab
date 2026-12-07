@@ -38,6 +38,14 @@ describe('Fase 2A — currículos e matrícula (A1, A3)', () => {
     });
     expect(validarLinkCurriculo('LATTES', 'http://lattes.cnpq.br/123').ok).toBe(true);
     expect(validarLinkCurriculo('LATTES', 'https://example.com/cv').ok).toBe(false);
+    // Outros endereços do CNPq com o número do currículo viram o endereço oficial.
+    expect(
+      validarLinkCurriculo('LATTES', 'https://busca-cv-lattes.cnpq.br/curriculo/7788480032641561'),
+    ).toEqual({ ok: true, url: 'http://lattes.cnpq.br/7788480032641561' });
+    expect(validarLinkCurriculo('LATTES', 'https://cnpq.br.exemplo.com/7788480032641561').ok).toBe(
+      false,
+    );
+    expect(validarLinkCurriculo('LATTES', 'https://falsocnpq.br/7788480032641561').ok).toBe(false);
     expect(validarLinkCurriculo('RESEARCHGATE', 'http://researchgate.net/x')).toEqual({
       ok: false,
       erro: 'O link deve começar com https://.',
