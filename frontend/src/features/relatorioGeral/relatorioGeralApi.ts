@@ -54,7 +54,7 @@ export function usePlanosDoProjeto(projectId: string | undefined) {
       unwrap(
         await db()
           .from('work_plans')
-          .select('id,title,status,researcher:profiles(full_name)')
+          .select('id,title,status,researcher:profiles!work_plans_researcher_id_fkey(full_name)')
           .eq('project_id', projectId)
           .in('status', ['APPROVED', 'SUSPENDED', 'COMPLETED'])
           .order('title'),
