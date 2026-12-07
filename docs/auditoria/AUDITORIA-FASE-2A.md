@@ -301,6 +301,7 @@ A fusão preserva as regras das duas pontas. O risco central era a ordem das mig
 | G1-2 | Média | `my_creatable_scopes` (do #5) oferecia o escopo de laboratório inteiro à coordenação sem `aal2`. A criação falharia depois, na RPC | Mesma exigência de `aal2`; teste `G1d`/`G1e` |
 | G1-3 | Média | O quadro de tarefas do plano (Bloco C) não conhecia os co-encarregados do #5 | `can_manage_task_board` usa `is_plan_assignee`; teste `G1f` |
 | G1-4 | Baixa | Os testes do #5 tinham número `011`/`012`, já usados | Renumerados para `026`/`027` |
+| G1-5 | **Alta** | No banco real, o início não carregava: `GET /work_plans` respondia **300**. `work_plan_members`, do #5, liga `work_plans` a `profiles` e cria um segundo caminho, o que deixa `researcher:profiles(...)` ambíguo. O modo de demonstração não percebe (os testes de tela passaram); só o E2E pegou | Todo embed de `profiles` passa a nomear a chave (`profiles!work_plans_researcher_id_fkey` e outras), e um teste de unidade recusa embed sem a chave |
 
 ### Riscos que ficam
 

@@ -549,6 +549,11 @@ O CI do Bloco D (PR [#12](https://github.com/TYeshua/Projeto_Lab/pull/12)) ficou
 
 **Data:** 07/12/2026 · **Branch:** `fase-2a-bloco-g` (a partir da `main` em `e94df9d`) · **Prompt:** `docs/prompts/PROMPT-FASE-2A-FECHAMENTO-E-IA.md`
 
+**CI do PR [#14](https://github.com/TYeshua/Projeto_Lab/pull/14):**
+- seis jobs verdes nas execuções [`#47746375051`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47746375051) (PR) e [`#47746369209`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47746369209) (push);
+- a primeira execução pegou o embed ambíguo de `profiles` (achado G1-5), corrigido;
+- as imagens de desktop e de `entrar` foram geradas pelo CI.
+
 O PR #5 já trazia boa parte do antigo Bloco G: avisos com gravidade, alvos e ciência, demandas e compromissos. Ele foi **integrado**, não recriado.
 
 ### O que foi feito
