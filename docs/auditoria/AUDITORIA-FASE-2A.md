@@ -230,3 +230,55 @@ E2E e imagens ficam para o CI.
   - Privacidade e Termos.
 - Banco de telas: fixturas com `plan_general_report`, duas telas novas e as imagens de `projeto` (o cabeçalho ganhou o botão)
 - E2E: `fluxo-fase1b.spec.ts`
+
+---
+
+## Bloco C — Tarefas estilo Planner
+
+**Data:** 06/12/2026 · **Base auditada:** `fase-2a-bloco-c`
+
+### Veredito
+
+A entrega cumpre a especificação e corrige lacunas de acessibilidade que o próprio Planner tem: mover cartão pelo teclado, e concluir só no passar do mouse. As regras de acesso ficam no banco, e a interface só as consulta.
+
+Reproduzido aqui:
+- **banco:** 17 arquivos de teste, com 39 novos;
+- **frontend:** Prettier, ESLint, `tsc`, Vitest (197) e build;
+- **banco de telas:** 491 testes sem imagens.
+
+E2E e imagens ficam para o CI.
+
+### Achados durante o bloco (já corrigidos)
+
+| # | Gravidade | Achado | Correção |
+|---|---|---|---|
+| C-1 | **Alta** | Uma tarefa do plano podia ser atribuída a um colega que não vê o plano, e esse colega não enxergava a própria tarefa | Quem é responsável (e ativo no projeto), ou orienta um responsável, vê e edita **aquela tarefa**, sem ganhar acesso ao plano. Testes `T-DB-2A-C3a`, `C3a2` e `C3a3` |
+| C-2 | Média | Um gatilho que barrava excluir coluna com tarefas, somado a `on delete restrict`, impediria excluir um plano: a cascata leva colunas e tarefas juntas | Chave estrangeira padrão, verificada no fim do comando. Coluna com tarefas continua barrada (`C7c`), e excluir o plano funciona (`C7e`) |
+| C-3 | Média | Em 320 px, os textos para leitor de tela (`sr-only`, posicionados) dos cartões em colunas fora da tela alargavam o documento, apesar da rolagem própria do quadro | Cartão e coluna com `position: relative`: o recorte da rolagem passa a valer para eles |
+| C-4 | Baixa | No celular, os filtros ocupavam a primeira tela inteira | Recolhidos atrás de "Filtros (n)" abaixo de 600 px |
+| C-6 | **Alta** | Criar tarefa pela API dava 403. O `insert … returning` passa pela política de leitura, que chamava `can_view_task(id)`; essa função `stable` relê a tabela com a fotografia de antes do insert e não enxerga a linha nova. Os testes SQL não pegaram porque não usavam `RETURNING`; o E2E pegou | A política de leitura checa o quadro pelas colunas da própria linha (`can_view_task_scope(project_id, plan_id)`) ou a atribuição. Teste `T-DB-2A-C1f` com `RETURNING`, que falha com a política antiga |
+| C-5 | Baixa | Soltar um cartão em "Hoje", no agrupamento por prazo, podia deixar o início depois do prazo e o banco recusaria | O início acompanha o novo prazo (teste de unidade) |
+
+### Riscos que ficam
+
+1. **Arquivos órfãos no Storage.** Ao excluir uma tarefa, o app apaga os anexos antes. Se a exclusão em cascata vier por outro caminho, como excluir o plano ou o projeto, os arquivos ficam no bucket. O banco do Supabase não apaga objetos do Storage por SQL. Uma limpeza periódica pode ser feita depois.
+2. **Custo das políticas.** As políticas chamam funções por linha (`can_view_task` e similares). Para quadros de dezenas ou centenas de tarefas é imperceptível. Se surgirem quadros perto do limite de 2.000, vale um índice parcial ou uma função por conjunto.
+3. **Ordem por números fracionários.** Reordenar muitas vezes no mesmo ponto esgota a precisão depois de dezenas de inserções seguidas entre as mesmas vizinhas. Não há renumeração automática; se aparecer, renumerar a coluna resolve.
+4. **Conflito com o PR #5.**
+   - O #5 também mexe em `PlanViewPage.tsx` (ações do cabeçalho), `ProjectPage.tsx` (Mais ações), `navegacao.ts` e `IconeNav.tsx` (item Agenda).
+   - O conflito é localizado.
+   - As "demandas" do #5 e as tarefas precisam de uma decisão humana (ver o relatório).
+
+### Arquivos
+
+- `docs/analises/PLANNER.md`
+- `supabase/migrations/20261210000006_phase2a_block_c.sql`, `supabase/tests/025_phase2a_block_c.test.sql`
+- Frontend:
+  - `lib/tarefas.ts` e o teste;
+  - `features/tarefas/`: API, quadro, cartão, painel, visões, páginas, aparência e teste;
+  - rotas em `App.tsx`;
+  - "Minhas tarefas" em `navegacao.ts` e `IconeNav.tsx`;
+  - botões em `PlanViewPage` e `ProjectPage`;
+  - Privacidade e Termos.
+- Banco de telas: fixturas com tarefas e três telas novas; 22 imagens de desktop removidas para o CI gerar de novo
+- E2E: `fluxo-fase1b.spec.ts`

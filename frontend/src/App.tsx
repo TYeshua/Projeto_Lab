@@ -99,6 +99,15 @@ const RelatorioDoProjetoPage = lazy(() =>
     default: m.RelatorioDoProjetoPage,
   })),
 );
+const TarefasDoPlanoPage = lazy(() =>
+  import('./features/tarefas/TarefasPages').then((m) => ({ default: m.TarefasDoPlanoPage })),
+);
+const TarefasDoProjetoPage = lazy(() =>
+  import('./features/tarefas/TarefasPages').then((m) => ({ default: m.TarefasDoProjetoPage })),
+);
+const MinhasTarefasPage = lazy(() =>
+  import('./features/tarefas/TarefasPages').then((m) => ({ default: m.MinhasTarefasPage })),
+);
 const OrientandosPage = lazy(() =>
   import('./features/home/OrientandosPage').then((m) => ({ default: m.OrientandosPage })),
 );
@@ -196,6 +205,10 @@ export function App() {
                       <Route path="/lab/:labId/egressos" element={protegida(<EgressosPage />)} />
                       <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
                       <Route
+                        path="/lab/:labId/projetos/:id/tarefas"
+                        element={protegida(<TarefasDoProjetoPage />)}
+                      />
+                      <Route
                         path="/lab/:labId/projetos/:id/relatorio-geral"
                         element={protegida(<RelatorioDoProjetoPage />)}
                       />
@@ -205,6 +218,10 @@ export function App() {
                       />
                       <Route path="/planos/:id" element={protegida(<PlanViewPage />)} />
                       <Route path="/planos/:id/editar" element={protegida(<PlanEditorPage />)} />
+                      <Route
+                        path="/planos/:id/tarefas"
+                        element={protegida(<TarefasDoPlanoPage />)}
+                      />
                       <Route
                         path="/planos/:id/relatorio-geral"
                         element={protegida(<RelatorioGeralPage />)}
@@ -227,6 +244,7 @@ export function App() {
                         element={protegida(<RelatorioDaVezRedirect />)}
                       />
                       <Route path="/orientandos" element={protegida(<OrientandosPage />)} />
+                      <Route path="/tarefas" element={protegida(<MinhasTarefasPage />)} />
                       <Route path="/lab/:labId/projetos" element={protegida(<LabProjectsPage />)} />
                       <Route path="*" element={<NaoEncontradaPage />} />
                     </Routes>

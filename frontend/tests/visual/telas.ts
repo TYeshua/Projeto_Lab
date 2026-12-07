@@ -90,6 +90,15 @@ export const TELAS: Tela[] = [
     trabalho: true,
   },
   { nome: 'egressos', cenario: 'coordenacao-40-bolsistas', rota: 'egressos', trabalho: true },
+  // Fase 2A (Bloco C): tarefas (quadro do plano, do projeto e Minhas tarefas).
+  { nome: 'tarefas-plano', cenario: 'pesquisador-ic', rota: 'tarefasPlano', trabalho: true },
+  {
+    nome: 'tarefas-projeto',
+    cenario: 'coordenacao-40-bolsistas',
+    rota: 'tarefasProjeto',
+    trabalho: true,
+  },
+  { nome: 'minhas-tarefas', cenario: 'pesquisador-ic', rota: 'minhasTarefas', trabalho: true },
   // Fase 2A (Bloco D): relatórios gerais, documentos para imprimir (fora do shell).
   { nome: 'relatorio-geral', cenario: 'pesquisador-ic', rota: 'relatorioGeral' },
   {

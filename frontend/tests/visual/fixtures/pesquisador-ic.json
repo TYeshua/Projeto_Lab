@@ -1383,6 +1383,351 @@
         "status": "ATIVA",
         "notes": null
       }
+    ],
+    "lab_task_labels": [
+      {
+        "id": "b4000000-0000-4000-8000-000000000001",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Bancada",
+        "color": "AZUL"
+      },
+      {
+        "id": "b4000000-0000-4000-8000-000000000002",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Campo",
+        "color": "AMARELO"
+      },
+      {
+        "id": "b4000000-0000-4000-8000-000000000003",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Artigo",
+        "color": "MAGENTA"
+      },
+      {
+        "id": "b4000000-0000-4000-8000-000000000004",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Equipamento",
+        "color": "PETROLEO"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "b3000000-0000-4000-8000-000000000001",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": null,
+        "bucket_id": "b2000000-0000-4000-8000-000000000001",
+        "activity_id": null,
+        "title": "Reservar o servidor de simulação para dezembro",
+        "notes": null,
+        "status": "NAO_INICIADA",
+        "priority": "IMPORTANTE",
+        "start_date": "2026-11-28",
+        "due_date": "2026-12-05",
+        "position": 1,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:00:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-000000000004" }],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": null
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000002",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000001",
+        "bucket_id": "b2000000-0000-4000-8000-000000000004",
+        "activity_id": null,
+        "title": "Pedir a planilha de sondagem do poço 3-RJS",
+        "notes": null,
+        "status": "NAO_INICIADA",
+        "priority": "URGENTE",
+        "start_date": "2026-11-23",
+        "due_date": "2026-11-30",
+        "position": 1,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:00:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-000000000002" }],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 2 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000003",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000001",
+        "bucket_id": "b2000000-0000-4000-8000-000000000004",
+        "activity_id": null,
+        "title": "Revisar a seção de métodos com a orientadora",
+        "notes": null,
+        "status": "NAO_INICIADA",
+        "priority": "MEDIA",
+        "start_date": "2026-12-01",
+        "due_date": "2026-12-08",
+        "position": 2,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:01:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          },
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000005",
+              "full_name": "Marina Assunção Farias"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-000000000003" }],
+        "task_checklist_items": [{ "done": true }, { "done": false }, { "done": false }],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000004",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000001",
+        "bucket_id": "b2000000-0000-4000-8000-000000000005",
+        "activity_id": null,
+        "title": "Rodar o caso de teste com malha refinada",
+        "notes": null,
+        "status": "EM_ANDAMENTO",
+        "priority": "IMPORTANTE",
+        "start_date": "2026-11-25",
+        "due_date": "2026-12-02",
+        "position": 3,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:02:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-000000000001" }],
+        "task_checklist_items": [
+          { "done": true },
+          { "done": true },
+          { "done": false },
+          { "done": false }
+        ],
+        "task_attachments": [
+          {
+            "mime_type": "image/png",
+            "storage_path": "b3000000-0000-4000-8000-000000000004/81000000-0000-4000-8000-000000000001.png",
+            "created_at": "2026-11-12T13:00:00+00:00"
+          }
+        ],
+        "task_comments": [{ "count": 1 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000005",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000001",
+        "bucket_id": "b2000000-0000-4000-8000-000000000005",
+        "activity_id": null,
+        "title": "Calibrar o modelo com os dados de campo",
+        "notes": null,
+        "status": "EM_ANDAMENTO",
+        "priority": "MEDIA",
+        "start_date": "2026-12-07",
+        "due_date": "2026-12-14",
+        "position": 4,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:03:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [
+          { "label_id": "b4000000-0000-4000-8000-000000000001" },
+          { "label_id": "b4000000-0000-4000-8000-000000000002" }
+        ],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000006",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000001",
+        "bucket_id": "b2000000-0000-4000-8000-000000000006",
+        "activity_id": null,
+        "title": "Montar a tabela de coeficientes de atrito",
+        "notes": null,
+        "status": "CONCLUIDA",
+        "priority": "BAIXA",
+        "start_date": "2026-11-19",
+        "due_date": "2026-11-26",
+        "position": 5,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:04:00+00:00",
+        "completed_at": "2026-11-30T19:04:00+00:00",
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-000000000003" }],
+        "task_checklist_items": [{ "done": true }, { "done": true }, { "done": true }],
+        "task_attachments": [
+          {
+            "mime_type": "application/pdf",
+            "storage_path": "b3000000-0000-4000-8000-000000000006/81000000-0000-4000-8000-000000000002.pdf",
+            "created_at": "2026-11-12T13:00:00+00:00"
+          }
+        ],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000007",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000001",
+        "bucket_id": "b2000000-0000-4000-8000-000000000006",
+        "activity_id": null,
+        "title": "Instalar o ambiente Python no laboratório",
+        "notes": null,
+        "status": "CONCLUIDA",
+        "priority": "MEDIA",
+        "start_date": null,
+        "due_date": null,
+        "position": 6,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:05:00+00:00",
+        "completed_at": "2026-11-30T19:05:00+00:00",
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-000000000004" }],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000001",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      }
     ]
   },
   "rpc": {
@@ -2415,6 +2760,74 @@
         }
       },
       "padrao": null
+    },
+    "ensure_task_board": {
+      "__porArg": "p_plan",
+      "valores": {
+        "d1000000-0000-4000-8000-000000000001": [
+          {
+            "id": "b2000000-0000-4000-8000-000000000004",
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "plan_id": "d1000000-0000-4000-8000-000000000001",
+            "name": "A fazer",
+            "position": 1,
+            "created_at": "2026-09-01T12:00:00+00:00"
+          },
+          {
+            "id": "b2000000-0000-4000-8000-000000000005",
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "plan_id": "d1000000-0000-4000-8000-000000000001",
+            "name": "Fazendo",
+            "position": 2,
+            "created_at": "2026-09-01T12:01:00+00:00"
+          },
+          {
+            "id": "b2000000-0000-4000-8000-000000000006",
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "plan_id": "d1000000-0000-4000-8000-000000000001",
+            "name": "Feito",
+            "position": 3,
+            "created_at": "2026-09-01T12:02:00+00:00"
+          }
+        ]
+      },
+      "padrao": [
+        {
+          "id": "b2000000-0000-4000-8000-000000000001",
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "plan_id": null,
+          "name": "A fazer",
+          "position": 1,
+          "created_at": "2026-09-01T12:00:00+00:00"
+        },
+        {
+          "id": "b2000000-0000-4000-8000-000000000002",
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "plan_id": null,
+          "name": "Fazendo",
+          "position": 2,
+          "created_at": "2026-09-01T12:01:00+00:00"
+        },
+        {
+          "id": "b2000000-0000-4000-8000-000000000003",
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "plan_id": null,
+          "name": "Feito",
+          "position": 3,
+          "created_at": "2026-09-01T12:02:00+00:00"
+        }
+      ]
+    },
+    "my_task_board_permissions": {
+      "__porArg": "p_plan",
+      "valores": {},
+      "padrao": {
+        "ver": true,
+        "criar": true,
+        "organizar": true,
+        "comentar": true,
+        "rotulos": false
+      }
     }
   },
   "rotas": {
@@ -2422,6 +2835,8 @@
     "prazos": "/planos/d1000000-0000-4000-8000-000000000001/relatorios",
     "formulario": "/planos/d1000000-0000-4000-8000-000000000001/relatorios/e1000000-0000-4000-8000-000000000011",
     "relatorioEnviado": "/planos/d1000000-0000-4000-8000-000000000001/relatorios/e1000000-0000-4000-8000-000000000010",
-    "relatorioGeral": "/planos/d1000000-0000-4000-8000-000000000001/relatorio-geral"
+    "relatorioGeral": "/planos/d1000000-0000-4000-8000-000000000001/relatorio-geral",
+    "tarefasPlano": "/planos/d1000000-0000-4000-8000-000000000001/tarefas",
+    "minhasTarefas": "/tarefas"
   }
 }

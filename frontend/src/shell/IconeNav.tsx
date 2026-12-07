@@ -1,5 +1,6 @@
 import {
   ChartBar,
+  CheckCircle,
   FileText,
   Flask,
   FolderSimple,
@@ -25,6 +26,7 @@ const MAPA: Record<NomeIconeNav, typeof House> = {
   Gauge,
   Pulse,
   UserCircle,
+  CheckCircle,
 };
 
 export function IconeNav({ nome, size = 20 }: { nome: NomeIconeNav; size?: number }) {

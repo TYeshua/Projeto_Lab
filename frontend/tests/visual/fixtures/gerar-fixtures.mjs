@@ -49,6 +49,9 @@ const PREFIXO = {
   relAtividade: 'ad100000',
   bolsa: 'ae100000',
   dependencia: 'af100000',
+  coluna: 'b2000000',
+  tarefa: 'b3000000',
+  rotulo: 'b4000000',
 };
 const contadores = {};
 function id(tipo, n) {
@@ -952,6 +955,121 @@ function registrarRelatoriosGerais(c, planos, opcoes) {
   };
 }
 
+// Fase 2A (Bloco C): tarefas sintéticas. Linhas já com os relacionamentos embutidos, como o
+// PostgREST devolve; "eu.profile_id" simula o filtro de Minhas tarefas no mock.
+const PERM_TAREFAS = {
+  dono: { ver: true, criar: true, organizar: true, comentar: true, rotulos: false },
+  coordenacao: { ver: true, criar: true, organizar: true, comentar: true, rotulos: true },
+};
+
+function colunasDoQuadro(projectId, planId) {
+  return ['A fazer', 'Fazendo', 'Feito'].map((name, i) => ({
+    id: id('coluna'),
+    project_id: projectId,
+    plan_id: planId,
+    name,
+    position: i + 1,
+    created_at: emBelem('2026-09-01', 9, i),
+  }));
+}
+
+function rotulosDoLab(labId) {
+  return [
+    ['Bancada', 'AZUL'],
+    ['Campo', 'AMARELO'],
+    ['Artigo', 'MAGENTA'],
+    ['Equipamento', 'PETROLEO'],
+  ].map(([name, color]) => ({ id: id('rotulo'), lab_id: labId, name, color }));
+}
+
+/**
+ * Tarefas de um quadro. `modelos`: [título, índice da coluna, situação, prioridade, prazo (dias a
+ * partir de HOJE ou null), responsáveis (pessoas), rótulos (índices), itens [feitos,total],
+ * anexos, imagem?, comentários].
+ */
+function tarefasDoQuadro(projectId, planId, colunas, rotulos, modelos, criadoPor, eu) {
+  return modelos.map(
+    (
+      [title, col, status, priority, prazo, pessoas, rots, itens, anexos, imagem, comentarios],
+      i,
+    ) => {
+      const tarefaId = id('tarefa');
+      const due = prazo === null ? null : addDias(HOJE, prazo);
+      return {
+        id: tarefaId,
+        project_id: projectId,
+        plan_id: planId,
+        bucket_id: colunas[col].id,
+        activity_id: null,
+        title,
+        notes: null,
+        status,
+        priority,
+        start_date: due ? addDias(due, -7) : null,
+        due_date: due,
+        position: i + 1,
+        created_by: criadoPor,
+        created_at: emBelem('2026-11-10', 9, i),
+        completed_at: status === 'CONCLUIDA' ? emBelem(addDias(HOJE, -2), 16, i) : null,
+        pode_editar: true,
+        pode_gerenciar: true,
+        task_assignees: pessoas.map((p) => ({ profile: { id: p.id, full_name: p.nome } })),
+        task_label_links: rots.map((r) => ({ label_id: rotulos[r].id })),
+        task_checklist_items: Array.from({ length: itens[1] }, (_, k) => ({ done: k < itens[0] })),
+        task_attachments: Array.from({ length: anexos }, (_, k) => ({
+          mime_type: imagem && k === 0 ? 'image/png' : 'application/pdf',
+          storage_path: `${tarefaId}/${id('evidencia')}.${imagem && k === 0 ? 'png' : 'pdf'}`,
+          created_at: emBelem('2026-11-12', 10, k),
+        })),
+        task_comments: [{ count: comentarios }],
+        'eu.profile_id': pessoas.some((p) => p.id === eu) ? eu : null,
+      };
+    },
+  );
+}
+
+function registrarTarefas(
+  c,
+  { projeto, labId, plano, modelosPlano, modelosProjeto, criadoPor, perm },
+) {
+  const rotulos = rotulosDoLab(labId);
+  const colunasProjeto = colunasDoQuadro(projeto.id, null);
+  const colunasPlano = plano ? colunasDoQuadro(projeto.id, plano.id) : [];
+  c.tabelas.lab_task_labels = rotulos;
+  c.tabelas.tasks = [
+    ...tarefasDoQuadro(
+      projeto.id,
+      null,
+      colunasProjeto,
+      rotulos,
+      modelosProjeto,
+      criadoPor,
+      c.usuario.id,
+    ),
+    ...(plano
+      ? tarefasDoQuadro(
+          projeto.id,
+          plano.id,
+          colunasPlano,
+          rotulos,
+          modelosPlano,
+          criadoPor,
+          c.usuario.id,
+        )
+      : []),
+  ].map((t) => ({
+    ...t,
+    projeto: { id: projeto.id, code: projeto.code, title: projeto.title, lab_id: labId },
+    plano: t.plan_id && plano ? { id: plano.id, title: plano.title } : null,
+  }));
+  c.rpc.ensure_task_board = {
+    __porArg: 'p_plan',
+    valores: plano ? { [plano.id]: colunasPlano } : {},
+    padrao: colunasProjeto,
+  };
+  c.rpc.my_task_board_permissions = { __porArg: 'p_plan', valores: {}, padrao: perm };
+}
+
 // ---------------------------------------------------------------------------
 // Cenário: pesquisador-ic
 // ---------------------------------------------------------------------------
@@ -990,6 +1108,111 @@ function cenarioPesquisadorIc() {
     relatorioGeral: `/planos/${plano.id}/relatorio-geral`,
   };
   registrarRelatoriosGerais(c, [plano], { comValor: false });
+  const urgente = 'URGENTE';
+  registrarTarefas(c, {
+    projeto: PROJ.perf,
+    labId: LAB_LASP.id,
+    plano,
+    criadoPor: P.ana.id,
+    perm: PERM_TAREFAS.dono,
+    modelosPlano: [
+      [
+        'Pedir a planilha de sondagem do poço 3-RJS',
+        0,
+        'NAO_INICIADA',
+        urgente,
+        -2,
+        [P.ana],
+        [1],
+        [0, 0],
+        0,
+        false,
+        2,
+      ],
+      [
+        'Revisar a seção de métodos com a orientadora',
+        0,
+        'NAO_INICIADA',
+        'MEDIA',
+        6,
+        [P.ana, P.marina],
+        [2],
+        [1, 3],
+        0,
+        false,
+        0,
+      ],
+      [
+        'Rodar o caso de teste com malha refinada',
+        1,
+        'EM_ANDAMENTO',
+        'IMPORTANTE',
+        0,
+        [P.ana],
+        [0],
+        [2, 4],
+        1,
+        true,
+        1,
+      ],
+      [
+        'Calibrar o modelo com os dados de campo',
+        1,
+        'EM_ANDAMENTO',
+        'MEDIA',
+        12,
+        [P.ana],
+        [0, 1],
+        [0, 0],
+        0,
+        false,
+        0,
+      ],
+      [
+        'Montar a tabela de coeficientes de atrito',
+        2,
+        'CONCLUIDA',
+        'BAIXA',
+        -6,
+        [P.ana],
+        [2],
+        [3, 3],
+        1,
+        false,
+        0,
+      ],
+      [
+        'Instalar o ambiente Python no laboratório',
+        2,
+        'CONCLUIDA',
+        'MEDIA',
+        null,
+        [P.ana],
+        [3],
+        [0, 0],
+        0,
+        false,
+        0,
+      ],
+    ],
+    modelosProjeto: [
+      [
+        'Reservar o servidor de simulação para dezembro',
+        0,
+        'NAO_INICIADA',
+        'IMPORTANTE',
+        3,
+        [P.ana],
+        [3],
+        [0, 0],
+        0,
+        false,
+        0,
+      ],
+    ],
+  });
+  c.rotas.tarefasPlano = `/planos/${plano.id}/tarefas`;
+  c.rotas.minhasTarefas = '/tarefas';
   return c;
 }
 
@@ -1424,7 +1647,122 @@ function cenarioCoordenacao() {
     planoRevisar: `/planos/${planoSubmetido.id}/revisar`,
     planoDeOutro: `/planos/${planosAprovados[0].id}`,
     relatorioProjeto: `/lab/${LAB_LASP.id}/projetos/${projeto.id}/relatorio-geral`,
+    tarefasProjeto: `/lab/${LAB_LASP.id}/projetos/${projeto.id}/tarefas`,
   };
+  registrarTarefas(c, {
+    projeto,
+    labId: LAB_LASP.id,
+    plano: null,
+    criadoPor: P.helena.id,
+    perm: PERM_TAREFAS.coordenacao,
+    modelosPlano: [],
+    modelosProjeto: [
+      [
+        'Agendar a manutenção do reômetro',
+        0,
+        'NAO_INICIADA',
+        'URGENTE',
+        -1,
+        [P.rafael],
+        [3],
+        [0, 2],
+        0,
+        false,
+        1,
+      ],
+      [
+        'Preparar a apresentação do seminário de dezembro',
+        0,
+        'NAO_INICIADA',
+        'IMPORTANTE',
+        8,
+        [P.ana, P.lucas],
+        [2],
+        [1, 5],
+        0,
+        false,
+        0,
+      ],
+      [
+        'Atualizar o inventário de reagentes',
+        0,
+        'NAO_INICIADA',
+        'BAIXA',
+        null,
+        [],
+        [0],
+        [0, 0],
+        0,
+        false,
+        0,
+      ],
+      [
+        'Campanha de coleta na bacia do Pará',
+        1,
+        'EM_ANDAMENTO',
+        'IMPORTANTE',
+        4,
+        [P.joao, P.igor],
+        [1],
+        [4, 7],
+        2,
+        true,
+        3,
+      ],
+      [
+        'Revisar o artigo para a SPE',
+        1,
+        'EM_ANDAMENTO',
+        'MEDIA',
+        15,
+        [P.rafael, P.ana],
+        [2],
+        [0, 0],
+        1,
+        false,
+        2,
+      ],
+      [
+        'Configurar o backup do servidor de simulação',
+        1,
+        'EM_ANDAMENTO',
+        'MEDIA',
+        -3,
+        [P.paulo],
+        [3],
+        [1, 2],
+        0,
+        false,
+        0,
+      ],
+      [
+        'Treinar novos bolsistas no simulador',
+        2,
+        'CONCLUIDA',
+        'MEDIA',
+        -5,
+        [P.lucas],
+        [],
+        [3, 3],
+        0,
+        false,
+        1,
+      ],
+      [
+        'Enviar o relatório parcial à agência',
+        2,
+        'CONCLUIDA',
+        'URGENTE',
+        -9,
+        [P.helena],
+        [2],
+        [0, 0],
+        1,
+        false,
+        0,
+      ],
+    ],
+  });
   registrarRelatoriosGerais(
     c,
     c.tabelas.work_plans.filter(

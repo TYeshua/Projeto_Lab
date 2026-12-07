@@ -12,7 +12,7 @@ import {
   Section,
   StatusTag,
 } from '../../components';
-import { FileText } from '../../components/icones';
+import { CheckCircle, FileText } from '../../components/icones';
 import { formatarPeriodo, formatarNumero } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
 import { BolsasDoPlano } from '../bolsas/BolsasDoPlano';
@@ -93,16 +93,26 @@ export function PlanViewPage() {
         </>
       }
       acoes={
-        temRelatorios ? (
+        <>
           <LinkButton
             variante="secundario"
             sobreFaixa
-            to={`/planos/${id}/relatorio-geral`}
-            icone={<FileText size={18} />}
+            to={`/planos/${id}/tarefas`}
+            icone={<CheckCircle size={18} />}
           >
-            Relatório geral
+            Tarefas
           </LinkButton>
-        ) : undefined
+          {temRelatorios ? (
+            <LinkButton
+              variante="secundario"
+              sobreFaixa
+              to={`/planos/${id}/relatorio-geral`}
+              icone={<FileText size={18} />}
+            >
+              Relatório geral
+            </LinkButton>
+          ) : null}
+        </>
       }
       acaoPrincipal={
         <>
