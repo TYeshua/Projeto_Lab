@@ -54,6 +54,7 @@ jobs:
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Falta o secret SUPABASE_ACCESS_TOKEN." >&2; exit 1; }
           test -n "$REF" || { echo "Falta o secret do project ref do ambiente." >&2; exit 1; }
           for f in agenda-ics agenda-sync conexoes-oauth mcp; do
-            supabase functions deploy "$f" --project-ref "$REF"
+            # --yes: a CLI 3.5 pede confirmação interativa, e o Actions não tem terminal.
+            supabase functions deploy "$f" --project-ref "$REF" --yes
           done
           supabase functions list --project-ref "$REF"
