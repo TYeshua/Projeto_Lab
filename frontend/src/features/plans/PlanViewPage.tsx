@@ -18,7 +18,14 @@ import { useAuth } from '../auth/AuthContext';
 import { BolsasDoPlano } from '../bolsas/BolsasDoPlano';
 import { useActivityProgress, useReportSlots } from '../reports/reportApi';
 import { hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
-import { usePlan, useUpcomingSlots } from './planApi';
+import {
+  ehEncarregadoDoPlano,
+  equipeDoPlano,
+  rotuloEquipe,
+  usePlan,
+  useUpcomingSlots,
+} from './planApi';
+import { PlanTeamPanel } from './PlanTeamPanel';
 import { PlanView } from './PlanView';
 import { StatusChangeCard } from './StatusChangeCard';
 import { usePlanRole } from './usePlanRole';
@@ -65,7 +72,9 @@ export function PlanViewPage() {
     papel.supervisiona && (meta.status === 'SUBMITTED' || meta.status === 'NEEDS_REVISION');
   const podeMudarSituacao =
     papel.supervisiona && (meta.status === 'APPROVED' || meta.status === 'SUSPENDED');
-  const meu = meta.researcher_id === user?.id;
+  const meu = ehEncarregadoDoPlano(meta, user?.id);
+  const equipe = equipeDoPlano(meta);
+  const podeGerenciarEquipe = papel.administra || podeEditar;
 
   const hoje = hojeIsoLocal(new Date(), meta.project?.lab?.timezone);
   const todosSlots = slots.data ?? [];
@@ -85,7 +94,7 @@ export function PlanViewPage() {
       aoLado={<StatusTag plano={meta.status} />}
       contexto={
         <>
-          {meta.researcher?.full_name ?? ''} ·{' '}
+          {rotuloEquipe(meta)} ·{' '}
           <span className="dado text-sobre-petroleo" translate="no">
             {meta.project?.code}
           </span>{' '}
@@ -209,11 +218,18 @@ export function PlanViewPage() {
         </div>
       ) : null}
 
+      {equipe.length > 1 || podeGerenciarEquipe ? (
+        <div className="mt-8">
+          <PlanTeamPanel meta={meta} podeGerenciar={podeGerenciarEquipe} />
+        </div>
+      ) : null}
+
       <Section titulo="Plano de trabalho" primeira={!(meta.report_frequency && prazos.data)}>
         <PlanView
           draft={draft}
           projectLabel={projectLabel}
           progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
+          equipe={equipe}
         />
       </Section>
       <BolsasDoPlano

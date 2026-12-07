@@ -15,7 +15,7 @@ import { formatarData } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
 import { NewPlanForm } from '../home/NewPlanForm';
 import { useMyMemberships } from '../lab/labApi';
-import { useVisiblePlans } from './planApi';
+import { ehEncarregadoDoPlano, rotuloEquipe, useVisiblePlans } from './planApi';
 
 /** Meus planos: os planos de trabalho da pessoa, em todos os laboratórios. */
 export function MeusPlanosPage() {
@@ -24,7 +24,7 @@ export function MeusPlanosPage() {
   const vinculos = useMyMemberships();
   const [novo, setNovo] = useState(false);
 
-  const meus = (planos.data ?? []).filter((p) => p.meta.researcher_id === user?.id);
+  const meus = (planos.data ?? []).filter((p) => ehEncarregadoDoPlano(p.meta, user?.id));
   const projetos = (vinculos.data ?? [])
     .filter((v) => v.role === 'RESEARCHER' && v.status === 'ACTIVE')
     .map((v) => ({ id: v.project_id, label: `${v.project_code} · ${v.project_title}` }));
@@ -86,6 +86,7 @@ export function MeusPlanosPage() {
                     </span>
                     {' · '}
                     {p.meta.project?.lab?.name}
+                    {(p.meta.co_members?.length ?? 0) > 0 ? ` · ${rotuloEquipe(p.meta)}` : ''}
                   </>
                 }
                 meta={

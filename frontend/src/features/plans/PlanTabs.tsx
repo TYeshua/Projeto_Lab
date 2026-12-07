@@ -1,8 +1,16 @@
 import { useState, type ReactNode } from 'react';
-import { Button, IconButton, SelectField, Tabs, TextAreaField, TextField } from '../../components';
+import {
+  Button,
+  Checkbox,
+  IconButton,
+  SelectField,
+  Tabs,
+  TextAreaField,
+  TextField,
+} from '../../components';
 import { ArrowDown, ArrowUp, Plus } from '../../components/icones';
 import { ComentarioDoCampo } from './ComentarioDoCampo';
-import type { ActivityCategory, ObjectiveType } from '../../types/domain';
+import type { ActivityCategory, ObjectiveType, PlanTeamMember } from '../../types/domain';
 import { MODALIDADES, ROTULO_MODALIDADE } from '../../lib/bolsas';
 import { mesesDaVigencia } from './cronograma';
 import { atualizarItem, moverItem, proximaPosicao, removerItem, renumerar } from './listas';
@@ -16,6 +24,7 @@ export interface TabProps {
   draft: PlanDraft;
   onChange: (next: PlanDraft) => void;
   projectLabel: string;
+  equipe?: PlanTeamMember[];
 }
 
 function novoId(): string {
@@ -415,7 +424,7 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
   );
 }
 
-export function TabCronograma({ draft, onChange }: TabProps) {
+export function TabCronograma({ draft, onChange, equipe = [] }: TabProps) {
   // Fase 2A (Bloco B): a grade de meses continua e o Gantt fica na aba ao lado.
   const [visao, setVisao] = useState<'grade' | 'gantt'>('grade');
   return (
@@ -440,7 +449,7 @@ export function TabCronograma({ draft, onChange }: TabProps) {
       >
         <div className="pt-4">
           {visao === 'grade' ? (
-            <GradeDoCronograma draft={draft} onChange={onChange} />
+            <GradeDoCronograma draft={draft} onChange={onChange} equipe={equipe} />
           ) : (
             <GanttCronograma
               atividades={draft.activities}
@@ -460,9 +469,15 @@ export function TabCronograma({ draft, onChange }: TabProps) {
   );
 }
 
-function GradeDoCronograma({ draft, onChange }: Pick<TabProps, 'draft' | 'onChange'>) {
+function GradeDoCronograma({
+  draft,
+  onChange,
+  equipe = [],
+}: Pick<TabProps, 'draft' | 'onChange' | 'equipe'>) {
   const meses = mesesDaVigencia(draft.start_date, draft.end_date);
   const total = meses.length;
+  // Plano com dois ou mais encarregados: cada atividade pode ter os seus.
+  const compartilhado = equipe.length > 1;
   // Mudou o mês pela grade ou pelos campos: as datas passam a vir dos meses.
   const atualizar = (atividade: ActivityDraft) => {
     const anterior = draft.activities.find((a) => a.id === atividade.id);
@@ -479,6 +494,13 @@ function GradeDoCronograma({ draft, onChange }: Pick<TabProps, 'draft' | 'onChan
         draft.end_date,
       ),
     });
+  };
+  const alternarResponsavel = (atividade: ActivityDraft, userId: string) => {
+    const atuais = atividade.assignee_ids ?? [];
+    const proximos = atuais.includes(userId)
+      ? atuais.filter((x) => x !== userId)
+      : [...atuais, userId];
+    atualizar({ ...atividade, assignee_ids: proximos });
   };
 
   return (
@@ -558,6 +580,24 @@ function GradeDoCronograma({ draft, onChange }: Pick<TabProps, 'draft' | 'onChan
                 />
               </div>
             </div>
+            {compartilhado ? (
+              <fieldset className="rounded-controle border border-linha bg-gelo p-3">
+                <legend className="px-1 text-texto-meta font-medium text-tinta-suave">
+                  Responsáveis por esta atividade (vazio = toda a equipe)
+                </legend>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  {equipe.map((m) => (
+                    <Checkbox
+                      key={m.user_id}
+                      id={`ativ-resp-${a.id}-${m.user_id}`}
+                      label={m.full_name}
+                      checked={(a.assignee_ids ?? []).includes(m.user_id)}
+                      onChange={() => alternarResponsavel(a, m.user_id)}
+                    />
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
           </li>
         ))}
       </ol>

@@ -23,6 +23,8 @@ import { CommentsList } from './CommentsList';
 import { ComentariosContexto } from './comentariosContexto';
 import { backupKey, clearBackup, readBackup } from './localBackup';
 import {
+  ehEncarregadoDoPlano,
+  equipeDoPlano,
   savePlanDiff,
   savePlanEditorLastTab,
   submitPlan,
@@ -31,6 +33,7 @@ import {
   useResolveComment,
   type LoadedPlan,
 } from './planApi';
+import { PlanTeamPanel } from './PlanTeamPanel';
 import { computePlanDiff } from './planDiff';
 import {
   TabCronograma,
@@ -84,7 +87,7 @@ export function PlanEditorPage() {
   }
   const { meta } = plano.data;
   const editavel =
-    meta.researcher_id === user?.id &&
+    ehEncarregadoDoPlano(meta, user?.id) &&
     (meta.status === 'DRAFT' || meta.status === 'NEEDS_REVISION');
   if (!editavel && !enviado) return <Navigate to={`/planos/${id}`} replace />;
 
@@ -413,7 +416,17 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                     />
                   </Panel>
                 ) : null}
-                <TabAtual draft={draft} onChange={setDraft} projectLabel={projectLabel} />
+                <TabAtual
+                  draft={draft}
+                  onChange={setDraft}
+                  projectLabel={projectLabel}
+                  equipe={equipeDoPlano(meta)}
+                />
+                {aba === 1 ? (
+                  <div className="mt-6">
+                    <PlanTeamPanel meta={meta} podeGerenciar />
+                  </div>
+                ) : null}
               </div>
               <div className="mt-8 flex flex-wrap justify-between gap-2 border-t border-linha pt-4">
                 <Button

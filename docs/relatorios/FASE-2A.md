@@ -532,3 +532,81 @@ O CI do Bloco D (PR [#12](https://github.com/TYeshua/Projeto_Lab/pull/12)) ficou
 1. **Produção:** configurar o segredo `PROD_DB_URL` no GitHub (ou aplicar por outro caminho que você preferir) para levar a 2A à produção.
 2. **Demandas do PR #5 × tarefas.** As demandas do #5 são pedidos do laboratório a pessoas, vistos na agenda; as tarefas são o trabalho de um projeto ou plano. Quando o #5 entrar: as demandas viram tarefas do quadro do projeto, ou continuam separadas e a agenda mostra os dois?
 3. **Modelos de plano de trabalho:** vale fazer, e quem publica (só a coordenação)?
+
+---
+
+## Fechamento do Bloco C (07/12/2026)
+
+- **CI do PR [#13](https://github.com/TYeshua/Projeto_Lab/pull/13):** seis jobs verdes nas execuções [`#47739111107`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47739111107) (PR) e [`#47739107134`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47739107134) (push).
+- **Correções durante o CI:**
+  - criar tarefa pela API dava 403 (achado C-6 da auditoria), corrigido;
+  - duas falhas de infraestrutura do runner (limite do registro de imagens e porta ocupada) passaram ao rodar de novo.
+- **Homologação:** `20261210000006` aplicada na execução [`#47742228989`](https://github.com/TYeshua/Projeto_Lab/actions/runs/47742228989), com a autorização da seção 0 do prompt de fechamento.
+
+---
+
+## Bloco G1 — Integração do PR #5 (agenda, demandas, avisos e planos compartilhados)
+
+**Data:** 07/12/2026 · **Branch:** `fase-2a-bloco-g` (a partir da `main` em `e94df9d`) · **Prompt:** `docs/prompts/PROMPT-FASE-2A-FECHAMENTO-E-IA.md`
+
+O PR #5 já trazia boa parte do antigo Bloco G: avisos com gravidade, alvos e ciência, demandas e compromissos. Ele foi **integrado**, não recriado.
+
+### O que foi feito
+
+- **Fusão:** `merge` da branch do #5 numa branch nova a partir da `main`. A branch do #5 estava 34 commits atrás.
+  - Conflitos em sete arquivos, resolvidos somando as duas pontas:
+    - tipos e carga do plano: campos do Bloco B mais encarregados por atividade;
+    - aba e leitura do cronograma: grade/Gantt mais a caixa "Responsáveis";
+    - formulário de relatório: só as folhas, com a equipe;
+    - cabeçalho do projeto: "Tarefas", "Relatório geral" e os atalhos da agenda;
+    - navegação: "Agenda" e "Minhas tarefas".
+  - Imagens de base em conflito: ficou a versão da `main`, e o CI gera de novo.
+- **Renumeração:**
+  - migração `20261206000001` → **`20261211000001`**, antes de qualquer aplicação;
+  - testes `011`/`012` → `026`/`027`, porque já existia um `011`.
+- **Sobreposição de funções** (`comm` entre os nomes de `create or replace function` das duas pontas):
+
+  | Função | Bloco A da 2A | PR #5 | Versão final (`20261211000002`) |
+  |---|---|---|---|
+  | `supervised_plan_ids` | coordenação só com `aal2` | co-encarregados; orientador do co-encarregado; encarregado nunca supervisiona | **soma das duas** |
+
+  O #5 também redefine estas funções, que a 2A **não** redefiniu e que, portanto, não perdem nada:
+  - `can_view_plan`, `can_supervise_plan`, `can_edit_plan_content`;
+  - `can_insert_evidence_object`, `can_delete_evidence_object`;
+  - `enforce_work_plan_update_rules`, `my_plan_permissions`;
+  - `submit_plan`, `submit_report`, `resubmit_report`.
+
+  As políticas que o #5 recria (`work_plans`, `periodic_reports`, `field_comments`, `report_reviews`) não foram tocadas pela 2A.
+- **Ajustes de coerência na mesma migração:**
+  - `my_creatable_scopes`: o escopo de laboratório inteiro exige `aal2`, como todas as regras de gestão da 2A;
+  - `can_manage_task_board` (Bloco C): os co-encarregados do plano organizam o quadro de tarefas, como o dono.
+- **Testes do #5:** a sessão de teste passa a trazer `aal2`, como foi feito com os testes antigos no Bloco A. A coordenação sem a segunda etapa não gerencia; é a regra da 2A, não uma regressão.
+
+### Testes
+
+| Conjunto | Resultado |
+|---|---|
+| pgTAP `028_phase2a_block_g1_reconcile` | ✅ 7/7. Os sete casos de supervisão, um por linha: coordenação com e sem `aal2`, revisor, orientador do co-encarregado, dono, co-encarregado e outro laboratório. Mais `my_creatable_scopes` e o quadro de tarefas do co-encarregado. **Sem a migração de reconciliação, 3 falham** (conferido) |
+| pgTAP `026`/`027` (PR #5) | ✅ 24/24 e 8/8 |
+| pgTAP (todos) | ✅ 20 arquivos |
+| Vitest | ✅ 206 |
+
+### Orçamento de JS de `/entrar`
+
+A fusão levou `/entrar` a **180,3 kB**, contra 179,3 na `main` e o teto de 180. O #5 acrescentou ícones e itens à barra. Por isso, o passo A0 da ESPEC-IA, previsto para a IA-1, foi adiantado em parte:
+- o painel do motor de cálculo saiu da entrada e carrega sob demanda ("Ver o motor de cálculo");
+- o motor começa a baixar depois do login, como já fazia a área logada, e nunca com "economia de dados" ligada.
+
+**Resultado: 178,7 kB.** A IA-1 continua o A0 (meta relativa da ESPEC).
+
+### Migrações para aplicar (em ordem, homologação)
+
+1. `20261211000001_agenda_demands_and_shared_plans.sql`
+2. `20261211000002_reconcile_2a_and_agenda.sql`
+
+Autorizadas pela seção 0 do prompt de fechamento. São aplicadas depois do merge.
+
+### Documentos novos
+
+- **`docs/PRODUCAO-2A.md`:** roteiro de produção. Explica o segredo `PROD_DB_URL`, as conferências, a ordem das migrações, a cópia de segurança e como voltar atrás.
+- **`docs/BACKLOG.md`:** o que ficou fora.

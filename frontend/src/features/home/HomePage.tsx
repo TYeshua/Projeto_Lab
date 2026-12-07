@@ -36,7 +36,13 @@ import {
   useMyMentees,
   useProjectMembers,
 } from '../lab/labApi';
-import { useSupervisedPlanIds, useVisiblePlans, type LoadedPlan } from '../plans/planApi';
+import {
+  ehEncarregadoDoPlano,
+  rotuloEquipe,
+  useSupervisedPlanIds,
+  useVisiblePlans,
+  type LoadedPlan,
+} from '../plans/planApi';
 import { CATEGORIA_LABEL } from '../plans/planTypes';
 import { useActivityProgress, useReportSlots, useReviewQueuePage } from '../reports/reportApi';
 import { escolherPrazoDaVez, hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
@@ -391,8 +397,7 @@ function BlocoDoLaboratorio({ grupo }: { grupo: LabHomeContext }) {
                 titulo={p.draft.title.trim() || 'Plano sem título'}
                 contexto={
                   <>
-                    {p.meta.researcher?.full_name} ·{' '}
-                    <span className="dado">{p.meta.project?.code}</span>
+                    {rotuloEquipe(p.meta)} · <span className="dado">{p.meta.project?.code}</span>
                   </>
                 }
                 aoLadoDoTitulo={<LevelTag level={p.meta.researcher?.academic_level} />}
@@ -518,8 +523,7 @@ function ListaDePlanos({
                   titulo={p.draft.title.trim() || 'Plano sem título'}
                   contexto={
                     <>
-                      {p.meta.researcher?.full_name} ·{' '}
-                      <span className="dado">{p.meta.project?.code}</span>
+                      {rotuloEquipe(p.meta)} · <span className="dado">{p.meta.project?.code}</span>
                     </>
                   }
                   aoLadoDoTitulo={<LevelTag level={p.meta.researcher?.academic_level} />}
@@ -694,7 +698,7 @@ export function HomePage() {
     supervisedPlanIds: new Set(supervisionados.data ?? []),
     mentees: orientandos.data ?? [],
   });
-  const meus = (planos.data ?? []).filter((p) => p.meta.researcher_id === user?.id);
+  const meus = (planos.data ?? []).filter((p) => ehEncarregadoDoPlano(p.meta, user?.id));
   const homologados = meus.filter((p) => p.meta.status === 'APPROVED');
   const emEdicao = meus.filter(
     (p) => p.meta.status === 'DRAFT' || p.meta.status === 'NEEDS_REVISION',

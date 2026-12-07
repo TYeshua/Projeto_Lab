@@ -12,7 +12,7 @@ import {
 import { mensagemParaUsuario } from '../../lib/db';
 import { formatarPeriodo } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
-import { usePlan } from '../plans/planApi';
+import { ehEncarregadoDoPlano, equipeDoPlano, usePlan } from '../plans/planApi';
 import { usePlanRole } from '../plans/usePlanRole';
 import { useReportBySlot, useReportSlots, useResubmitReport, useSubmitReport } from './reportApi';
 import { ReportForm, type ReportFormSubmitData } from './ReportForm';
@@ -71,7 +71,8 @@ export function ReportSlotPage() {
   const hoje = hojeIsoLocal(new Date(), meta.project?.lab?.timezone);
   const situacao = situacaoDoPrazo(slot, hoje);
   const existing = relatorio.data ?? null;
-  const meu = meta.researcher_id === user?.id;
+  const meu = ehEncarregadoDoPlano(meta, user?.id);
+  const equipe = equipeDoPlano(meta);
 
   const podeEnviarNovo =
     papel.dono && meta.status === 'APPROVED' && !existing && slot.period_start <= hoje;
@@ -169,6 +170,7 @@ export function ReportSlotPage() {
           requireImage={meta.require_image}
           // Fase 2A (Bloco B): só folhas recebem relatório; o pai é a média delas.
           scheduleActivities={folhas(draft.activities)}
+          equipe={equipe}
           existingReport={existing}
           submitting={enviar.isPending || reenviar.isPending}
           submitError={mensagemDeEnvio}

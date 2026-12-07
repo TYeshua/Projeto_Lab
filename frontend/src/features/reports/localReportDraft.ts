@@ -88,3 +88,17 @@ export function clearLocalReportDraft(
     // Sem efeito se bloqueado.
   }
 }
+
+/**
+ * Num plano compartilhado, outra pessoa encarregada pode enviar ou reenviar o relatório depois
+ * que este aparelho guardou o rascunho. Um rascunho mais velho que a última versão do servidor
+ * não pode ser restaurado: ele apagaria o que a outra pessoa escreveu.
+ */
+export function rascunhoAindaValido(
+  draft: Pick<LocalReportDraft, 'savedAt'>,
+  ultimaVersaoNoServidor: string | null | undefined,
+): boolean {
+  if (!ultimaVersaoNoServidor) return true;
+  const servidor = Date.parse(ultimaVersaoNoServidor);
+  return Number.isNaN(servidor) || draft.savedAt > servidor;
+}

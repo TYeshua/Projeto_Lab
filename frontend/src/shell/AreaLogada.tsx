@@ -13,11 +13,16 @@ import { RequireAcademicLevel } from '../features/profile/RequireAcademicLevel';
 import { engineClient } from '../lib/engineClient';
 import { AppShell } from './AppShell';
 
-/** Começa a carregar o motor Python em segundo plano logo depois do login. */
+/**
+ * Começa a carregar o motor Python em segundo plano logo depois do login. Com "economia de
+ * dados" ligada, não baixa nada sozinho: o motor carrega quando alguma tela precisar dele.
+ */
 function AquecerMotor() {
   const { user } = useAuth();
   useEffect(() => {
-    if (user && engineClient.status === 'idle') {
+    const economia = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+      ?.saveData;
+    if (user && !economia && engineClient.status === 'idle') {
       void engineClient.call('versao').catch(() => undefined);
     }
   }, [user]);

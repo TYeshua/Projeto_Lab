@@ -1,4 +1,5 @@
 import {
+  CalendarBlank,
   ChartBar,
   CheckCircle,
   FileText,
@@ -16,6 +17,7 @@ import type { NomeIconeNav } from './navegacao';
 
 const MAPA: Record<NomeIconeNav, typeof House> = {
   House,
+  CalendarBlank,
   Notebook,
   FileText,
   Tray,

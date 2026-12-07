@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Aviso } from '../../components/Aviso';
 import { Button } from '../../components/Button';
@@ -8,9 +8,14 @@ import { readPendingInvite } from '../invites/pendingInvite';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
 import { ConhecerSemConta } from './ConhecerSemConta';
-import { ProgressoDoMotor } from './ProgressoDoMotor';
 import { destinoDepoisDoLogin } from './authRedirect';
 import { traduzirErroAuth } from './authErrors';
+
+// Fase 2A (A0 da ESPEC-IA): o motor não baixa mais na entrada. Ele carrega depois do login (na
+// área logada) ou aqui, se a pessoa pedir para ver. Assim /entrar cabe no orçamento de JS.
+const ProgressoDoMotor = lazy(() =>
+  import('./ProgressoDoMotor').then((m) => ({ default: m.ProgressoDoMotor })),
+);
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -25,6 +30,7 @@ export function LoginPage() {
   const [erro, setErro] = useState<string | null>(null);
   const [erros, setErros] = useState<{ email?: string; senha?: string }>({});
   const [enviando, setEnviando] = useState(false);
+  const [verMotor, setVerMotor] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
   const senhaRef = useRef<HTMLInputElement>(null);
 
@@ -94,7 +100,19 @@ export function LoginPage() {
         </Button>
       </form>
       <div className="mt-5">
-        <ProgressoDoMotor />
+        {verMotor ? (
+          <Suspense fallback={null}>
+            <ProgressoDoMotor />
+          </Suspense>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setVerMotor(true)}
+            className="min-h-11 text-texto-pequeno font-medium text-petroleo-link underline-offset-2 hover:underline"
+          >
+            Ver o motor de cálculo
+          </button>
+        )}
       </div>
       <div className="mt-8 flex flex-col gap-3 border-t border-linha pt-6 text-texto-pequeno">
         <Link
