@@ -325,6 +325,8 @@ export interface ApproveInput {
   dueWeekday: number | null;
   dueDay: number | null;
   requireImage: boolean;
+  /** Plano já em andamento: acompanhar a partir desta data (dispensa os prazos anteriores). */
+  acompanharDesde?: { desde: string; justificativa: string } | null;
 }
 
 export async function previewPlanSlots(
@@ -344,8 +346,8 @@ export async function previewPlanSlots(
 export function useApprovePlan(planId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (input: ApproveInput) =>
-      unwrap(
+    mutationFn: async (input: ApproveInput) => {
+      const res = unwrap(
         await db().rpc('approve_plan', {
           p_plan: planId,
           p_frequency: input.frequency,
@@ -353,8 +355,21 @@ export function useApprovePlan(planId: string) {
           p_due_day: input.dueDay,
           p_require_image: input.requireImage,
         }),
-      ) as { version_number: number; slots: number },
+      ) as { version_number: number; slots: number };
+      if (input.acompanharDesde) {
+        unwrap(
+          await db().rpc('set_plan_follow_from', {
+            p_plan: planId,
+            p_desde: input.acompanharDesde.desde,
+            p_justificativa: input.acompanharDesde.justificativa,
+          }),
+        );
+      }
+      return res;
+    },
     onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['adesao', planId] });
+      void qc.invalidateQueries({ queryKey: ['report-slots', planId] });
       void qc.invalidateQueries({ queryKey: ['plano', planId] });
       void qc.invalidateQueries({ queryKey: ['planos-visiveis'] });
       void qc.invalidateQueries({ queryKey: ['prazos', planId] });

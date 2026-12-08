@@ -6,10 +6,11 @@ import {
   Data,
   RadioGroup,
   SelectField,
+  TextAreaField,
   TextField,
 } from '../../components';
 import { mensagemParaUsuario } from '../../lib/db';
-import { formatarNumero } from '../../lib/formatos';
+import { formatarNumero, hojeNoFuso } from '../../lib/formatos';
 import { engineClient, type EngineClient } from '../../lib/engineClient';
 import type { ReportFrequency } from '../../types/domain';
 import { isEngineError, type EngineSlotItem } from '../../types/engine';
@@ -46,6 +47,11 @@ export function ApprovePanel({
   const [diaSemana, setDiaSemana] = useState(4);
   const [diaMes, setDiaMes] = useState(10);
   const [exigirImagem, setExigirImagem] = useState(false);
+  const [emAndamento, setEmAndamento] = useState(false);
+  const [desde, setDesde] = useState(() => hojeNoFuso());
+  const [justificativa, setJustificativa] = useState(
+    'O plano começou antes de o laboratório usar o lab-manager.',
+  );
   const [calculo, setCalculo] = useState<{
     chave: string;
     prazos: EngineSlotItem[] | null;
@@ -61,6 +67,7 @@ export function ApprovePanel({
   const diaCorte = frequencia === 'MONTHLY' ? diaMes : diaSemana;
   const chaveAtual = `${startDate}|${endDate}|${frequencia}|${diaCorte}`;
   const prazos = calculo?.chave === chaveAtual ? calculo.prazos : null;
+  const prazosCobrados = (prazos ?? []).filter((p) => !emAndamento || p.due_date >= desde);
   const erroCalculo = calculo?.chave === chaveAtual ? calculo.erro : null;
 
   useEffect(() => {
@@ -136,6 +143,7 @@ export function ApprovePanel({
             dueWeekday: frequencia === 'MONTHLY' ? null : diaSemana,
             dueDay: frequencia === 'MONTHLY' ? diaMes : null,
             requireImage: exigirImagem,
+            acompanharDesde: emAndamento ? { desde, justificativa: justificativa.trim() } : null,
           },
           { onSuccess: (res) => onAprovado(res.version_number) },
         );
@@ -184,6 +192,35 @@ export function ApprovePanel({
         checked={exigirImagem}
         onChange={(e) => setExigirImagem(e.target.checked)}
       />
+      <Checkbox
+        id="plano-em-andamento"
+        label="Este plano já estava em andamento antes do lab-manager"
+        hint="Os prazos antes da data abaixo não são cobrados nem contam como atraso. Depois da homologação, dá para registrar o avanço já feito em cada atividade."
+        checked={emAndamento}
+        onChange={(e) => setEmAndamento(e.target.checked)}
+      />
+      {emAndamento ? (
+        <div className="flex flex-col gap-3 border-l-2 border-linha pl-4">
+          <TextField
+            id="acompanhar-desde"
+            label="Acompanhar no lab-manager a partir de"
+            type="date"
+            min={startDate ?? undefined}
+            max={hojeNoFuso()}
+            value={desde}
+            onChange={(e) => setDesde(e.target.value)}
+          />
+          <TextAreaField
+            id="acompanhar-justificativa"
+            label="Justificativa"
+            hint="Fica no histórico do plano. Pelo menos 10 caracteres."
+            rows={2}
+            maxLength={1000}
+            value={justificativa}
+            onChange={(e) => setJustificativa(e.target.value)}
+          />
+        </div>
+      ) : null}
 
       <div aria-live="polite" className="rounded-controle bg-gelo-2 p-3 text-texto-pequeno">
         {erroCalculo ? (
@@ -202,9 +239,18 @@ export function ApprovePanel({
         {prazos ? (
           <p className="text-tinta">
             Serão cobrados{' '}
-            <strong className="dado font-medium">{formatarNumero(prazos.length)} relatórios</strong>
+            <strong className="dado font-medium">
+              {formatarNumero(prazosCobrados.length)} relatórios
+            </strong>
+            {prazos.length > prazosCobrados.length ? (
+              <>
+                {' '}
+                (<span className="dado">{prazos.length - prazosCobrados.length}</span> anteriores
+                dispensados)
+              </>
+            ) : null}
             . Primeiros prazos:{' '}
-            {prazos.slice(0, 3).map((p, i) => (
+            {prazosCobrados.slice(0, 3).map((p, i) => (
               <span key={p.due_date}>
                 {i > 0 ? ', ' : ''}
                 <Data valor={p.due_date} />

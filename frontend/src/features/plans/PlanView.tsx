@@ -67,12 +67,15 @@ export function PlanView({
   projectLabel,
   extraPorAba,
   progressoPorAtividade,
+  declaradoPorAtividade,
   equipe,
 }: {
   draft: PlanDraft;
   projectLabel: string;
   extraPorAba?: (aba: number) => ReactNode;
   progressoPorAtividade?: Record<string, number>;
+  /** Avanço declarado na adesão (plano já em andamento), por atividade. */
+  declaradoPorAtividade?: Record<string, number>;
   equipe?: PlanTeamMember[];
 }) {
   const especificos = draft.objectives.filter((o) => o.type === 'SPECIFIC_OBJECTIVE');
@@ -263,6 +266,11 @@ export function PlanView({
                           label={`Progresso validado de ${n.atividade.title}`}
                           mostrarValor
                         />
+                        {declaradoPorAtividade?.[n.atividade.id] ? (
+                          <span className="text-texto-meta text-tinta-suave">
+                            inclui {declaradoPorAtividade[n.atividade.id]}% declarado na adesão
+                          </span>
+                        ) : null}
                       </div>
                     ),
                   },

@@ -1070,3 +1070,35 @@ Testes:
 
 Na nuvem: ativar a **Gmail API** e acrescentar o escopo `gmail.send` no Google Cloud (CONEXOES §4.3b); depois, aplicar a migração e publicar as funções.
 
+---
+
+## Plano já em andamento (pedido do responsável, 07/12/2026)
+
+**Problema:** um plano que começou antes do lab-manager nascia com os prazos passados atrasados e com o avanço das atividades em 0%, o que prejudicava o bolsista.
+
+**Decisões do responsável:**
+- quem ajusta é quem supervisiona o plano (orientação designada ou coordenação/vice), nunca o próprio bolsista nem o co-responsável;
+- o avanço declarado **conta** no progresso, com um selo próprio.
+
+**Migração:** `20261213000004_plano_em_andamento.sql`.
+- **"Acompanhar a partir de"** (`set_plan_follow_from`):
+  - os prazos anteriores à data, **sem relatório**, deixam de existir. Assim, nenhuma conta de atraso os vê: grade, notificações, métricas, assistente.
+  - `plan_adoptions` guarda a data, quantos prazos ficaram de fora, a justificativa, quem e quando.
+  - Voltar a data recria os prazos daquele trecho.
+- **Avanço anterior por atividade** (`set_activity_baselines`, só atividades sem subatividades):
+  - `activity_progress.validated_progress` passa a ser o maior entre o declarado e o validado por relatório;
+  - a coluna nova `baseline_progress` alimenta o selo "declarado na adesão".
+- **Auditoria:** os dois ajustes vão para o `audit_log` (`PLANO_EM_ANDAMENTO` e `AVANCO_ANTERIOR`).
+
+**Telas:**
+- Na homologação: "Este plano já estava em andamento antes do lab-manager", com a data e a justificativa. A prévia mostra quantos prazos serão cobrados e quantos foram dispensados.
+- No plano, seção Relatórios:
+  - a nota "Acompanhado no lab-manager desde…", visível para todos;
+  - os botões "Plano já em andamento" e "Registrar avanço anterior", só para quem supervisiona.
+- Nas barras de progresso (plano e Início): "inclui X% declarado na adesão".
+
+**Testes:**
+- pgTAP `037`: 15 testes.
+- Suíte inteira: 29 arquivos, 1.110 testes, nenhuma falha. O desempenho continua dentro do limite.
+- Vitest: 242.
+

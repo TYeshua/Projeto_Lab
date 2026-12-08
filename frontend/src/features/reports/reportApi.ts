@@ -43,14 +43,19 @@ export function useActivityProgress(planId: string | undefined, enabled = true) 
       const rows = unwrap(
         await db()
           .from('activity_progress')
-          .select('activity_id, plan_id, validated_progress, last_validated_at')
+          .select('activity_id, plan_id, validated_progress, last_validated_at, baseline_progress')
           .eq('plan_id', planId as string),
       ) as ActivityProgressRow[];
       const map: Record<string, number> = {};
+      /** Avanço declarado na adesão (plano já em andamento), quando houver. */
+      const declarado: Record<string, number> = {};
       for (const row of rows) {
         map[row.activity_id] = Number(row.validated_progress ?? 0);
+        if (Number(row.baseline_progress ?? 0) > 0) {
+          declarado[row.activity_id] = Number(row.baseline_progress);
+        }
       }
-      return { rows, map };
+      return { rows, map, declarado };
     },
   });
 }

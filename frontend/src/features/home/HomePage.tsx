@@ -178,6 +178,11 @@ function PainelDaVez({ plano }: { plano: LoadedPlan }) {
                   label={`Progresso validado de ${a.title}`}
                   mostrarValor
                 />
+                {progresso.data?.declarado[a.id] ? (
+                  <span className="text-texto-meta text-tinta-suave">
+                    inclui {progresso.data.declarado[a.id]}% declarado na adesão
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>

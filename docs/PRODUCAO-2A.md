@@ -54,6 +54,7 @@ Todas vão no mesmo `supabase db push`, na ordem dos nomes. A tabela é para con
 | 14 | `20261213000001_ia4_google_calendar.sql` | Agenda Google conectada, Google Meet e fila de sincronização. Antes de publicar as funções, cadastre os secrets do Google (`docs/CONEXOES.md` §4.2) |
 | 15 | `20261213000002_ia4b_meeting_notices.sql` | Aviso no app aos convidados de uma reunião (marcada e cancelada) e selo do envio ao Google Agenda |
 | 16 | `20261213000003_ia4c_invite_email.sql` | Convite do projeto por e-mail, pelo Gmail de quem convida. Antes, ative a Gmail API e o escopo `gmail.send` (`docs/CONEXOES.md` §4.3b) |
+| 17 | `20261213000004_plano_em_andamento.sql` | Plano já em andamento: dispensar prazos anteriores à adesão e registrar o avanço já feito (conta no progresso, com selo) |
 
 > As etapas seguintes (notificações e assistente de IA) acrescentam migrações a esta lista. O relatório da Fase 2A traz a lista final.
 
