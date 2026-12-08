@@ -11,11 +11,13 @@ import type { ActivityDraft } from './planTypes';
 
 const rpc = vi.fn();
 let adesao: unknown = null;
+let pedido: unknown = null;
 
-function consulta() {
+function consulta(tabela: string) {
   const q: Record<string, unknown> = {};
-  for (const m of ['select', 'eq']) q[m] = () => q;
-  q.maybeSingle = () => Promise.resolve({ data: adesao, error: null });
+  for (const m of ['select', 'eq', 'neq', 'order', 'limit']) q[m] = () => q;
+  q.maybeSingle = () =>
+    Promise.resolve({ data: tabela === 'baseline_requests' ? pedido : adesao, error: null });
   return q;
 }
 
@@ -58,6 +60,7 @@ const ATIVIDADES = [
 ];
 
 let podeAjustar = true;
+let podePedir = false;
 
 function abrir(declarado: Record<string, number> = {}) {
   return render(
@@ -84,10 +87,15 @@ describe('Plano já em andamento', () => {
   afterEach(cleanup);
   beforeEach(() => {
     adesao = null;
+    pedido = null;
     podeAjustar = true;
+    podePedir = false;
     rpc.mockReset();
     rpc.mockImplementation(async (nome: string) => {
       if (nome === 'can_adjust_ongoing_plan') return { data: podeAjustar, error: null };
+      if (nome === 'can_request_baseline') return { data: podePedir, error: null };
+      if (nome === 'request_activity_baselines') return { data: 'r1', error: null };
+      if (nome === 'decide_baseline_request') return { data: null, error: null };
       if (nome === 'set_plan_follow_from')
         return { data: { retirados: 3, recriados: 0 }, error: null };
       if (nome === 'set_activity_baselines') return { data: 1, error: null };
@@ -148,5 +156,69 @@ describe('Plano já em andamento', () => {
       expect(rpc).toHaveBeenCalledWith('can_adjust_ongoing_plan', { p_plan: 'w1' }),
     );
     expect(screen.queryByRole('button', { name: 'Plano já em andamento' })).toBeNull();
+  });
+
+  it('o bolsista registra o avanço e envia para homologação', async () => {
+    podeAjustar = false;
+    podePedir = true;
+    abrir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Registrar avanço' }));
+    const dialogo = await screen.findByRole('dialog');
+    fireEvent.change(within(dialogo).getByLabelText('Avanço de Testes de campo'), {
+      target: { value: '70' },
+    });
+    fireEvent.change(within(dialogo).getByLabelText('O que você já fez'), {
+      target: { value: 'Rodei os testes em dois poços reais.' },
+    });
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Enviar para homologação' }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('request_activity_baselines', {
+        p_plan: 'w1',
+        p_avancos: [{ atividade: 'a2', avanco: 70 }],
+        p_justificativa: 'Rodei os testes em dois poços reais.',
+      }),
+    );
+  });
+
+  it('a orientação vê o pedido pendente e homologa', async () => {
+    pedido = {
+      id: 'r1',
+      items: [{ atividade: 'a2', avanco: 70 }],
+      note: 'Rodei os testes em dois poços reais.',
+      status: 'PENDENTE',
+      created_at: '2026-12-07T12:00:00Z',
+      decided_at: null,
+      decision_note: null,
+      requester: { full_name: 'Thiago Ferreira' },
+    };
+    abrir();
+    expect(await screen.findByText('Avanço aguardando homologação')).toBeTruthy();
+    expect(screen.getByText('Testes de campo:', { exact: false })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Homologar avanço' }));
+    await waitFor(() =>
+      expect(rpc).toHaveBeenCalledWith('decide_baseline_request', {
+        p_request: 'r1',
+        p_aprovar: true,
+        p_nota: null,
+      }),
+    );
+  });
+
+  it('o bolsista vê o motivo quando o pedido é recusado', async () => {
+    podeAjustar = false;
+    podePedir = true;
+    pedido = {
+      id: 'r1',
+      items: [{ atividade: 'a2', avanco: 70 }],
+      note: 'x',
+      status: 'RECUSADO',
+      created_at: '2026-12-07T12:00:00Z',
+      decided_at: '2026-12-07T13:00:00Z',
+      decision_note: 'Mande as fotos dos testes no próximo relatório.',
+      requester: null,
+    };
+    abrir();
+    expect(await screen.findByText('O último pedido de avanço foi recusado')).toBeTruthy();
+    expect(screen.getByText('Mande as fotos dos testes no próximo relatório.')).toBeTruthy();
   });
 });
