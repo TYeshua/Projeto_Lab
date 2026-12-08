@@ -17,6 +17,8 @@ export interface Cofre {
   atores: Record<string, Credencial>;
   labs: Record<string, { projetoUrl?: string; convite?: string }>;
   planos: Record<string, string>;
+  /** Bolsistas com o plano já homologado (a coordenação não reabre esses planos todo dia). */
+  homologados?: string[];
 }
 
 export const PASTA = resolve(process.cwd(), '.robos');

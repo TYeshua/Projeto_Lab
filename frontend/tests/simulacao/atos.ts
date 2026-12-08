@@ -1,7 +1,7 @@
 // O que os robôs sabem fazer no app, sempre pela tela, como uma pessoa faria. Cada ação
 // devolve um detalhe curto para o diário.
 import { resolve } from 'node:path';
-import { expect } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
 import { esperarSalvo } from '../e2e/helpers';
 import { abrirPrimeiroItem, irPara } from '../robos/navegar';
 import { guardarCofre } from './cofre';
@@ -10,6 +10,18 @@ import type { Ator, Palco } from './palco';
 import { AVISOS, COMENTARIOS_DE_AJUSTE, DEMANDAS, TAREFAS, textoDoRelatorio } from './textos';
 
 const FOTO = resolve(process.cwd(), 'tests/e2e/fixtures/foto.jpg');
+
+/**
+ * Espera o elemento aparecer (até `ms`) e diz se apareceu. `isVisible()` não espera: numa
+ * homologação mais lenta, ele responde "não" enquanto a tela ainda carrega.
+ */
+async function aparece(alvo: Locator, ms: number) {
+  return alvo
+    .first()
+    .waitFor({ state: 'visible', timeout: ms })
+    .then(() => true)
+    .catch(() => false);
+}
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
 /** Vigência: do primeiro dia do mês até 11 meses depois (o plano "já estava em andamento"). */
@@ -187,7 +199,7 @@ export async function revisarPlano(
   await humano.ler(3000);
   await humano.rolar(3);
   const aprovar = page.getByRole('button', { name: 'Aprovar', exact: true });
-  if (!(await aprovar.isVisible({ timeout: 15_000 }).catch(() => false))) return 'nada a revisar';
+  if (!(await aparece(aprovar, 20_000))) return 'nada a revisar';
   if (decisao === 'ajustes') {
     await humano.clicar(page.getByRole('button', { name: 'Pedir ajustes' }));
     await humano.digitar(
@@ -210,6 +222,9 @@ export async function revisarPlano(
   );
   await humano.clicar(page.getByRole('button', { name: 'Confirmar homologação' }));
   await expect(page.getByText(/Plano homologado/)).toBeVisible({ timeout: 60_000 });
+  const homologados = (palco.cofre.homologados ??= []);
+  if (!homologados.includes(slugDoBolsista)) homologados.push(slugDoBolsista);
+  guardarCofre(palco.cofre);
   return 'homologou';
 }
 
@@ -218,8 +233,7 @@ export async function ajustarPlano(palco: Palco, ator: Ator, b: Bolsista) {
   const { page, humano } = ator;
   await palco.entrar(ator);
   const ajustes = page.getByRole('link', { name: 'Fazer ajustes' });
-  if (!(await ajustes.isVisible({ timeout: 10_000 }).catch(() => false)))
-    return 'sem ajustes pedidos';
+  if (!(await aparece(ajustes, 15_000))) return 'sem ajustes pedidos';
   await humano.clicar(ajustes);
   await humano.ler(2500);
   await humano.clicar(page.getByRole('tab', { name: /2\. Fundamentação/ }));
@@ -345,7 +359,10 @@ export async function revisarRelatorios(ator: Ator) {
     await page.goto('/revisoes');
     await humano.ler(1200);
     const lista = page.getByRole('list', { name: 'Relatórios aguardando revisão' });
-    if (!(await lista.isVisible({ timeout: 8000 }).catch(() => false))) break;
+    const vazia = page.getByText('Fila vazia', { exact: true });
+    // Espera a fila carregar: ou a lista, ou o aviso de fila vazia.
+    if (!(await aparece(lista.or(vazia), 20_000))) break;
+    if (await vazia.isVisible()) break;
     if (!(await abrirPrimeiroItem(page, humano, 'Relatórios aguardando revisão'))) break;
     await humano.rolar(2);
     if (humano.acaso.chance(0.15)) {
@@ -414,9 +431,16 @@ export async function marcarReuniao(ator: Ator, lab: Laboratorio) {
 /** Coordenação: homologa os planos que voltaram dos ajustes. */
 export async function homologarPendentes(palco: Palco, ator: Ator, lab: Laboratorio) {
   const feitos: string[] = [];
-  for (const b of lab.bolsistas) {
+  // Só os planos que ainda não foram homologados (como a coordenação veria na fila).
+  const jaFeitos = new Set(palco.cofre.homologados ?? []);
+  for (const b of lab.bolsistas.filter((x) => !jaFeitos.has(x.slug))) {
     const r = await revisarPlano(palco, ator, b.slug, 'homologar').catch(() => 'falhou');
     if (r === 'homologou') feitos.push(b.nome);
+    // Plano que não estava esperando decisão: não precisa abrir de novo amanhã.
+    if (r === 'nada a revisar') {
+      (palco.cofre.homologados ??= []).push(b.slug);
+      guardarCofre(palco.cofre);
+    }
   }
   return feitos.length ? `homologou: ${feitos.join(', ')}` : 'nenhum plano pendente';
 }
