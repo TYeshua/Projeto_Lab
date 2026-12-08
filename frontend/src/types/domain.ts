@@ -275,6 +275,8 @@ export interface ActivityProgressRow {
   plan_id: string;
   validated_progress: number;
   last_validated_at: string | null;
+  /** Avanço declarado na adesão de um plano já em andamento (0 se não houver). */
+  baseline_progress?: number;
 }
 
 export interface ReportActivityRow {

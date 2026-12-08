@@ -17,6 +17,7 @@ import { formatarPeriodo, formatarNumero } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
 import { BolsasDoPlano } from '../bolsas/BolsasDoPlano';
 import { useActivityProgress, useReportSlots } from '../reports/reportApi';
+import { PlanoEmAndamento } from './PlanoEmAndamento';
 import { hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
 import {
   ehEncarregadoDoPlano,
@@ -177,6 +178,12 @@ export function PlanViewPage() {
             </LinkButton>
           }
         >
+          <PlanoEmAndamento
+            planId={id}
+            inicio={draft.start_date || null}
+            atividades={draft.activities}
+            declarado={progresso.data?.declarado ?? {}}
+          />
           {todosSlots.length > 0 ? (
             <div className="mb-6">
               <GradeDePrazos
@@ -229,6 +236,7 @@ export function PlanViewPage() {
           draft={draft}
           projectLabel={projectLabel}
           progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
+          declaradoPorAtividade={temRelatorios ? progresso.data?.declarado : undefined}
           equipe={equipe}
         />
       </Section>
