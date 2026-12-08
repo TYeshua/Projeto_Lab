@@ -55,7 +55,15 @@ export interface MedidaDaTarefa {
   chamadas: number;
   chamadaMaisLenta?: { endpoint: string; ms: number };
   erros: string[];
-  tela?: { rota: string; lcp: number | null; cls: number; inp: number };
+  /** rotaCls e rotaInp: a tela em que o deslocamento e o clique lento aconteceram. */
+  tela?: {
+    rota: string;
+    lcp: number | null;
+    cls: number;
+    inp: number;
+    rotaCls?: string;
+    rotaInp?: string;
+  };
 }
 
 let versao = 'desconhecida';
@@ -85,14 +93,26 @@ export function endpoint(metodo: string, url: string) {
 }
 
 const rotaDaTela = (url: string) =>
-  new URL(url).pathname
+  new URL(url, 'http://x').pathname
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ':id')
     .replace(/\/[A-Za-z0-9]{12}(?=\/|$)/g, '/:codigo');
 
-/** Mede LCP, CLS e a pior interação (INP aproximado) de cada documento. */
+interface Lm {
+  lcp: number | null;
+  cls: number;
+  inp: number;
+  porRota: Record<string, number>;
+  rotaInp: string;
+}
+
+/**
+ * Mede LCP, CLS e a pior interação (INP aproximado) de cada documento. Deslocamentos e a pior
+ * interação são anotados com a tela (pathname) em que aconteceram: numa tarefa que passa por
+ * duas telas, o "pulo" fica com a tela certa.
+ */
 function observarTela() {
-  const w = window as unknown as { __lm: { lcp: number | null; cls: number; inp: number } };
-  w.__lm = { lcp: null, cls: 0, inp: 0 };
+  const w = window as unknown as { __lm: Lm };
+  w.__lm = { lcp: null, cls: 0, inp: 0, porRota: {}, rotaInp: '' };
   try {
     new PerformanceObserver((l) => {
       for (const e of l.getEntries()) w.__lm.lcp = e.startTime;
@@ -102,11 +122,19 @@ function observarTela() {
         value: number;
         hadRecentInput: boolean;
       })[]) {
-        if (!e.hadRecentInput) w.__lm.cls += e.value;
+        if (e.hadRecentInput) continue;
+        w.__lm.cls += e.value;
+        const r = location.pathname;
+        w.__lm.porRota[r] = (w.__lm.porRota[r] ?? 0) + e.value;
       }
     }).observe({ type: 'layout-shift', buffered: true });
     new PerformanceObserver((l) => {
-      for (const e of l.getEntries()) w.__lm.inp = Math.max(w.__lm.inp, e.duration);
+      for (const e of l.getEntries()) {
+        if (e.duration > w.__lm.inp) {
+          w.__lm.inp = e.duration;
+          w.__lm.rotaInp = location.pathname;
+        }
+      }
     }).observe({ type: 'event', buffered: true, durationThreshold: 16 } as PerformanceObserverInit);
   } catch {
     // navegador sem algum dos tipos: mede o que der
@@ -173,10 +201,12 @@ export class Medidor {
     this.t0 = Date.now();
     await this.page
       .evaluate(() => {
-        const w = window as unknown as { __lm?: { cls: number; inp: number } };
+        const w = window as unknown as { __lm?: Lm };
         if (w.__lm) {
           w.__lm.cls = 0;
           w.__lm.inp = 0;
+          w.__lm.porRota = {};
+          w.__lm.rotaInp = '';
         }
       })
       .catch(() => undefined);
@@ -186,10 +216,7 @@ export class Medidor {
     const ms = Date.now() - this.t0;
     const sinais = this.humano.colherSinais();
     const tela = await this.page
-      .evaluate(
-        () =>
-          (window as unknown as { __lm?: { lcp: number | null; cls: number; inp: number } }).__lm,
-      )
+      .evaluate(() => (window as unknown as { __lm?: Lm }).__lm)
       .catch(() => undefined);
     const falhaNaTela = await this.page
       .getByText(/^Não foi possível/)
@@ -215,6 +242,10 @@ export class Medidor {
             lcp: this.documentoNovo ? tela.lcp : null,
             cls: Number(tela.cls.toFixed(3)),
             inp: Math.round(tela.inp),
+            rotaCls: Object.entries(tela.porRota ?? {}).sort((a, b) => b[1] - a[1])[0]
+              ? rotaDaTela(Object.entries(tela.porRota).sort((a, b) => b[1] - a[1])[0]![0])
+              : undefined,
+            rotaInp: tela.rotaInp ? rotaDaTela(tela.rotaInp) : undefined,
           }
         : undefined,
     };
@@ -269,12 +300,14 @@ export class Medidor {
     const pula = telas.find((t) => t.cls > 0.1);
     if (pula) {
       nota -= 0.5;
-      queixas.push(`A tela ${pula.rota} mudou de lugar enquanto eu lia.`);
+      queixas.push(`A tela ${pula.rotaCls ?? pula.rota} mudou de lugar enquanto eu lia.`);
     }
     const travada = telas.find((t) => t.inp > 200);
     if (travada) {
       nota -= 0.5;
-      queixas.push(`Um clique em ${travada.rota} demorou ${travada.inp} ms para responder.`);
+      queixas.push(
+        `Um clique em ${travada.rotaInp ?? travada.rota} demorou ${travada.inp} ms para responder.`,
+      );
     }
     const carga = telas.find((t) => (t.lcp ?? 0) > 2500);
     if (carga) {

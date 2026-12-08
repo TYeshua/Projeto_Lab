@@ -15,8 +15,12 @@ function nomeDoRotulo(rotulo: RegExp): string {
 export async function irPara(page: Page, humano: Humano, rotulo: RegExp, reserva: string) {
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
   const link = nav.getByRole('link', { name: rotulo }).first();
+  // Atalhos do topo (ex.: o sino de notificações no celular) também estão à vista.
+  const noTopo = page.locator('header').getByRole('link', { name: rotulo }).first();
   if (await link.isVisible().catch(() => false)) {
     await humano.clicar(link);
+  } else if (await noTopo.isVisible().catch(() => false)) {
+    await humano.clicar(noTopo);
   } else {
     const mais = nav.getByRole('button', { name: 'Mais' });
     if (await mais.isVisible().catch(() => false)) {
