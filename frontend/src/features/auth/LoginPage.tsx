@@ -55,6 +55,10 @@ export function LoginPage() {
     if (novos.senha) return senhaRef.current?.focus();
     setErro(null);
     setEnviando(true);
+    // Enquanto o login vai e volta, já baixa a área logada e a tela inicial (os robôs mediram
+    // 4,5 a 8 s entre o "Entrar" e o início pronto na homologação).
+    void import('../../shell/AreaLogada').catch(() => undefined);
+    void import('../home/HomePage').catch(() => undefined);
     try {
       const { error } = await db().auth.signInWithPassword({ email, password });
       if (error) {

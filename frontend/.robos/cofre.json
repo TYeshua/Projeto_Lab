@@ -1,0 +1,53 @@
+{
+  "base": "https://projeto-lab-iota.vercel.app",
+  "atores": {
+    "coord-alfa": {
+      "email": "thiagoyeshua01+robo-coord-alfa@gmail.com",
+      "senha": "bVl03VtsEadyYSdeScMu!9a",
+      "totp": "HFIQEJYTT4TR44SRABG7KSRJVXYE2FBR"
+    },
+    "alfa-ana": {
+      "email": "thiagoyeshua01+robo-alfa-ana@gmail.com",
+      "senha": "7FSILGh8EkTLDYa0CmMR!9a"
+    },
+    "alfa-bruno": {
+      "email": "thiagoyeshua01+robo-alfa-bruno@gmail.com",
+      "senha": "lBDL7WrWVylLxmI69R0k!9a"
+    },
+    "alfa-carla": {
+      "email": "thiagoyeshua01+robo-alfa-carla@gmail.com",
+      "senha": "_-nkWsBST4FR-yIr0Mdq!9a"
+    },
+    "alfa-diego": {
+      "email": "thiagoyeshua01+robo-alfa-diego@gmail.com",
+      "senha": "OPUr_HMSQ-QmUlWYO5B2!9a"
+    },
+    "alfa-eduarda": {
+      "email": "thiagoyeshua01+robo-alfa-eduarda@gmail.com",
+      "senha": "H4dWhXcTDrtBNnNmol6A!9a"
+    },
+    "alfa-fabio": {
+      "email": "thiagoyeshua01+robo-alfa-fabio@gmail.com",
+      "senha": "OjrqwHcYcshK-iTqm409!9a"
+    },
+    "alfa-gabriela": {
+      "email": "thiagoyeshua01+robo-alfa-gabriela@gmail.com",
+      "senha": "jUSHu42p1nCgBVTbFbNt!9a"
+    }
+  },
+  "labs": {
+    "alfa": {
+      "projetoUrl": "/lab/ae073137-f2a8-4624-8b2c-7fd52b984a93/projetos/48b7d56a-9ef4-4c74-9ab8-6f459c06abba",
+      "convite": "bvSDoZxbuNFm"
+    }
+  },
+  "planos": {
+    "alfa-ana": "/planos/a9dec04a-bd80-48f5-973b-f0754f23a990",
+    "alfa-bruno": "/planos/17c00d20-c256-4511-8e50-68004ca65a51",
+    "alfa-carla": "/planos/dfaef37c-6875-422a-b98d-b92d3fa69aa9",
+    "alfa-diego": "/planos/3ebf206a-1c9e-4dbd-82e6-2c1c5fdd1951",
+    "alfa-eduarda": "/planos/e960356c-a936-4ce2-bddc-584d3a367360",
+    "alfa-fabio": "/planos/4352b057-da49-408e-a716-29bd9cb92daa",
+    "alfa-gabriela": "/planos/ad70f89d-ccc7-4e21-8a50-12add083115c"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://projeto-lab-iota.vercel.app",
+      "localStorage": [
+        {
+          "name": "sb-qwdbdiokhafrvcwairjc-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjUyMjVmNWE2LTcyMWItNGMwNy04YmJkLTIyMDFjMGJjNmI1YSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3F3ZGJkaW9raGFmcnZjd2FpcmpjLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiI4MjlmZDhkZC1hYWE4LTQwNmQtOGFlZC1iZWYwMzQyZjA0YjEiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk2NzYwMTg4LCJpYXQiOjE3OTY3NTY1ODgsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWNhcmxhQGdtYWlsLmNvbSIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiYWNhZGVtaWNfbGV2ZWwiOiJJQyIsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWNhcmxhQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJmdWxsX25hbWUiOiJDYXJsYSBOb2d1ZWlyYSAocm9iw7QpIiwicGhvbmVfdmVyaWZpZWQiOmZhbHNlLCJzdWIiOiI4MjlmZDhkZC1hYWE4LTQwNmQtOGFlZC1iZWYwMzQyZjA0YjEiLCJ0ZXJtc192ZXJzaW9uIjoiMjAyNy0wMSJ9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6InBhc3N3b3JkIiwidGltZXN0YW1wIjoxNzk2NzU2NTg4fV0sInNlc3Npb25faWQiOiI5ZDNkMzhjZC02ZTdlLTQ1MWYtYTE5My0yMzY5M2JlMmNmMzkiLCJpc19hbm9ueW1vdXMiOmZhbHNlfQ.sA-1RH5N_nTKmLTR5F8RNW81a973jnRixqdkRkqDCuQ83LrWw66_pGHnq7OLD-xjrF_I1JVISa4_cy3IWUbKmA\",\"token_type\":\"bearer\",\"expires_in\":3600,\"expires_at\":1796760188,\"refresh_token\":\"renngbbsvd7t\",\"user\":{\"id\":\"829fd8dd-aaa8-406d-8aed-bef0342f04b1\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"thiagoyeshua01+robo-alfa-carla@gmail.com\",\"email_confirmed_at\":\"2026-12-08T19:03:08.246620569Z\",\"phone\":\"\",\"last_sign_in_at\":\"2026-12-08T19:03:08.257245621Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-carla@gmail.com\",\"email_verified\":true,\"full_name\":\"Carla Nogueira (robô)\",\"phone_verified\":false,\"sub\":\"829fd8dd-aaa8-406d-8aed-bef0342f04b1\",\"terms_version\":\"2027-01\"},\"identities\":[{\"identity_id\":\"c91bd323-c780-4d84-b094-f52605308afb\",\"id\":\"829fd8dd-aaa8-406d-8aed-bef0342f04b1\",\"user_id\":\"829fd8dd-aaa8-406d-8aed-bef0342f04b1\",\"identity_data\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-carla@gmail.com\",\"email_verified\":true,\"full_name\":\"Carla Nogueira (robô)\",\"phone_verified\":false,\"sub\":\"829fd8dd-aaa8-406d-8aed-bef0342f04b1\",\"terms_version\":\"2027-01\"},\"provider\":\"email\",\"last_sign_in_at\":\"2026-12-08T19:03:08.238143804Z\",\"created_at\":\"2026-12-08T19:03:08.23819Z\",\"updated_at\":\"2026-12-08T19:03:08.23819Z\",\"email\":\"thiagoyeshua01+robo-alfa-carla@gmail.com\"}],\"created_at\":\"2026-12-08T19:03:08.233974Z\",\"updated_at\":\"2026-12-08T19:03:08.259403Z\",\"is_anonymous\":false}}"
+        }
+      ]
+    }
+  ]
+}

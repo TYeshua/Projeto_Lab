@@ -623,7 +623,9 @@ function pular(e: MouseEvent<HTMLElement>) {
 }
 
 function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclado: boolean }) {
-  const { labEmFoco, destinos } = useNavegacaoCompacta();
+  const { labEmFoco, destinos, secoes } = useNavegacaoCompacta();
+  // Notificações ficam à vista no topo (os robôs no celular só as achavam pela folha "Mais").
+  const sino = secoes.flatMap((s) => s.itens).find((i) => i.id === 'notificacoes');
   const { pathname } = useLocation();
   const barra = useRef<HTMLUListElement>(null);
   // O traço pêssego do destino ativo desliza de um destino para o outro.
@@ -670,6 +672,22 @@ function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclad
         ) : (
           <span className="flex-1" />
         )}
+        {sino ? (
+          <NavLink
+            to={sino.para}
+            aria-label={sino.contador ? `Notificações, ${sino.rotuloContador}` : 'Notificações'}
+            className={({ isActive }) =>
+              `relative inline-flex size-11 shrink-0 items-center justify-center rounded-pilula transition-[scale] duration-[var(--duracao-rapida)] ease-saida active:scale-90 focus-visible:outline-pessego ${
+                isActive ? 'bg-sobre-petroleo/10' : ''
+              }`
+            }
+          >
+            <span className="relative" aria-hidden="true">
+              <IconeNav nome={sino.icone} size={22} />
+              <ContadorNoIcone item={sino} />
+            </span>
+          </NavLink>
+        ) : null}
         <button
           type="button"
           onClick={() => setFolha('conta')}

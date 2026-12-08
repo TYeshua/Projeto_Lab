@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://projeto-lab-iota.vercel.app",
+      "localStorage": [
+        {
+          "name": "sb-qwdbdiokhafrvcwairjc-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjUyMjVmNWE2LTcyMWItNGMwNy04YmJkLTIyMDFjMGJjNmI1YSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3F3ZGJkaW9raGFmcnZjd2FpcmpjLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiJhMWM3ZDVjNC1iZDczLTQ3MDItYThjNS04OGUzZmY0MzFmZWYiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk2NzYwMTU2LCJpYXQiOjE3OTY3NTY1NTYsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWJydW5vQGdtYWlsLmNvbSIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiYWNhZGVtaWNfbGV2ZWwiOiJNRVNUUkFETyIsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWJydW5vQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJmdWxsX25hbWUiOiJCcnVubyBUZWl4ZWlyYSAocm9iw7QpIiwicGhvbmVfdmVyaWZpZWQiOmZhbHNlLCJzdWIiOiJhMWM3ZDVjNC1iZDczLTQ3MDItYThjNS04OGUzZmY0MzFmZWYiLCJ0ZXJtc192ZXJzaW9uIjoiMjAyNy0wMSJ9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6InBhc3N3b3JkIiwidGltZXN0YW1wIjoxNzk2NzU2NTU2fV0sInNlc3Npb25faWQiOiJmY2ZjYWRkOC0zMTE4LTQ0ZGItOGIxOS01YjcwYmY1YzU5ODYiLCJpc19hbm9ueW1vdXMiOmZhbHNlfQ.7Qz-hI1FXIDRKP6oAgRnBR11RHf6R2aYYHv6jZu-9qKHAjsBKlfS1foH0qKKFWdUPIpCzfBoM90CemnKEnAuUg\",\"token_type\":\"bearer\",\"expires_in\":3600,\"expires_at\":1796760156,\"refresh_token\":\"l2k6acdxgf3o\",\"user\":{\"id\":\"a1c7d5c4-bd73-4702-a8c5-88e3ff431fef\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"thiagoyeshua01+robo-alfa-bruno@gmail.com\",\"email_confirmed_at\":\"2026-12-08T19:02:36.776069646Z\",\"phone\":\"\",\"last_sign_in_at\":\"2026-12-08T19:02:36.7790602Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"academic_level\":\"MESTRADO\",\"email\":\"thiagoyeshua01+robo-alfa-bruno@gmail.com\",\"email_verified\":true,\"full_name\":\"Bruno Teixeira (robô)\",\"phone_verified\":false,\"sub\":\"a1c7d5c4-bd73-4702-a8c5-88e3ff431fef\",\"terms_version\":\"2027-01\"},\"identities\":[{\"identity_id\":\"e02ff1fe-b35d-40d3-a06f-9e892d122720\",\"id\":\"a1c7d5c4-bd73-4702-a8c5-88e3ff431fef\",\"user_id\":\"a1c7d5c4-bd73-4702-a8c5-88e3ff431fef\",\"identity_data\":{\"academic_level\":\"MESTRADO\",\"email\":\"thiagoyeshua01+robo-alfa-bruno@gmail.com\",\"email_verified\":true,\"full_name\":\"Bruno Teixeira (robô)\",\"phone_verified\":false,\"sub\":\"a1c7d5c4-bd73-4702-a8c5-88e3ff431fef\",\"terms_version\":\"2027-01\"},\"provider\":\"email\",\"last_sign_in_at\":\"2026-12-08T19:02:36.773577617Z\",\"created_at\":\"2026-12-08T19:02:36.773625Z\",\"updated_at\":\"2026-12-08T19:02:36.773625Z\",\"email\":\"thiagoyeshua01+robo-alfa-bruno@gmail.com\"}],\"created_at\":\"2026-12-08T19:02:36.759852Z\",\"updated_at\":\"2026-12-08T19:02:36.783045Z\",\"is_anonymous\":false}}"
+        }
+      ]
+    }
+  ]
+}

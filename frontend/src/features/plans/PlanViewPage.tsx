@@ -104,16 +104,18 @@ export function PlanViewPage() {
           {meta.project?.title}
         </>
       }
+      atalhos={
+        <LinkButton
+          variante="secundario"
+          sobreFaixa
+          to={`/planos/${id}/tarefas`}
+          icone={<CheckCircle size={18} />}
+        >
+          Tarefas
+        </LinkButton>
+      }
       acoes={
         <>
-          <LinkButton
-            variante="secundario"
-            sobreFaixa
-            to={`/planos/${id}/tarefas`}
-            icone={<CheckCircle size={18} />}
-          >
-            Tarefas
-          </LinkButton>
           {temRelatorios ? (
             <LinkButton
               variante="secundario"
@@ -227,6 +229,14 @@ export function PlanViewPage() {
                   Nenhum relatório enviado ainda.
                 </p>
               )}
+            </Section>
+          ) : meta.report_frequency && prazos.isLoading ? (
+            // Reserva o lugar da seção enquanto os prazos carregam: sem isso, ela aparece depois
+            // e empurra o plano inteiro para baixo (deslocamento medido pelos robôs).
+            <Section primeira id="plano-relatorios" titulo="Relatórios">
+              <div className="min-h-72">
+                <Carregando forma="lista" linhas={4} rotulo="Carregando os prazos do plano…" />
+              </div>
             </Section>
           ) : null}
 

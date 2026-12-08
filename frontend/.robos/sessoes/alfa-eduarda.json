@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://projeto-lab-iota.vercel.app",
+      "localStorage": [
+        {
+          "name": "sb-qwdbdiokhafrvcwairjc-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjUyMjVmNWE2LTcyMWItNGMwNy04YmJkLTIyMDFjMGJjNmI1YSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3F3ZGJkaW9raGFmcnZjd2FpcmpjLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiIwMjNhOWExZC00YzZlLTQyYTEtODQyNS05ZTUwZTY5ZjdjNmQiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk2NzYwMjUzLCJpYXQiOjE3OTY3NTY2NTMsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWVkdWFyZGFAZ21haWwuY29tIiwicGhvbmUiOiIiLCJhcHBfbWV0YWRhdGEiOnsicHJvdmlkZXIiOiJlbWFpbCIsInByb3ZpZGVycyI6WyJlbWFpbCJdfSwidXNlcl9tZXRhZGF0YSI6eyJhY2FkZW1pY19sZXZlbCI6IklDIiwiZW1haWwiOiJ0aGlhZ295ZXNodWEwMStyb2JvLWFsZmEtZWR1YXJkYUBnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZnVsbF9uYW1lIjoiRWR1YXJkYSBGb250ZXMgKHJvYsO0KSIsInBob25lX3ZlcmlmaWVkIjpmYWxzZSwic3ViIjoiMDIzYTlhMWQtNGM2ZS00MmExLTg0MjUtOWU1MGU2OWY3YzZkIiwidGVybXNfdmVyc2lvbiI6IjIwMjctMDEifSwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJhYWwiOiJhYWwxIiwiYW1yIjpbeyJtZXRob2QiOiJwYXNzd29yZCIsInRpbWVzdGFtcCI6MTc5Njc1NjY1M31dLCJzZXNzaW9uX2lkIjoiYjFkMjllZmItMWVjNi00MTQ5LWI0NjgtM2I5OGQwNTg2NzhjIiwiaXNfYW5vbnltb3VzIjpmYWxzZX0.2PYxw5BkANh3zS69NIC2oPMlzRVPGAW0xLPrtvxTS6kA7wOR-sOkLOVmQCJPBKUB0Q4v0dYslQnYO8YfWi5V-g\",\"token_type\":\"bearer\",\"expires_in\":3600,\"expires_at\":1796760253,\"refresh_token\":\"47xkiol6rgwz\",\"user\":{\"id\":\"023a9a1d-4c6e-42a1-8425-9e50e69f7c6d\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"thiagoyeshua01+robo-alfa-eduarda@gmail.com\",\"email_confirmed_at\":\"2026-12-08T19:04:13.421655186Z\",\"phone\":\"\",\"last_sign_in_at\":\"2026-12-08T19:04:13.433015558Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-eduarda@gmail.com\",\"email_verified\":true,\"full_name\":\"Eduarda Fontes (robô)\",\"phone_verified\":false,\"sub\":\"023a9a1d-4c6e-42a1-8425-9e50e69f7c6d\",\"terms_version\":\"2027-01\"},\"identities\":[{\"identity_id\":\"a188b886-bbd6-407c-bda7-c7d1dae44ecf\",\"id\":\"023a9a1d-4c6e-42a1-8425-9e50e69f7c6d\",\"user_id\":\"023a9a1d-4c6e-42a1-8425-9e50e69f7c6d\",\"identity_data\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-eduarda@gmail.com\",\"email_verified\":true,\"full_name\":\"Eduarda Fontes (robô)\",\"phone_verified\":false,\"sub\":\"023a9a1d-4c6e-42a1-8425-9e50e69f7c6d\",\"terms_version\":\"2027-01\"},\"provider\":\"email\",\"last_sign_in_at\":\"2026-12-08T19:04:13.417827919Z\",\"created_at\":\"2026-12-08T19:04:13.417884Z\",\"updated_at\":\"2026-12-08T19:04:13.417884Z\",\"email\":\"thiagoyeshua01+robo-alfa-eduarda@gmail.com\"}],\"created_at\":\"2026-12-08T19:04:13.400277Z\",\"updated_at\":\"2026-12-08T19:04:13.436789Z\",\"is_anonymous\":false}}"
+        }
+      ]
+    }
+  ]
+}

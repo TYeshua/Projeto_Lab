@@ -1171,3 +1171,17 @@ Com `prefers-reduced-motion`, tudo fica parado (T-UI-11). Os testes de telas e o
 **Medições:**
 - /entrar: 175,4 kB de JS e 14,8 kB de CSS.
 - Vitest: 254.
+
+### Correções a partir da avaliação dos robôs (08/12/2026)
+
+Os robôs da simulação mediram estes problemas na homologação, nas primeiras sessões do Laboratório Robô Alfa:
+
+| Achado medido | Correção |
+|---|---|
+| A consulta de planos (`work_plans`) levava 3,9 s na tela inicial da coordenação. A lista carregava todos os planos com o conteúdo inteiro, e o RLS conferia cada linha aninhada | `useVisiblePlans` passa a trazer só o **resumo** (meta, título, vigência, equipe). O "Relatório da vez" e o "Plano em edição" buscam o plano completo, um de cada vez, com esqueleto enquanto carregam. |
+| Do "Entrar" até o início pronto: 4,5 a 8 s | Ao enviar o login, a área logada e a tela inicial começam a baixar em paralelo com o pedido. |
+| No celular, "Notificações" só pela folha "Mais" | Sino com contador no topo do celular. |
+| No celular, "Tarefas" do plano escondido em "Mais ações" | Novo `atalhos` no `PageHeader`: ações de uso diário que ficam à vista também no celular. "Tarefas" é o primeiro. |
+| A página do plano "pulava" enquanto carregava | A seção "Relatórios" reserva o lugar com um esqueleto enquanto os prazos carregam. Antes, ela aparecia depois e empurrava o plano para baixo. |
+
+/entrar: 175,4 kB de JS. Os robôs medem de novo a cada rodada, e a comparação entra no painel de avaliação.

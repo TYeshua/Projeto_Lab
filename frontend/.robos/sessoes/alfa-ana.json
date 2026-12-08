@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://projeto-lab-iota.vercel.app",
+      "localStorage": [
+        {
+          "name": "sb-qwdbdiokhafrvcwairjc-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjUyMjVmNWE2LTcyMWItNGMwNy04YmJkLTIyMDFjMGJjNmI1YSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3F3ZGJkaW9raGFmcnZjd2FpcmpjLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiI5NzAyYWRiYy03MWNiLTRkOTQtOWNhZS1lZTc3ZThkMGFjMDUiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk2NzYwMTI0LCJpYXQiOjE3OTY3NTY1MjQsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWFuYUBnbWFpbC5jb20iLCJwaG9uZSI6IiIsImFwcF9tZXRhZGF0YSI6eyJwcm92aWRlciI6ImVtYWlsIiwicHJvdmlkZXJzIjpbImVtYWlsIl19LCJ1c2VyX21ldGFkYXRhIjp7ImFjYWRlbWljX2xldmVsIjoiSUMiLCJlbWFpbCI6InRoaWFnb3llc2h1YTAxK3JvYm8tYWxmYS1hbmFAZ21haWwuY29tIiwiZW1haWxfdmVyaWZpZWQiOnRydWUsImZ1bGxfbmFtZSI6IkFuYSBMw7pjaWEgTW9yYWVzIChyb2LDtCkiLCJwaG9uZV92ZXJpZmllZCI6ZmFsc2UsInN1YiI6Ijk3MDJhZGJjLTcxY2ItNGQ5NC05Y2FlLWVlNzdlOGQwYWMwNSIsInRlcm1zX3ZlcnNpb24iOiIyMDI3LTAxIn0sInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYWFsIjoiYWFsMSIsImFtciI6W3sibWV0aG9kIjoicGFzc3dvcmQiLCJ0aW1lc3RhbXAiOjE3OTY3NTY1MjR9XSwic2Vzc2lvbl9pZCI6ImNiYTNhMDU1LWZiN2YtNDQyOS04OGI4LTBiZGU1MTEyZWE5MCIsImlzX2Fub255bW91cyI6ZmFsc2V9.rVexwwX6gIMKKOIgqXXbQCXg6YfKG62V30KFWElLU1vifdYzLOSxjSPltzcO7wjD93eY-uLi76on-KtDxa3fLg\",\"token_type\":\"bearer\",\"expires_in\":3600,\"expires_at\":1796760124,\"refresh_token\":\"7k5qtwil4opk\",\"user\":{\"id\":\"9702adbc-71cb-4d94-9cae-ee77e8d0ac05\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"thiagoyeshua01+robo-alfa-ana@gmail.com\",\"email_confirmed_at\":\"2026-12-08T19:02:04.044474306Z\",\"phone\":\"\",\"last_sign_in_at\":\"2026-12-08T19:02:04.049354723Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-ana@gmail.com\",\"email_verified\":true,\"full_name\":\"Ana Lúcia Moraes (robô)\",\"phone_verified\":false,\"sub\":\"9702adbc-71cb-4d94-9cae-ee77e8d0ac05\",\"terms_version\":\"2027-01\"},\"identities\":[{\"identity_id\":\"da7e7090-3165-4ba8-afba-3164266d6d7a\",\"id\":\"9702adbc-71cb-4d94-9cae-ee77e8d0ac05\",\"user_id\":\"9702adbc-71cb-4d94-9cae-ee77e8d0ac05\",\"identity_data\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-ana@gmail.com\",\"email_verified\":true,\"full_name\":\"Ana Lúcia Moraes (robô)\",\"phone_verified\":false,\"sub\":\"9702adbc-71cb-4d94-9cae-ee77e8d0ac05\",\"terms_version\":\"2027-01\"},\"provider\":\"email\",\"last_sign_in_at\":\"2026-12-08T19:02:04.038962339Z\",\"created_at\":\"2026-12-08T19:02:04.039014Z\",\"updated_at\":\"2026-12-08T19:02:04.039014Z\",\"email\":\"thiagoyeshua01+robo-alfa-ana@gmail.com\"}],\"created_at\":\"2026-12-08T19:02:04.007612Z\",\"updated_at\":\"2026-12-08T19:02:04.055099Z\",\"is_anonymous\":false}}"
+        }
+      ]
+    }
+  ]
+}
