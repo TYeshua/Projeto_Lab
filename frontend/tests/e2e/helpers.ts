@@ -164,6 +164,16 @@ export async function sair(page: Page) {
 }
 
 export async function semViolacoesGraves(page: Page, contexto: string) {
+  // O contraste é medido com a tela parada: espera as animações finitas (a entrada de uma
+  // parte do editor começa transparente). As infinitas (marca girando, cursor) não contam.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const resultado = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
