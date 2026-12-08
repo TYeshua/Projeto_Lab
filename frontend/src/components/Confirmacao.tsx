@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { prepararPicote } from '../lib/picote';
 import { Aviso } from './Aviso';
 import { Button } from './Button';
@@ -33,23 +33,27 @@ export function Confirmacao({
   carregando?: boolean;
   erro?: string | null;
 }) {
+  // O último pedido continua na tela enquanto o diálogo sai (a animação de saída).
+  const [mostrado, setMostrado] = useState(pedido);
+  if (pedido && pedido !== mostrado) setMostrado(pedido);
+  const p = pedido ?? mostrado;
   return (
-    <Dialog aberto={pedido !== null} onFechar={onFechar} titulo={pedido?.titulo ?? ''}>
-      {pedido ? (
+    <Dialog aberto={pedido !== null} onFechar={onFechar} titulo={p?.titulo ?? ''}>
+      {p ? (
         <div className="flex flex-col gap-4">
-          <div className="medida text-texto text-tinta">{pedido.texto}</div>
+          <div className="medida text-texto text-tinta">{p.texto}</div>
           {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <Button variante="secundario" onClick={onFechar}>
               Cancelar
             </Button>
             <Button
-              variante={pedido.perigo === false ? 'principal' : 'perigo'}
+              variante={p.perigo === false ? 'principal' : 'perigo'}
               carregando={carregando}
               onClick={() => {
                 // A foto do item é tirada agora, antes que a lista o retire.
-                const picote = pedido.picotar ? prepararPicote(pedido.picotar) : null;
-                void pedido
+                const picote = p.picotar ? prepararPicote(p.picotar) : null;
+                void p
                   .acao()
                   .then(() => {
                     onFechar();
@@ -58,7 +62,7 @@ export function Confirmacao({
                   .catch(() => undefined);
               }}
             >
-              {pedido.rotulo}
+              {p.rotulo}
             </Button>
           </div>
         </div>

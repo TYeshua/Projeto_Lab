@@ -203,7 +203,7 @@ export function MinhasTarefasPage() {
                     {g === 'ATRASADAS' ? 'Nada atrasado.' : 'Nada para hoje.'}
                   </p>
                 ) : (
-                  <ul className="flex flex-col divide-y divide-linha rounded-painel border border-linha bg-gelo-superficie">
+                  <ul className="entrada-escalonada flex flex-col divide-y divide-linha rounded-painel border border-linha bg-gelo-superficie">
                     {doGrupo.map((t) => (
                       <li key={t.id} className="flex items-start gap-2 px-2 py-2">
                         {t.pode_editar ? (

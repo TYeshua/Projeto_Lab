@@ -7,7 +7,7 @@ import type { ReactNode } from 'react';
 
 export type VarianteBotao = 'principal' | 'vez' | 'secundario' | 'discreto' | 'perigo';
 const BASE_BOTAO =
-  'relative inline-flex min-h-11 items-center justify-center gap-2 rounded-controle px-4 text-texto-pequeno font-medium whitespace-nowrap select-none transition-colors duration-[var(--duracao-rapida)] ease-[var(--ease-padrao)] disabled:cursor-not-allowed aria-disabled:cursor-not-allowed';
+  'relative inline-flex min-h-11 items-center justify-center gap-2 rounded-controle px-4 text-texto-pequeno font-medium whitespace-nowrap select-none transition-[color,background-color,border-color,scale] duration-[var(--duracao-rapida)] ease-saida active:scale-[0.97] disabled:cursor-not-allowed disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:active:scale-100';
 
 const DESATIVADO =
   'disabled:border-transparent disabled:bg-gelo-3 disabled:text-tinta-suave aria-disabled:border-transparent aria-disabled:bg-gelo-3 aria-disabled:text-tinta-suave';

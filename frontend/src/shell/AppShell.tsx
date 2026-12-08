@@ -169,7 +169,7 @@ function ItemDaBarra({ item, recolhida }: { item: ItemNav; recolhida: boolean })
         aria-label={recolhida ? item.rotulo : undefined}
         {...(recolhida ? dica(item.rotulo) : {})}
         className={({ isActive }) =>
-          `relative flex min-h-11 items-center gap-3 rounded-controle text-texto-pequeno transition-colors duration-[var(--duracao-rapida)] focus-visible:outline-pessego ${
+          `relative flex min-h-11 items-center gap-3 rounded-controle text-texto-pequeno transition-[color,background-color,scale] duration-[var(--duracao-rapida)] ease-saida active:scale-[0.98] focus-visible:outline-pessego ${
             recolhida ? 'justify-center px-0' : 'px-3'
           } ${
             isActive
@@ -799,7 +799,7 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
   };
   const altura = baixa ? 'min-h-12' : 'min-h-16';
   const item =
-    'relative flex w-full flex-col items-center justify-center gap-1 rounded-controle text-[0.75rem] leading-4 focus-visible:-outline-offset-2 focus-visible:outline-pessego';
+    'relative flex w-full flex-col items-center justify-center gap-1 rounded-controle text-[0.75rem] leading-4 transition-[color,background-color,scale] duration-[var(--duracao-rapida)] ease-saida active:scale-95 focus-visible:-outline-offset-2 focus-visible:outline-pessego';
 
   return (
     <aside

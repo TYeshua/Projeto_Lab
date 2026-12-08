@@ -71,7 +71,7 @@ export function CartaoDaTarefa({
         e.dataTransfer.effectAllowed = 'move';
       }}
       onKeyDown={onTeclaDeMover}
-      className={`group relative rounded-painel border bg-gelo-superficie p-3 transition-colors duration-[var(--duracao-rapida)] hover:border-linha-forte focus-within:border-linha-forte ${
+      className={`group relative rounded-painel border bg-gelo-superficie p-3 transition-[border-color,translate,box-shadow] duration-[var(--duracao-media)] ease-saida hover:-translate-y-0.5 hover:border-linha-forte hover:shadow-flutuante focus-within:border-linha-forte ${
         atrasou ? 'border-atrasado-solido' : 'border-linha'
       } ${arrastavel ? 'cursor-grab active:cursor-grabbing' : ''}`}
     >
