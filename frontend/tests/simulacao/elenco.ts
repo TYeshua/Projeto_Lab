@@ -41,7 +41,7 @@ const tema = (
   atividades: string[],
 ) => ({ titulo, resumo, objetivo, especificos, atividades });
 
-export const ELENCO: Laboratorio[] = [
+const BASE: Laboratorio[] = [
   {
     slug: 'alfa',
     nome: 'Laboratório Robô Alfa — Perfuração',
@@ -265,6 +265,244 @@ export const ELENCO: Laboratorio[] = [
     ],
   },
 ];
+
+// ------------------------------------------------------------------ elenco ampliado
+// Além de Alfa e Beta, laboratórios gerados (mesmos nomes a cada rodada: o gerador é
+// determinístico). ROBO_LABS (padrão 7) e ROBO_BOLSISTAS (padrão 9 por laboratório) dão o
+// tamanho: 7 × (1 + 9) = 70 robôs.
+
+const PRENOMES = [
+  'Alice',
+  'Arthur',
+  'Beatriz',
+  'Caio',
+  'Clara',
+  'Davi',
+  'Elisa',
+  'Enzo',
+  'Felipe',
+  'Flávia',
+  'Gustavo',
+  'Helena',
+  'Igor',
+  'Júlia',
+  'Laura',
+  'Leonardo',
+  'Lívia',
+  'Mateus',
+  'Manuela',
+  'Otávio',
+  'Paula',
+  'Rafael',
+  'Renata',
+  'Samuel',
+  'Sofia',
+  'Tiago',
+  'Valentina',
+  'Vitor',
+  'Yasmin',
+  'Rodrigo',
+  'Natália',
+  'Henrique',
+  'Larissa',
+  'André',
+  'Camila',
+  'Pedro',
+];
+const SOBRENOMES = [
+  'Araújo',
+  'Barbosa',
+  'Cardoso',
+  'Castro',
+  'Correia',
+  'Cunha',
+  'Dias',
+  'Farias',
+  'Freitas',
+  'Gomes',
+  'Lima',
+  'Machado',
+  'Martins',
+  'Melo',
+  'Monteiro',
+  'Moreira',
+  'Nunes',
+  'Pereira',
+  'Pinto',
+  'Queiroz',
+  'Ramos',
+  'Rocha',
+  'Santana',
+  'Siqueira',
+  'Souza',
+  'Tavares',
+  'Vieira',
+];
+const AREAS: { slug: string; nome: string; projeto: string; temas: string[] }[] = [
+  {
+    slug: 'gama',
+    nome: 'Laboratório Robô Gama — Produção',
+    projeto: 'Elevação artificial e garantia de escoamento (robôs)',
+    temas: [
+      'bombeio centrífugo submerso',
+      'gas lift contínuo',
+      'formação de hidratos',
+      'deposição de parafina',
+      'escoamento multifásico',
+      'controle de golfadas',
+      'medição multifásica',
+      'corrosão em dutos',
+      'otimização de produção',
+    ],
+  },
+  {
+    slug: 'delta',
+    nome: 'Laboratório Robô Delta — Geofísica',
+    projeto: 'Imageamento sísmico de reservatórios (robôs)',
+    temas: [
+      'inversão sísmica',
+      'atributos sísmicos',
+      'migração em profundidade',
+      'modelagem de velocidades',
+      'sísmica 4D',
+      'análise de AVO',
+      'interpretação estrutural',
+      'atenuação de ruído',
+      'tomografia de tempo de trânsito',
+    ],
+  },
+  {
+    slug: 'epsilon',
+    nome: 'Laboratório Robô Épsilon — Refino',
+    projeto: 'Processos de refino e combustíveis (robôs)',
+    temas: [
+      'craqueamento catalítico',
+      'hidrotratamento',
+      'destilação atmosférica',
+      'blendagem de diesel',
+      'controle avançado de colunas',
+      'catalisadores',
+      'biocombustíveis',
+      'eficiência energética',
+      'tratamento de efluentes',
+    ],
+  },
+  {
+    slug: 'zeta',
+    nome: 'Laboratório Robô Zeta — Meio ambiente',
+    projeto: 'Impactos ambientais da cadeia do petróleo (robôs)',
+    temas: [
+      'derramamento de óleo',
+      'biorremediação',
+      'água produzida',
+      'emissões fugitivas',
+      'monitoramento costeiro',
+      'descomissionamento',
+      'licenciamento ambiental',
+      'captura de carbono',
+      'resíduos de perfuração',
+    ],
+  },
+  {
+    slug: 'eta',
+    nome: 'Laboratório Robô Eta — Automação',
+    projeto: 'Automação e dados em operações de poço (robôs)',
+    temas: [
+      'aprendizado de máquina em perfuração',
+      'gêmeo digital de sonda',
+      'detecção de kicks',
+      'visão computacional',
+      'manutenção preditiva',
+      'telemetria em tempo real',
+      'otimização de ROP',
+      'sensores de fundo',
+      'painéis operacionais',
+    ],
+  },
+];
+const JEITOS: Jeito[] = [
+  'pontual',
+  'pontual',
+  'pontual',
+  'caprichoso',
+  'caprichoso',
+  'sucinto',
+  'sucinto',
+  'atrasado',
+  'atrasado',
+  'sumido',
+];
+const NIVEIS: Bolsista['nivel'][] = ['IC', 'IC', 'MESTRADO', 'MESTRADO', 'DOUTORADO'];
+
+const semAcento = (t: string) =>
+  t
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z]+/g, '-');
+
+function bolsistaGerado(labSlug: string, area: string, i: number, semente: number): Bolsista {
+  const pre = PRENOMES[(semente * 7 + i * 5) % PRENOMES.length]!;
+  const sob = SOBRENOMES[(semente * 11 + i * 3) % SOBRENOMES.length]!;
+  const assunto = area;
+  return {
+    slug: `${labSlug}-${semAcento(pre)}-${i + 1}`,
+    nome: `${pre} ${sob} (robô)`,
+    nivel: NIVEIS[(semente + i) % NIVEIS.length]!,
+    jeito: JEITOS[(semente * 3 + i) % JEITOS.length]!,
+    celular: (semente + i) % 3 === 0,
+    tema: tema(
+      `Estudo sobre ${assunto}`,
+      `Investigar ${assunto} com dados do laboratório e da literatura.`,
+      `Avançar o conhecimento do grupo em ${assunto}.`,
+      [
+        `Revisar a literatura sobre ${assunto}`,
+        `Aplicar o método escolhido a um caso do laboratório`,
+      ],
+      [
+        'Revisão bibliográfica',
+        'Coleta e preparação dos dados',
+        'Análise dos resultados',
+        'Escrita',
+      ],
+    ),
+  };
+}
+
+function gerarElenco(labs: number, porLab: number): Laboratorio[] {
+  const base = BASE.slice(0, Math.max(0, Math.min(labs, BASE.length))).map((lab, l) => ({
+    ...lab,
+    bolsistas: [
+      ...lab.bolsistas.slice(0, porLab),
+      ...Array.from({ length: Math.max(0, porLab - lab.bolsistas.length) }, (_, i) =>
+        bolsistaGerado(
+          lab.slug,
+          lab.bolsistas[i % lab.bolsistas.length]!.tema.titulo.toLowerCase(),
+          lab.bolsistas.length + i,
+          l + 1,
+        ),
+      ),
+    ],
+  }));
+  const extras = AREAS.slice(0, Math.max(0, labs - BASE.length)).map((a, k) => ({
+    slug: a.slug,
+    nome: a.nome,
+    projeto: { codigo: `${a.slug.toUpperCase()}-01`, titulo: a.projeto },
+    coordenacao: {
+      slug: `coord-${a.slug}`,
+      nome: `${PRENOMES[(k * 13 + 4) % PRENOMES.length]} ${SOBRENOMES[(k * 17 + 2) % SOBRENOMES.length]} (robô)`,
+    },
+    bolsistas: Array.from({ length: porLab }, (_, i) =>
+      bolsistaGerado(a.slug, a.temas[i % a.temas.length]!, i, k + 3),
+    ),
+  }));
+  return [...base, ...extras];
+}
+
+export const ELENCO: Laboratorio[] = gerarElenco(
+  Number(process.env.ROBO_LABS ?? 7) || 7,
+  Number(process.env.ROBO_BOLSISTAS ?? 9) || 9,
+);
 
 /** Todos os atores, com o laboratório de cada um. */
 export function todosOsAtores() {

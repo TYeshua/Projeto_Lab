@@ -24,8 +24,25 @@ async function aparece(alvo: Locator, ms: number) {
 }
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-/** Vigência: do primeiro dia do mês até 11 meses depois (o plano "já estava em andamento"). */
+/** Ano comprimido (ROBO_ANO=1): planos de janeiro a dezembro, relatórios mensais, vividos mês a mês. */
+export const ANO = process.env.ROBO_ANO === '1';
+
+/** O ano simulado: do primeiro dia do mês 11 meses atrás até o fim do mês atual (12 meses). */
+export function inicioDoAno(): Date {
+  const hoje = new Date();
+  return new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() - 11, 1));
+}
+
+/**
+ * Vigência. No ano comprimido: os 12 meses do ano simulado. Fora dele: do primeiro dia do mês
+ * até 11 meses depois (o plano "já estava em andamento").
+ */
 function vigencia() {
+  if (ANO) {
+    const inicio = inicioDoAno();
+    const fim = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + 12, 0));
+    return { inicio: iso(inicio), fim: iso(fim) };
+  }
   const hoje = new Date();
   const inicio = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), 1));
   const fim = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 12, 0));
@@ -214,6 +231,17 @@ export async function revisarPlano(
   }
   await humano.clicar(aprovar);
   await expect(page.getByText(/Serão cobrados/)).toBeVisible({ timeout: 180_000 });
+  if (ANO) {
+    // Relatórios mensais, com prazo no dia 10 do mês seguinte: um por mês do ano simulado.
+    await humano.clicar(page.getByLabel('Mensal'));
+    await page.getByLabel('Dia do mês do prazo').fill('10');
+    await humano.clicar(page.getByRole('button', { name: 'Confirmar homologação' }));
+    await expect(page.getByText(/Plano homologado/)).toBeVisible({ timeout: 60_000 });
+    const lista = (palco.cofre.homologados ??= []);
+    if (!lista.includes(slugDoBolsista)) lista.push(slugDoBolsista);
+    guardarCofre(palco.cofre);
+    return 'homologou (mensal)';
+  }
   await humano.clicar(page.getByLabel('Este plano já estava em andamento antes do lab-manager'));
   await page.getByLabel('Acompanhar no lab-manager a partir de').fill(iso(new Date()));
   await humano.colar(
@@ -397,14 +425,14 @@ export async function publicarAviso(ator: Ator) {
 }
 
 /** Coordenação: cria uma demanda para o laboratório. */
-export async function criarDemanda(ator: Ator) {
+export async function criarDemanda(ator: Ator, hoje = new Date()) {
   const { page, humano } = ator;
   const titulo = humano.acaso.um(DEMANDAS);
   await irPara(page, humano, /^Agenda/, '/agenda');
   await humano.clicar(page.getByRole('button', { name: 'Nova demanda' }));
   const dialogo = page.getByRole('dialog', { name: 'Nova demanda' });
   await humano.digitar(dialogo.getByLabel('Título da demanda'), titulo);
-  const prazo = new Date(Date.now() + 7 * 86_400_000);
+  const prazo = new Date(hoje.getTime() + 7 * 86_400_000);
   await dialogo.getByLabel('Prazo').fill(iso(prazo));
   await humano.clicar(dialogo.getByRole('button', { name: 'Salvar demanda' }));
   await expect(dialogo).toBeHidden({ timeout: 30_000 });
@@ -412,13 +440,13 @@ export async function criarDemanda(ator: Ator) {
 }
 
 /** Coordenação: marca a reunião do grupo para a próxima sexta, às 14h. */
-export async function marcarReuniao(ator: Ator, lab: Laboratorio) {
+export async function marcarReuniao(ator: Ator, lab: Laboratorio, hoje = new Date()) {
   const { page, humano } = ator;
   await irPara(page, humano, /^Agenda/, '/agenda');
   await humano.clicar(page.getByRole('button', { name: 'Agendar ou avisar' }));
   await humano.clicar(page.getByRole('menuitem', { name: 'Marcar reunião ou apresentação' }));
   const dialogo = page.getByRole('dialog', { name: 'Marcar reunião ou apresentação' });
-  const sexta = new Date();
+  const sexta = new Date(hoje);
   sexta.setDate(sexta.getDate() + ((5 - sexta.getDay() + 7) % 7 || 7));
   await humano.digitar(dialogo.getByLabel('Título'), `Reunião do grupo — ${lab.projeto.codigo}`);
   await dialogo.getByLabel('Data').fill(iso(sexta));

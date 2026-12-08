@@ -67,6 +67,11 @@ export interface MedidaDaTarefa {
 }
 
 let versao = 'desconhecida';
+let mesSimulado: number | null = null;
+/** No ano comprimido: o mês simulado (1 a 12) entra em cada medida, para ver a evolução. */
+export function definirMesSimulado(mes: number | null) {
+  mesSimulado = mes;
+}
 export async function lerVersao(base: string) {
   try {
     const r = await fetch(new URL('/version.json', base));
@@ -80,7 +85,7 @@ function gravar(linha: Record<string, unknown>) {
   mkdirSync(resolve(DESTINO, '..'), { recursive: true });
   appendFileSync(
     DESTINO,
-    `${JSON.stringify({ quando: new Date().toISOString(), rodada: RODADA, versao, ...linha })}\n`,
+    `${JSON.stringify({ quando: new Date().toISOString(), rodada: RODADA, versao, mesSimulado, ...linha })}\n`,
   );
 }
 

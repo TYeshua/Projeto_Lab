@@ -4,6 +4,7 @@
 //   npm run robos:rotina     um dia de trabalho dos robôs
 //   … -- --sem-ver           sem abrir os navegadores
 //   … -- --local             contra o app local (npm run preview:e2e + Supabase local)
+//   … -- --paralelo 1        um laboratório por vez (padrão: 3, cada um numa janela)
 //
 // Na primeira montagem ele pergunta o seu e-mail (os robôs usam apelidos dele, como
 // voce+robo-alfa-ana@gmail.com) e guarda em .robos/config.json, fora do Git. No fim da montagem
@@ -50,6 +51,7 @@ const env = {
   ROBO_RODADA: modo === 'montar' ? 'montagem' : 'rotina',
   ROBO_VER: args.includes('--sem-ver') ? '0' : '1',
   ROBO_RITMO: process.env.ROBO_RITMO ?? '1',
+  ROBO_PARALELO: args.includes('--paralelo') ? args[args.indexOf('--paralelo') + 1] : '3',
   ...(local ? {} : { ROBO_BASE_URL: HOMOLOGACAO, ROBO_EMAIL_BASE: config.emailBase }),
 };
 console.log(

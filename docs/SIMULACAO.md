@@ -1,6 +1,25 @@
 # Simulação com robôs: dois laboratórios vivos na homologação
 
-Dezesseis robôs usam o lab-manager de verdade, pela tela e com dados reais no banco, sem mock. São dois laboratórios, cada um com uma coordenação e sete bolsistas. Os robôs se cadastram, entram, escrevem, revisam e erram como gente.
+**Setenta robôs** usam o lab-manager de verdade, pela tela e com dados reais no banco, sem mock. São sete laboratórios, cada um com uma coordenação e nove bolsistas. Os robôs se cadastram, entram, escrevem, revisam e erram como gente.
+
+- Dois parâmetros mudam o tamanho do elenco: `ROBO_LABS` (padrão 7) e `ROBO_BOLSISTAS` (padrão 9 por laboratório).
+- O elenco de **Alfa** e **Beta** é escrito à mão.
+- Os outros laboratórios (Gama: produção; Delta: geofísica; Épsilon: refino; Zeta: meio ambiente; Eta: automação) e os bolsistas extras são gerados. O gerador é determinístico: os nomes são os mesmos em toda rodada.
+
+## Um ano comprimido (só no CI)
+
+O trabalho `ano` do workflow roda os 70 robôs numa simulação de 12 meses:
+1. Eles montam os laboratórios com planos de janeiro a dezembro e relatórios mensais.
+2. Vivem os 12 meses em sequência. A cada mês, o relógio do navegador de todos vai para o começo do mês seguinte: o app mostra o relatório daquele mês como "da vez", e cada robô faz o que faria.
+3. No fim, roda o teste de capacidade com um ano de dados no banco.
+
+Detalhes:
+- Os laboratórios rodam em paralelo, 4 de cada vez.
+- O banco aceita relatório de período passado, mas não de futuro. Por isso o ano simulado é o que acabou de passar.
+- Os horários que o servidor grava continuam reais. O que a simulação mede é o volume de um ano de uso e como o app se comporta enquanto os dados crescem: cada medida leva o mês simulado.
+- Quando roda: todo domingo; em *Actions → simulacao → Run workflow → ano*; ou num PR, com o rótulo `robos-ano`.
+- Duração: até cerca de 5 horas.
+- Por que só no CI: na homologação o tempo é real, e um ano levaria um ano.
 
 Código: `frontend/tests/simulacao` e `frontend/scripts/robos`. Workflow: `.github/workflows/simulacao.yml`.
 
@@ -8,8 +27,9 @@ Código: `frontend/tests/simulacao` e `frontend/scripts/robos`. Workflow: `.gith
 
 | Laboratório | Coordenação | Bolsistas |
 |---|---|---|
-| Laboratório Robô Alfa (Perfuração), projeto ALFA-01 | Helena Prado (robô) | Ana, Bruno, Carla, Diego, Eduarda, Fábio, Gabriela |
-| Laboratório Robô Beta (Reservatórios), projeto BETA-01 | Ricardo Amaral (robô) | Heitor, Isabela, João Pedro, Karina, Lucas, Marina, Nicolas |
+| Laboratório Robô Alfa (Perfuração), projeto ALFA-01 | Helena Prado (robô) | Ana, Bruno, Carla, Diego, Eduarda, Fábio, Gabriela e mais 2 gerados |
+| Laboratório Robô Beta (Reservatórios), projeto BETA-01 | Ricardo Amaral (robô) | Heitor, Isabela, João Pedro, Karina, Lucas, Marina, Nicolas e mais 2 gerados |
+| Gama, Delta, Épsilon, Zeta e Eta | coordenações geradas | 9 bolsistas gerados em cada |
 
 Todos os nomes levam "(robô)". Cada bolsista tem um tema de plano e um **jeito** de trabalhar:
 
@@ -46,7 +66,7 @@ npm run robos:montar
 
 - Na primeira vez, o comando pergunta o seu e-mail. Os robôs usam apelidos dele (`voce+robo-alfa-ana@gmail.com`), então, se a homologação pedir confirmação, os e-mails chegam na sua caixa.
 - **Os navegadores abrem e você assiste**, um robô por vez, em velocidade de gente.
-- A montagem leva uma a duas horas.
+- Com 70 robôs, a montagem leva algumas horas. São 3 laboratórios ao mesmo tempo, em 3 janelas; `-- --paralelo 1` faz um por vez.
 - Pode parar e rodar de novo: o que já foi feito é pulado.
 - No fim, o comando pergunta se pode guardar o cofre como o segredo `ROBOS_COFRE` do GitHub. Responda `s` para a rotina rodar sozinha.
 

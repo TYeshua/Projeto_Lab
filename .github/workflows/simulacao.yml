@@ -21,15 +21,15 @@ on:
       - ".github/workflows/simulacao.yml"
   schedule:
     - cron: "17 12 * * *" # 09:17 em Belém: o dia de trabalho dos robôs
-    - cron: "37 7 * * 0" # domingo, 04:37 em Belém: ensaio + teste de capacidade (CI local)
+    - cron: "37 7 * * 0" # domingo, 04:37 em Belém: um ano comprimido com 70 robôs + capacidade (CI local)
   workflow_dispatch:
     inputs:
       modo:
-        description: "rotina (na homologação), ensaio ou capacidade (no CI local)"
+        description: "rotina (na homologação), ensaio ou ano (um ano comprimido com 70 robôs + capacidade, no CI local)"
         required: true
         default: rotina
         type: choice
-        options: [rotina, ensaio, capacidade]
+        options: [rotina, ensaio, ano]
       semente:
         description: "Semente (repete um dia); vazio = novo dia"
         required: false
@@ -43,13 +43,10 @@ env:
 
 jobs:
   ensaio:
-    if: >-
-      github.event_name == 'pull_request' ||
-      github.event.inputs.modo == 'ensaio' ||
-      github.event.inputs.modo == 'capacidade' ||
-      github.event.schedule == '37 7 * * 0'
+    # Elenco reduzido (2 laboratórios × 4 bolsistas): confere que os roteiros batem com as telas.
+    if: github.event_name == 'pull_request' || github.event.inputs.modo == 'ensaio'
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: frontend
@@ -57,9 +54,10 @@ jobs:
       ROBO_RITMO: "0.15"
       ROBO_EMAIL_DOMINIO: robos.local
       ROBO_GRAVAR_ROTEIRO: "1"
-      CAPACIDADE: >-
-        ${{ github.event.inputs.modo == 'capacidade' || github.event.schedule == '37 7 * * 0' ||
-        contains(github.event.pull_request.labels.*.name, 'robos-capacidade') }}
+      ROBO_LABS: "2"
+      ROBO_BOLSISTAS: "4"
+      ROBO_PARALELO: "2"
+      CAPACIDADE: ${{ contains(github.event.pull_request.labels.*.name, 'robos-capacidade') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -122,6 +120,78 @@ jobs:
             exit 1
           fi
 
+  ano:
+    # Um ano comprimido: 70 robôs (7 laboratórios × 9 bolsistas + coordenações), planos de
+    # janeiro a dezembro com relatórios mensais, os 12 meses vividos em sequência e, no fim, o
+    # teste de capacidade com um ano de dados no banco. Só no Supabase local (descartável).
+    if: >-
+      github.event.inputs.modo == 'ano' || github.event.schedule == '37 7 * * 0' ||
+      contains(github.event.pull_request.labels.*.name, 'robos-ano')
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      ROBO_ANO: "1"
+      ROBO_RITMO: "0.1"
+      ROBO_PARALELO: "4"
+      ROBO_EMAIL_DOMINIO: robos.local
+      ROBO_GRAVAR_ROTEIRO: "1"
+      ROBO_RODADA: ano
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências e o Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "3.5.0"
+      - name: Iniciar Supabase local
+        working-directory: .
+        run: |
+          supabase start
+          supabase status -o env > /tmp/supabase.env
+          URL=$(grep -E '^API_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          KEY=$(grep -E '^(ANON_KEY|PUBLISHABLE_KEY)=' /tmp/supabase.env | head -1 | cut -d= -f2- | tr -d '"')
+          test -n "$URL" && test -n "$KEY"
+          echo "VITE_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+      - name: Um ano na vida dos 7 laboratórios
+        id: ano
+        continue-on-error: true
+        run: npx playwright test -c playwright.simulacao.config.ts ano
+      - name: Teste de capacidade com um ano de dados
+        id: capacidade
+        continue-on-error: true
+        run: node scripts/robos/capacidade.mjs
+      - name: Diário e avaliação no resumo
+        if: always()
+        run: node scripts/robos/resumo-do-dia.mjs
+      - name: Guardar diário, medidas e capacidade
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: avaliacao-do-ano
+          path: |
+            frontend/robos-relatorio/diario.jsonl
+            frontend/robos-relatorio/medidas.jsonl
+            frontend/robos-relatorio/capacidade.json
+          retention-days: 90
+      - name: Resultado
+        if: always()
+        run: |
+          if [ "${{ steps.ano.outcome }}" = "failure" ]; then
+            echo "Algum robô tropeçou no ano: veja o resumo (diário)."
+            exit 1
+          fi
+
   rotina:
     if: github.event.schedule == '17 12 * * *' || github.event.inputs.modo == 'rotina'
     runs-on: ubuntu-latest
@@ -133,6 +203,7 @@ jobs:
       ROBO_BASE_URL: https://projeto-lab-iota.vercel.app
       ROBOS_COFRE: ${{ secrets.ROBOS_COFRE }}
       ROBO_RITMO: "0.5"
+      ROBO_PARALELO: "3"
       ROBO_RODADA: rotina
     steps:
       - name: Os robôs já foram montados?

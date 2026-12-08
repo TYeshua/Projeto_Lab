@@ -23,8 +23,17 @@ const RODADA = process.env.ROBO_RODADA ?? 'rotina';
 
 export const falhas: Entrada[] = [];
 
+let mesSimulado: number | null = null;
+export function mesDoDiario(mes: number | null) {
+  mesSimulado = mes;
+}
+
 export function anotar(e: Omit<Entrada, 'quando' | 'rodada'>) {
-  const linha: Entrada = { quando: new Date().toISOString(), rodada: RODADA, ...e };
+  const linha: Entrada = {
+    quando: new Date().toISOString(),
+    rodada: mesSimulado ? `${RODADA} · mês ${mesSimulado}` : RODADA,
+    ...e,
+  };
   mkdirSync(resolve(DESTINO, '..'), { recursive: true });
   appendFileSync(DESTINO, `${JSON.stringify(linha)}\n`);
   if (!e.ok) falhas.push(linha);

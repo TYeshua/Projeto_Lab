@@ -36,9 +36,37 @@ export interface Ator {
 
 let versaoLida = false;
 
+/**
+ * Roda `fn` para cada item com no máximo `n` ao mesmo tempo (cada laboratório num "trilho":
+ * como pessoas de laboratórios diferentes usando o app na mesma hora).
+ */
+export async function emParalelo<T>(itens: T[], n: number, fn: (item: T) => Promise<void>) {
+  const fila = [...itens];
+  const trilhos = Array.from({ length: Math.max(1, Math.min(n, fila.length)) }, async () => {
+    for (let item = fila.shift(); item !== undefined; item = fila.shift()) await fn(item);
+  });
+  await Promise.all(trilhos);
+}
+
+/** Laboratórios ao mesmo tempo (ROBO_PARALELO; padrão 4 no CI, 1 na sua máquina). */
+export const PARALELO = Number(process.env.ROBO_PARALELO ?? (process.env.CI ? 4 : 1)) || 1;
+
 export class Palco {
   readonly cofre: Cofre;
   private readonly atores = new Map<string, Ator>();
+  /** Data simulada (o ano comprimido): o relógio do navegador de cada robô fica nela. */
+  private relogio: Date | null = null;
+
+  /** Muda a data simulada de todos os navegadores (abertos e os que abrirem depois). */
+  async ajustarRelogio(data: Date) {
+    this.relogio = data;
+    for (const a of this.atores.values()) await a.contexto.clock.setFixedTime(data);
+  }
+
+  /** "Hoje" para o robô: a data simulada, se houver, ou a de verdade. */
+  hoje(): Date {
+    return this.relogio ?? new Date();
+  }
 
   constructor(private readonly browser: Browser) {
     this.cofre = abrirCofre(BASE);
@@ -60,6 +88,7 @@ export class Palco {
       storageState: LOCAL_NA_MAQUINA && existsSync(sessao) ? sessao : undefined,
       recordVideo: LOCAL_NA_MAQUINA ? { dir: resolve(VIDEOS, slug) } : undefined,
     });
+    if (this.relogio) await contexto.clock.setFixedTime(this.relogio);
     // Ninguém espera para sempre: um botão que não aparece vira tropeço no diário, não trava o dia.
     contexto.setDefaultTimeout(20_000);
     contexto.setDefaultNavigationTimeout(45_000);
