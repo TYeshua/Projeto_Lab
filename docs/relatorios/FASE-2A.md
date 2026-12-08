@@ -1157,7 +1157,7 @@ O critério foi a frequência de uso. O que se usa toda hora tem movimento curto
 | Botões, botões de ícone, itens da barra lateral e do trilho | Afundam um pouco ao apertar (0,97, 0,9 e 0,98), menos os desativados. |
 | Troca de página | Cabeçalho e conteúdo sobem 6 px enquanto aparecem (`animacao-pagina`). |
 | Abas | O conteúdo da aba nova entra pelo lado da aba escolhida, junto com o sublinhado que desliza. |
-| Diálogos e folhas | Ao fechar, refazem o caminho da entrada: a folha desce, a lateral volta à direita, o central esmaece. O conteúdo fica até o fim da saída, e reabrir no meio desfaz a saída. |
+| Diálogos e folhas | Ao fechar, refazem o caminho da entrada: a folha desce, a lateral volta à direita, o central esmaece. Quem anima é uma cópia visual (`aria-hidden`, inerte); o diálogo de verdade fecha na hora, então a página responde e o foco volta sem esperar a animação (o E2E do Gantt pegou o bloqueio da primeira versão). |
 | Listas (recursos, notificações, Minhas tarefas) | Os primeiros 8 itens entram em cascata, com 30 ms entre eles. |
 | Cartão do quadro de tarefas | Sobe 2 px com sombra no hover. |
 | Linha de lista | Escurece ao toque. |
@@ -1169,5 +1169,5 @@ O critério foi a frequência de uso. O que se usa toda hora tem movimento curto
 Com `prefers-reduced-motion`, tudo fica parado (T-UI-11). Os testes de telas e o axe dos E2E esperam as animações finitas terminarem antes de medir.
 
 **Medições:**
-- /entrar: 175,1 kB de JS e 14,8 kB de CSS.
+- /entrar: 175,4 kB de JS e 14,8 kB de CSS.
 - Vitest: 254.

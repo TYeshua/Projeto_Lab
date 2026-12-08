@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { animar, EASE_SAIDA } from '../lib/movimento';
+import { EASE_SAIDA, movimentoReduzido } from '../lib/movimento';
 import { IconButton } from './Button';
 import { focaveis, prenderTab } from './focaveis';
 import { X } from './icones';
@@ -38,9 +38,56 @@ const SAIDA: Record<Modo, { quadros: Keyframe[]; duracao: number }> = {
 };
 
 /**
+ * Cópia só visual da caixa e do fundo, no lugar exato, que faz a animação de saída e some.
+ * Sem ids (não duplicam os da página), fora do foco e do leitor de tela.
+ */
+function sairComFantasma(el: HTMLDialogElement, modo: Modo) {
+  if (movimentoReduzido() || typeof el.animate !== 'function') return;
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  const caixa = document.createElement('div');
+  caixa.className = el.className;
+  caixa.setAttribute('aria-hidden', 'true');
+  caixa.inert = true;
+  Object.assign(caixa.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    margin: '0',
+    maxWidth: 'none',
+    maxHeight: 'none',
+    zIndex: '80',
+    pointerEvents: 'none',
+    animation: 'none',
+  });
+  for (const n of el.childNodes) caixa.append(n.cloneNode(true));
+  caixa.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+  const fundo = document.createElement('div');
+  fundo.setAttribute('aria-hidden', 'true');
+  Object.assign(fundo.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: '79',
+    pointerEvents: 'none',
+    background: getComputedStyle(el, '::backdrop').backgroundColor,
+  });
+  document.body.append(fundo, caixa);
+  const { quadros, duracao } = SAIDA[modo];
+  const opcoes = { duration: duracao, easing: EASE_SAIDA, fill: 'forwards' as const };
+  const saida = caixa.animate(quadros, opcoes);
+  fundo.animate([{ opacity: 1 }, { opacity: 0 }], opcoes);
+  void saida.finished.finally(() => {
+    caixa.remove();
+    fundo.remove();
+  });
+}
+
+/**
  * Diálogo com <dialog> nativo e showModal(): foco preso, Esc fecha, foco devolvido a quem
  * abriu e título ligado por aria-labelledby. Sem showModal (testes), cai para `open`. Ao
- * fechar, o conteúdo fica na tela até a animação de saída terminar.
+ * fechar, uma cópia visual faz a saída enquanto o diálogo de verdade já fechou.
  */
 export function Dialog({
   aberto,
@@ -62,7 +109,6 @@ export function Dialog({
   // Visível enquanto aberto e durante a saída.
   const [visivel, setVisivel] = useState(aberto);
   if (aberto && !visivel) setVisivel(true);
-  const saida = useRef<Animation | null>(null);
   const onFecharRef = useRef(onFechar);
   useEffect(() => {
     onFecharRef.current = onFechar;
@@ -83,27 +129,14 @@ export function Dialog({
     if (!el) return;
     if (!aberto) {
       if (!el.hasAttribute('open')) return;
-      const fechar = () => {
-        if (typeof el.close === 'function' && el.open) el.close();
-        else el.removeAttribute('open');
-        // A saída fica "presa" no último quadro (fill: forwards): solta antes da próxima vez.
-        el.getAnimations?.({ subtree: true }).forEach((an) => an.cancel());
-        saida.current = null;
-        setVisivel(false);
-        anterior.current?.focus?.();
-      };
-      const { quadros, duracao } = SAIDA[modo];
-      const opcoes = { duration: duracao, easing: EASE_SAIDA, fill: 'forwards' as const };
-      saida.current = animar(el, quadros, opcoes);
-      animar(el, [{ opacity: 1 }, { opacity: 0 }], { ...opcoes, pseudoElement: '::backdrop' });
-      if (saida.current) saida.current.finished.then(fechar, () => undefined);
-      else fechar();
+      // A cópia faz a saída por cima; o diálogo de verdade fecha já, e a página volta a
+      // responder (e o foco volta a quem abriu) sem esperar a animação.
+      sairComFantasma(el, modo);
+      if (typeof el.close === 'function' && el.open) el.close();
+      else el.removeAttribute('open');
+      setVisivel(false);
+      anterior.current?.focus?.();
       return;
-    }
-    // Reaberto no meio da saída: a saída é desfeita.
-    if (saida.current) {
-      saida.current = null;
-      el.getAnimations?.({ subtree: true }).forEach((an) => an.cancel());
     }
     anterior.current = document.activeElement as HTMLElement | null;
     if (typeof el.showModal === 'function') {
