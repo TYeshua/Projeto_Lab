@@ -153,4 +153,13 @@ export async function abrirTela(page: Page, tela: Tela, opcoes: { areaSegura?: A
   await page.evaluate(() => document.fonts.ready);
   // Mais um ciclo para consultas encadeadas (ex.: prazos depois do plano).
   await page.waitForLoadState('networkidle');
+  // A página e as listas entram com animação: as medições (axe, proporção) são da tela parada.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
 }

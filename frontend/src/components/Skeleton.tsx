@@ -1,6 +1,8 @@
 /** Bloco estático com a forma do conteúdo final (sem brilho passando). */
 export function Skeleton({ className = '' }: { className?: string }) {
-  return <span aria-hidden="true" className={`block rounded-selo bg-gelo-3 ${className}`} />;
+  return (
+    <span aria-hidden="true" className={`esqueleto block rounded-selo bg-gelo-3 ${className}`} />
+  );
 }
 
 /**

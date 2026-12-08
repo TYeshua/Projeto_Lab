@@ -1,4 +1,5 @@
-import { useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
+import { animar, EASE_SAIDA } from '../lib/movimento';
 import { useIndicador } from './useIndicador';
 
 export interface Aba {
@@ -11,7 +12,7 @@ export interface Aba {
 /**
  * Abas (padrão WAI-ARIA, ativação automática): setas esquerda/direita, Home e End;
  * só a aba ativa entra na ordem do Tab. Sublinhado de 2 px petróleo no item ativo, que
- * desliza de uma aba para a outra.
+ * desliza de uma aba para a outra; o conteúdo novo entra pelo lado da aba escolhida.
  */
 export function Tabs({
   rotulo,
@@ -41,6 +42,23 @@ export function Tabs({
     ativa,
     abas.length,
   ]);
+
+  // O painel entra pelo lado para onde se andou (aba à direita: vem da direita).
+  const painel = useRef<HTMLDivElement>(null);
+  const anterior = useRef(indice);
+  useLayoutEffect(() => {
+    const lado = Math.sign(indice - anterior.current);
+    anterior.current = indice;
+    if (!lado) return;
+    animar(
+      painel.current,
+      [
+        { opacity: 0, transform: `translateX(${lado * 12}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 220, easing: EASE_SAIDA },
+    );
+  }, [indice]);
 
   const ir = (i: number) => {
     const aba = abas[(i + abas.length) % abas.length];
@@ -106,6 +124,7 @@ export function Tabs({
         />
       </div>
       <div
+        ref={painel}
         id={`${idBase}-painel`}
         role="tabpanel"
         aria-labelledby={`${idBase}-aba-${ativa}`}

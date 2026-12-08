@@ -149,7 +149,7 @@ export function NotificacoesPage() {
               descricao="O app avisa aqui quando um relatório está vencendo, uma revisão espera, uma bolsa vai terminar ou alguém atribui uma tarefa a você."
             />
           ) : (
-            <ul className="flex flex-col divide-y divide-linha overflow-hidden rounded-painel border border-linha bg-gelo-superficie">
+            <ul className="entrada-escalonada flex flex-col divide-y divide-linha overflow-hidden rounded-painel border border-linha bg-gelo-superficie">
               {visiveis.map((i) => {
                 const marcarEsta = () =>
                   i.tipo === 'notificacao'

@@ -644,3 +644,78 @@
 .dica-camada[data-instantanea] .dica-corpo {
   transition: none;
 }
+
+/* Interações (segunda rodada de refinos). Frequência decide o tamanho do movimento: o que se
+   usa toda hora (trocar de página, apertar botão) é curto e discreto; o raro pode ter mais. */
+
+/* Página nova: o conteúdo sobe 6 px enquanto aparece. */
+@keyframes entrar-pagina {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.animacao-pagina {
+  animation: entrar-pagina 260ms var(--ease-saida);
+}
+
+/* Listas: os primeiros itens entram em cascata (30 ms entre eles); o resto vem junto. */
+@keyframes entrar-item {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.entrada-escalonada > * {
+  animation: entrar-item 300ms var(--ease-saida) backwards;
+  animation-delay: 240ms;
+}
+.entrada-escalonada > :nth-child(1) {
+  animation-delay: 0ms;
+}
+.entrada-escalonada > :nth-child(2) {
+  animation-delay: 30ms;
+}
+.entrada-escalonada > :nth-child(3) {
+  animation-delay: 60ms;
+}
+.entrada-escalonada > :nth-child(4) {
+  animation-delay: 90ms;
+}
+.entrada-escalonada > :nth-child(5) {
+  animation-delay: 120ms;
+}
+.entrada-escalonada > :nth-child(6) {
+  animation-delay: 150ms;
+}
+.entrada-escalonada > :nth-child(7) {
+  animation-delay: 180ms;
+}
+.entrada-escalonada > :nth-child(8) {
+  animation-delay: 210ms;
+}
+
+/* Carregando: o esqueleto respira. */
+@keyframes respirar {
+  50% {
+    opacity: 0.55;
+  }
+}
+.esqueleto {
+  animation: respirar 1.6s ease-in-out infinite;
+}
+
+/* "Detalhes técnicos" e afins abrem deslizando (onde o navegador sabe animar até height: auto). */
+:root {
+  interpolate-size: allow-keywords;
+}
+details::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height var(--duracao-lenta) var(--ease-saida),
+    content-visibility var(--duracao-lenta) allow-discrete;
+}
+details[open]::details-content {
+  height: auto;
+}

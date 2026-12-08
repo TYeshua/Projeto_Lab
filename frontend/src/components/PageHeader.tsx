@@ -152,7 +152,7 @@ export function PageHeader({
   return (
     <header className="bg-faixa text-sobre-petroleo">
       <div
-        className={`mx-auto w-full ${LARGURA[largura]} px-pagina ${
+        className={`animacao-pagina mx-auto w-full ${LARGURA[largura]} px-pagina ${
           compacta ? 'pt-4 pb-4' : 'pt-5 pb-5 lg:pt-8 lg:pb-7'
         }`}
       >

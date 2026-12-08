@@ -36,14 +36,14 @@ export function Switch({
         aria-describedby={hint ? `${id}-dica` : undefined}
         disabled={disabled}
         onClick={() => onChange(!ligado)}
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-pilula border transition-colors duration-[var(--duracao-rapida)] disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`group relative inline-flex h-7 w-12 shrink-0 items-center rounded-pilula border transition-colors duration-[var(--duracao-rapida)] disabled:cursor-not-allowed disabled:opacity-60 ${
           ligado ? 'border-petroleo bg-petroleo' : 'border-linha-forte bg-gelo-3'
         }`}
       >
         <span
           aria-hidden="true"
-          className={`inline-block size-5 rounded-pilula bg-gelo-superficie transition-transform duration-[var(--duracao-media)] ease-[var(--ease-padrao)] ${
-            ligado ? 'translate-x-6' : 'translate-x-0.5'
+          className={`inline-block h-5 w-5 rounded-pilula bg-gelo-superficie transition-[translate,width] duration-[var(--duracao-lenta)] ease-[cubic-bezier(0.34,1.4,0.64,1)] group-enabled:group-active:w-6 ${
+            ligado ? 'translate-x-6 group-enabled:group-active:translate-x-5' : 'translate-x-0.5'
           }`}
         />
       </button>

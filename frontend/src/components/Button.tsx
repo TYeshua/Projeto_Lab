@@ -107,7 +107,7 @@ export function IconButton({
       type={type}
       aria-label={rotulo}
       title={rotulo}
-      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave transition-colors duration-[var(--duracao-rapida)] hover:bg-gelo-2 hover:text-tinta disabled:cursor-not-allowed disabled:text-tinta-suave/60 ${className}`}
+      className={`inline-flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave transition-[color,background-color,scale] duration-[var(--duracao-rapida)] ease-saida hover:bg-gelo-2 hover:text-tinta active:scale-90 disabled:cursor-not-allowed disabled:text-tinta-suave/60 disabled:active:scale-100 ${className}`}
       {...props}
     >
       <span aria-hidden="true" className="inline-flex">

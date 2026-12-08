@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { formatarPercentual } from '../lib/formatos';
 
 /** Progresso 0–100: trilho gelo-3, preenchimento petróleo (progresso é dado, não ação). */
@@ -22,7 +23,10 @@ export function BarraProgresso({
         aria-valuetext={formatarPercentual(v)}
         className="h-1.5 w-full overflow-hidden rounded-pilula bg-gelo-3"
       >
-        <div className="h-full rounded-pilula bg-petroleo" style={{ width: `${v}%` }} />
+        <div
+          className="h-full w-(--valor) rounded-pilula bg-petroleo transition-[width] duration-700 ease-saida starting:w-0"
+          style={{ '--valor': `${v}%` } as CSSProperties}
+        />
       </div>
       {mostrarValor ? (
         <span className="dado w-12 shrink-0 text-right text-texto-meta text-tinta">
