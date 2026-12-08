@@ -4,6 +4,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { chaveDoAmbiente } from '../_shared/cofre.ts';
 import { ESCOPO_PADRAO } from '../_shared/google.ts';
+import type { DetalhesDoConvite } from '../_shared/convite.ts';
 import { criarTratador } from './tratador.ts';
 
 function exigir(nome: string): string {
@@ -61,6 +62,25 @@ Deno.serve(
       return data?.token_ciphertext && data.token_iv
         ? { ciphertext: data.token_ciphertext, iv: data.token_iv }
         : null;
+    },
+    async escopos(userId) {
+      const { data } = await banco.from('external_connections')
+        .select('scopes, status')
+        .eq('user_id', userId).eq('provider', 'GOOGLE').maybeSingle();
+      return data?.status === 'ATIVA' ? (data.scopes as string[] | null) ?? [] : [];
+    },
+    async prepararConvite(req, code, quantidade) {
+      // Com o token DA PRÓPRIA PESSOA: a RPC confere se ela gerencia os convites (aal2).
+      const doUsuario = createClient(url, exigir('SUPABASE_ANON_KEY'), {
+        auth: { persistSession: false },
+        global: { headers: { authorization: req.headers.get('authorization') ?? '' } },
+      });
+      const { data, error } = await doUsuario.rpc('prepare_invite_email', {
+        p_code: code,
+        p_quantidade: quantidade,
+      });
+      if (error) throw new Error(error.message);
+      return data as DetalhesDoConvite;
     },
     async desligar(userId) {
       const { error } = await banco.from('external_connections')

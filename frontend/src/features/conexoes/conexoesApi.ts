@@ -26,13 +26,26 @@ export function useGoogleAtivo(): boolean {
   return (conexoes.data ?? []).some((c) => c.provider === 'GOOGLE' && c.status === 'ATIVA');
 }
 
-/** Abre o consentimento do Google (a função monta o endereço com PKCE e state cifrado). */
+export const ESCOPO_GMAIL = 'https://www.googleapis.com/auth/gmail.send';
+
+/** Google conectado com permissão de enviar convites pelo Gmail (IA-4c). */
+export function useGmailAtivo(): boolean {
+  const conexoes = useMinhasConexoes();
+  return (conexoes.data ?? []).some(
+    (c) => c.provider === 'GOOGLE' && c.status === 'ATIVA' && c.scopes.includes(ESCOPO_GMAIL),
+  );
+}
+
+/**
+ * Abre o consentimento do Google (a função monta o endereço com PKCE e state cifrado).
+ * `gmail`: pede também o envio de convites pelo Gmail; `volta`: página do app para voltar.
+ */
 export function useConectarGoogle() {
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (opcoes: { gmail?: boolean; volta?: string } | void) => {
       const { data, error } = await db().functions.invoke<{ url: string }>(
         'conexoes-oauth/iniciar',
-        { method: 'POST', body: {} },
+        { method: 'POST', body: opcoes ?? {} },
       );
       if (error || !data?.url) {
         throw erroParaUsuario('Não foi possível abrir o Google agora. Tente de novo.');

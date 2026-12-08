@@ -207,6 +207,18 @@ select cron.schedule('lab-agenda-sync', '*/10 * * * *', $job$
 $job$);
 ```
 
+### 4.3b Convite do projeto por e-mail, pelo Gmail (IA-4c)
+
+A coordenação pode mandar o convite do projeto direto para o e-mail das pessoas. A mensagem sai do **Gmail da própria coordenação**, e o lab-manager não tem serviço de e-mail. No Google Cloud, uma vez:
+1. Em **APIs e serviços → Biblioteca**, ative a **Gmail API**.
+2. Em **Google Auth Platform → Acesso a dados → Adicionar ou remover escopos**, acrescente manualmente `https://www.googleapis.com/auth/gmail.send` e salve.
+
+No app, em **Projeto → Convites → Enviar por e-mail**, a coordenação clica uma vez em **Permitir envio pelo Gmail** e aceita no Google. Quem só usa a agenda nunca vê esse pedido.
+
+O banco confere que quem envia gerencia os convites do projeto (com a verificação em duas etapas) e que o convite ainda vale.
+- O limite é de **100 e-mails por dia**, até 20 de cada vez.
+- O `audit_log` guarda só o convite e a quantidade, **nunca os e-mails**.
+
 ### 4.4 Teste de fumaça (homologação)
 
 1. Em **Meu perfil → Conexões → Agenda Google**, clique em **Conectar agenda Google** → **Continuar no Google**.
