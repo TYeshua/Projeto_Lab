@@ -1016,3 +1016,31 @@ O primeiro teste com o Claude, na homologação, mostrou três problemas. O resp
 2. Autorizar a aplicação de `20261213000001` na homologação e a publicação das funções.
 3. Opcional: ligar o pg_cron (§4.3).
 4. Teste de fumaça (§4.4).
+
+---
+
+## IA-4b — Avisos de reunião e selo do Google (pedido do responsável depois do teste real)
+
+**Data:** 07/12/2026 · **Migração:** `20261213000002_ia4b_meeting_notices.sql`
+
+O teste real confirmou o ciclo inteiro: reunião marcada no app → Google Agenda → link do Meet de volta no app. Também mostrou duas lacunas:
+- o Google não avisa quem cria o evento;
+- o app não avisava os convidados.
+
+O que foi feito:
+- **Aviso aos convidados**, no sininho:
+  - ao marcar, "Fulano marcou uma reunião com você: título", com dia, hora (no fuso do laboratório) e o tipo de chamada;
+  - ao cancelar, "Reunião cancelada".
+  - Quem marcou não recebe. O e-mail continua desligado (decisão da 2A).
+  - A notificação abre a Agenda no dia da reunião (`/agenda?dia=AAAA-MM-DD`).
+- **Selo do envio ao Google** na reunião, só para quem marcou:
+  - "No seu Google Agenda";
+  - "Enviando ao Google Agenda…", que se atualiza a cada 5 s;
+  - "Não foi possível enviar ao Google", com **Tentar de novo**.
+  - Usa `my_events_sync_status` (várias reuniões de uma vez) e `retry_agenda_sync`.
+- **Correção do carteiro (PR #23):** a `agenda-sync` não respondia ao preflight de CORS, e o navegador bloqueava a chamada logo depois de criar a reunião. Corrigido e publicado na homologação.
+
+Testes:
+- pgTAP `035`: 6 testes. A suíte inteira tem 27 arquivos e 1.087 testes, nenhuma falha.
+- Vitest: abrir no dia; selo; tentar de novo.
+

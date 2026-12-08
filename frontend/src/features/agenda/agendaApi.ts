@@ -249,6 +249,39 @@ export function useCreateAgendaEvent() {
   });
 }
 
+export type SituacaoDoEnvio = 'ENVIANDO' | 'SINCRONIZADO' | 'CANCELADO' | 'ERRO';
+
+/** IA-4b: situação do envio ao Google das reuniões que a pessoa marcou (selo na Agenda). */
+export function useSituacaoDoEnvio(eventIds: string[]) {
+  const { user } = useAuth();
+  const ids = [...eventIds].sort();
+  return useQuery({
+    queryKey: ['envio-google', user?.id, ids.join(',')],
+    enabled: Boolean(user) && ids.length > 0,
+    queryFn: async () =>
+      (unwrap(await db().rpc('my_events_sync_status', { p_events: ids })) as Record<
+        string,
+        SituacaoDoEnvio | null
+      > | null) ?? {},
+    // Enquanto alguma está sendo enviada, confere de novo a cada 5 segundos.
+    refetchInterval: (q) =>
+      Object.values(q.state.data ?? {}).some((s) => s === 'ENVIANDO') ? 5000 : false,
+  });
+}
+
+export function useTentarEnviarDeNovo() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (eventId: string) => {
+      unwrap(await db().rpc('retry_agenda_sync', { p_event: eventId }));
+    },
+    onSuccess: () => {
+      sincronizarAgenda();
+      void qc.invalidateQueries({ queryKey: ['envio-google'] });
+    },
+  });
+}
+
 export function useCancelAgendaEvent() {
   const qc = useQueryClient();
   return useMutation({
