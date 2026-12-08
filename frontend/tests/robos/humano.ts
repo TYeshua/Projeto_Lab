@@ -46,6 +46,12 @@ const VIZINHOS: Record<string, string> = {
   u: 'yi',
 };
 
+/**
+ * Ritmo (ROBO_RITMO): 1 é velocidade de gente; 0,3 acelera o ensaio no CI. Multiplica as
+ * pausas e o intervalo entre as teclas.
+ */
+const RITMO = Math.max(0.05, Number(process.env.ROBO_RITMO ?? 1) || 1);
+
 export class Humano {
   private x = 40;
   private y = 40;
@@ -59,7 +65,7 @@ export class Humano {
 
   /** Pausa de quem lê ou pensa. */
   async pausa(min = 250, max = 900) {
-    await this.page.waitForTimeout(this.acaso.entre(min, max));
+    await this.page.waitForTimeout(this.acaso.entre(min, max) * RITMO);
   }
 
   /** Lê a tela: tempo proporcional ao texto visível (com teto). */
@@ -70,7 +76,9 @@ export class Humano {
       .innerText()
       .then((t) => t.split(/\s+/).length)
       .catch(() => 50);
-    await this.page.waitForTimeout(Math.min(maximoMs, 200 + palavras * this.acaso.entre(4, 9)));
+    await this.page.waitForTimeout(
+      Math.min(maximoMs, 200 + palavras * this.acaso.entre(4, 9)) * RITMO,
+    );
   }
 
   /** Leva o mouse até o meio (com um desvio) do alvo, em vários passos. */
@@ -95,7 +103,7 @@ export class Humano {
     } else {
       await this.moverAte(alvo);
       await this.pausa(80, 300);
-      await alvo.click({ delay: this.acaso.inteiro(40, 130) });
+      await alvo.click({ delay: this.acaso.inteiro(40, 130) * RITMO });
     }
     await this.pausa(200, 600);
   }
@@ -107,12 +115,12 @@ export class Humano {
       const vizinhos = VIZINHOS[letra.toLowerCase()];
       if (vizinhos && this.acaso.chance(0.04)) {
         await this.page.keyboard.type(this.acaso.um([...vizinhos]), {
-          delay: this.acaso.inteiro(40, 140),
+          delay: this.acaso.inteiro(40, 140) * RITMO,
         });
         await this.pausa(150, 450);
         await this.page.keyboard.press('Backspace');
       }
-      await this.page.keyboard.type(letra, { delay: this.acaso.inteiro(35, 160) });
+      await this.page.keyboard.type(letra, { delay: this.acaso.inteiro(35, 160) * RITMO });
     }
     await this.pausa();
   }
@@ -124,6 +132,17 @@ export class Humano {
       await this.page.mouse.wheel(0, this.acaso.inteiro(120, 420));
       await this.pausa(150, 500);
     }
+  }
+
+  /**
+   * Cola um texto longo (como quem escreveu antes em outro lugar): clica no campo, pensa um
+   * pouco e preenche de uma vez. Para texto curto, use digitar().
+   */
+  async colar(campo: Locator, texto: string) {
+    await this.clicar(campo);
+    await this.pausa(300, 1200);
+    await campo.fill(texto);
+    await this.pausa();
   }
 
   /** Volta ao topo, como quem desiste de procurar. */

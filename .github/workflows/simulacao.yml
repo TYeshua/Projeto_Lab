@@ -1,0 +1,164 @@
+name: simulacao
+
+# Simulação com robôs (docs/SIMULACAO.md). Dois laboratórios, cada um com uma coordenação e
+# sete bolsistas, usando o app de verdade pela tela.
+#  - ensaio: montagem + um dia de rotina no Supabase local do CI (descartável), em cada PR que
+#    mexe nos robôs; garante que os roteiros continuam batendo com as telas.
+#  - rotina: um dia de trabalho na HOMOLOGAÇÃO, toda manhã, com as contas do cofre
+#    (segredo ROBOS_COFRE, guardado pelo `npm run robos:montar` com a autorização do responsável).
+# Repositório público: logs e artefatos são públicos. Por isso aqui não há vídeo, trace nem
+# captura; o diário só tem nomes dos robôs e o que fizeram (sem e-mail nem senha).
+
+on:
+  pull_request:
+    branches: [main, "fase-*"]
+    paths:
+      - "frontend/tests/simulacao/**"
+      - "frontend/tests/robos/humano.ts"
+      - "frontend/scripts/robos/**"
+      - "frontend/playwright.simulacao.config.ts"
+      - ".github/workflows/simulacao.yml"
+  schedule:
+    - cron: "17 12 * * *" # 09:17 em Belém: o dia de trabalho dos robôs
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "rotina (na homologação) ou ensaio (no CI local)"
+        required: true
+        default: rotina
+        type: choice
+        options: [rotina, ensaio]
+      semente:
+        description: "Semente (repete um dia); vazio = novo dia"
+        required: false
+
+concurrency:
+  group: simulacao-${{ github.ref }}-${{ github.event.inputs.modo || github.event_name }}
+  cancel-in-progress: false
+
+env:
+  ROBO_SEMENTE: ${{ github.event.inputs.semente }}
+
+jobs:
+  ensaio:
+    if: github.event_name == 'pull_request' || github.event.inputs.modo == 'ensaio'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      ROBO_RITMO: "0.15"
+      ROBO_EMAIL_DOMINIO: robos.local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências e o Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "3.5.0"
+      - name: Iniciar Supabase local
+        working-directory: .
+        run: |
+          supabase start
+          supabase status -o env > /tmp/supabase.env
+          URL=$(grep -E '^API_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          KEY=$(grep -E '^(ANON_KEY|PUBLISHABLE_KEY)=' /tmp/supabase.env | head -1 | cut -d= -f2- | tr -d '"')
+          test -n "$URL" && test -n "$KEY"
+          echo "VITE_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+      - name: Montagem (2 laboratórios, 16 robôs, planos)
+        id: montagem
+        continue-on-error: true
+        env:
+          ROBO_RODADA: ensaio-montagem
+        run: npx playwright test -c playwright.simulacao.config.ts montagem
+      - name: Um dia de rotina
+        id: rotina
+        continue-on-error: true
+        env:
+          ROBO_RODADA: ensaio-rotina
+        run: npx playwright test -c playwright.simulacao.config.ts rotina
+      - name: Diário no resumo
+        if: always()
+        run: node scripts/robos/resumo-do-dia.mjs
+      - name: Guardar o diário
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: diario-do-ensaio
+          path: frontend/robos-relatorio/diario.jsonl
+          retention-days: 14
+      - name: Resultado
+        if: always()
+        run: |
+          if [ "${{ steps.montagem.outcome }}" = "failure" ] || [ "${{ steps.rotina.outcome }}" = "failure" ]; then
+            echo "Algum robô tropeçou: veja o resumo (diário) e o log."
+            exit 1
+          fi
+
+  rotina:
+    if: github.event_name == 'schedule' || github.event.inputs.modo == 'rotina'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      ROBO_BASE_URL: https://projeto-lab-iota.vercel.app
+      ROBOS_COFRE: ${{ secrets.ROBOS_COFRE }}
+      ROBO_RITMO: "0.5"
+      ROBO_RODADA: rotina
+    steps:
+      - name: Os robôs já foram montados?
+        id: cofre
+        working-directory: .
+        run: |
+          if [ -z "$ROBOS_COFRE" ]; then
+            echo "Sem o segredo ROBOS_COFRE: rode \`npm run robos:montar\` na sua máquina (docs/SIMULACAO.md)." >> "$GITHUB_STEP_SUMMARY"
+            echo "pronto=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.cofre.outputs.pronto == 'sim'
+      - uses: actions/setup-node@v4
+        if: steps.cofre.outputs.pronto == 'sim'
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências e o Chromium
+        if: steps.cofre.outputs.pronto == 'sim'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Um dia de trabalho dos robôs na homologação
+        id: rotina
+        if: steps.cofre.outputs.pronto == 'sim'
+        continue-on-error: true
+        run: npx playwright test -c playwright.simulacao.config.ts rotina
+      - name: Diário no resumo
+        if: always() && steps.cofre.outputs.pronto == 'sim'
+        run: node scripts/robos/resumo-do-dia.mjs
+      - name: Guardar o diário (para o `npm run robos:diario -- --baixar`)
+        if: always() && steps.cofre.outputs.pronto == 'sim'
+        uses: actions/upload-artifact@v4
+        with:
+          name: diario-dos-robos
+          path: frontend/robos-relatorio/diario.jsonl
+          retention-days: 90
+      - name: Resultado
+        if: always() && steps.cofre.outputs.pronto == 'sim'
+        run: |
+          if [ "${{ steps.rotina.outcome }}" = "failure" ]; then
+            echo "Algum robô tropeçou hoje: veja o resumo (diário)."
+            exit 1
+          fi
