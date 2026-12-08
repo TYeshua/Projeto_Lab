@@ -23,7 +23,12 @@ export function LinhaDeOrientando({ m }: { m: MenteeSummary }) {
     <li className="grid gap-3 border-b border-linha py-4 last:border-b-0 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-medium text-tinta">{m.mentee_name}</span>
+          <Link
+            to={`/pessoas/${m.mentee_id}`}
+            className="font-medium text-tinta underline-offset-2 hover:text-petroleo-link hover:underline"
+          >
+            {m.mentee_name}
+          </Link>
           <LevelTag level={m.mentee_level} />
         </div>
         <p className="mt-0.5 truncate text-texto-pequeno text-tinta-suave">
