@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "pluginId": "10098",
+    "url": "^https?://(127\.0\.0\.1:54321|[a-z0-9]+\.supabase\.co)/",
+    "motivo": "A API do Supabase responde Access-Control-Allow-Origin: * por projeto. A autenticação é pelo token no cabeçalho Authorization (não por cookie), então outro site não consegue agir com a sessão de ninguém; o que a API entrega é decidido pelo RLS. Aceito em 08/12/2026."
+  },
+  {
+    "pluginId": "10055",
+    "motivo": "CSP com style-src 'unsafe-inline': o app usa o atributo style em componentes (larguras e posições calculadas, variáveis CSS). script-src continua sem unsafe-inline, que é o que barra XSS. Aceito em 08/12/2026; revisitar se os estilos inline saírem."
+  }
+]
