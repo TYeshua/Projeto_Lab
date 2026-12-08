@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Navigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   Aviso,
   Button,
@@ -502,7 +502,12 @@ function MembersTab({ projectId, fuso }: { projectId: string; fuso?: string }) {
                           nome={m.user?.full_name ?? 'Usuário'}
                           tamanho="pequeno"
                         />
-                        {m.user?.full_name ?? 'Usuário'}
+                        <Link
+                          to={`/pessoas/${m.user_id}`}
+                          className="text-tinta underline-offset-2 hover:text-petroleo-link hover:underline"
+                        >
+                          {m.user?.full_name ?? 'Usuário'}
+                        </Link>
                         <LevelTag level={m.user?.academic_level} />
                       </span>
                     ),

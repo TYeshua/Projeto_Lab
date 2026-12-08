@@ -113,6 +113,9 @@ const NotificacoesPage = lazy(() =>
     default: m.NotificacoesPage,
   })),
 );
+const PessoaPage = lazy(() =>
+  import('./features/pessoas/PessoaPage').then((m) => ({ default: m.PessoaPage })),
+);
 const OrientandosPage = lazy(() =>
   import('./features/home/OrientandosPage').then((m) => ({ default: m.OrientandosPage })),
 );
@@ -258,6 +261,7 @@ export function App() {
                         element={protegida(<RelatorioDaVezRedirect />)}
                       />
                       <Route path="/orientandos" element={protegida(<OrientandosPage />)} />
+                      <Route path="/pessoas/:id" element={protegida(<PessoaPage />)} />
                       <Route path="/tarefas" element={protegida(<MinhasTarefasPage />)} />
                       <Route path="/notificacoes" element={protegida(<NotificacoesPage />)} />
                       <Route path="/lab/:labId/projetos" element={protegida(<LabProjectsPage />)} />
