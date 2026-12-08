@@ -16,6 +16,7 @@ import { criarAcaso, Humano, sementeDaExecucao } from '../robos/humano';
 import { abrirCofre, emailDoRobo, guardarCofre, PASTA, sortearSenha, type Cofre } from './cofre';
 import { anotar } from './diario';
 import type { Laboratorio } from './elenco';
+import { lerVersao, Medidor } from './medidas';
 
 export const BASE = process.env.ROBO_BASE_URL ?? 'http://127.0.0.1:4173';
 const LOCAL_NA_MAQUINA = !process.env.CI;
@@ -30,7 +31,10 @@ export interface Ator {
   contexto: BrowserContext;
   page: Page;
   humano: Humano;
+  medidor: Medidor;
 }
+
+let versaoLida = false;
 
 export class Palco {
   readonly cofre: Cofre;
@@ -62,15 +66,19 @@ export class Palco {
     const page = await contexto.newPage();
     let semente = sementeDaExecucao();
     for (const ch of slug) semente = (semente * 31 + ch.charCodeAt(0)) >>> 0;
-    const ator: Ator = {
-      slug,
-      nome,
-      lab,
-      celular,
-      contexto,
+    if (!versaoLida) {
+      versaoLida = true;
+      await lerVersao(BASE);
+    }
+    const humano = new Humano(page, criarAcaso(semente), celular);
+    const jeito = lab.bolsistas.find((b) => b.slug === slug)?.jeito ?? 'coordenação';
+    const medidor = new Medidor(
+      { robo: nome, lab: lab.nome, jeito, dispositivo: celular ? 'celular' : 'computador' },
       page,
-      humano: new Humano(page, criarAcaso(semente), celular),
-    };
+      humano,
+      contexto,
+    );
+    const ator: Ator = { slug, nome, lab, celular, contexto, page, humano, medidor };
     this.atores.set(slug, ator);
     return ator;
   }
@@ -86,6 +94,7 @@ export class Palco {
   async dispensar(slug: string) {
     const a = this.atores.get(slug);
     if (!a) return;
+    this.darNota(a);
     await this.guardarSessao(a).catch(() => undefined);
     await a.contexto.close().catch(() => undefined);
     this.atores.delete(slug);
@@ -94,10 +103,24 @@ export class Palco {
   /** Fecha todos os navegadores (é aí que os vídeos são gravados). */
   async encerrar() {
     for (const a of this.atores.values()) {
+      this.darNota(a);
       await this.guardarSessao(a).catch(() => undefined);
       await a.contexto.close().catch(() => undefined);
     }
     this.atores.clear();
+  }
+
+  /** O robô avalia a sessão (nota e comentário, das medições) e anota no diário. */
+  private darNota(a: Ator) {
+    const av = a.medidor.avaliar();
+    if (!av) return;
+    anotar({
+      robo: a.nome,
+      lab: a.lab.nome,
+      acao: `deu nota ${av.nota}/5`,
+      detalhe: av.comentario,
+      ok: true,
+    });
   }
 
   tem(slug: string) {
@@ -231,8 +254,10 @@ export class Palco {
  * a rodada: um tropeço de um robô não para os outros.
  */
 export async function fazer(ator: Ator, acao: string, corpo: () => Promise<string | void>) {
+  await ator.medidor.iniciar(acao);
   try {
     const detalhe = await corpo();
+    await ator.medidor.terminar(acao, true);
     anotar({ robo: ator.nome, lab: ator.lab.nome, acao, detalhe: detalhe || undefined, ok: true });
     return true;
   } catch (e) {
@@ -242,6 +267,7 @@ export async function fazer(ator: Ator, acao: string, corpo: () => Promise<strin
     const linhas = texto.split('\n').map((l) => l.trim());
     const alvo = linhas.find((l) => /^Locator:|waiting for/.test(l));
     const msg = [linhas[0], alvo].filter(Boolean).join(' · ').slice(0, 300);
+    await ator.medidor.terminar(acao, false, msg);
     anotar({ robo: ator.nome, lab: ator.lab.nome, acao, detalhe: msg, ok: false });
     if (LOCAL_NA_MAQUINA) {
       mkdirSync(resolve(PASTA, 'falhas'), { recursive: true });

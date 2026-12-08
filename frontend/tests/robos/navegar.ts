@@ -3,6 +3,14 @@
 import type { Page } from '@playwright/test';
 import type { Humano } from './humano';
 
+/** "Minhas tarefas" a partir de /^Minhas tarefas|^Tarefas/: o nome que a pessoa procurava. */
+function nomeDoRotulo(rotulo: RegExp): string {
+  return `"${rotulo.source
+    .split('|')[0]!
+    .replace(/[\^$\\()]/g, '')
+    .trim()}"`;
+}
+
 /** Vai a um destino da navegação principal. Sem o link na tela, usa o endereço (como um favorito). */
 export async function irPara(page: Page, humano: Humano, rotulo: RegExp, reserva: string) {
   const nav = page.getByRole('navigation', { name: 'Navegação principal' });
@@ -15,12 +23,15 @@ export async function irPara(page: Page, humano: Humano, rotulo: RegExp, reserva
       await humano.clicar(mais);
       const naFolha = page.getByRole('dialog').getByRole('link', { name: rotulo }).first();
       if (await naFolha.isVisible().catch(() => false)) {
+        humano.atrito(`abriu "Mais" para achar ${nomeDoRotulo(rotulo)}`);
         await humano.clicar(naFolha);
       } else {
         await page.keyboard.press('Escape');
+        humano.atrito(`não achou ${nomeDoRotulo(rotulo)} na navegação`);
         await page.goto(reserva);
       }
     } else {
+      humano.atrito(`não achou ${nomeDoRotulo(rotulo)} na navegação`);
       await page.goto(reserva);
     }
   }

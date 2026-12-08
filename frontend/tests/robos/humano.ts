@@ -52,9 +52,47 @@ const VIZINHOS: Record<string, string> = {
  */
 const RITMO = Math.max(0.05, Number(process.env.ROBO_RITMO ?? 1) || 1);
 
+/** O que o robô fez e sentiu, para a avaliação do app (zerado a cada tarefa). */
+export interface Sinais {
+  cliques: number;
+  teclas: number;
+  /** O alvo estava fora da tela: precisou rolar para achar. */
+  rolouParaAchar: number;
+  /** Tempo que o próprio robô gastou (lendo, pensando, digitando): não é espera do app. */
+  tempoDoRoboMs: number;
+  /** Atritos: caminho alternativo, item escondido, etc. */
+  atritos: string[];
+}
+
+const sinaisZerados = (): Sinais => ({
+  cliques: 0,
+  teclas: 0,
+  rolouParaAchar: 0,
+  tempoDoRoboMs: 0,
+  atritos: [],
+});
+
 export class Humano {
   private x = 40;
   private y = 40;
+  sinais: Sinais = sinaisZerados();
+
+  /** Devolve os sinais acumulados e começa de novo (no início e no fim de cada tarefa). */
+  colherSinais(): Sinais {
+    const s = this.sinais;
+    this.sinais = sinaisZerados();
+    return s;
+  }
+
+  /** Anota um atrito (ex.: "não achou Tarefas na navegação"). */
+  atrito(motivo: string) {
+    this.sinais.atritos.push(motivo);
+  }
+
+  private async esperarProprio(ms: number) {
+    this.sinais.tempoDoRoboMs += ms;
+    await this.page.waitForTimeout(ms);
+  }
 
   constructor(
     readonly page: Page,
@@ -65,7 +103,7 @@ export class Humano {
 
   /** Pausa de quem lê ou pensa. */
   async pausa(min = 250, max = 900) {
-    await this.page.waitForTimeout(this.acaso.entre(min, max) * RITMO);
+    await this.esperarProprio(this.acaso.entre(min, max) * RITMO);
   }
 
   /** Lê a tela: tempo proporcional ao texto visível (com teto). */
@@ -76,9 +114,7 @@ export class Humano {
       .innerText()
       .then((t) => t.split(/\s+/).length)
       .catch(() => 50);
-    await this.page.waitForTimeout(
-      Math.min(maximoMs, 200 + palavras * this.acaso.entre(4, 9)) * RITMO,
-    );
+    await this.esperarProprio(Math.min(maximoMs, 200 + palavras * this.acaso.entre(4, 9)) * RITMO);
   }
 
   /** Leva o mouse até o meio (com um desvio) do alvo, em vários passos. */
@@ -96,6 +132,14 @@ export class Humano {
   /** Clica como gente: mouse até o alvo, hesitação curta, clique (ou toque no celular). */
   async clicar(alvo: Locator) {
     await alvo.waitFor({ state: 'visible' });
+    this.sinais.cliques++;
+    const fora = await alvo
+      .evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom < 0 || r.top > window.innerHeight;
+      })
+      .catch(() => false);
+    if (fora) this.sinais.rolouParaAchar++;
     if (this.toque) {
       await alvo.scrollIntoViewIfNeeded();
       await this.pausa(120, 400);
@@ -103,7 +147,9 @@ export class Humano {
     } else {
       await this.moverAte(alvo);
       await this.pausa(80, 300);
-      await alvo.click({ delay: this.acaso.inteiro(40, 130) * RITMO });
+      const atraso = this.acaso.inteiro(40, 130) * RITMO;
+      this.sinais.tempoDoRoboMs += atraso;
+      await alvo.click({ delay: atraso });
     }
     await this.pausa(200, 600);
   }
@@ -114,13 +160,17 @@ export class Humano {
     for (const letra of texto) {
       const vizinhos = VIZINHOS[letra.toLowerCase()];
       if (vizinhos && this.acaso.chance(0.04)) {
-        await this.page.keyboard.type(this.acaso.um([...vizinhos]), {
-          delay: this.acaso.inteiro(40, 140) * RITMO,
-        });
+        const atrasoErro = this.acaso.inteiro(40, 140) * RITMO;
+        this.sinais.tempoDoRoboMs += atrasoErro;
+        await this.page.keyboard.type(this.acaso.um([...vizinhos]), { delay: atrasoErro });
         await this.pausa(150, 450);
         await this.page.keyboard.press('Backspace');
+        this.sinais.teclas += 2;
       }
-      await this.page.keyboard.type(letra, { delay: this.acaso.inteiro(35, 160) * RITMO });
+      const atraso = this.acaso.inteiro(35, 160) * RITMO;
+      this.sinais.tempoDoRoboMs += atraso;
+      this.sinais.teclas++;
+      await this.page.keyboard.type(letra, { delay: atraso });
     }
     await this.pausa();
   }

@@ -294,6 +294,7 @@ export async function cuidarDasTarefas(palco: Palco, ator: Ator) {
   // No celular, os atalhos do cabeçalho ficam na folha "Mais ações".
   const tarefas = page.getByRole('link', { name: 'Tarefas', exact: true });
   if (!(await tarefas.isVisible().catch(() => false))) {
+    humano.atrito('"Tarefas" escondido em "Mais ações" no cabeçalho');
     await humano.clicar(page.getByRole('button', { name: 'Mais ações' }));
     await humano.clicar(
       page.getByRole('dialog').getByRole('link', { name: 'Tarefas', exact: true }),

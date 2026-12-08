@@ -20,14 +20,15 @@ on:
       - ".github/workflows/simulacao.yml"
   schedule:
     - cron: "17 12 * * *" # 09:17 em Belém: o dia de trabalho dos robôs
+    - cron: "37 7 * * 0" # domingo, 04:37 em Belém: ensaio + teste de capacidade (CI local)
   workflow_dispatch:
     inputs:
       modo:
-        description: "rotina (na homologação) ou ensaio (no CI local)"
+        description: "rotina (na homologação), ensaio ou capacidade (no CI local)"
         required: true
         default: rotina
         type: choice
-        options: [rotina, ensaio]
+        options: [rotina, ensaio, capacidade]
       semente:
         description: "Semente (repete um dia); vazio = novo dia"
         required: false
@@ -41,15 +42,21 @@ env:
 
 jobs:
   ensaio:
-    if: github.event_name == 'pull_request' || github.event.inputs.modo == 'ensaio'
+    if: >-
+      github.event_name == 'pull_request' ||
+      github.event.inputs.modo == 'ensaio' ||
+      github.event.inputs.modo == 'capacidade' ||
+      github.event.schedule == '37 7 * * 0'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 150
     defaults:
       run:
         working-directory: frontend
     env:
       ROBO_RITMO: "0.15"
       ROBO_EMAIL_DOMINIO: robos.local
+      ROBO_GRAVAR_ROTEIRO: "1"
+      CAPACIDADE: ${{ github.event.inputs.modo == 'capacidade' || github.event.schedule == '37 7 * * 0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,16 +93,24 @@ jobs:
         env:
           ROBO_RODADA: ensaio-rotina
         run: npx playwright test -c playwright.simulacao.config.ts rotina
-      - name: Diário no resumo
+      - name: Teste de capacidade (degraus de 5 a 200 usuários)
+        id: capacidade
+        if: env.CAPACIDADE == 'true'
+        continue-on-error: true
+        run: node scripts/robos/capacidade.mjs
+      - name: Diário e avaliação no resumo
         if: always()
         run: node scripts/robos/resumo-do-dia.mjs
-      - name: Guardar o diário
+      - name: Guardar diário, medidas e capacidade
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: diario-do-ensaio
-          path: frontend/robos-relatorio/diario.jsonl
-          retention-days: 14
+          name: avaliacao-do-ensaio
+          path: |
+            frontend/robos-relatorio/diario.jsonl
+            frontend/robos-relatorio/medidas.jsonl
+            frontend/robos-relatorio/capacidade.json
+          retention-days: 30
       - name: Resultado
         if: always()
         run: |
@@ -105,7 +120,7 @@ jobs:
           fi
 
   rotina:
-    if: github.event_name == 'schedule' || github.event.inputs.modo == 'rotina'
+    if: github.event.schedule == '17 12 * * *' || github.event.inputs.modo == 'rotina'
     runs-on: ubuntu-latest
     timeout-minutes: 150
     defaults:
@@ -145,15 +160,18 @@ jobs:
         if: steps.cofre.outputs.pronto == 'sim'
         continue-on-error: true
         run: npx playwright test -c playwright.simulacao.config.ts rotina
-      - name: Diário no resumo
+      - name: Diário e avaliação no resumo
         if: always() && steps.cofre.outputs.pronto == 'sim'
         run: node scripts/robos/resumo-do-dia.mjs
-      - name: Guardar o diário (para o `npm run robos:diario -- --baixar`)
+      # Só nomes de robôs, ações, tempos e endereços sem ids: o repositório é público.
+      - name: Guardar diário e medidas (para o painel e o `npm run robos:diario -- --baixar`)
         if: always() && steps.cofre.outputs.pronto == 'sim'
         uses: actions/upload-artifact@v4
         with:
           name: diario-dos-robos
-          path: frontend/robos-relatorio/diario.jsonl
+          path: |
+            frontend/robos-relatorio/diario.jsonl
+            frontend/robos-relatorio/medidas.jsonl
           retention-days: 90
       - name: Resultado
         if: always() && steps.cofre.outputs.pronto == 'sim'
