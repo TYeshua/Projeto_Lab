@@ -59,7 +59,10 @@ import {
   useMarkAnnouncementRead,
   useMyAnnouncements,
   useMyDemands,
+  useSituacaoDoEnvio,
+  useTentarEnviarDeNovo,
   useUpdateDemandStatus,
+  type SituacaoDoEnvio,
 } from './agendaApi';
 import { CriarAvisoDialog, CriarDemandaDialog, CriarEventoDialog } from './CriarItensDialogs';
 import {
@@ -162,13 +165,45 @@ function seloDoItemNaAgenda(item: AgendaItemRow, hoje: string) {
 
 // ---------------------------------------------------------------- Aba Agenda
 
+/** IA-4b: o que aconteceu com a reunião no Google Agenda de quem marcou. */
+function SeloDoGoogle({
+  situacao,
+  onTentarDeNovo,
+  tentando,
+}: {
+  situacao: SituacaoDoEnvio | null | undefined;
+  onTentarDeNovo: () => void;
+  tentando: boolean;
+}) {
+  if (situacao === 'SINCRONIZADO') {
+    return <StatusTag situacao="validado" rotulo="No seu Google Agenda" />;
+  }
+  if (situacao === 'ENVIANDO') {
+    return <StatusTag situacao="aguardando" rotulo="Enviando ao Google Agenda…" />;
+  }
+  if (situacao === 'ERRO') {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-2">
+        <StatusTag situacao="atrasado" rotulo="Não foi possível enviar ao Google" />
+        <Button variante="discreto" carregando={tentando} onClick={onTentarDeNovo}>
+          Tentar de novo
+        </Button>
+      </span>
+    );
+  }
+  return null;
+}
+
 function AbaAgenda({
   hoje,
+  diaInicial,
   onConcluirDemanda,
   onCancelarEvento,
   onMarcarAvisoLido,
 }: {
   hoje: string;
+  /** Dia aberto pela notificação (/agenda?dia=AAAA-MM-DD). */
+  diaInicial: string | null;
   onConcluirDemanda: (demandId: string, titulo: string) => void;
   onCancelarEvento: (eventId: string, titulo: string) => void;
   onMarcarAvisoLido: (announcementId: string) => void;
@@ -177,10 +212,14 @@ function AbaAgenda({
     const [a, m] = hoje.split('-').map(Number);
     return [a || 2026, (m || 1) - 1];
   }, [hoje]);
+  const [anoInicial, mesInicial] = useMemo(() => {
+    const [a, m] = (diaInicial ?? '').split('-').map(Number);
+    return a && m ? [a, m - 1] : [anoAtual, mesAtual];
+  }, [diaInicial, anoAtual, mesAtual]);
 
-  const [ano, setAno] = useState(anoAtual);
-  const [mes, setMes] = useState(mesAtual);
-  const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
+  const [ano, setAno] = useState(anoInicial);
+  const [mes, setMes] = useState(mesInicial);
+  const [diaSelecionado, setDiaSelecionado] = useState<string | null>(diaInicial);
   const [filtroTipo, setFiltroTipo] = useState<AgendaItemType | ''>('');
   const [filtroLab, setFiltroLab] = useState('');
 
@@ -189,6 +228,12 @@ function AbaAgenda({
   const celulas = useMemo(() => diasDoCalendario(ano, mes), [ano, mes]);
 
   const listaCompleta = useMemo(() => itens.data ?? [], [itens.data]);
+  const idsDasReunioes = useMemo(
+    () => listaCompleta.filter((i) => i.item_type === 'EVENT').map((i) => i.item_id),
+    [listaCompleta],
+  );
+  const envio = useSituacaoDoEnvio(idsDasReunioes);
+  const tentarDeNovo = useTentarEnviarDeNovo();
 
   const labsDisponiveis = useMemo(() => {
     const mapa = new Map<string, string>();
@@ -415,6 +460,8 @@ function AbaAgenda({
           ) : (
             <ul className="flex flex-col gap-3">
               {itensVisiveis.map((item) => {
+                const situacaoDoEnvio =
+                  item.item_type === 'EVENT' ? envio.data?.[item.item_id] : null;
                 const horaInicio = formatarHorarioNoFuso(item.starts_at, item.lab_timezone);
                 const horaFim = formatarHorarioNoFuso(item.ends_at, item.lab_timezone);
                 return (
@@ -493,6 +540,11 @@ function AbaAgenda({
                             {item.people.map((p) => p.full_name).join(', ')}
                           </span>
                         ) : null}
+                        <SeloDoGoogle
+                          situacao={situacaoDoEnvio}
+                          tentando={tentarDeNovo.isPending}
+                          onTentarDeNovo={() => tentarDeNovo.mutate(item.item_id)}
+                        />
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2">
@@ -870,6 +922,8 @@ export function AgendaPage() {
   const criarUrl = busca.get('criar');
   const labUrl = busca.get('lab');
   const projetoUrl = busca.get('projeto');
+  const diaParam = busca.get('dia');
+  const diaUrl = diaParam && /^\d{4}-\d{2}-\d{2}$/.test(diaParam) ? diaParam : null;
 
   const [modal, setModal] = useState<ModalCriacao>(() =>
     criarUrl === 'demanda' || criarUrl === 'evento' || criarUrl === 'aviso' ? criarUrl : null,
@@ -1004,6 +1058,7 @@ export function AgendaPage() {
         {aba === 'agenda' ? (
           <AbaAgenda
             hoje={hoje}
+            diaInicial={diaUrl}
             onConcluirDemanda={(id, titulo) => {
               setNotaConclusao('');
               setConcluindo({ id, titulo });
