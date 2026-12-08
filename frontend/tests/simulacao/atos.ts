@@ -35,6 +35,8 @@ export async function criarLaboratorio(palco: Palco, ator: Ator) {
   const nomeDoLab = page.getByLabel('Nome do laboratório');
   if (!salvo.projetoUrl) {
     if (!(await nomeDoLab.isVisible().catch(() => false))) await page.goto('/comecar');
+    // Quem vai coordenar ativa o autenticador antes de ver o formulário do laboratório.
+    await palco.passarPelasPortas(ator);
     await expect(nomeDoLab).toBeVisible({ timeout: 30_000 });
     await humano.ler(1500);
     await humano.digitar(nomeDoLab, lab.nome);

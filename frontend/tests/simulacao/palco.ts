@@ -56,6 +56,9 @@ export class Palco {
       storageState: LOCAL_NA_MAQUINA && existsSync(sessao) ? sessao : undefined,
       recordVideo: LOCAL_NA_MAQUINA ? { dir: resolve(VIDEOS, slug) } : undefined,
     });
+    // Ninguém espera para sempre: um botão que não aparece vira tropeço no diário, não trava o dia.
+    contexto.setDefaultTimeout(20_000);
+    contexto.setDefaultNavigationTimeout(45_000);
     const page = await contexto.newPage();
     let semente = sementeDaExecucao();
     for (const ch of slug) semente = (semente * 31 + ch.charCodeAt(0)) >>> 0;
@@ -194,14 +197,11 @@ export class Palco {
       await expect(menu.or(verificacao).or(termos).or(ativar).or(nomeDoLab).first()).toBeVisible({
         timeout: 30_000,
       });
-      if ((await menu.isVisible()) || (await nomeDoLab.isVisible())) return;
-      if (await verificacao.isVisible()) {
-        await confirmarSegundaEtapa(page, cred.email);
-      } else if (await termos.isVisible()) {
-        await humano.ler(1500);
-        await humano.clicar(termos);
-        await humano.clicar(page.getByRole('button', { name: 'Aceitar e continuar' }));
-      } else if (await ativar.isVisible()) {
+      // A página termina de montar depois do menu: as "portas" (autenticador, segunda etapa,
+      // termos) aparecem junto com ele em /comecar, e vêm antes do "já estou dentro".
+      await page.waitForLoadState('networkidle').catch(() => undefined);
+      await page.waitForTimeout(500);
+      if (await ativar.isVisible()) {
         await ativarDuasEtapas(page, cred.email);
         cred.totp = chaveTotpDe(cred.email);
         guardarCofre(this.cofre);
@@ -211,6 +211,14 @@ export class Palco {
           acao: 'ativou a verificação em duas etapas',
           ok: true,
         });
+      } else if (await verificacao.isVisible()) {
+        await confirmarSegundaEtapa(page, cred.email);
+      } else if (await termos.isVisible()) {
+        await humano.ler(1500);
+        await humano.clicar(termos);
+        await humano.clicar(page.getByRole('button', { name: 'Aceitar e continuar' }));
+      } else {
+        return;
       }
       await page.waitForTimeout(600);
     }
@@ -228,7 +236,12 @@ export async function fazer(ator: Ator, acao: string, corpo: () => Promise<strin
     anotar({ robo: ator.nome, lab: ator.lab.nome, acao, detalhe: detalhe || undefined, ok: true });
     return true;
   } catch (e) {
-    const msg = e instanceof Error ? e.message.split('\n')[0]!.slice(0, 240) : String(e);
+    // Primeira linha do erro e o elemento que faltou, sem as cores do terminal.
+    // eslint-disable-next-line no-control-regex -- tira as cores (ANSI) que o Playwright põe na mensagem
+    const texto = (e instanceof Error ? e.message : String(e)).replace(/\u001b\[[0-9;]*m/g, '');
+    const linhas = texto.split('\n').map((l) => l.trim());
+    const alvo = linhas.find((l) => /^Locator:|waiting for/.test(l));
+    const msg = [linhas[0], alvo].filter(Boolean).join(' · ').slice(0, 300);
     anotar({ robo: ator.nome, lab: ator.lab.nome, acao, detalhe: msg, ok: false });
     if (LOCAL_NA_MAQUINA) {
       mkdirSync(resolve(PASTA, 'falhas'), { recursive: true });
