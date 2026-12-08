@@ -12,6 +12,7 @@ name: simulacao
 on:
   pull_request:
     branches: [main, "fase-*"]
+    types: [opened, synchronize, reopened, labeled]
     paths:
       - "frontend/tests/simulacao/**"
       - "frontend/tests/robos/humano.ts"
@@ -56,7 +57,9 @@ jobs:
       ROBO_RITMO: "0.15"
       ROBO_EMAIL_DOMINIO: robos.local
       ROBO_GRAVAR_ROTEIRO: "1"
-      CAPACIDADE: ${{ github.event.inputs.modo == 'capacidade' || github.event.schedule == '37 7 * * 0' }}
+      CAPACIDADE: >-
+        ${{ github.event.inputs.modo == 'capacidade' || github.event.schedule == '37 7 * * 0' ||
+        contains(github.event.pull_request.labels.*.name, 'robos-capacidade') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
