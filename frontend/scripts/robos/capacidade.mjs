@@ -53,12 +53,16 @@ for (const [slug, cred] of Object.entries(cofre.atores)) {
   });
   if (r.ok) tokens.push({ slug, token: (await r.json()).access_token });
 }
-const roteiros = [...telasPorRobo.values()].map((telas) => [...telas.values()]);
-if (!tokens.length || !roteiros.length) {
-  console.error('Sem contas ou sem telas gravadas.');
+// Cada "usuário" usa o token de um bolsista e SÓ as telas que esse mesmo bolsista gravou: com
+// o token de outro, o banco (RLS) esconde os dados e a consulta vira recusa, não carga.
+const pares = tokens
+  .filter(({ slug }) => telasPorRobo.has(slug))
+  .map(({ slug, token }) => ({ token, telas: [...telasPorRobo.get(slug).values()] }));
+if (!pares.length) {
+  console.error('Sem contas com telas gravadas.');
   process.exit(2);
 }
-console.log(`${tokens.length} contas, ${roteiros.flat().length} telas gravadas.`);
+console.log(`${pares.length} bolsistas com telas gravadas.`);
 
 const normalizar = (url) => {
   const u = new URL(url);
@@ -72,8 +76,7 @@ const percentil = (xs, p) => {
 };
 
 async function usuario(i, ate, medidas) {
-  const { token } = tokens[i % tokens.length];
-  const telas = roteiros[i % roteiros.length];
+  const { token, telas } = pares[i % pares.length];
   while (Date.now() < ate) {
     const tela = telas[Math.floor(Math.random() * telas.length)];
     await Promise.all(
@@ -93,6 +96,8 @@ async function usuario(i, ate, medidas) {
           endpoint: normalizar(url),
           ms: performance.now() - t0,
           ok: status >= 200 && status < 400,
+          // Erro do app: falha de rede, 5xx ou limite (429). Um 4xx é recusa (o roteiro).
+          erroDoApp: status === 0 || status === 429 || status >= 500,
         });
       }),
     );
@@ -114,7 +119,8 @@ for (const n of DEGRAUS) {
     }),
   );
   const ms = medidas.map((m) => m.ms);
-  const erros = medidas.filter((m) => !m.ok).length / Math.max(1, medidas.length);
+  const erros = medidas.filter((m) => m.erroDoApp).length / Math.max(1, medidas.length);
+  const recusas = medidas.filter((m) => !m.ok && !m.erroDoApp).length;
   const porEndpoint = new Map();
   for (const m of medidas)
     porEndpoint.set(m.endpoint, [...(porEndpoint.get(m.endpoint) ?? []), m.ms]);
@@ -129,6 +135,7 @@ for (const n of DEGRAUS) {
     p95: Math.round(percentil(ms, 95)),
     p99: Math.round(percentil(ms, 99)),
     erros: Number((erros * 100).toFixed(2)),
+    recusas,
     piorConsulta: pior,
   };
   degraus.push(d);

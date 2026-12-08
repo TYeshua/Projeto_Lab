@@ -25,7 +25,13 @@ test('um ano comprimido na vida dos laboratórios dos robôs', async ({ browser 
     await emParalelo(ELENCO, PARALELO, (lab) => montarLaboratorio(palco, lab));
     for (let m = 0; m < 12; m++) {
       // Dia 3 do mês seguinte, 10h em Belém: o relatório do mês m está "em aberto".
-      const dia = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + m + 1, 3, 13));
+      // Nunca no futuro: com o relógio à frente, o login do navegador acha que a sessão venceu.
+      const dia = new Date(
+        Math.min(
+          Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + m + 1, 3, 13),
+          Date.now() - 60 * 60_000,
+        ),
+      );
       definirMesSimulado(m + 1);
       mesDoDiario(m + 1);
       await palco.ajustarRelogio(dia);

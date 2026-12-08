@@ -49,6 +49,20 @@ export async function emParalelo<T>(itens: T[], n: number, fn: (item: T) => Prom
 }
 
 /** Laboratórios ao mesmo tempo (ROBO_PARALELO; padrão 4 no CI, 1 na sua máquina). */
+/**
+ * Cache da CDN compartilhado pelos navegadores dos robôs. Cada robô abre um navegador limpo;
+ * sem isto, o motor Python (Pyodide, ~10 MB do jsDelivr) era baixado de novo em toda sessão,
+ * centenas de vezes por rodada, e a espera crescia com a CDN segurando os downloads repetidos
+ * (no ano comprimido, de 5 s para 14 s, sem nada a ver com o app). Uma pessoa baixa uma vez e
+ * usa o cache do navegador. ROBO_CACHE_CDN=0 desliga (para medir quem chega pela primeira vez).
+ */
+const CDN = 'https://cdn.jsdelivr.net/**';
+const cacheDaCdn = new Map<
+  string,
+  Promise<{ status: number; headers: Record<string, string>; body: Buffer }>
+>();
+const USAR_CACHE_CDN = process.env.ROBO_CACHE_CDN !== '0';
+
 export const PARALELO = Number(process.env.ROBO_PARALELO ?? (process.env.CI ? 4 : 1)) || 1;
 
 export class Palco {
@@ -89,6 +103,26 @@ export class Palco {
       recordVideo: LOCAL_NA_MAQUINA ? { dir: resolve(VIDEOS, slug) } : undefined,
     });
     if (this.relogio) await contexto.clock.setFixedTime(this.relogio);
+    if (USAR_CACHE_CDN) {
+      await contexto.route(CDN, async (rota) => {
+        const url = rota.request().url();
+        let item = cacheDaCdn.get(url);
+        if (!item) {
+          item = rota
+            .fetch()
+            .then(async (r) => ({
+              status: r.status(),
+              headers: r.headers(),
+              body: await r.body(),
+            }));
+          cacheDaCdn.set(url, item);
+          item.catch(() => cacheDaCdn.delete(url));
+        }
+        const r = await item.catch(() => null);
+        if (r && r.status === 200) await rota.fulfill(r);
+        else await rota.continue();
+      });
+    }
     // Ninguém espera para sempre: um botão que não aparece vira tropeço no diário, não trava o dia.
     contexto.setDefaultTimeout(20_000);
     contexto.setDefaultNavigationTimeout(45_000);
@@ -102,7 +136,7 @@ export class Palco {
     const humano = new Humano(page, criarAcaso(semente), celular);
     const jeito = lab.bolsistas.find((b) => b.slug === slug)?.jeito ?? 'coordenação';
     const medidor = new Medidor(
-      { robo: nome, lab: lab.nome, jeito, dispositivo: celular ? 'celular' : 'computador' },
+      { robo: nome, slug, lab: lab.nome, jeito, dispositivo: celular ? 'celular' : 'computador' },
       page,
       humano,
       contexto,

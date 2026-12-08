@@ -36,6 +36,7 @@ function gravarRoteiro(linha: Record<string, string>) {
 
 export interface Perfil {
   robo: string;
+  slug?: string;
   lab: string;
   jeito: string;
   dispositivo: 'celular' | 'computador';
@@ -173,7 +174,7 @@ export class Medidor {
       // repetir depois (só no banco descartável; nunca na homologação).
       if (GRAVAR_ROTEIRO && r.method() === 'GET' && resposta?.status() === 200) {
         gravarRoteiro({
-          robo: this.perfil.robo,
+          robo: this.perfil.slug ?? this.perfil.robo,
           jeito: this.perfil.jeito,
           tarefa: this.tarefaAtual,
           url: r.url(),
