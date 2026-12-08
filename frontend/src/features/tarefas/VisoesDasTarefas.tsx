@@ -74,11 +74,14 @@ export function ListaDeTarefas({
                   <button
                     type="button"
                     onClick={() => onAbrir(t.id)}
-                    className={`min-h-7 text-left font-medium text-tinta hover:underline ${
-                      t.status === 'CONCLUIDA' ? 'text-tinta-suave line-through' : ''
-                    }`}
+                    className="min-h-7 text-left font-medium text-tinta hover:underline"
                   >
-                    {t.title}
+                    <span
+                      className="riscado-animado"
+                      data-feito={t.status === 'CONCLUIDA' ? '' : undefined}
+                    >
+                      {t.title}
+                    </span>
                   </button>
                 </td>
                 <td className="py-2 pr-3 text-tinta">{ROTULO_SITUACAO[t.status]}</td>

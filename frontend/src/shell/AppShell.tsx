@@ -1,10 +1,13 @@
 import {
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { Link, matchPath, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Button, CountBadge, Logo, Menu, Sheet, type ItemMenu } from '../components';
@@ -21,7 +24,10 @@ import {
   Sun,
   UserCircle,
 } from '../components/icones';
+import { dica } from '../components/dica';
 import { useClasseDeTela } from '../components/useClasseDeTela';
+import { useIndicador } from '../components/useIndicador';
+import { animar, EASE_SAIDA } from '../lib/movimento';
 import { rotuloDoPerfil, sairDaDemonstracao, type PerfilDemo } from '../demo/modoDemo';
 import { perfilDaDemonstracao } from '../lib/supabase';
 import { useTecladoAberto } from '../components/useTecladoAberto';
@@ -116,6 +122,44 @@ function useConta() {
 
 // ------------------------------------------------------------ itens
 
+/**
+ * O link ativo dentro de `caixa`. Com links aninhados ativos ao mesmo tempo (/lab/x e
+ * /lab/x/projetos), vale o mais específico.
+ */
+function linkAtivo(caixa: RefObject<HTMLElement | null>): HTMLElement | null {
+  const ativos = [
+    ...(caixa.current?.querySelectorAll<HTMLElement>('a[aria-current="page"]') ?? []),
+  ];
+  return (
+    ativos.sort(
+      (a, b) => (b.getAttribute('href')?.length ?? 0) - (a.getAttribute('href')?.length ?? 0),
+    )[0] ?? null
+  );
+}
+
+/**
+ * Fundo e traço pêssego do item ativo, um só para a navegação inteira: ao trocar de página
+ * ele desliza do item antigo para o novo (o trilho de destaque do BranchedMenu).
+ */
+function DestaqueDaNavegacao({
+  caixa,
+  deps,
+  recuo = 'before:top-2 before:bottom-2',
+}: {
+  caixa: RefObject<HTMLElement | null>;
+  deps: unknown[];
+  recuo?: string;
+}) {
+  const destaque = useIndicador<HTMLSpanElement>(caixa, () => linkAtivo(caixa), 'bloco', deps);
+  return (
+    <span
+      ref={destaque}
+      aria-hidden="true"
+      className={`pointer-events-none absolute top-0 left-0 rounded-controle bg-sobre-petroleo/10 opacity-0 transition-[transform,width,height] duration-[var(--duracao-lenta)] ease-movimento before:absolute before:left-0 before:w-[3px] before:rounded-pilula before:bg-pessego ${recuo}`}
+    />
+  );
+}
+
 function ItemDaBarra({ item, recolhida }: { item: ItemNav; recolhida: boolean }) {
   return (
     <li>
@@ -123,13 +167,13 @@ function ItemDaBarra({ item, recolhida }: { item: ItemNav; recolhida: boolean })
         to={item.para}
         end={item.exato}
         aria-label={recolhida ? item.rotulo : undefined}
-        title={recolhida ? item.rotulo : undefined}
+        {...(recolhida ? dica(item.rotulo) : {})}
         className={({ isActive }) =>
           `relative flex min-h-11 items-center gap-3 rounded-controle text-texto-pequeno transition-colors duration-[var(--duracao-rapida)] focus-visible:outline-pessego ${
             recolhida ? 'justify-center px-0' : 'px-3'
           } ${
             isActive
-              ? 'bg-sobre-petroleo/10 font-semibold text-sobre-petroleo before:absolute before:top-2 before:bottom-2 before:left-0 before:w-[3px] before:rounded-pilula before:bg-pessego'
+              ? 'font-semibold text-sobre-petroleo'
               : 'font-medium text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo'
           }`
         }
@@ -229,6 +273,8 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
   const secoes = montarSecoes(papeis, labEmFoco);
   const [recolhida, setRecolhida] = useRecolhida();
   const conta = useConta();
+  const { pathname } = useLocation();
+  const navegacao = useRef<HTMLElement>(null);
 
   return (
     <aside
@@ -252,7 +298,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
             type="button"
             onClick={() => setRecolhida(true)}
             aria-label="Recolher a barra lateral"
-            title="Recolher a barra lateral"
+            {...dica('Recolher a barra lateral', 'baixo')}
             className="inline-flex size-11 items-center justify-center rounded-controle text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo focus-visible:outline-pessego"
           >
             <CaretDoubleLeft size={18} aria-hidden="true" />
@@ -265,7 +311,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
             type="button"
             onClick={() => setRecolhida(false)}
             aria-label="Expandir a barra lateral"
-            title="Expandir a barra lateral"
+            {...dica('Expandir a barra lateral')}
             className="inline-flex size-11 items-center justify-center rounded-controle text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo focus-visible:outline-pessego"
           >
             <CaretDoubleRight size={18} aria-hidden="true" />
@@ -273,9 +319,11 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
         </div>
       ) : null}
       <nav
+        ref={navegacao}
         aria-label="Navegação principal"
-        className={`min-h-0 flex-1 overflow-y-auto py-2 ${recolhida ? 'px-2' : 'px-3'}`}
+        className={`relative min-h-0 flex-1 overflow-y-auto py-2 ${recolhida ? 'px-2' : 'px-3'}`}
       >
+        <DestaqueDaNavegacao caixa={navegacao} deps={[pathname, recolhida, secoes.length]} />
         <ListaDeSecoes
           secoes={secoes}
           recolhida={recolhida}
@@ -290,7 +338,7 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
           type="button"
           onClick={onOpiniao}
           aria-label={recolhida ? 'Dar opinião' : undefined}
-          title={recolhida ? 'Dar opinião' : undefined}
+          {...(recolhida ? dica('Dar opinião') : {})}
           className={`flex min-h-11 items-center gap-3 rounded-controle text-texto-pequeno font-medium text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo focus-visible:outline-pessego ${
             recolhida ? 'w-11 justify-center' : 'px-3'
           }`}
@@ -534,9 +582,25 @@ function FolhasDaNavegacao({
 
 /** Contador pêssego sobre o ícone (barra inferior e trilho). */
 function ContadorNoIcone({ item }: { item: ItemNav }) {
+  const selo = useRef<HTMLSpanElement>(null);
+  const anterior = useRef(item.contador ?? 0);
+  useEffect(() => {
+    const valor = item.contador ?? 0;
+    if (valor > anterior.current) {
+      animar(
+        selo.current,
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }],
+        { duration: 360, easing: EASE_SAIDA },
+      );
+    }
+    anterior.current = valor;
+  }, [item.contador]);
   if (!item.contador) return null;
   return (
-    <span className="dado absolute -top-1.5 -right-3 inline-flex min-w-5 items-center justify-center rounded-pilula bg-pessego px-1 text-texto-meta leading-4 text-sobre-pessego">
+    <span
+      ref={selo}
+      className="dado absolute -top-1.5 -right-3 inline-flex min-w-5 items-center justify-center rounded-pilula bg-pessego px-1 text-texto-meta leading-4 text-sobre-pessego"
+    >
       <span aria-hidden="true">{item.contador}</span>
       <span className="sr-only">{item.rotuloContador}</span>
     </span>
@@ -545,8 +609,29 @@ function ContadorNoIcone({ item }: { item: ItemNav }) {
 
 // ------------------------------------------------------------ celular em pé (compacta)
 
+/** O ícone dá um pulinho quando o destino é tocado (o "abrir app" do Dock). */
+function pular(e: MouseEvent<HTMLElement>) {
+  animar(
+    e.currentTarget.querySelector('[data-icone]'),
+    [
+      { transform: 'translateY(0)' },
+      { transform: 'translateY(-5px)', offset: 0.4, easing: 'cubic-bezier(0.3, 0, 0.6, 1)' },
+      { transform: 'translateY(0)' },
+    ],
+    { duration: 380, easing: EASE_SAIDA },
+  );
+}
+
 function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclado: boolean }) {
   const { labEmFoco, destinos } = useNavegacaoCompacta();
+  const { pathname } = useLocation();
+  const barra = useRef<HTMLUListElement>(null);
+  // O traço pêssego do destino ativo desliza de um destino para o outro.
+  const traco = useIndicador<HTMLLIElement>(barra, () => linkAtivo(barra), 'bloco', [
+    pathname,
+    destinos.length,
+    teclado,
+  ]);
   const conta = useConta();
   const [folha, setFolha] = useState<Folha>(null);
   const vinculos = useMyMemberships();
@@ -607,21 +692,28 @@ function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclad
           aria-label="Navegação principal"
           className="fixed inset-x-0 bottom-0 z-40 border-t border-faixa-borda bg-faixa-escura pr-[var(--sa-direita)] pb-[var(--sa-base)] pl-[var(--sa-esquerda)]"
         >
-          <ul className="flex h-14">
+          <ul ref={barra} className="relative flex h-14">
+            <li
+              ref={traco}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 opacity-0 transition-[transform,width] duration-[var(--duracao-lenta)] ease-movimento before:absolute before:top-0 before:left-1/2 before:h-0.5 before:w-10 before:-translate-x-1/2 before:rounded-pilula before:bg-pessego"
+            />
             {destinos.map((d) => (
               <li key={d.id} className="flex-1">
                 <NavLink
                   to={d.para}
                   end={d.exato}
+                  onClick={pular}
                   className={({ isActive }) =>
-                    `relative flex h-full flex-col items-center justify-center gap-0.5 text-texto-meta focus-visible:-outline-offset-4 focus-visible:outline-pessego ${
-                      isActive
-                        ? 'font-semibold text-sobre-petroleo before:absolute before:top-0 before:h-0.5 before:w-10 before:rounded-pilula before:bg-pessego'
-                        : 'text-sobre-petroleo-suave'
+                    `group relative flex h-full flex-col items-center justify-center gap-0.5 text-texto-meta focus-visible:-outline-offset-4 focus-visible:outline-pessego ${
+                      isActive ? 'font-semibold text-sobre-petroleo' : 'text-sobre-petroleo-suave'
                     }`
                   }
                 >
-                  <span className="relative">
+                  <span
+                    data-icone=""
+                    className="relative transition-[scale] duration-[var(--duracao-rapida)] ease-saida group-active:scale-90"
+                  >
                     <IconeNav nome={d.icone} size={22} />
                     <ContadorNoIcone item={d} />
                   </span>
@@ -632,11 +724,19 @@ function BarrasDoCelular({ onOpiniao, teclado }: { onOpiniao: () => void; teclad
             <li className="flex-1">
               <button
                 type="button"
-                onClick={() => setFolha('mais')}
+                onClick={(e) => {
+                  pular(e);
+                  setFolha('mais');
+                }}
                 aria-haspopup="dialog"
-                className="flex h-full w-full flex-col items-center justify-center gap-0.5 text-texto-meta text-sobre-petroleo-suave focus-visible:-outline-offset-4 focus-visible:outline-pessego"
+                className="group flex h-full w-full flex-col items-center justify-center gap-0.5 text-texto-meta text-sobre-petroleo-suave focus-visible:-outline-offset-4 focus-visible:outline-pessego"
               >
-                <DotsThree size={22} aria-hidden="true" />
+                <span
+                  data-icone=""
+                  className="transition-[scale] duration-[var(--duracao-rapida)] ease-saida group-active:scale-90"
+                >
+                  <DotsThree size={22} aria-hidden="true" />
+                </span>
                 Mais
               </button>
             </li>
@@ -676,6 +776,7 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
   );
   const [foco, setFoco] = useState<number | null>(null);
   const indiceTab = foco ?? Math.max(0, ativo);
+  const navegacao = useRef<HTMLElement>(null);
 
   const teclas = (e: KeyboardEvent<HTMLUListElement>) => {
     const itens = [...e.currentTarget.querySelectorAll<HTMLElement>('[data-trilho-item]')];
@@ -716,7 +817,16 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
           <Logo soIcone />
         </Link>
       </div>
-      <nav aria-label="Navegação principal" className="min-h-0 flex-1 overflow-y-auto px-1.5">
+      <nav
+        ref={navegacao}
+        aria-label="Navegação principal"
+        className="relative min-h-0 flex-1 overflow-y-auto px-1.5"
+      >
+        <DestaqueDaNavegacao
+          caixa={navegacao}
+          deps={[pathname, baixa, destinos.length]}
+          recuo="before:top-3 before:bottom-3"
+        />
         <ul className="flex flex-col gap-1" onKeyDown={teclas}>
           {destinos.map((d, i) => (
             <li key={d.id}>
@@ -729,7 +839,7 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
                 className={({ isActive }) =>
                   `${item} ${altura} ${
                     isActive
-                      ? 'bg-sobre-petroleo/10 font-semibold text-sobre-petroleo before:absolute before:top-3 before:bottom-3 before:left-0 before:w-[3px] before:rounded-pilula before:bg-pessego'
+                      ? 'font-semibold text-sobre-petroleo'
                       : 'font-medium text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo'
                   }`
                 }
@@ -767,7 +877,7 @@ function Trilho({ baixa, onOpiniao }: { baixa: boolean; onOpiniao: () => void })
             type="button"
             onClick={onOpiniao}
             aria-label="Dar opinião"
-            title="Dar opinião"
+            {...dica('Dar opinião')}
             className="inline-flex size-11 items-center justify-center rounded-controle text-sobre-petroleo-suave hover:bg-sobre-petroleo/5 hover:text-sobre-petroleo focus-visible:outline-pessego"
           >
             <ChatCircleText size={22} aria-hidden="true" />

@@ -384,7 +384,11 @@ export function PainelDaTarefa({
       <Bloco titulo="Anexos">
         <ul className="flex flex-col gap-1">
           {(detalhe.data?.anexos ?? []).map((a) => (
-            <li key={a.id} className="flex items-center gap-2 text-texto-pequeno">
+            <li
+              key={a.id}
+              data-picotavel={`anexo-${a.id}`}
+              className="flex items-center gap-2 text-texto-pequeno"
+            >
               <button
                 type="button"
                 className="inline-flex min-h-9 min-w-0 flex-1 items-center gap-1 text-left text-petroleo-link underline"
@@ -409,6 +413,7 @@ export function PainelDaTarefa({
                       titulo: 'Remover anexo?',
                       texto: `${a.file_name} sai da tarefa e do armazenamento.`,
                       rotulo: 'Remover',
+                      picotar: `[data-picotavel="anexo-${a.id}"]`,
                       perigo: true,
                       acao: () =>
                         acoes.removerAnexo.mutateAsync({ id: a.id, caminho: a.storage_path }),
@@ -439,7 +444,11 @@ export function PainelDaTarefa({
       <Bloco titulo="Comentários">
         <ol className="flex flex-col gap-3">
           {(detalhe.data?.comentarios ?? []).map((c) => (
-            <li key={c.id} className="rounded-controle bg-gelo-2 p-3">
+            <li
+              key={c.id}
+              data-picotavel={`comentario-${c.id}`}
+              className="rounded-controle bg-gelo-2 p-3"
+            >
               <p className="text-texto-meta text-tinta-suave">
                 <span className="font-medium text-tinta">{c.autor?.full_name ?? 'Pessoa'}</span> ·{' '}
                 <span className="dado">{formatarDataHora(c.created_at, { timeZone: fuso })}</span>
@@ -494,6 +503,7 @@ export function PainelDaTarefa({
                         texto: 'O comentário sai da tarefa para todos.',
                         rotulo: 'Apagar',
                         perigo: true,
+                        picotar: `[data-picotavel="comentario-${c.id}"]`,
                         acao: () => acoes.apagarComentario.mutateAsync(c.id),
                       })
                     }
@@ -602,6 +612,7 @@ export function PainelDaTarefa({
                 texto: `"${tarefa.title}" sai do quadro com a lista, os anexos e os comentários. Não dá para desfazer.`,
                 rotulo: 'Excluir tarefa',
                 perigo: true,
+                picotar: `[data-tarefa="${tarefa.id}"]`,
                 acao: async () => {
                   await excluir.mutateAsync(tarefa.id);
                   onFechar();

@@ -33,7 +33,7 @@ export function Checkbox({
             size={14}
             weight="bold"
             aria-hidden="true"
-            className="pointer-events-none absolute top-[3px] left-[3px] hidden text-sobre-acao peer-checked:block"
+            className="pointer-events-none absolute top-[3px] left-[3px] scale-50 text-sobre-acao opacity-0 transition-[opacity,scale] duration-[var(--duracao-media)] ease-saida peer-checked:scale-100 peer-checked:opacity-100"
           />
         </span>
         <span className="text-texto-pequeno text-tinta">{label}</span>

@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { useIndicador } from './useIndicador';
 
 export interface Aba {
   id: string;
@@ -9,7 +10,8 @@ export interface Aba {
 
 /**
  * Abas (padrão WAI-ARIA, ativação automática): setas esquerda/direita, Home e End;
- * só a aba ativa entra na ordem do Tab. Sublinhado de 2 px petróleo no item ativo.
+ * só a aba ativa entra na ordem do Tab. Sublinhado de 2 px petróleo no item ativo, que
+ * desliza de uma aba para a outra.
  */
 export function Tabs({
   rotulo,
@@ -28,10 +30,17 @@ export function Tabs({
   children: ReactNode;
 }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const lista = useRef<HTMLDivElement>(null);
   const indice = Math.max(
     0,
     abas.findIndex((a) => a.id === ativa),
   );
+
+  // Um sublinhado só, que anda até a aba ativa.
+  const sublinhado = useIndicador<HTMLSpanElement>(lista, () => refs.current[ativa], 'sublinhado', [
+    ativa,
+    abas.length,
+  ]);
 
   const ir = (i: number) => {
     const aba = abas[(i + abas.length) % abas.length];
@@ -44,9 +53,10 @@ export function Tabs({
   return (
     <div>
       <div
+        ref={lista}
         role="tablist"
         aria-label={rotulo}
-        className="flex snap-x gap-1 overflow-x-auto border-b border-linha [scrollbar-width:thin]"
+        className="relative flex snap-x gap-1 overflow-x-auto border-b border-linha [scrollbar-width:thin]"
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') {
             e.preventDefault();
@@ -78,10 +88,10 @@ export function Tabs({
               aria-controls={`${idBase}-painel`}
               tabIndex={selecionada ? 0 : -1}
               onClick={() => onMudar(a.id)}
-              className={`-mb-px inline-flex min-h-11 shrink-0 snap-start items-center gap-2 border-b-2 px-3 text-texto-pequeno whitespace-nowrap transition-colors duration-[var(--duracao-media)] focus-visible:-outline-offset-2 ${
+              className={`inline-flex min-h-11 shrink-0 snap-start items-center gap-2 px-3 text-texto-pequeno whitespace-nowrap transition-colors duration-[var(--duracao-media)] focus-visible:-outline-offset-2 ${
                 selecionada
-                  ? 'border-petroleo font-semibold text-tinta'
-                  : 'border-transparent font-medium text-tinta-suave hover:text-tinta'
+                  ? 'font-semibold text-tinta'
+                  : 'font-medium text-tinta-suave hover:text-tinta'
               }`}
             >
               {a.rotulo}
@@ -89,6 +99,11 @@ export function Tabs({
             </button>
           );
         })}
+        <span
+          ref={sublinhado}
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left bg-petroleo opacity-0 transition-transform duration-[var(--duracao-lenta)] ease-movimento"
+        />
       </div>
       <div
         id={`${idBase}-painel`}

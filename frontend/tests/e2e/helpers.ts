@@ -122,8 +122,8 @@ export async function ativarDuasEtapas(page: Page, email: string): Promise<strin
     .click();
   const chave = (await page.locator('#chave-totp').textContent({ timeout: 20_000 })) ?? '';
   guardarChaveTotp(email, chave);
+  // Completar as 6 casas já envia (refinos visuais): sem clique em "Confirmar e ativar".
   await page.getByLabel('Código do aplicativo').fill(await codigoAtual(page, email));
-  await page.getByRole('button', { name: 'Confirmar e ativar' }).click();
   const lista = page.getByRole('list', { name: 'Códigos de recuperação' });
   await expect(lista).toBeVisible({ timeout: 20_000 });
   const codigos = (await lista.locator('li').allTextContents()).map((c) => c.trim());
@@ -137,8 +137,8 @@ export async function confirmarSegundaEtapa(page: Page, email: string) {
   await expect(page.getByRole('heading', { name: 'Verificação em duas etapas' })).toBeVisible({
     timeout: 20_000,
   });
+  // Completar as 6 casas já envia (refinos visuais).
   await page.getByLabel('Código do aplicativo').fill(await codigoAtual(page, email));
-  await page.getByRole('button', { name: 'Confirmar' }).click();
 }
 
 export async function entrar(page: Page, email: string, senha: string = SENHA) {

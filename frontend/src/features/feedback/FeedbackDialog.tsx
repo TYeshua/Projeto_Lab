@@ -1,5 +1,11 @@
 import { useState } from 'react';
-import { Aviso, Button, Dialog, RadioGroup, TextAreaField } from '../../components';
+// Caminhos diretos, não o índice de components: este diálogo está no pacote de /entrar
+// (via ErrorBoundary) e o índice levaria junto todos os componentes da área logada.
+import { Aviso } from '../../components/Aviso';
+import { Button } from '../../components/Button';
+import { Dialog } from '../../components/Dialog';
+import { RadioGroup } from '../../components/RadioGroup';
+import { TextAreaField } from '../../components/TextAreaField';
 import { mensagemParaUsuario } from '../../lib/db';
 import { sendFeedbackRpc, type FeedbackKind } from './feedbackApi';
 
