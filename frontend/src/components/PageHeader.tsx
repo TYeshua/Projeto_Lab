@@ -23,6 +23,11 @@ export interface PageHeaderProps {
   acoes?: ReactNode;
   /** A ação principal da página (no máximo uma "vez"): fica visível em todas as classes. */
   acaoPrincipal?: ReactNode;
+  /**
+   * Atalhos de uso diário (ex.: "Tarefas" no plano): ficam à vista também no celular, em vez
+   * de irem para "Mais ações". No máximo um ou dois, curtos.
+   */
+  atalhos?: ReactNode;
   /** Selo ou estado ao lado do título (ex.: LiveStatus do editor). */
   aoLado?: ReactNode;
   /** Título da aba, quando difere do título visível. */
@@ -117,6 +122,7 @@ export function PageHeader({
   trilha,
   acoes,
   acaoPrincipal,
+  atalhos,
   aoLado,
   tituloDaAba,
   largura = 'larga',
@@ -141,6 +147,7 @@ export function PageHeader({
           <div className="min-w-0 flex-1 overflow-hidden text-right text-ellipsis whitespace-nowrap text-texto-meta text-sobre-petroleo-suave [&_*]:inline">
             {contexto}
           </div>
+          {atalhos ? <div className="flex shrink-0 gap-2 [&>*]:min-h-10">{atalhos}</div> : null}
           {acaoPrincipal ? <div className="shrink-0 [&>*]:min-h-10">{acaoPrincipal}</div> : null}
           {acoes ? <MaisAcoes acoes={acoes} /> : null}
         </div>
@@ -183,11 +190,15 @@ export function PageHeader({
             ) : null}
           </div>
           {compacta ? (
-            acaoPrincipal ? (
-              <div className="flex flex-wrap items-center gap-2">{acaoPrincipal}</div>
+            acaoPrincipal || atalhos ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {atalhos}
+                {acaoPrincipal}
+              </div>
             ) : null
-          ) : acoes || acaoPrincipal ? (
+          ) : acoes || acaoPrincipal || atalhos ? (
             <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+              {atalhos}
               {acoes}
               {acaoPrincipal}
             </div>

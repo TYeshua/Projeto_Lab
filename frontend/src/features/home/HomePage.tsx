@@ -39,6 +39,7 @@ import {
 import {
   ehEncarregadoDoPlano,
   rotuloEquipe,
+  usePlan,
   useSupervisedPlanIds,
   useVisiblePlans,
   type LoadedPlan,
@@ -68,7 +69,10 @@ function textoDoPrazo(hoje: string, vencimento: string): string {
 // ---------------------------------------------------------------- relatório da vez
 
 function PainelDaVez({ plano }: { plano: LoadedPlan }) {
-  const { meta, draft } = plano;
+  const { meta } = plano;
+  // A lista traz o plano em resumo; as atividades vêm do plano completo.
+  const completo = usePlan(meta.id);
+  const draft = completo.data?.draft ?? plano.draft;
   const fuso = meta.project?.lab?.timezone;
   const prazos = useReportSlots(meta.id);
   const progresso = useActivityProgress(meta.id);
@@ -164,6 +168,9 @@ function PainelDaVez({ plano }: { plano: LoadedPlan }) {
             <h3 className="text-texto font-semibold text-tinta">Progresso validado</h3>
             <StatusTag plano={meta.status} />
           </div>
+          {completo.isLoading ? (
+            <Carregando forma="lista" linhas={3} rotulo="Carregando as atividades do plano…" />
+          ) : null}
           <ul className="flex flex-col gap-3">
             {draft.activities.map((a) => (
               <li key={a.id}>
@@ -198,13 +205,17 @@ function PainelDaVez({ plano }: { plano: LoadedPlan }) {
 // ---------------------------------------------------------------- plano em edição
 
 function PlanoEmEdicao({ plano }: { plano: LoadedPlan }) {
-  const { meta, draft } = plano;
+  const { meta } = plano;
+  // A completude é calculada sobre o plano inteiro (a lista traz só o resumo).
+  const completo = usePlan(meta.id);
+  const draft = completo.data?.draft ?? plano.draft;
   const statusMotor = useSyncExternalStore(
     (cb) => engineClient.subscribe(cb),
     () => engineClient.status,
   );
   const [completude, setCompletude] = useState<number | null>(null);
   useEffect(() => {
+    if (!completo.data) return;
     let ativo = true;
     engineClient
       .call('validar_plano', draft as unknown as Record<string, unknown>)
@@ -215,7 +226,7 @@ function PlanoEmEdicao({ plano }: { plano: LoadedPlan }) {
     return () => {
       ativo = false;
     };
-  }, [draft]);
+  }, [draft, completo.data]);
   const ajustes = meta.status === 'NEEDS_REVISION';
   return (
     <Panel

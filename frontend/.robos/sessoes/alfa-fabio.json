@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://projeto-lab-iota.vercel.app",
+      "localStorage": [
+        {
+          "name": "sb-qwdbdiokhafrvcwairjc-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjUyMjVmNWE2LTcyMWItNGMwNy04YmJkLTIyMDFjMGJjNmI1YSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3F3ZGJkaW9raGFmcnZjd2FpcmpjLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiI0MzRmNjM2NS05NjgxLTRlMmEtOTQ2Yi04YTcxMDUyNTdjZjQiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk2NzYwMjg3LCJpYXQiOjE3OTY3NTY2ODcsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWZhYmlvQGdtYWlsLmNvbSIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiYWNhZGVtaWNfbGV2ZWwiOiJNRVNUUkFETyIsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWZhYmlvQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJmdWxsX25hbWUiOiJGw6FiaW8gUmV6ZW5kZSAocm9iw7QpIiwicGhvbmVfdmVyaWZpZWQiOmZhbHNlLCJzdWIiOiI0MzRmNjM2NS05NjgxLTRlMmEtOTQ2Yi04YTcxMDUyNTdjZjQiLCJ0ZXJtc192ZXJzaW9uIjoiMjAyNy0wMSJ9LCJyb2xlIjoiYXV0aGVudGljYXRlZCIsImFhbCI6ImFhbDEiLCJhbXIiOlt7Im1ldGhvZCI6InBhc3N3b3JkIiwidGltZXN0YW1wIjoxNzk2NzU2Njg3fV0sInNlc3Npb25faWQiOiIyMzE4MDFlMy1iMTQ1LTQ3YjQtYjZlMC05MGJkMjEzNTRhMTEiLCJpc19hbm9ueW1vdXMiOmZhbHNlfQ.1YEH17bKrUe1twV5rijzcCDWfyXI1kvY2eN87uj5jSmne4-LM0GpncwDUuomG3x9Du9bBpiKkPrXPhacJHVCjw\",\"token_type\":\"bearer\",\"expires_in\":3600,\"expires_at\":1796760287,\"refresh_token\":\"ncwm3bcgad7h\",\"user\":{\"id\":\"434f6365-9681-4e2a-946b-8a7105257cf4\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"thiagoyeshua01+robo-alfa-fabio@gmail.com\",\"email_confirmed_at\":\"2026-12-08T19:04:47.465110895Z\",\"phone\":\"\",\"last_sign_in_at\":\"2026-12-08T19:04:47.468978113Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"academic_level\":\"MESTRADO\",\"email\":\"thiagoyeshua01+robo-alfa-fabio@gmail.com\",\"email_verified\":true,\"full_name\":\"Fábio Rezende (robô)\",\"phone_verified\":false,\"sub\":\"434f6365-9681-4e2a-946b-8a7105257cf4\",\"terms_version\":\"2027-01\"},\"identities\":[{\"identity_id\":\"e9b7cffb-e8a0-401e-8808-1330bc562b1d\",\"id\":\"434f6365-9681-4e2a-946b-8a7105257cf4\",\"user_id\":\"434f6365-9681-4e2a-946b-8a7105257cf4\",\"identity_data\":{\"academic_level\":\"MESTRADO\",\"email\":\"thiagoyeshua01+robo-alfa-fabio@gmail.com\",\"email_verified\":true,\"full_name\":\"Fábio Rezende (robô)\",\"phone_verified\":false,\"sub\":\"434f6365-9681-4e2a-946b-8a7105257cf4\",\"terms_version\":\"2027-01\"},\"provider\":\"email\",\"last_sign_in_at\":\"2026-12-08T19:04:47.457446301Z\",\"created_at\":\"2026-12-08T19:04:47.457493Z\",\"updated_at\":\"2026-12-08T19:04:47.457493Z\",\"email\":\"thiagoyeshua01+robo-alfa-fabio@gmail.com\"}],\"created_at\":\"2026-12-08T19:04:47.454195Z\",\"updated_at\":\"2026-12-08T19:04:47.471079Z\",\"is_anonymous\":false}}"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://projeto-lab-iota.vercel.app",
+      "localStorage": [
+        {
+          "name": "sb-qwdbdiokhafrvcwairjc-auth-token",
+          "value": "{\"access_token\":\"eyJhbGciOiJFUzI1NiIsImtpZCI6IjUyMjVmNWE2LTcyMWItNGMwNy04YmJkLTIyMDFjMGJjNmI1YSIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL3F3ZGJkaW9raGFmcnZjd2FpcmpjLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiJjNDg4NWRkMS0xZDNmLTRhOGUtOWJjMy0zODMxZjQ5OGNhMTMiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzk2NzYwMzE4LCJpYXQiOjE3OTY3NTY3MTgsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWdhYnJpZWxhQGdtYWlsLmNvbSIsInBob25lIjoiIiwiYXBwX21ldGFkYXRhIjp7InByb3ZpZGVyIjoiZW1haWwiLCJwcm92aWRlcnMiOlsiZW1haWwiXX0sInVzZXJfbWV0YWRhdGEiOnsiYWNhZGVtaWNfbGV2ZWwiOiJJQyIsImVtYWlsIjoidGhpYWdveWVzaHVhMDErcm9iby1hbGZhLWdhYnJpZWxhQGdtYWlsLmNvbSIsImVtYWlsX3ZlcmlmaWVkIjp0cnVlLCJmdWxsX25hbWUiOiJHYWJyaWVsYSBMaW5zIChyb2LDtCkiLCJwaG9uZV92ZXJpZmllZCI6ZmFsc2UsInN1YiI6ImM0ODg1ZGQxLTFkM2YtNGE4ZS05YmMzLTM4MzFmNDk4Y2ExMyIsInRlcm1zX3ZlcnNpb24iOiIyMDI3LTAxIn0sInJvbGUiOiJhdXRoZW50aWNhdGVkIiwiYWFsIjoiYWFsMSIsImFtciI6W3sibWV0aG9kIjoicGFzc3dvcmQiLCJ0aW1lc3RhbXAiOjE3OTY3NTY3MTh9XSwic2Vzc2lvbl9pZCI6IjEzY2M4NDc5LWFjNmYtNDRlZS1iM2FjLTcxMzk5ZTllY2M3ZiIsImlzX2Fub255bW91cyI6ZmFsc2V9.jX0C7XOsBXhZAVMHXWvv4CUaE6Tr9lBs18VEOHV8uhykN39e9fZMldaSTJ6aZFpylNaTMlHUMV-TVL5vRmTmeg\",\"token_type\":\"bearer\",\"expires_in\":3600,\"expires_at\":1796760318,\"refresh_token\":\"45dloxrpibkj\",\"user\":{\"id\":\"c4885dd1-1d3f-4a8e-9bc3-3831f498ca13\",\"aud\":\"authenticated\",\"role\":\"authenticated\",\"email\":\"thiagoyeshua01+robo-alfa-gabriela@gmail.com\",\"email_confirmed_at\":\"2026-12-08T19:05:18.531307829Z\",\"phone\":\"\",\"last_sign_in_at\":\"2026-12-08T19:05:18.533776325Z\",\"app_metadata\":{\"provider\":\"email\",\"providers\":[\"email\"]},\"user_metadata\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-gabriela@gmail.com\",\"email_verified\":true,\"full_name\":\"Gabriela Lins (robô)\",\"phone_verified\":false,\"sub\":\"c4885dd1-1d3f-4a8e-9bc3-3831f498ca13\",\"terms_version\":\"2027-01\"},\"identities\":[{\"identity_id\":\"1bb50f38-d27d-48d9-abf0-79b6c2ea340e\",\"id\":\"c4885dd1-1d3f-4a8e-9bc3-3831f498ca13\",\"user_id\":\"c4885dd1-1d3f-4a8e-9bc3-3831f498ca13\",\"identity_data\":{\"academic_level\":\"IC\",\"email\":\"thiagoyeshua01+robo-alfa-gabriela@gmail.com\",\"email_verified\":true,\"full_name\":\"Gabriela Lins (robô)\",\"phone_verified\":false,\"sub\":\"c4885dd1-1d3f-4a8e-9bc3-3831f498ca13\",\"terms_version\":\"2027-01\"},\"provider\":\"email\",\"last_sign_in_at\":\"2026-12-08T19:05:18.528980323Z\",\"created_at\":\"2026-12-08T19:05:18.529019Z\",\"updated_at\":\"2026-12-08T19:05:18.529019Z\",\"email\":\"thiagoyeshua01+robo-alfa-gabriela@gmail.com\"}],\"created_at\":\"2026-12-08T19:05:18.525681Z\",\"updated_at\":\"2026-12-08T19:05:18.537343Z\",\"is_anonymous\":false}}"
+        }
+      ]
+    }
+  ]
+}

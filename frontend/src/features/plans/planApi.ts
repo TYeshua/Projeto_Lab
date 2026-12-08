@@ -37,6 +37,20 @@ const PLAN_SELECT = `
   references:plan_references(id, citation, position)
 `;
 
+/**
+ * Resumo do plano para as listas (início, "Meus planos", fila da coordenação): só o que elas
+ * mostram. O conteúdo inteiro (objetivos, cronograma com responsáveis, referências) é pesado e
+ * o banco confere a permissão de cada linha aninhada: para a coordenação com vários planos,
+ * carregar tudo levava segundos (medido pelos robôs na homologação, 08/12/2026).
+ */
+const PLAN_SELECT_RESUMO = `
+  id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image,
+  title, start_date, end_date,
+  project:umbrella_projects(id, code, title, lab_id, lab:laboratories(id, name, timezone)),
+  researcher:profiles!work_plans_researcher_id_fkey(full_name, academic_level),
+  co_members:work_plan_members(user_id, user:profiles!work_plan_members_user_id_fkey(full_name, academic_level))
+`;
+
 // Fase 2A (Bloco B): os campos novos têm padrão (dados antigos e fixturas não os trazem).
 type RawActivityRow = Omit<
   ActivityDraft,
@@ -180,7 +194,11 @@ export async function savePlanEditorLastTab(planId: string, tab: number): Promis
   await db().from('work_plans').update({ editor_last_tab: tab }).eq('id', planId);
 }
 
-/** Planos visíveis ao usuário (os próprios e os dos projetos que coordena ou revisa). */
+/**
+ * Planos visíveis ao usuário (os próprios e os dos projetos que coordena ou revisa), em
+ * RESUMO: meta, título e vigência; as listas do conteúdo vêm vazias. Quem precisa do plano
+ * inteiro usa usePlan(id).
+ */
 export function useVisiblePlans() {
   const { user } = useAuth();
   return useQuery({
@@ -188,7 +206,10 @@ export function useVisiblePlans() {
     enabled: Boolean(user),
     queryFn: async () => {
       const rows = unwrap(
-        await db().from('work_plans').select(PLAN_SELECT).order('updated_at', { ascending: false }),
+        await db()
+          .from('work_plans')
+          .select(PLAN_SELECT_RESUMO)
+          .order('updated_at', { ascending: false }),
       ) as unknown as PlanRow[];
       return rows.map(rowToLoadedPlan);
     },
