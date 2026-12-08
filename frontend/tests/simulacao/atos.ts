@@ -291,7 +291,16 @@ export async function cuidarDasTarefas(palco: Palco, ator: Ator) {
   if (!plano) return 'sem plano';
   await page.goto(plano);
   await humano.ler(1500);
-  await humano.clicar(page.getByRole('link', { name: 'Tarefas', exact: true }));
+  // No celular, os atalhos do cabeçalho ficam na folha "Mais ações".
+  const tarefas = page.getByRole('link', { name: 'Tarefas', exact: true });
+  if (!(await tarefas.isVisible().catch(() => false))) {
+    await humano.clicar(page.getByRole('button', { name: 'Mais ações' }));
+    await humano.clicar(
+      page.getByRole('dialog').getByRole('link', { name: 'Tarefas', exact: true }),
+    );
+  } else {
+    await humano.clicar(tarefas);
+  }
   await expect(page.getByRole('heading', { name: 'A fazer' })).toBeVisible({ timeout: 30_000 });
   const feito: string[] = [];
   if (humano.acaso.chance(0.6)) {
