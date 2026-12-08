@@ -43,6 +43,7 @@ import {
   AVISO_NIVEL_ORIENTACAO,
   precisaAvisoNivelOrientacao,
 } from '../../lib/academicLevel';
+import { EnviarConvitePorEmail } from '../invites/EnviarConvitePorEmail';
 import { db, mensagemParaUsuario, unwrap } from '../../lib/db';
 import { MOTIVOS, ROTULO_MOTIVO_SAIDA, rotuloDoMotivo, type LeftReason } from '../../lib/egressos';
 import { formatarData } from '../../lib/formatos';
@@ -851,6 +852,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
   const [ultimo, setUltimo] = useState<InviteRow | null>(null);
   const [qrAberto, setQrAberto] = useState<string | null>(null);
   const [revogando, setRevogando] = useState<InviteRow | null>(null);
+  const [porEmail, setPorEmail] = useState<string | null>(null);
   const lista = convites.data ?? [];
 
   return (
@@ -938,7 +940,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
         </form>
         {ultimo ? (
           <Panel tom="superficie" className="mt-6" aria-label="Convite gerado">
-            <ConviteGerado code={ultimo.code} />
+            <ConviteGerado code={ultimo.code} onEnviarPorEmail={() => setPorEmail(ultimo.code)} />
           </Panel>
         ) : null}
       </section>
@@ -1013,6 +1015,9 @@ function InvitesTab({ projectId }: { projectId: string }) {
                 render: (c) =>
                   encerrado(c) ? null : (
                     <div className="flex flex-wrap gap-1">
+                      <Button variante="discreto" onClick={() => setPorEmail(c.code)}>
+                        Enviar por e-mail
+                      </Button>
                       <Button
                         variante="discreto"
                         icone={<QrCode size={16} />}
@@ -1040,8 +1045,20 @@ function InvitesTab({ projectId }: { projectId: string }) {
         onFechar={() => setQrAberto(null)}
         titulo="Convite do projeto"
       >
-        {qrAberto ? <ConviteGerado code={qrAberto} /> : null}
+        {qrAberto ? (
+          <ConviteGerado
+            code={qrAberto}
+            onEnviarPorEmail={() => {
+              setPorEmail(qrAberto);
+              setQrAberto(null);
+            }}
+          />
+        ) : null}
       </Dialog>
+
+      {porEmail ? (
+        <EnviarConvitePorEmail code={porEmail} aberto onFechar={() => setPorEmail(null)} />
+      ) : null}
 
       <Confirmacao
         pedido={
@@ -1081,7 +1098,7 @@ function encerrado(c: InviteRow): boolean {
   return new Date(c.expires_at) <= new Date() || c.uses >= c.max_uses;
 }
 
-function ConviteGerado({ code }: { code: string }) {
+function ConviteGerado({ code, onEnviarPorEmail }: { code: string; onEnviarPorEmail: () => void }) {
   const link = inviteLink(code);
   const toast = useToast();
   return (
@@ -1113,6 +1130,9 @@ function ConviteGerado({ code }: { code: string }) {
             }}
           >
             Copiar link
+          </Button>{' '}
+          <Button variante="principal" onClick={onEnviarPorEmail}>
+            Enviar por e-mail
           </Button>
         </div>
       </div>

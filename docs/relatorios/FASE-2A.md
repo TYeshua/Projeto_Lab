@@ -1044,3 +1044,29 @@ Testes:
 - pgTAP `035`: 6 testes. A suíte inteira tem 27 arquivos e 1.087 testes, nenhuma falha.
 - Vitest: abrir no dia; selo; tentar de novo.
 
+---
+
+## IA-4c — Convite do projeto por e-mail, pelo Gmail de quem convida
+
+**Data:** 07/12/2026 · **Migração:** `20261213000003_ia4c_invite_email.sql`
+
+**Pedido do responsável:** enviar o convite direto de dentro do app. **Decisão:** a mensagem sai pelo Gmail da própria coordenação, com custo zero, sem domínio próprio e sem cair no spam. Não há serviço de e-mail do app.
+
+O que foi feito:
+- **`prepare_invite_email`**, que roda com o token da própria pessoa:
+  - confere `is_project_coordinator` (com `aal2`);
+  - confere que o convite vale;
+  - aplica o limite de 20 por vez e 100 por dia;
+  - grava no `audit_log` só o convite e a quantidade.
+- **`conexoes-oauth`:**
+  - rota `enviar-convite`, que manda uma mensagem por destinatário pela API do Gmail (MIME UTF-8);
+  - `iniciar` aceita `gmail: true` (pede o escopo `gmail.send` só quando a coordenação quer enviar convites) e `volta` (a página do app para onde voltar). O `volta` é validado: só caminhos do próprio app.
+- **Tela:** "Enviar por e-mail" na lista de convites e no convite recém-gerado. A pessoa cola a lista de e-mails e vê o resultado (enviados, falhas, recusados). Se o Gmail ainda não foi permitido, aparece o botão "Permitir envio pelo Gmail".
+
+Testes:
+- pgTAP `036`: 8 testes.
+- Deno: 62 no total (envio, sem permissão, recusa do banco, texto, volta segura).
+- Vitest: 235.
+
+Na nuvem: ativar a **Gmail API** e acrescentar o escopo `gmail.send` no Google Cloud (CONEXOES §4.3b); depois, aplicar a migração e publicar as funções.
+

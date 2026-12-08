@@ -139,7 +139,9 @@ export function PrivacyPage() {
                 convite do Google. O lab-manager guarda o e-mail da conta conectada e uma chave de
                 acesso cifrada, nunca a sua senha do Google, e não lê seus outros eventos. Dados de
                 planos e relatórios não vão para o Google. Você desconecta quando quiser, e a chave
-                é apagada e revogada no Google. Outlook e Teams chegam numa próxima etapa.
+                é apagada e revogada no Google. Outlook e Teams chegam numa próxima etapa. Se a
+                coordenação enviar convites de projeto pelo Gmail dela, o e-mail de quem é convidado
+                serve só para enviar a mensagem: o lab-manager não o guarda.
               </p>
             </>
           ),

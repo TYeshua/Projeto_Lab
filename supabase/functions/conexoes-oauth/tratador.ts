@@ -4,15 +4,26 @@
 //   GET  /conexoes-oauth/retorno      (o Google volta aqui) → troca o código, cifra o refresh
 //                                     token e volta para /perfil?conexao=ok|erro
 //   POST /conexoes-oauth/desconectar  (JWT do app) → revoga no Google e apaga o token
+//   POST /conexoes-oauth/enviar-convite (JWT do app) → envia o convite do projeto pelo Gmail de
+//                                     quem convida (IA-4c; escopo gmail.send, pedido à parte)
 // O `state` é cifrado com AES-GCM (cofre): leva a pessoa, o verificador PKCE e a validade de
 // 10 minutos; adulterado ou vencido, é recusado.
 import { type CifradoEmTexto, cifrarTexto, decifrarTexto } from '../_shared/cofre.ts';
+import {
+  type DetalhesDoConvite,
+  ESCOPO_GMAIL,
+  GMAIL_ENVIAR,
+  mensagemCrua,
+  separarEmails,
+  textoDoConvite,
+} from '../_shared/convite.ts';
 import {
   base64url,
   deBase64url,
   emailDoIdToken,
   type Fetch,
   pkce,
+  renovar,
   revogar,
   trocarCodigo,
   urlDeAutorizacao,
@@ -33,6 +44,10 @@ export interface Dependencias {
     token: CifradoEmTexto;
   }): Promise<void>;
   tokenAtual(userId: string): Promise<CifradoEmTexto | null>;
+  /** Escopos concedidos na conexão Google ATIVA da pessoa ([] se não houver). */
+  escopos(userId: string): Promise<string[]>;
+  /** prepare_invite_email com o token da própria pessoa (confere permissão e limite). */
+  prepararConvite(req: Request, code: string, quantidade: number): Promise<DetalhesDoConvite>;
   desligar(userId: string): Promise<void>;
   agora(): number;
 }
@@ -44,6 +59,8 @@ interface Estado {
   p: 'GOOGLE';
   v: string;
   e: number;
+  /** Página do app para onde voltar (caminho relativo), ex.: a do projeto. */
+  r?: string;
 }
 
 async function selar(chave: CryptoKey, e: Estado): Promise<string> {
@@ -85,8 +102,14 @@ function cors(dep: Dependencias, req: Request): Record<string, string> {
 }
 
 export function criarTratador(dep: Dependencias) {
-  const voltar = (resultado: 'ok' | 'erro' | 'recusado') =>
-    Response.redirect(`${dep.appUrl.replace(/\/$/, '')}/perfil?conexao=${resultado}#conexoes`, 302);
+  const voltar = (resultado: 'ok' | 'erro' | 'recusado', caminho?: string) => {
+    const base = dep.appUrl.replace(/\/$/, '');
+    if (caminho) {
+      const junta = caminho.includes('?') ? '&' : '?';
+      return Response.redirect(`${base}${caminho}${junta}conexao=${resultado}`, 302);
+    }
+    return Response.redirect(`${base}/perfil?conexao=${resultado}#conexoes`, 302);
+  };
 
   return async (req: Request): Promise<Response> => {
     const rota = new URL(req.url).pathname.split('/').pop() ?? '';
@@ -98,19 +121,26 @@ export function criarTratador(dep: Dependencias) {
       if (!userId) {
         return Response.json({ erro: 'Entre na sua conta.' }, { status: 401, headers: cabecalhos });
       }
+      const pedido = (await req.json().catch(() => ({}))) as { gmail?: boolean; volta?: string };
+      // Só caminhos do próprio app: "/algo", nunca "//outro-site" nem endereço completo.
+      const volta = typeof pedido.volta === 'string' && /^\/[a-zA-Z0-9]/.test(pedido.volta) &&
+          pedido.volta.length <= 200
+        ? pedido.volta
+        : undefined;
       const { verificador, desafio } = await pkce();
       const state = await selar(dep.chave, {
         u: userId,
         p: 'GOOGLE',
         v: verificador,
         e: dep.agora() + VALIDADE_MS,
+        r: volta,
       });
       const url = urlDeAutorizacao({
         clientId: dep.google.clientId,
         redirectUri: dep.redirectUri,
         state,
         desafio,
-        escopo: dep.google.escopo,
+        escopo: pedido.gmail ? `${dep.google.escopo} ${ESCOPO_GMAIL}` : dep.google.escopo,
       });
       return Response.json({ url }, { headers: cabecalhos });
     }
@@ -133,7 +163,7 @@ export function criarTratador(dep: Dependencias) {
         // Sem refresh token ou sem o escopo da agenda (a pessoa desmarcou), não serve.
         if (!t.refresh_token || !escopos.some((s) => s.includes('calendar'))) {
           if (t.refresh_token) await revogar(dep.fetch, t.refresh_token);
-          return voltar('recusado');
+          return voltar('recusado', estado.r);
         }
         await dep.salvar({
           userId: estado.u,
@@ -141,9 +171,9 @@ export function criarTratador(dep: Dependencias) {
           escopos,
           token: await cifrarTexto(dep.chave, t.refresh_token),
         });
-        return voltar('ok');
+        return voltar('ok', estado.r);
       } catch {
-        return voltar('erro');
+        return voltar('erro', estado.r);
       }
     }
 
@@ -162,6 +192,68 @@ export function criarTratador(dep: Dependencias) {
       }
       await dep.desligar(userId);
       return Response.json({ ok: true }, { headers: cabecalhos });
+    }
+
+    if (rota === 'enviar-convite' && req.method === 'POST') {
+      const userId = await dep.usuario(req);
+      if (!userId) {
+        return Response.json({ erro: 'Entre na sua conta.' }, { status: 401, headers: cabecalhos });
+      }
+      const pedido = (await req.json().catch(() => ({}))) as { code?: string; emails?: unknown };
+      const { validos, recusados } = separarEmails(pedido.emails);
+      if (!pedido.code || validos.length === 0) {
+        return Response.json(
+          { erro: 'Informe pelo menos um e-mail válido.', recusados },
+          { status: 400, headers: cabecalhos },
+        );
+      }
+      const escopos = await dep.escopos(userId);
+      const atual = await dep.tokenAtual(userId);
+      if (!atual || !escopos.includes(ESCOPO_GMAIL)) {
+        return Response.json(
+          {
+            erro: 'Permita o envio de convites pelo seu Gmail em Meu perfil → Conexões.',
+            codigo: 'SEM_GMAIL',
+          },
+          { status: 409, headers: cabecalhos },
+        );
+      }
+      let detalhes: DetalhesDoConvite;
+      try {
+        detalhes = await dep.prepararConvite(req, pedido.code, validos.length);
+      } catch (e) {
+        return Response.json(
+          { erro: e instanceof Error ? e.message : 'Não foi possível preparar o convite.' },
+          { status: 403, headers: cabecalhos },
+        );
+      }
+      let acesso: string;
+      try {
+        acesso = await renovar(dep.fetch, {
+          clientId: dep.google.clientId,
+          clientSecret: dep.google.clientSecret,
+          refreshToken: await decifrarTexto(dep.chave, atual),
+        });
+      } catch {
+        return Response.json(
+          { erro: 'O Google não aceitou o acesso. Reconecte a agenda Google em Meu perfil.' },
+          { status: 409, headers: cabecalhos },
+        );
+      }
+      const { assunto, texto } = textoDoConvite(detalhes, dep.appUrl);
+      const enviados: string[] = [];
+      const falhas: string[] = [];
+      for (const para of validos) {
+        const r = await dep.fetch(GMAIL_ENVIAR, {
+          method: 'POST',
+          headers: { authorization: `Bearer ${acesso}`, 'content-type': 'application/json' },
+          body: JSON.stringify({ raw: mensagemCrua(para, assunto, texto) }),
+        }).catch(() => null);
+        if (r?.ok) enviados.push(para);
+        else falhas.push(para);
+        await r?.body?.cancel().catch(() => undefined);
+      }
+      return Response.json({ enviados, falhas, recusados }, { headers: cabecalhos });
     }
 
     return Response.json({ erro: 'Rota não encontrada.' }, { status: 404, headers: cabecalhos });
