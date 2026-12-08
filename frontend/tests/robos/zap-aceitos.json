@@ -1,7 +1,7 @@
 [
   {
     "pluginId": "10098",
-    "url": "^https?://(127\.0\.0\.1:54321|[a-z0-9]+\.supabase\.co)/",
+    "url": "^https?://(127\\.0\\.0\\.1:54321|[a-z0-9]+\\.supabase\\.co)/",
     "motivo": "A API do Supabase responde Access-Control-Allow-Origin: * por projeto. A autenticação é pelo token no cabeçalho Authorization (não por cookie), então outro site não consegue agir com a sessão de ninguém; o que a API entrega é decidido pelo RLS. Aceito em 08/12/2026."
   },
   {
