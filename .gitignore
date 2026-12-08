@@ -46,3 +46,7 @@ frontend/tests/visual/saida/
 
 # Permissões locais do Claude Code (cada pessoa tem as suas)
 .claude/settings.local.json
+
+# Simulação com robôs: cofre (senhas dos robôs), sessões, vídeos e diário locais.
+.robos/
+robos-relatorio/
