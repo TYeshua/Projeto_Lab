@@ -2,16 +2,31 @@
 // para quem supervisiona (nunca o bolsista), os ajustes "acompanhar a partir de" e "avanço
 // anterior". Tudo fica no histórico de auditoria.
 import { useState } from 'react';
-import { Aviso, Button, Data, Dialog, TextAreaField, TextField, useToast } from '../../components';
+import {
+  Aviso,
+  Button,
+  Data,
+  Dialog,
+  Panel,
+  StatusTag,
+  TextAreaField,
+  TextField,
+  useToast,
+} from '../../components';
 import { mensagemParaUsuario } from '../../lib/db';
 import { hojeNoFuso } from '../../lib/formatos';
 import type { ActivityDraft } from './planTypes';
 import {
   atividadesFolha,
+  useDecidirPedidoDeAvanco,
+  usePedirAvanco,
+  usePodePedirAvanco,
+  useUltimoPedidoDeAvanco,
   useAcompanharAPartirDe,
   useAdesaoDoPlano,
   usePodeAjustarPlanoEmAndamento,
   useRegistrarAvancoAnterior,
+  type PedidoDeAvanco,
 } from './planoEmAndamentoApi';
 
 function AcompanharDialog({
@@ -100,26 +115,38 @@ function AvancoAnteriorDialog({
   declarado,
   aberto,
   onFechar,
+  modo = 'registrar',
 }: {
   planId: string;
   atividades: ActivityDraft[];
   declarado: Record<string, number>;
   aberto: boolean;
   onFechar: () => void;
+  /** registrar: orientação/coordenação grava direto; pedir: o bolsista envia para homologação. */
+  modo?: 'registrar' | 'pedir';
 }) {
   const toast = useToast();
-  const salvar = useRegistrarAvancoAnterior(planId);
+  const registrar = useRegistrarAvancoAnterior(planId);
+  const pedir = usePedirAvanco(planId);
+  const salvar = modo === 'pedir' ? pedir : registrar;
+  const pedindo = modo === 'pedir';
   const folhas = atividadesFolha(atividades);
   const [valores, setValores] = useState<Record<string, number>>(() => ({ ...declarado }));
   const [justificativa, setJustificativa] = useState(
-    'Trabalho feito antes de o plano entrar no lab-manager, conferido pela orientação.',
+    pedindo
+      ? ''
+      : 'Trabalho feito antes de o plano entrar no lab-manager, conferido pela orientação.',
   );
   return (
     <Dialog
       aberto={aberto}
       onFechar={onFechar}
-      titulo="Registrar avanço anterior"
-      descricao="O quanto cada atividade já estava pronta antes do lab-manager. Conta no progresso do plano, com o selo “declarado na adesão”. Deixe 0 para não declarar."
+      titulo={pedindo ? 'Registrar avanço' : 'Registrar avanço anterior'}
+      descricao={
+        pedindo
+          ? 'Informe o quanto cada atividade já está pronta e conte o que você fez. O pedido vai para a homologação da orientação ou da coordenação; o progresso só muda depois que for homologado.'
+          : 'O quanto cada atividade já estava pronta antes do lab-manager. Conta no progresso do plano, com o selo “declarado na adesão”. Deixe 0 para não declarar.'
+      }
       largura="larga"
       folha
     >
@@ -134,7 +161,9 @@ function AvancoAnteriorDialog({
             { avancos, justificativa: justificativa.trim() },
             {
               onSuccess: () => {
-                toast.mostrar('Avanço anterior registrado.');
+                toast.mostrar(
+                  pedindo ? 'Avanço enviado para homologação.' : 'Avanço anterior registrado.',
+                );
                 onFechar();
               },
             },
@@ -171,10 +200,14 @@ function AvancoAnteriorDialog({
         </ul>
         <TextAreaField
           id={`avanco-justificativa-${planId}`}
-          label="Justificativa"
-          hint="Fica no histórico do plano. Pelo menos 10 caracteres."
-          rows={3}
-          maxLength={1000}
+          label={pedindo ? 'O que você já fez' : 'Justificativa'}
+          hint={
+            pedindo
+              ? 'Entregas, resultados, datas. Quem homologa lê isto. Pelo menos 10 caracteres.'
+              : 'Fica no histórico do plano. Pelo menos 10 caracteres.'
+          }
+          rows={pedindo ? 5 : 3}
+          maxLength={pedindo ? 2000 : 1000}
           value={justificativa}
           onChange={(e) => setJustificativa(e.target.value)}
         />
@@ -188,11 +221,117 @@ function AvancoAnteriorDialog({
             Cancelar
           </Button>
           <Button type="submit" carregando={salvar.isPending}>
-            Salvar avanço anterior
+            {pedindo ? 'Enviar para homologação' : 'Salvar avanço anterior'}
           </Button>
         </div>
       </form>
     </Dialog>
+  );
+}
+
+/** O pedido do bolsista: aguardando, homologado ou recusado; quem supervisiona decide aqui. */
+function SituacaoDoPedido({
+  planId,
+  pedido,
+  atividades,
+  podeDecidir,
+}: {
+  planId: string;
+  pedido: PedidoDeAvanco;
+  atividades: ActivityDraft[];
+  podeDecidir: boolean;
+}) {
+  const toast = useToast();
+  const decidir = useDecidirPedidoDeAvanco(planId);
+  const [recusando, setRecusando] = useState(false);
+  const [motivo, setMotivo] = useState('');
+  const titulo = (id: string) => atividades.find((a) => a.id === id)?.title ?? 'Atividade';
+
+  if (pedido.status === 'APROVADO') {
+    return (
+      <p className="text-texto-meta text-tinta-suave">
+        Último pedido de avanço homologado em{' '}
+        <Data valor={pedido.decided_at ?? pedido.created_at} />.
+      </p>
+    );
+  }
+  if (pedido.status === 'RECUSADO') {
+    return (
+      <Aviso tom="atencao" titulo="O último pedido de avanço foi recusado">
+        {pedido.decision_note}
+      </Aviso>
+    );
+  }
+  return (
+    <Panel tom="superficie" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusTag situacao="aguardando" rotulo="Avanço aguardando homologação" />
+        <span className="text-texto-meta text-tinta-suave">
+          {pedido.requester?.full_name ?? 'Bolsista'} · <Data valor={pedido.created_at} />
+        </span>
+      </div>
+      <ul className="flex flex-col gap-1 text-texto-pequeno text-tinta">
+        {pedido.items.map((i) => (
+          <li key={i.atividade}>
+            {titulo(i.atividade)}: <span className="dado">{i.avanco}%</span>
+          </li>
+        ))}
+      </ul>
+      <p className="medida text-texto-pequeno whitespace-pre-line text-tinta-suave">
+        {pedido.note}
+      </p>
+      {podeDecidir ? (
+        recusando ? (
+          <div className="flex flex-col gap-2">
+            <TextAreaField
+              id={`motivo-recusa-${pedido.id}`}
+              label="Motivo da recusa (o bolsista recebe)"
+              rows={2}
+              maxLength={1000}
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variante="perigo"
+                carregando={decidir.isPending}
+                onClick={() =>
+                  decidir.mutate(
+                    { pedido: pedido.id, aprovar: false, nota: motivo.trim() },
+                    { onSuccess: () => toast.mostrar('Pedido recusado.') },
+                  )
+                }
+              >
+                Confirmar recusa
+              </Button>
+              <Button variante="secundario" onClick={() => setRecusando(false)}>
+                Voltar
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            <Button
+              carregando={decidir.isPending}
+              onClick={() =>
+                decidir.mutate(
+                  { pedido: pedido.id, aprovar: true, nota: null },
+                  { onSuccess: () => toast.mostrar('Avanço homologado.') },
+                )
+              }
+            >
+              Homologar avanço
+            </Button>
+            <Button variante="secundario" onClick={() => setRecusando(true)}>
+              Recusar
+            </Button>
+          </div>
+        )
+      ) : null}
+      {decidir.error ? (
+        <Aviso tom="erro">{mensagemParaUsuario(decidir.error, 'Não foi possível decidir.')}</Aviso>
+      ) : null}
+    </Panel>
   );
 }
 
@@ -209,10 +348,12 @@ export function PlanoEmAndamento({
 }) {
   const adesao = useAdesaoDoPlano(planId);
   const pode = usePodeAjustarPlanoEmAndamento(planId);
-  const [aberto, setAberto] = useState<'prazos' | 'avanco' | null>(null);
+  const podePedir = usePodePedirAvanco(planId);
+  const pedido = useUltimoPedidoDeAvanco(planId);
+  const [aberto, setAberto] = useState<'prazos' | 'avanco' | 'pedir' | null>(null);
   const temDeclarado = Object.keys(declarado).length > 0;
 
-  if (!adesao.data && !pode.data && !temDeclarado) return null;
+  if (!adesao.data && !pode.data && !podePedir.data && !temDeclarado && !pedido.data) return null;
 
   return (
     <div className="mb-6 flex flex-col gap-3">
@@ -237,6 +378,21 @@ export function PlanoEmAndamento({
           Parte do progresso foi declarada na adesão (trabalho anterior ao lab-manager).
         </p>
       ) : null}
+      {pedido.data ? (
+        <SituacaoDoPedido
+          planId={planId}
+          pedido={pedido.data}
+          atividades={atividades}
+          podeDecidir={Boolean(pode.data)}
+        />
+      ) : null}
+      {podePedir.data ? (
+        <div>
+          <Button variante="secundario" onClick={() => setAberto('pedir')}>
+            Registrar avanço
+          </Button>
+        </div>
+      ) : null}
       {pode.data ? (
         <div className="flex flex-wrap gap-2">
           <Button variante="secundario" onClick={() => setAberto('prazos')}>
@@ -249,6 +405,16 @@ export function PlanoEmAndamento({
       ) : null}
       {aberto === 'prazos' ? (
         <AcompanharDialog planId={planId} inicio={inicio} aberto onFechar={() => setAberto(null)} />
+      ) : null}
+      {aberto === 'pedir' ? (
+        <AvancoAnteriorDialog
+          planId={planId}
+          atividades={atividades}
+          declarado={declarado}
+          aberto
+          modo="pedir"
+          onFechar={() => setAberto(null)}
+        />
       ) : null}
       {aberto === 'avanco' ? (
         <AvancoAnteriorDialog

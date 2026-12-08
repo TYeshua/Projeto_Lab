@@ -1102,3 +1102,21 @@ Na nuvem: ativar a **Gmail API** e acrescentar o escopo `gmail.send` no Google C
 - Suíte inteira: 29 arquivos, 1.110 testes, nenhuma falha. O desempenho continua dentro do limite.
 - Vitest: 242.
 
+### O bolsista pede o registro do próprio avanço (`20261213000005`)
+
+**Pedido do responsável:** o próprio bolsista registra o que já fez, e isso vai para homologação.
+
+O fluxo:
+- **O bolsista**, ou um co-responsável do plano, usa o botão **"Registrar avanço"**: informa o % de cada atividade e conta o que fez (`request_activity_baselines`).
+  - Há um pedido pendente por plano; um novo substitui o anterior.
+  - Quem supervisiona recebe o aviso "… pediu para registrar o avanço já feito".
+- **A orientação ou a coordenação**, nunca o próprio bolsista, vê o pedido no plano e decide (`decide_baseline_request`):
+  - **Homologar** grava os valores como avanço declarado, que conta no progresso com o selo;
+  - **Recusar** exige um motivo, que o bolsista recebe.
+- **Auditoria:** tudo vai para o `audit_log` (`AVANCO_PEDIDO`, `AVANCO_HOMOLOGADO` e `AVANCO_RECUSADO`).
+
+**Testes:**
+- pgTAP `038`: 12 testes.
+- Suíte inteira: 30 arquivos, 1.122 testes, nenhuma falha.
+- Vitest: 245.
+

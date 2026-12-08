@@ -12,7 +12,9 @@ export type TipoNotificacao =
   | 'MENCAO'
   | 'REUNIAO_PELO_ASSISTENTE'
   | 'REUNIAO_MARCADA'
-  | 'REUNIAO_CANCELADA';
+  | 'REUNIAO_CANCELADA'
+  | 'AVANCO_PEDIDO'
+  | 'AVANCO_DECIDIDO';
 
 export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   RELATORIO_VENCENDO: 'Relatório vencendo',
@@ -25,6 +27,8 @@ export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   REUNIAO_PELO_ASSISTENTE: 'Reunião marcada pelo assistente',
   REUNIAO_MARCADA: 'Reunião marcada',
   REUNIAO_CANCELADA: 'Reunião cancelada',
+  AVANCO_PEDIDO: 'Avanço para homologar',
+  AVANCO_DECIDIDO: 'Decisão sobre o avanço',
 };
 
 export interface Notificacao {
