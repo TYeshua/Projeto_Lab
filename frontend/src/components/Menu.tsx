@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from './icones';
+import { useIndicador } from './useIndicador';
 
 export type ItemMenu =
   | {
@@ -18,7 +19,9 @@ export type ItemMenu =
 
 /**
  * Botão de menu (padrão WAI-ARIA): Enter/Espaço/seta abrem, setas percorrem, Home/End,
- * Esc fecha e devolve o foco ao botão; clique fora fecha.
+ * Esc fecha e devolve o foco ao botão; clique fora fecha. O realce do item é uma pílula só,
+ * que desliza até o item sob o mouse ou com foco (o "glide" do GlideSelect); o menu cresce a
+ * partir do canto do botão que o abriu.
  */
 export function Menu({
   rotulo,
@@ -40,6 +43,7 @@ export function Menu({
   const [aberto, setAberto] = useState(false);
   const botao = useRef<HTMLButtonElement>(null);
   const lista = useRef<HTMLUListElement>(null);
+  const [realce, setRealce] = useState<HTMLElement | null>(null);
   const navegar = useNavigate();
   const id = useId();
 
@@ -47,8 +51,11 @@ export function Menu({
     ...(lista.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? []),
   ];
 
+  const pilula = useIndicador<HTMLLIElement>(lista, () => realce, 'bloco', [realce, aberto]);
+
   const fechar = (devolverFoco = true) => {
     setAberto(false);
+    setRealce(null);
     if (devolverFoco) botao.current?.focus();
   };
 
@@ -56,7 +63,10 @@ export function Menu({
     if (!aberto) return;
     const fora = (e: PointerEvent) => {
       const alvo = e.target as Node;
-      if (!lista.current?.contains(alvo) && !botao.current?.contains(alvo)) setAberto(false);
+      if (!lista.current?.contains(alvo) && !botao.current?.contains(alvo)) {
+        setAberto(false);
+        setRealce(null);
+      }
     };
     document.addEventListener('pointerdown', fora);
     return () => document.removeEventListener('pointerdown', fora);
@@ -78,9 +88,9 @@ export function Menu({
   };
 
   const lugar = {
-    'abaixo-fim': 'top-full right-0 mt-1',
-    'abaixo-inicio': 'top-full left-0 mt-1',
-    'acima-inicio': 'bottom-full left-0 mb-1',
+    'abaixo-fim': 'top-full right-0 mt-1 origin-top-right',
+    'abaixo-inicio': 'top-full left-0 mt-1 origin-top-left',
+    'acima-inicio': 'bottom-full left-0 mb-1 origin-bottom-left',
   }[posicao];
 
   return (
@@ -93,7 +103,7 @@ export function Menu({
         aria-controls={aberto ? id : undefined}
         aria-label={nomeNoConteudo ? undefined : rotulo}
         className={classeBotao}
-        onClick={() => (aberto ? setAberto(false) : abrir())}
+        onClick={() => (aberto ? fechar(false) : abrir())}
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
@@ -112,7 +122,15 @@ export function Menu({
           id={id}
           role="menu"
           aria-label={rotulo}
-          className={`animacao-menu absolute z-50 min-w-60 rounded-painel border border-linha bg-gelo-superficie py-1.5 text-texto-pequeno text-tinta shadow-flutuante ${lugar}`}
+          className={`animacao-menu absolute z-50 min-w-60 rounded-painel border border-linha bg-gelo-superficie p-1.5 text-texto-pequeno text-tinta shadow-flutuante ${lugar}`}
+          onPointerOver={(e) => {
+            const item = (e.target as HTMLElement).closest<HTMLElement>('[role^="menuitem"]');
+            if (item && item !== realce) setRealce(item);
+          }}
+          onFocus={(e) => {
+            const item = (e.target as HTMLElement).closest<HTMLElement>('[role^="menuitem"]');
+            if (item && item !== realce) setRealce(item);
+          }}
           onKeyDown={(e) => {
             const os = opcoes();
             const i = os.indexOf(document.activeElement as HTMLElement);
@@ -132,10 +150,16 @@ export function Menu({
               e.preventDefault();
               fechar();
             } else if (e.key === 'Tab') {
-              setAberto(false);
+              fechar(false);
             }
           }}
         >
+          <li
+            ref={pilula}
+            role="none"
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 rounded-controle bg-gelo-2 opacity-0 transition-[transform,height] duration-[var(--duracao-media)] ease-saida"
+          />
           {itens.map((item, i) => {
             if (item.tipo === 'separador') {
               return (
@@ -168,7 +192,7 @@ export function Menu({
                       escolher(item);
                     }
                   }}
-                  className={`flex min-h-11 w-full items-center gap-2.5 px-3 text-left hover:bg-gelo-2 focus-visible:bg-gelo-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foco ${
+                  className={`relative flex min-h-11 w-full items-center gap-2.5 rounded-controle px-3 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-foco ${
                     !radio && item.perigo ? 'text-atrasado-texto' : ''
                   }`}
                 >

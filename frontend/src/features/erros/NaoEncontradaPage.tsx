@@ -1,4 +1,6 @@
-import { LinkButton, Pagina } from '../../components';
+// Caminhos diretos: esta página está no pacote de /entrar (ver FeedbackDialog).
+import { LinkButton } from '../../components/Button';
+import { Pagina } from '../../components/Pagina';
 import { ArrowLeft } from '../../components/icones';
 
 /** 404 própria (antes a rota * redirecionava sem avisar). */

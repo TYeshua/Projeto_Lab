@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import {
@@ -7,16 +7,19 @@ import {
   Carregando,
   Confirmacao,
   ErrorState,
+  type EstadoSalvamento,
   IconeStatus,
   LiveStatus,
+  MarcaDeConclusao,
   Pagina,
   Panel,
-  StatusTag,
-  type EstadoSalvamento,
   type PedidoDeConfirmacao,
+  StatusTag,
 } from '../../components';
 import { ArrowLeft, ArrowRight } from '../../components/icones';
 import { useClasseDeTela } from '../../components/useClasseDeTela';
+import { useIndicador } from '../../components/useIndicador';
+import { animar, EASE_SAIDA } from '../../lib/movimento';
 import { mensagemParaUsuario } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { CommentsList } from './CommentsList';
@@ -114,9 +117,16 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const larga = useClasseDeTela() === 'expandida';
   const abasRef = useRef<Record<number, HTMLButtonElement | null>>({});
+  const listaDeAbas = useRef<HTMLDivElement>(null);
+  const painel = useRef<HTMLDivElement>(null);
+  // Para que lado a parte nova entra: da direita quando avança, da esquerda quando volta.
+  const direcao = useRef(0);
   const mudarAba = useCallback(
     (proximaAba: number) => {
-      setAba(proximaAba);
+      setAba((atual) => {
+        direcao.current = Math.sign(proximaAba - atual);
+        return proximaAba;
+      });
       void savePlanEditorLastTab(meta.id, proximaAba).catch(() => undefined);
     },
     [meta.id],
@@ -224,6 +234,28 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
     mudarAba(proxima);
     abasRef.current[proxima]?.focus();
   };
+
+  // O destaque da parte ativa desliza: um bloco na lista lateral (desktop), um sublinhado nas
+  // abas roláveis (celular e tablet).
+  const destaque = useIndicador<HTMLSpanElement>(
+    listaDeAbas,
+    () => abasRef.current[aba],
+    () => (larga ? 'bloco' : 'sublinhado'),
+    [aba, larga, verificado],
+  );
+  useLayoutEffect(() => {
+    const lado = direcao.current;
+    direcao.current = 0;
+    if (!lado) return;
+    animar(
+      painel.current,
+      [
+        { opacity: 0, transform: `translateX(${lado * 16}px)` },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 260, easing: EASE_SAIDA },
+    );
+  }, [aba]);
 
   const TabAtual = TAB_COMPONENTS[aba as keyof typeof TAB_COMPONENTS];
   const gerais = (comentarios.data ?? []).filter((c) => c.tab === aba && !c.field);
@@ -336,11 +368,17 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
           {/* Lista de tarefas (padrão GOV.UK) no desktop; abas roláveis no celular. */}
           <div className="flex flex-col gap-6 lg:sticky lg:top-6 lg:self-start">
             <div
+              ref={listaDeAbas}
               role="tablist"
               aria-label="Partes do plano"
               onKeyDown={aoTeclarNasAbas}
-              className="-mx-4 flex snap-x gap-1 overflow-x-auto border-b border-linha px-4 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:border-t lg:px-0"
+              className="relative -mx-4 flex snap-x gap-1 overflow-x-auto border-b border-linha px-4 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:border-t lg:px-0"
             >
+              <span
+                ref={destaque}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 opacity-0 transition-[transform,width,height] duration-[var(--duracao-lenta)] ease-movimento max-lg:top-auto max-lg:bottom-0 max-lg:h-0.5 max-lg:w-px max-lg:origin-left max-lg:bg-petroleo lg:bg-pessego-tint lg:before:absolute lg:before:inset-y-2 lg:before:left-0 lg:before:w-0.75 lg:before:rounded-pilula lg:before:bg-petroleo"
+              />
               {TABS.map((t) => {
                 const sit = situacaoDaParte(t.n);
                 const ativa = aba === t.n;
@@ -359,12 +397,42 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                     onClick={() => mudarAba(t.n)}
                     className={`relative flex min-h-11 shrink-0 snap-start items-center gap-2 px-3 text-left text-texto-pequeno whitespace-nowrap transition-colors duration-(--duracao-rapida) focus-visible:-outline-offset-2 lg:min-h-14 lg:flex-col lg:items-start lg:justify-center lg:gap-0.5 lg:py-2 lg:border-b lg:border-linha lg:whitespace-normal ${
                       ativa
-                        ? 'border-b-2 border-petroleo font-semibold text-tinta lg:border-b lg:bg-pessego-tint lg:before:absolute lg:before:inset-y-2 lg:before:left-0 lg:before:w-0.75 lg:before:rounded-pilula lg:before:bg-petroleo'
+                        ? 'border-b-2 border-transparent font-semibold text-tinta lg:border-b lg:border-linha'
                         : 'border-b-2 border-transparent font-medium text-tinta-suave hover:text-tinta lg:border-b lg:border-linha lg:hover:bg-gelo-2'
                     }`}
                   >
-                    <span>
-                      {t.n}. {t.titulo}
+                    <span className="flex items-center gap-2">
+                      {/* Número num anel tracejado; quando a parte fica completa, os traços
+                          se fundem e o visto se desenha (a marca do StatusMark). */}
+                      <span
+                        aria-hidden="true"
+                        className={`inline-grid size-7 shrink-0 place-items-center ${
+                          sit === 'comentario'
+                            ? 'text-ajuste-texto'
+                            : sit === 'incompleto'
+                              ? 'text-atrasado-texto'
+                              : ativa
+                                ? 'text-petroleo'
+                                : 'text-tinta-suave'
+                        }`}
+                      >
+                        <MarcaDeConclusao
+                          situacao={sit === 'completo' ? 'feito' : 'pendente'}
+                          tamanho={28}
+                          className="col-start-1 row-start-1"
+                        />
+                        <span
+                          className={`dado col-start-1 row-start-1 text-texto-meta transition-opacity duration-[var(--duracao-media)] ${
+                            sit === 'completo' ? 'opacity-0' : ''
+                          }`}
+                        >
+                          {t.n}
+                        </span>
+                      </span>
+                      <span>
+                        <span className="sr-only">{t.n}. </span>
+                        {t.titulo}
+                      </span>
                     </span>
                     {sit !== 'desconhecido' ? (
                       <span
@@ -400,7 +468,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
 
           <div className="min-w-0">
             <Panel tom="superficie" as="div" className="sm:p-6">
-              <div id="painel-aba" role="tabpanel" aria-labelledby={`aba-${aba}`}>
+              <div ref={painel} id="painel-aba" role="tabpanel" aria-labelledby={`aba-${aba}`}>
                 <h2 className="mb-5 text-titulo-secao font-semibold text-tinta">
                   {aba}. {tituloAtual}
                 </h2>

@@ -1,15 +1,16 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { IconButton } from './Button';
+import { lazy, Suspense, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ToastContexto } from './contextos';
-import { CheckCircle, X } from './icones';
 import { useClasseDeTela } from './useClasseDeTela';
 
-interface ItemToast {
+export interface ItemToast {
   id: number;
   texto: string;
 }
 
 export const DURACAO_TOAST_MS = 6000;
+
+// A pilha (com o deslizar e o pavio) só é baixada no primeiro aviso: /entrar não paga por ela.
+const PilhaDeAvisos = lazy(() => import('./PilhaDeAvisos'));
 
 /**
  * Avisos curtos e não críticos ("Link copiado"), num aria-live="polite" sempre presente,
@@ -24,14 +25,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setItens((atual) => atual.filter((t) => t.id !== id));
   }, []);
 
-  const mostrar = useCallback(
-    (texto: string) => {
-      const id = proximo.current++;
-      setItens((atual) => [...atual.slice(-2), { id, texto }]);
-      window.setTimeout(() => fechar(id), DURACAO_TOAST_MS);
-    },
-    [fechar],
-  );
+  const mostrar = useCallback((texto: string) => {
+    const id = proximo.current++;
+    setItens((atual) => [...atual.slice(-2), { id, texto }]);
+  }, []);
 
   const valor = useMemo(() => ({ mostrar }), [mostrar]);
 
@@ -41,7 +38,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-relevant="additions"
-        className={`pointer-events-none fixed z-[60] flex flex-col gap-2 ${
+        className={`pointer-events-none fixed z-[60] flex flex-col ${
           classe === 'compacta'
             ? // Acima da barra inferior, centralizado.
               'inset-x-0 bottom-[calc(5rem+var(--sa-base))] items-center px-4'
@@ -49,21 +46,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               'right-[calc(1.5rem+var(--sa-direita))] bottom-[calc(1.5rem+var(--sa-base))] items-end'
         }`}
       >
-        {itens.map((t) => (
-          <div
-            key={t.id}
-            role="status"
-            className="animacao-toast pointer-events-auto flex w-full max-w-sm items-center gap-3 rounded-painel border border-linha bg-gelo-superficie py-1 pr-1 pl-4 text-texto-pequeno text-tinta shadow-flutuante"
-          >
-            <CheckCircle size={20} aria-hidden="true" className="shrink-0 text-petroleo-link" />
-            <span className="flex-1">{t.texto}</span>
-            <IconButton
-              rotulo="Fechar aviso"
-              icone={<X size={16} />}
-              onClick={() => fechar(t.id)}
-            />
-          </div>
-        ))}
+        {itens.length > 0 ? (
+          <Suspense fallback={null}>
+            <PilhaDeAvisos itens={itens} onFechar={fechar} />
+          </Suspense>
+        ) : null}
       </div>
     </ToastContexto.Provider>
   );

@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Aviso, Button, Checkbox, TextField } from '../../components';
+import { Aviso, Button, CampoDeCodigo, Checkbox } from '../../components';
 import { Copy, DownloadSimple } from '../../components/icones';
 import { mensagemParaUsuario } from '../../lib/db';
 import { agruparChave, codigoTotpValido } from '../../lib/duasEtapas';
@@ -41,6 +41,8 @@ export function CadastroDuasEtapas({
   const [erroCampo, setErroCampo] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
   const campoRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [recusas, setRecusas] = useState(0);
 
   const comecar = async () => {
     setErro(null);
@@ -57,6 +59,7 @@ export function CadastroDuasEtapas({
 
   const confirmar = async (e: FormEvent<HTMLFormElement>, cadastro: CadastroDoFator) => {
     e.preventDefault();
+    if (ocupado) return;
     const codigo = String(new FormData(e.currentTarget).get('codigo') ?? '');
     if (!codigoTotpValido(codigo)) {
       setErroCampo('Digite os 6 números que aparecem no aplicativo.');
@@ -72,7 +75,7 @@ export function CadastroDuasEtapas({
       setEtapa({ tipo: 'codigos', codigos });
     } catch (err) {
       setErro(mensagemParaUsuario(err, 'Não foi possível confirmar o código. Tente de novo.'));
-      campoRef.current?.select();
+      setRecusas((n) => n + 1);
     } finally {
       setOcupado(false);
     }
@@ -139,22 +142,20 @@ export function CadastroDuasEtapas({
         </div>
       </div>
       <form
+        ref={formRef}
         noValidate
         className="flex flex-col gap-4"
         onSubmit={(e) => void confirmar(e, cadastro)}
       >
         {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
-        <TextField
+        <CampoDeCodigo
           ref={campoRef}
           id="codigo-cadastro"
           name="codigo"
           label="Código do aplicativo"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          spellCheck={false}
-          maxLength={7}
-          className="dado tracking-[0.2em] sm:max-w-48"
           error={erroCampo ?? undefined}
+          recusas={recusas}
+          onCompleto={() => formRef.current?.requestSubmit()}
         />
         <div className="flex flex-wrap gap-2">
           <Button type="submit" carregando={ocupado}>

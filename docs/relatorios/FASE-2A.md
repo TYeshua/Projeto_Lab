@@ -1120,3 +1120,28 @@ O fluxo:
 - Suíte inteira: 30 arquivos, 1.122 testes, nenhuma falha.
 - Vitest: 245.
 
+
+## Refinos visuais (pedido do responsável, 08/12/2026)
+
+**Pedido do responsável:** adaptar à identidade do lab-manager dez referências de interação da React Bits (Dock, Stepper, Shredder, BranchedMenu, SwipeToast, StatusMark, GlideSelect, SwipeRow, CodeSlots e WarmTooltip), com ideias próprias onde couber.
+
+Nenhuma dependência nova: as referências usavam `motion` e `@hugeicons`, e tudo foi refeito com CSS, Web Animations, os ícones Phosphor e os tokens do tema. Com `prefers-reduced-motion`, nada se move, e o que é animado por script consulta `lib/movimento.ts`.
+
+| Referência | Onde entrou |
+|---|---|
+| SwipeToast | Aviso flutuante (`PilhaDeAvisos`): pavio pêssego com o tempo restante; pausa com o mouse em cima, com o foco dentro, durante o arraste e com a aba escondida; deslizar para baixo dispensa, com peteleco; Esc fecha. Só é baixado no primeiro aviso. |
+| CodeSlots | Código de 6 números do 2FA (`CampoDeCodigo`), em 3 + 3 casas, no login, no cadastro e no perfil. Por baixo continua um campo só, com colar, preenchimento automático e leitor de tela. Completar as casas envia o código no login e no cadastro (no perfil, desativar continua no botão). Um código recusado escorre e o campo esvazia. |
+| StatusMark | `MarcaDeConclusao`: o anel tracejado se funde e o visto se desenha. Usada em concluir tarefa (com o título riscado aos poucos), no selo do Google Agenda (gira enquanto envia) e nas partes do editor do plano. |
+| Stepper | Editor do plano: número em anel que vira visto quando a parte fica completa; destaque que desliza entre as partes; a parte nova entra pelo lado da navegação. |
+| GlideSelect | Pílula de realce que desliza nos menus (`Menu`), menu que cresce do canto do botão e sublinhado que desliza nas abas (`Tabs`), com um gancho comum, `useIndicador`. |
+| WarmTooltip | `dica()`: dicas dos ícones da barra lateral recolhida e do trilho. A primeira espera 400 ms; as seguintes abrem na hora e deslizam. A camada é `aria-hidden`, porque o botão já tem nome. |
+| Dock | Barra inferior do celular: traço pêssego que desliza, pulinho do ícone ao tocar, contador que pulsa quando sobe. A barra lateral e o trilho também ganharam o destaque deslizante. |
+| BranchedMenu | `Sumario` em galhos na página do plano (telas ≥ 1440 px): o traço corre até a seção em leitura e acompanha a rolagem; mostra só as seções presentes. |
+| Shredder | `lib/picote.ts`: depois de uma exclusão confirmada que deu certo, o item desce por uma fenda e cai em tiras. Vale para demanda, aviso, tarefa, comentário, anexo e currículo. O gesto de arrastar para excluir não foi adotado: a confirmação continua. |
+| SwipeRow | `LinhaDeslizavel`: nas notificações, no toque, deslizar para a esquerda marca como lida. O botão "Marcar como lida" continua para mouse e teclado. |
+
+**Pacote de /entrar (T-UI-13):** caiu de 179,6 para 174,7 kB de JS. A `NaoEncontradaPage` e o `FeedbackDialog`, que estão na carga inicial, importavam o índice `components/index.ts`, e isso levava todos os componentes da área logada para /entrar. Agora eles importam por caminho direto. CSS inicial: 14,3 kB (teto 20).
+
+**Testes:**
+- Vitest: 254, com 9 novos em `refinos.test.tsx`.
+- E2E: os passos de 2FA deixaram de clicar em "Confirmar", porque completar o código já envia.

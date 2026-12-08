@@ -175,11 +175,16 @@ function SeloDoGoogle({
   onTentarDeNovo: () => void;
   tentando: boolean;
 }) {
-  if (situacao === 'SINCRONIZADO') {
-    return <StatusTag situacao="validado" rotulo="No seu Google Agenda" />;
-  }
-  if (situacao === 'ENVIANDO') {
-    return <StatusTag situacao="aguardando" rotulo="Enviando ao Google Agenda…" />;
+  // Mesmo selo nos dois estados: a marca gira enquanto envia e vira o visto quando chega.
+  if (situacao === 'SINCRONIZADO' || situacao === 'ENVIANDO') {
+    const enviado = situacao === 'SINCRONIZADO';
+    return (
+      <StatusTag
+        situacao={enviado ? 'validado' : 'aguardando'}
+        rotulo={enviado ? 'No seu Google Agenda' : 'Enviando ao Google Agenda…'}
+        marca={enviado ? 'feito' : 'andamento'}
+      />
+    );
   }
   if (situacao === 'ERRO') {
     return (
@@ -686,7 +691,7 @@ function AbaDemandas({
       ) : (
         <ul className="flex flex-col gap-3">
           {filtradas.map((d) => (
-            <li key={d.id}>
+            <li key={d.id} data-picotavel={`demanda-${d.id}`}>
               <Panel tom="superficie" as="article" className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -839,7 +844,7 @@ function AbaAvisos({
   return (
     <ul className="flex flex-col gap-3">
       {avisos.map((a) => (
-        <li key={a.id}>
+        <li key={a.id} data-picotavel={`aviso-${a.id}`}>
           <Panel
             tom={a.is_read ? 'superficie' : 'vez'}
             as="article"
@@ -1121,6 +1126,7 @@ export function AgendaPage() {
                 titulo: 'Excluir demanda?',
                 texto: `“${d.title}” será removida definitivamente.`,
                 rotulo: 'Excluir demanda',
+                picotar: `[data-picotavel="demanda-${d.id}"]`,
                 acao: async () => {
                   await excluirDemanda.mutateAsync(d.id);
                   avisar('Demanda excluída.');
@@ -1146,6 +1152,7 @@ export function AgendaPage() {
                 titulo: 'Remover aviso?',
                 texto: `“${a.title}” deixará de aparecer para todos os destinatários.`,
                 rotulo: 'Remover aviso',
+                picotar: `[data-picotavel="aviso-${a.id}"]`,
                 acao: async () => {
                   await excluirAviso.mutateAsync(a.id);
                   avisar('Aviso removido.');

@@ -1,9 +1,8 @@
 import type { KeyboardEvent } from 'react';
-import { Avatar, Menu, type ItemMenu } from '../../components';
+import { Avatar, MarcaDeConclusao, Menu, type ItemMenu } from '../../components';
 import {
   ChatCircleText,
   CheckCircle,
-  Circle,
   DotsThree,
   Paperclip,
   Warning,
@@ -100,28 +99,19 @@ export function CartaoDaTarefa({
             aria-pressed={concluida}
             aria-label={concluida ? `Reabrir "${tarefa.title}"` : `Concluir "${tarefa.title}"`}
             title={concluida ? 'Reabrir' : 'Concluir'}
-            className="-mt-2 -ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave hover:bg-gelo-2 hover:text-tinta"
+            className="-mt-2 -ml-2 inline-flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave transition-transform duration-[var(--duracao-rapida)] ease-saida hover:bg-gelo-2 hover:text-tinta active:scale-[0.94]"
           >
-            {concluida ? (
-              <CheckCircle
-                size={20}
-                weight="bold"
-                className="text-petroleo-link"
-                aria-hidden="true"
-              />
-            ) : (
-              <Circle size={20} aria-hidden="true" />
-            )}
+            <MarcaDeConclusao situacao={concluida ? 'feito' : 'pendente'} />
           </button>
         ) : null}
         <button
           type="button"
           onClick={onAbrir}
-          className={`min-h-7 flex-1 text-left text-texto-pequeno font-medium text-tinta hover:underline ${
-            concluida ? 'text-tinta-suave line-through' : ''
-          }`}
+          className="min-h-7 flex-1 text-left text-texto-pequeno font-medium text-tinta hover:underline"
         >
-          {tarefa.title}
+          <span className="riscado-animado" data-feito={concluida ? '' : undefined}>
+            {tarefa.title}
+          </span>
         </button>
         {tarefa.pode_editar && destinos.length > 0 ? (
           <Menu

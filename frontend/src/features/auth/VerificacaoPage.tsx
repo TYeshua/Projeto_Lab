@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Aviso, Button, Carregando, TextField } from '../../components';
+import { Aviso, Button, CampoDeCodigo, Carregando, TextField } from '../../components';
 import { mensagemParaUsuario } from '../../lib/db';
 import { codigoRecuperacaoValido, codigoTotpValido } from '../../lib/duasEtapas';
 import { readPendingInvite } from '../invites/pendingInvite';
@@ -22,6 +22,8 @@ export function VerificacaoPage() {
   const [enviando, setEnviando] = useState(false);
   const [recuperado, setRecuperado] = useState(false);
   const campoRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [recusas, setRecusas] = useState(0);
 
   if (loading) return <Carregando forma="pagina" rotulo="Verificando sua sessão…" />;
   if (!user) return <Navigate to="/entrar" replace />;
@@ -34,6 +36,7 @@ export function VerificacaoPage() {
 
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (enviando) return;
     const codigo = String(new FormData(e.currentTarget).get('codigo') ?? '');
     setErro(null);
     if (modo === 'aplicativo' && !codigoTotpValido(codigo)) {
@@ -67,7 +70,8 @@ export function VerificacaoPage() {
       }
     } catch (err) {
       setErro(mensagemParaUsuario(err, 'Não foi possível confirmar o código. Tente de novo.'));
-      campoRef.current?.select();
+      if (modo === 'aplicativo') setRecusas((n) => n + 1);
+      else campoRef.current?.select();
     } finally {
       setEnviando(false);
     }
@@ -83,22 +87,18 @@ export function VerificacaoPage() {
           : 'Digite um dos códigos de recuperação que você guardou. Cada um vale uma vez.'
       }
     >
-      <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
         {aplicativo ? (
-          <TextField
+          <CampoDeCodigo
             key="aplicativo"
             ref={campoRef}
             id="codigo"
             name="codigo"
             label="Código do aplicativo"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            enterKeyHint="send"
-            spellCheck={false}
-            maxLength={7}
-            className="dado tracking-[0.2em]"
             error={erroCampo ?? undefined}
+            recusas={recusas}
+            onCompleto={() => formRef.current?.requestSubmit()}
             autoFocus
           />
         ) : (

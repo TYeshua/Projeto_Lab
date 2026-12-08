@@ -82,7 +82,6 @@ test('T-FE-2A-A4: login com e sem 2FA, código errado e código de recuperação
   await expect(page).toHaveURL(/\/entrar\/verificacao/);
   await semViolacoesGraves(page, '/entrar/verificacao');
   await page.getByLabel('Código do aplicativo').fill(codigoErrado(pessoa.email));
-  await page.getByRole('button', { name: 'Confirmar' }).click();
   await expect(page.getByText(/Código incorreto ou vencido/)).toBeVisible({ timeout: 20_000 });
   await confirmarSegundaEtapa(page, pessoa.email);
   await expect(menuDaConta(page)).toBeVisible({ timeout: 20_000 });

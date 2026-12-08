@@ -5,11 +5,13 @@ import {
   Carregando,
   EmptyState,
   ErrorState,
+  LinhaDeslizavel,
   Pagina,
   StatusTag,
   Tabs,
   useToast,
 } from '../../components';
+import { Check } from '../../components/icones';
 import { mensagemParaUsuario } from '../../lib/db';
 import { formatarDataHora } from '../../lib/formatos';
 import type { AnnouncementSeverity } from '../../types/domain';
@@ -147,50 +149,67 @@ export function NotificacoesPage() {
               descricao="O app avisa aqui quando um relatório está vencendo, uma revisão espera, uma bolsa vai terminar ou alguém atribui uma tarefa a você."
             />
           ) : (
-            <ul className="flex flex-col divide-y divide-linha rounded-painel border border-linha bg-gelo-superficie">
-              {visiveis.map((i) => (
-                <li
-                  key={`${i.tipo}-${i.id}`}
-                  className="flex flex-col gap-2 p-3 md:flex-row md:items-start md:gap-4"
-                >
-                  <div className="shrink-0 md:w-44">
-                    <StatusTag situacao={i.situacao} rotulo={i.rotulo} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className={`text-texto-pequeno text-tinta ${i.lida ? '' : 'font-semibold'}`}>
-                      {i.lida ? null : <span className="sr-only">Não lida: </span>}
-                      {i.link ? (
-                        <Link to={i.link} className="hover:underline">
-                          {i.titulo}
-                        </Link>
-                      ) : (
-                        i.titulo
-                      )}
-                    </p>
-                    {i.corpo ? (
-                      <p className="mt-0.5 line-clamp-3 text-texto-meta whitespace-pre-line text-tinta-suave">
-                        {i.corpo}
+            <ul className="flex flex-col divide-y divide-linha overflow-hidden rounded-painel border border-linha bg-gelo-superficie">
+              {visiveis.map((i) => {
+                const marcarEsta = () =>
+                  i.tipo === 'notificacao'
+                    ? marcar.mutate(i.id, { onError: falhou })
+                    : marcarAviso.mutate(i.id, { onError: falhou });
+                const conteudo = (
+                  <div className="flex flex-col gap-2 p-3 md:flex-row md:items-start md:gap-4">
+                    <div className="shrink-0 md:w-44">
+                      <StatusTag situacao={i.situacao} rotulo={i.rotulo} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p
+                        className={`text-texto-pequeno text-tinta ${i.lida ? '' : 'font-semibold'}`}
+                      >
+                        {i.lida ? null : <span className="sr-only">Não lida: </span>}
+                        {i.link ? (
+                          <Link to={i.link} className="hover:underline">
+                            {i.titulo}
+                          </Link>
+                        ) : (
+                          i.titulo
+                        )}
                       </p>
+                      {i.corpo ? (
+                        <p className="mt-0.5 line-clamp-3 text-texto-meta whitespace-pre-line text-tinta-suave">
+                          {i.corpo}
+                        </p>
+                      ) : null}
+                      <p className="mt-1 text-texto-meta text-tinta-suave">
+                        <span className="dado">{formatarDataHora(i.quando)}</span>
+                        {i.origem ? ` · ${i.origem}` : ''}
+                      </p>
+                    </div>
+                    {!i.lida ? (
+                      <Button variante="discreto" onClick={marcarEsta}>
+                        Marcar como lida<span className="sr-only">: {i.titulo}</span>
+                      </Button>
                     ) : null}
-                    <p className="mt-1 text-texto-meta text-tinta-suave">
-                      <span className="dado">{formatarDataHora(i.quando)}</span>
-                      {i.origem ? ` · ${i.origem}` : ''}
-                    </p>
                   </div>
-                  {!i.lida ? (
-                    <Button
-                      variante="discreto"
-                      onClick={() =>
-                        i.tipo === 'notificacao'
-                          ? marcar.mutate(i.id, { onError: falhou })
-                          : marcarAviso.mutate(i.id, { onError: falhou })
-                      }
-                    >
-                      Marcar como lida<span className="sr-only">: {i.titulo}</span>
-                    </Button>
-                  ) : null}
-                </li>
-              ))}
+                );
+                return (
+                  <li key={`${i.tipo}-${i.id}`}>
+                    {i.lida ? (
+                      conteudo
+                    ) : (
+                      // No celular, deslizar para a esquerda marca como lida.
+                      <LinhaDeslizavel
+                        acao={{
+                          rotulo: 'Lida',
+                          icone: <Check size={18} aria-hidden="true" />,
+                          aoConfirmar: marcarEsta,
+                        }}
+                        sair={filtro === 'nao-lidas'}
+                      >
+                        {conteudo}
+                      </LinhaDeslizavel>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Tabs>

@@ -5,11 +5,12 @@ import {
   EmptyState,
   ErrorState,
   LinkButton,
+  MarcaDeConclusao,
   Pagina,
   Section,
   useToast,
 } from '../../components';
-import { CheckCircle, Circle, Warning } from '../../components/icones';
+import { Warning } from '../../components/icones';
 import { db, mensagemParaUsuario, unwrap } from '../../lib/db';
 import { formatarData } from '../../lib/formatos';
 import {
@@ -211,13 +212,17 @@ export function MinhasTarefasPage() {
                             onClick={() => concluir.mutate(t)}
                             aria-label={`Concluir "${t.title}"`}
                             title="Concluir"
-                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave hover:bg-gelo-2 hover:text-tinta"
+                            className="inline-flex size-11 shrink-0 items-center justify-center rounded-controle text-tinta-suave transition-transform duration-[var(--duracao-rapida)] ease-saida hover:bg-gelo-2 hover:text-tinta active:scale-[0.94]"
                           >
-                            {t.status === 'CONCLUIDA' ? (
-                              <CheckCircle size={20} aria-hidden="true" />
-                            ) : (
-                              <Circle size={20} aria-hidden="true" />
-                            )}
+                            <MarcaDeConclusao
+                              situacao={
+                                concluir.isPending && concluir.variables?.id === t.id
+                                  ? 'andamento'
+                                  : t.status === 'CONCLUIDA'
+                                    ? 'feito'
+                                    : 'pendente'
+                              }
+                            />
                           </button>
                         ) : null}
                         <div className="min-w-0 flex-1 py-2">

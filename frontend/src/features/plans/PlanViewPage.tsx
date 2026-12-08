@@ -11,6 +11,7 @@ import {
   ResourceRow,
   Section,
   StatusTag,
+  Sumario,
 } from '../../components';
 import { CheckCircle, FileText } from '../../components/icones';
 import { formatarPeriodo, formatarNumero } from '../../lib/formatos';
@@ -28,6 +29,7 @@ import {
 } from './planApi';
 import { PlanTeamPanel } from './PlanTeamPanel';
 import { PlanView } from './PlanView';
+import { TABS } from './planTypes';
 import { StatusChangeCard } from './StatusChangeCard';
 import { usePlanRole } from './usePlanRole';
 
@@ -139,114 +141,148 @@ export function PlanViewPage() {
         </>
       }
     >
-      {aviso ? (
-        <div className="mb-6">
-          <Aviso tom="sucesso">{aviso}</Aviso>
-        </div>
-      ) : null}
-
-      {meta.report_frequency && prazos.data ? (
-        <Section
-          primeira
-          titulo="Relatórios"
-          descricao={
-            <>
-              Frequência {FREQUENCIA[meta.report_frequency]}
-              {meta.due_weekday !== null ? `, prazo na ${DIAS[meta.due_weekday]}` : ''}
-              {meta.due_day_of_month !== null ? `, prazo no dia ${meta.due_day_of_month}` : ''}
-              {meta.require_image ? ' · imagem obrigatória' : ''} ·{' '}
-              <span className="dado">{formatarNumero(prazos.data.total)}</span> relatórios
-              previstos.
-              {prazos.data.proximos.length > 0 ? (
-                <>
-                  {' '}
-                  Próximos prazos:{' '}
-                  {prazos.data.proximos.map((p, i) => (
-                    <span key={p.due_date}>
-                      {i > 0 ? ', ' : ''}
-                      <Data valor={p.due_date} />
-                    </span>
-                  ))}
-                  .
-                </>
-              ) : null}
-            </>
-          }
-          acao={
-            <LinkButton variante="secundario" to={`/planos/${id}/relatorios`}>
-              Ver todos os prazos
-            </LinkButton>
-          }
-        >
-          <PlanoEmAndamento
-            planId={id}
-            inicio={draft.start_date || null}
-            atividades={draft.activities}
-            declarado={progresso.data?.declarado ?? {}}
-          />
-          {todosSlots.length > 0 ? (
+      {/* Em telas largas, o sumário em galhos acompanha a leitura ao lado do plano. */}
+      <div className="min-[90rem]:grid min-[90rem]:grid-cols-[minmax(0,1fr)_12rem] min-[90rem]:gap-12">
+        <div className="min-w-0">
+          {aviso ? (
             <div className="mb-6">
-              <GradeDePrazos
-                prazos={todosSlots}
-                hoje={hoje}
-                linkPara={(s) => `/planos/${id}/relatorios/${s.slot_id}`}
-              />
+              <Aviso tom="sucesso">{aviso}</Aviso>
             </div>
           ) : null}
-          {enviados.length > 0 ? (
-            <ResourceList rotulo="Últimos relatórios enviados">
-              {enviados.map((s) => (
-                <ResourceRow
-                  key={s.slot_id}
-                  para={`/planos/${id}/relatorios/${s.slot_id}`}
-                  titulo={
-                    <span className="dado">{formatarPeriodo(s.period_start, s.period_end)}</span>
-                  }
-                  meta={
-                    s.submitted_at ? (
-                      <span>
-                        enviado <Data valor={s.submitted_at} fuso={meta.project?.lab?.timezone} />
-                      </span>
-                    ) : null
-                  }
-                  status={<StatusTag prazo={situacaoDoPrazo(s, hoje)} />}
-                />
-              ))}
-            </ResourceList>
-          ) : (
-            <p className="text-texto-pequeno text-tinta-suave">Nenhum relatório enviado ainda.</p>
-          )}
-        </Section>
-      ) : null}
 
-      {podeMudarSituacao ? (
-        <div className="mt-10">
-          <StatusChangeCard planId={id} status={meta.status} />
+          {meta.report_frequency && prazos.data ? (
+            <Section
+              primeira
+              id="plano-relatorios"
+              titulo="Relatórios"
+              descricao={
+                <>
+                  Frequência {FREQUENCIA[meta.report_frequency]}
+                  {meta.due_weekday !== null ? `, prazo na ${DIAS[meta.due_weekday]}` : ''}
+                  {meta.due_day_of_month !== null ? `, prazo no dia ${meta.due_day_of_month}` : ''}
+                  {meta.require_image ? ' · imagem obrigatória' : ''} ·{' '}
+                  <span className="dado">{formatarNumero(prazos.data.total)}</span> relatórios
+                  previstos.
+                  {prazos.data.proximos.length > 0 ? (
+                    <>
+                      {' '}
+                      Próximos prazos:{' '}
+                      {prazos.data.proximos.map((p, i) => (
+                        <span key={p.due_date}>
+                          {i > 0 ? ', ' : ''}
+                          <Data valor={p.due_date} />
+                        </span>
+                      ))}
+                      .
+                    </>
+                  ) : null}
+                </>
+              }
+              acao={
+                <LinkButton variante="secundario" to={`/planos/${id}/relatorios`}>
+                  Ver todos os prazos
+                </LinkButton>
+              }
+            >
+              <PlanoEmAndamento
+                planId={id}
+                inicio={draft.start_date || null}
+                atividades={draft.activities}
+                declarado={progresso.data?.declarado ?? {}}
+              />
+              {todosSlots.length > 0 ? (
+                <div className="mb-6">
+                  <GradeDePrazos
+                    prazos={todosSlots}
+                    hoje={hoje}
+                    linkPara={(s) => `/planos/${id}/relatorios/${s.slot_id}`}
+                  />
+                </div>
+              ) : null}
+              {enviados.length > 0 ? (
+                <ResourceList rotulo="Últimos relatórios enviados">
+                  {enviados.map((s) => (
+                    <ResourceRow
+                      key={s.slot_id}
+                      para={`/planos/${id}/relatorios/${s.slot_id}`}
+                      titulo={
+                        <span className="dado">
+                          {formatarPeriodo(s.period_start, s.period_end)}
+                        </span>
+                      }
+                      meta={
+                        s.submitted_at ? (
+                          <span>
+                            enviado{' '}
+                            <Data valor={s.submitted_at} fuso={meta.project?.lab?.timezone} />
+                          </span>
+                        ) : null
+                      }
+                      status={<StatusTag prazo={situacaoDoPrazo(s, hoje)} />}
+                    />
+                  ))}
+                </ResourceList>
+              ) : (
+                <p className="text-texto-pequeno text-tinta-suave">
+                  Nenhum relatório enviado ainda.
+                </p>
+              )}
+            </Section>
+          ) : null}
+
+          {podeMudarSituacao ? (
+            <div id="plano-situacao" className="mt-10">
+              <StatusChangeCard planId={id} status={meta.status} />
+            </div>
+          ) : null}
+
+          {equipe.length > 1 || podeGerenciarEquipe ? (
+            <div id="plano-equipe" className="mt-8">
+              <PlanTeamPanel meta={meta} podeGerenciar={podeGerenciarEquipe} />
+            </div>
+          ) : null}
+
+          <Section titulo="Plano de trabalho" primeira={!(meta.report_frequency && prazos.data)}>
+            <PlanView
+              draft={draft}
+              projectLabel={projectLabel}
+              progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
+              declaradoPorAtividade={temRelatorios ? progresso.data?.declarado : undefined}
+              equipe={equipe}
+            />
+          </Section>
+          <div id="plano-bolsas">
+            <BolsasDoPlano
+              planId={id}
+              researcherId={meta.researcher_id}
+              modalidadeDoPlano={draft.grant_modality}
+              administra={papel.administra}
+              fuso={meta.project?.lab?.timezone}
+            />
+          </div>
         </div>
-      ) : null}
-
-      {equipe.length > 1 || podeGerenciarEquipe ? (
-        <div className="mt-8">
-          <PlanTeamPanel meta={meta} podeGerenciar={podeGerenciarEquipe} />
-        </div>
-      ) : null}
-
-      <Section titulo="Plano de trabalho" primeira={!(meta.report_frequency && prazos.data)}>
-        <PlanView
-          draft={draft}
-          projectLabel={projectLabel}
-          progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
-          declaradoPorAtividade={temRelatorios ? progresso.data?.declarado : undefined}
-          equipe={equipe}
-        />
-      </Section>
-      <BolsasDoPlano
-        planId={id}
-        researcherId={meta.researcher_id}
-        modalidadeDoPlano={draft.grant_modality}
-        administra={papel.administra}
-        fuso={meta.project?.lab?.timezone}
-      />
+        <aside aria-label="Sumário do plano" className="hidden min-[90rem]:block">
+          <div className="sticky top-8">
+            <Sumario
+              grupos={[
+                {
+                  rotulo: 'Acompanhamento',
+                  itens: [
+                    { id: 'plano-relatorios', rotulo: 'Relatórios' },
+                    { id: 'plano-situacao', rotulo: 'Situação do plano' },
+                    { id: 'plano-equipe', rotulo: 'Equipe' },
+                    { id: 'plano-bolsas', rotulo: 'Bolsas' },
+                  ],
+                },
+                {
+                  rotulo: 'Plano de trabalho',
+                  itens: TABS.map((t) => ({ id: `ver-aba-${t.n}`, rotulo: `${t.n}. ${t.titulo}` })),
+                },
+              ]}
+            />
+          </div>
+        </aside>
+      </div>
     </Pagina>
   );
 }

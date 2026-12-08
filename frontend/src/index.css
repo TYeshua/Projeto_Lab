@@ -178,6 +178,9 @@
   --shadow-flutuante: var(--sombra-flutuante);
 
   --ease-padrao: cubic-bezier(0.2, 0, 0, 1);
+  /* Refinos visuais: saída forte para entradas e respostas; movimento para o que desliza na tela. */
+  --ease-saida: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-movimento: cubic-bezier(0.77, 0, 0.175, 1);
   --duracao-rapida: 120ms;
   --duracao-media: 180ms;
   --duracao-lenta: 240ms;
@@ -453,10 +456,11 @@
     transform: translateY(100%);
   }
 }
-@keyframes entrar-menu {
+/* Menus crescem do canto do botão que os abriu (a origem vem da classe origin-*). */
+@keyframes abrir-menu {
   from {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: scale(0.96);
   }
 }
 @keyframes entrar-fundo {
@@ -487,8 +491,156 @@
   animation: entrar-fundo var(--duracao-lenta) var(--ease-padrao);
 }
 .animacao-menu {
-  animation: entrar-menu var(--duracao-media) var(--ease-padrao);
+  animation: abrir-menu var(--duracao-media) var(--ease-saida);
 }
-.animacao-toast {
-  animation: entrar-menu var(--duracao-media) var(--ease-padrao);
+
+/* Refinos visuais (dezembro de 2026). Só opacity e transform; o bloco de prefers-reduced-motion
+   lá em cima zera tudo isto também. */
+@keyframes pousar-digito {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes encher-casa {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes piscar-cursor {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Marca de conclusão (MarcaDeConclusao.tsx). O anel tem comprimento 100: oito traços quando
+   pendente, um arco de 68 girando em andamento e o anel inteiro quando termina; a transição
+   do stroke-dasharray funde os traços no anel. */
+.marca-de-conclusao {
+  color: currentColor;
+  transition: color var(--duracao-media) ease;
+}
+.marca-de-conclusao[data-situacao='feito'] {
+  color: var(--petroleo-link);
+}
+.marca-de-conclusao[data-situacao='falhou'] {
+  color: var(--atrasado-texto);
+}
+.marca-giro {
+  transform-origin: 12px 12px;
+}
+.marca-de-conclusao[data-situacao='andamento'] .marca-giro {
+  animation: girar-marca 1.1s linear infinite;
+}
+.marca-fundo {
+  fill: currentColor;
+  fill-opacity: 0;
+  stroke: none;
+  transition: fill-opacity var(--duracao-media) ease;
+}
+.marca-de-conclusao:is([data-situacao='feito'], [data-situacao='falhou']) .marca-fundo {
+  fill-opacity: 0.12;
+}
+.marca-anel {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-dasharray: 4.5 8;
+  opacity: 0.6;
+  transition:
+    stroke-dasharray 300ms var(--ease-movimento),
+    opacity var(--duracao-media) ease;
+}
+.marca-de-conclusao[data-situacao='andamento'] .marca-anel {
+  stroke-dasharray: 68 32;
+  opacity: 1;
+}
+.marca-de-conclusao:is([data-situacao='feito'], [data-situacao='falhou']) .marca-anel {
+  stroke-dasharray: 100 0;
+  opacity: 1;
+}
+.marca-visto,
+.marca-x {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.05;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 160ms var(--ease-saida),
+    opacity 0s linear 160ms;
+}
+/* O visto (ou o X) se desenha depois que o anel fecha. */
+.marca-de-conclusao[data-situacao='feito'] .marca-visto,
+.marca-de-conclusao[data-situacao='falhou'] .marca-x {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset 260ms var(--ease-saida) 120ms,
+    opacity 0s linear 120ms;
+}
+@keyframes girar-marca {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Título riscado aos poucos ao concluir (também em títulos de duas linhas). */
+.riscado-animado {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 1px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition:
+    background-size 280ms var(--ease-saida) 180ms,
+    color var(--duracao-media) ease;
+}
+.riscado-animado[data-feito] {
+  background-size: 100% 1px;
+  color: var(--tinta-suave);
+}
+/* Dentro de um selo de status, a marca usa a cor do selo. */
+[data-situacao] > .marca-de-conclusao {
+  color: inherit;
+}
+
+/* Dicas dos ícones (dica.ts). A primeira abre com um leve crescimento a partir do ícone; com o
+   grupo "quente" ela troca na hora e desliza até o próximo ícone. */
+.dica-camada {
+  opacity: 0;
+  transition: opacity 125ms var(--ease-saida);
+}
+.dica-camada[data-aberta] {
+  opacity: 1;
+}
+.dica-camada[data-deslizando] {
+  transition:
+    opacity 125ms var(--ease-saida),
+    transform 200ms var(--ease-saida);
+}
+.dica-corpo {
+  transform: scale(0.96);
+  transition: transform 125ms var(--ease-saida);
+}
+.dica-camada[data-lado='direita'] .dica-corpo {
+  transform-origin: left center;
+}
+.dica-camada[data-lado='cima'] .dica-corpo {
+  transform-origin: bottom center;
+}
+.dica-camada[data-lado='baixo'] .dica-corpo {
+  transform-origin: top center;
+}
+.dica-camada[data-aberta] .dica-corpo {
+  transform: none;
+}
+.dica-camada[data-instantanea] .dica-corpo {
+  transition: none;
 }

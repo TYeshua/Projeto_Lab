@@ -74,6 +74,7 @@ export function CurriculosSection({ userId }: { userId: string }) {
                   titulo: 'Remover currículo?',
                   texto: `${CURRICULUM_KIND_LABEL[c.kind]}${c.label ? ` · ${c.label}` : ''} sai do seu perfil.${c.file_path ? ' O PDF é apagado.' : ''}`,
                   rotulo: 'Remover currículo',
+                  picotar: `[data-picotavel="curriculo-${c.id}"]`,
                   acao: () => remover.mutateAsync(c),
                 })
               }
@@ -116,7 +117,10 @@ function ItemCurriculo({
 }) {
   const [erro, setErro] = useState<string | null>(null);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 py-3">
+    <li
+      data-picotavel={`curriculo-${c.id}`}
+      className="flex flex-wrap items-center justify-between gap-3 py-3"
+    >
       <div className="min-w-0">
         <p className="font-medium text-tinta">
           {CURRICULUM_KIND_LABEL[c.kind]}

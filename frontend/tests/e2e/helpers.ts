@@ -122,8 +122,8 @@ export async function ativarDuasEtapas(page: Page, email: string): Promise<strin
     .click();
   const chave = (await page.locator('#chave-totp').textContent({ timeout: 20_000 })) ?? '';
   guardarChaveTotp(email, chave);
+  // Completar as 6 casas já envia (refinos visuais): sem clique em "Confirmar e ativar".
   await page.getByLabel('Código do aplicativo').fill(await codigoAtual(page, email));
-  await page.getByRole('button', { name: 'Confirmar e ativar' }).click();
   const lista = page.getByRole('list', { name: 'Códigos de recuperação' });
   await expect(lista).toBeVisible({ timeout: 20_000 });
   const codigos = (await lista.locator('li').allTextContents()).map((c) => c.trim());
@@ -137,8 +137,8 @@ export async function confirmarSegundaEtapa(page: Page, email: string) {
   await expect(page.getByRole('heading', { name: 'Verificação em duas etapas' })).toBeVisible({
     timeout: 20_000,
   });
+  // Completar as 6 casas já envia (refinos visuais).
   await page.getByLabel('Código do aplicativo').fill(await codigoAtual(page, email));
-  await page.getByRole('button', { name: 'Confirmar' }).click();
 }
 
 export async function entrar(page: Page, email: string, senha: string = SENHA) {
@@ -164,6 +164,16 @@ export async function sair(page: Page) {
 }
 
 export async function semViolacoesGraves(page: Page, contexto: string) {
+  // O contraste é medido com a tela parada: espera as animações finitas (a entrada de uma
+  // parte do editor começa transparente). As infinitas (marca girando, cursor) não contam.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const resultado = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();

@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import {
   Aviso,
   Button,
+  CampoDeCodigo,
   Carregando,
   Dialog,
   ErrorState,
@@ -191,6 +192,7 @@ function ConfirmarRemocao({
   const [erro, setErro] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const campoRef = useRef<HTMLInputElement>(null);
+  const [recusas, setRecusas] = useState(0);
 
   const fechar = () => {
     setErro(null);
@@ -228,7 +230,8 @@ function ConfirmarRemocao({
       onRemovido(acao);
     } catch (err) {
       setErro(mensagemParaUsuario(err, 'Não foi possível confirmar o código. Tente de novo.'));
-      campoRef.current?.select();
+      if (recuperacao) campoRef.current?.select();
+      else setRecusas((n) => n + 1);
     } finally {
       setEnviando(false);
     }
@@ -268,18 +271,14 @@ function ConfirmarRemocao({
             error={erro ?? undefined}
           />
         ) : (
-          <TextField
+          <CampoDeCodigo
             key="aplicativo"
             ref={campoRef}
             id="remocao-codigo"
             name="codigo"
             label="Código do aplicativo"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            spellCheck={false}
-            maxLength={7}
-            className="dado tracking-[0.2em]"
             error={erro ?? undefined}
+            recusas={recusas}
           />
         )}
         <button
