@@ -108,13 +108,11 @@ export class Palco {
         const url = rota.request().url();
         let item = cacheDaCdn.get(url);
         if (!item) {
-          item = rota
-            .fetch()
-            .then(async (r) => ({
-              status: r.status(),
-              headers: r.headers(),
-              body: await r.body(),
-            }));
+          item = rota.fetch().then(async (r) => ({
+            status: r.status(),
+            headers: r.headers(),
+            body: await r.body(),
+          }));
           cacheDaCdn.set(url, item);
           item.catch(() => cacheDaCdn.delete(url));
         }
@@ -196,32 +194,48 @@ export class Palco {
    */
   async cadastrar(ator: Ator, nivel: string, aPartirDe = '/cadastro') {
     const { page, humano } = ator;
-    const email = emailDoRobo(ator.slug);
     const senha = sortearSenha();
     if (!page.url().includes('/cadastro')) await page.goto(aPartirDe);
     await expect(page.getByLabel('Nome completo')).toBeVisible({ timeout: 30_000 });
     await humano.ler(1200);
     await humano.digitar(page.getByLabel('Nome completo'), ator.nome);
     await page.getByLabel('Seu nível atual').selectOption(nivel);
-    await humano.digitar(page.getByLabel('E-mail'), email);
     await humano.digitar(page.getByLabel('Senha', { exact: true }), senha);
     await humano.digitar(page.getByLabel('Repita a senha'), senha);
     await humano.clicar(page.getByLabel(/Li e aceito os/));
-    await humano.clicar(page.getByRole('button', { name: 'Criar conta' }));
-    // Guarda já: se algo der errado daqui em diante, a conta existe e a próxima rodada entra.
-    this.cofre.atores[ator.slug] = { email, senha };
-    guardarCofre(this.cofre);
 
     const confirmar = page.getByRole('heading', { name: 'Confirme seu e-mail' });
     const dentro = menuDaConta(page);
-    await expect(
-      dentro
-        .or(confirmar)
-        .or(page.getByText(/Aguardando aprovação/))
-        .first(),
-    ).toBeVisible({
-      timeout: 30_000,
-    });
+    const jaExiste = page.getByText(/Já existe uma conta com este e-mail/);
+    // Se o cofre foi apagado, a conta de uma rodada antiga ainda existe (com outra senha):
+    // o robô tenta outro endereço (…+robo-slug-2@…), como quem cria uma conta nova.
+    for (let tentativa = 1; ; tentativa++) {
+      const email = emailDoRobo(tentativa === 1 ? ator.slug : `${ator.slug}-${tentativa}`);
+      await page.getByLabel('E-mail').fill('');
+      await humano.digitar(page.getByLabel('E-mail'), email);
+      await humano.clicar(page.getByRole('button', { name: 'Criar conta' }));
+      // Guarda já: se algo der errado daqui em diante, a conta existe e a próxima rodada entra.
+      this.cofre.atores[ator.slug] = { email, senha };
+      guardarCofre(this.cofre);
+      await expect(
+        dentro
+          .or(confirmar)
+          .or(page.getByText(/Aguardando aprovação/))
+          .or(jaExiste)
+          .first(),
+      ).toBeVisible({ timeout: 30_000 });
+      if (!(await jaExiste.isVisible())) break;
+      delete this.cofre.atores[ator.slug];
+      guardarCofre(this.cofre);
+      if (tentativa >= 5) throw new Error(`Os e-mails de ${ator.nome} já têm conta.`);
+      anotar({
+        robo: ator.nome,
+        lab: ator.lab.nome,
+        acao: 'e-mail já usado numa rodada antiga',
+        detalhe: 'tentando outro endereço',
+        ok: true,
+      });
+    }
     if (await confirmar.isVisible()) {
       anotar({
         robo: ator.nome,

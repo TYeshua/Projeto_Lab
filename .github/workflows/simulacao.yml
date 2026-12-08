@@ -72,6 +72,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: "3.5.0"
+      - name: Começar sem cofre (as contas daqui são novas, no Supabase local)
+        run: rm -rf .robos
       - name: Iniciar Supabase local
         working-directory: .
         run: |
@@ -153,6 +155,8 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: "3.5.0"
+      - name: Começar sem cofre (as contas daqui são novas, no Supabase local)
+        run: rm -rf .robos
       - name: Iniciar Supabase local
         working-directory: .
         run: |

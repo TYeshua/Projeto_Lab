@@ -113,20 +113,22 @@ export async function entrarPeloConvite(palco: Palco, ator: Ator, b: Bolsista, c
 export async function aprovarMembros(palco: Palco, ator: Ator) {
   const { page, humano, lab } = ator;
   await palco.entrar(ator);
-  await page.goto(palco.cofre.labs[lab.slug]!.projetoUrl!);
-  await humano.ler();
-  let aprovados = 0;
   const aprovar = page.getByRole('button', { name: 'Aprovar', exact: true });
-  while (
-    aprovados < 20 &&
-    (await aprovar
-      .first()
-      .isVisible()
-      .catch(() => false))
-  ) {
-    await humano.clicar(aprovar.first());
-    aprovados++;
-    await page.waitForTimeout(1500);
+  let aprovados = 0;
+  // Duas passadas: a segunda recarrega a página e pega quem a primeira não viu.
+  for (let passada = 0; passada < 2; passada++) {
+    await page.goto(palco.cofre.labs[lab.slug]!.projetoUrl!);
+    // Os pedidos pendentes só aparecem depois que a lista de membros carrega (na homologação,
+    // com muita gente ao mesmo tempo, isso passa de 10 s): procurar antes disso dava "0 aprovados".
+    await expect(page.getByRole('heading', { name: /^Membros ativos/ })).toBeVisible({
+      timeout: 60_000,
+    });
+    await humano.ler();
+    while (aprovados < 40 && (await aparece(aprovar, 5_000))) {
+      await humano.clicar(aprovar.first());
+      aprovados++;
+      await page.waitForTimeout(1500);
+    }
   }
   return `${aprovados} aprovado(s)`;
 }
@@ -137,7 +139,13 @@ export async function escreverPlano(palco: Palco, ator: Ator, b: Bolsista) {
   if (palco.cofre.planos[ator.slug]) return 'já tinha plano';
   await palco.entrar(ator);
   await humano.ler();
-  await humano.clicar(page.getByRole('button', { name: 'Novo plano' }));
+  const novo = page.getByRole('button', { name: 'Novo plano' });
+  const pendente = page.getByText(/aguardando aprovação do coordenador/);
+  await expect(novo.or(pendente).first()).toBeVisible({ timeout: 45_000 });
+  if (await pendente.isVisible()) {
+    throw new Error('O pedido de entrada ainda espera a aprovação da coordenação.');
+  }
+  await humano.clicar(novo);
   const titulo = page.getByLabel('Título provisório');
   if (await titulo.isVisible().catch(() => false)) await humano.digitar(titulo, b.tema.titulo);
   await humano.clicar(page.getByRole('button', { name: 'Criar plano' }));
