@@ -7,5 +7,10 @@
   {
     "pluginId": "10055",
     "motivo": "CSP com style-src 'unsafe-inline': o app usa o atributo style em componentes (larguras e posições calculadas, variáveis CSS). script-src continua sem unsafe-inline, que é o que barra XSS. Aceito em 08/12/2026; revisitar se os estilos inline saírem."
+  },
+  {
+    "pluginId": "6",
+    "url": "^https?://(127\\.0\\.0\\.1:54321|[a-z0-9]+\\.supabase\\.co)/rest/v1/",
+    "motivo": "Falso positivo (confiança baixa, evidência vazia): o ZAP trocou select=* por select=/<tabela> nas consultas ao PostgREST. Ali o select é a lista de colunas da consulta SQL, conferida contra o esquema do banco; nada lê arquivo do servidor. Conferido em 08/12/2026 no relatório da rodada completa."
   }
 ]
