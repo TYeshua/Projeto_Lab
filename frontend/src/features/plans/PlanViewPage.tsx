@@ -54,6 +54,10 @@ export function PlanViewPage() {
     plano.data?.meta.status === 'COMPLETED';
   const slots = useReportSlots(id, temRelatorios);
   const progresso = useActivityProgress(id, temRelatorios);
+  // Os próximos prazos e a lista de todos os prazos (o calendário) vêm de consultas separadas.
+  const prazosCarregando =
+    Boolean(plano.data?.meta.report_frequency) &&
+    (prazos.isLoading || (temRelatorios && slots.isLoading));
 
   if (plano.isLoading) return <Carregando forma="pagina" rotulo="Carregando o plano…" />;
   if (plano.error || !plano.data) {
@@ -230,7 +234,7 @@ export function PlanViewPage() {
                 </p>
               )}
             </Section>
-          ) : meta.report_frequency && prazos.isLoading ? (
+          ) : prazosCarregando ? (
             // Reserva o lugar da seção enquanto os prazos carregam: sem isso, ela aparece depois
             // e empurra o plano inteiro para baixo (deslocamento medido pelos robôs).
             <Section primeira id="plano-relatorios" titulo="Relatórios">
@@ -240,36 +244,46 @@ export function PlanViewPage() {
             </Section>
           ) : null}
 
-          {podeMudarSituacao ? (
-            <div id="plano-situacao" className="mt-10">
-              <StatusChangeCard planId={id} status={meta.status} />
-            </div>
-          ) : null}
+          {/* O resto do plano espera os prazos: quando a seção Relatórios crescia de uma vez, ela
+              empurrava o plano inteiro para fora da tela, sobretudo no celular (medido pelos
+              robôs). Os prazos chegam em uma fração de segundo. */}
+          {prazosCarregando ? null : (
+            <>
+              {podeMudarSituacao ? (
+                <div id="plano-situacao" className="mt-10">
+                  <StatusChangeCard planId={id} status={meta.status} />
+                </div>
+              ) : null}
 
-          {equipe.length > 1 || podeGerenciarEquipe ? (
-            <div id="plano-equipe" className="mt-8">
-              <PlanTeamPanel meta={meta} podeGerenciar={podeGerenciarEquipe} />
-            </div>
-          ) : null}
+              {equipe.length > 1 || podeGerenciarEquipe ? (
+                <div id="plano-equipe" className="mt-8">
+                  <PlanTeamPanel meta={meta} podeGerenciar={podeGerenciarEquipe} />
+                </div>
+              ) : null}
 
-          <Section titulo="Plano de trabalho" primeira={!(meta.report_frequency && prazos.data)}>
-            <PlanView
-              draft={draft}
-              projectLabel={projectLabel}
-              progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
-              declaradoPorAtividade={temRelatorios ? progresso.data?.declarado : undefined}
-              equipe={equipe}
-            />
-          </Section>
-          <div id="plano-bolsas">
-            <BolsasDoPlano
-              planId={id}
-              researcherId={meta.researcher_id}
-              modalidadeDoPlano={draft.grant_modality}
-              administra={papel.administra}
-              fuso={meta.project?.lab?.timezone}
-            />
-          </div>
+              <Section
+                titulo="Plano de trabalho"
+                primeira={!(meta.report_frequency && prazos.data)}
+              >
+                <PlanView
+                  draft={draft}
+                  projectLabel={projectLabel}
+                  progressoPorAtividade={temRelatorios ? progresso.data?.map : undefined}
+                  declaradoPorAtividade={temRelatorios ? progresso.data?.declarado : undefined}
+                  equipe={equipe}
+                />
+              </Section>
+              <div id="plano-bolsas">
+                <BolsasDoPlano
+                  planId={id}
+                  researcherId={meta.researcher_id}
+                  modalidadeDoPlano={draft.grant_modality}
+                  administra={papel.administra}
+                  fuso={meta.project?.lab?.timezone}
+                />
+              </div>
+            </>
+          )}
         </div>
         <aside aria-label="Sumário do plano" className="hidden min-[90rem]:block">
           <div className="sticky top-8">
