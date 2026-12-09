@@ -125,7 +125,9 @@ export function FilterBar({
         ) : null}
         {filtros.length + alternancias.length > 0 ? (
           <>
-            <div className="hidden flex-wrap items-end gap-3 md:flex baixa:hidden [&>*]:min-w-44">
+            {/* Largura fixa nas listas: sem ela, a lista crescia quando as opções chegavam, um filtro
+                descia de linha e a página inteira pulava (medido pelos robôs na fila de revisão). */}
+            <div className="hidden flex-wrap items-end gap-3 md:flex baixa:hidden [&>div]:w-56">
               {controles('')}
             </div>
             <Button
