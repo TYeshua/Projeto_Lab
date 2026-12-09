@@ -1,7 +1,7 @@
 // O que os robôs sabem fazer no app, sempre pela tela, como uma pessoa faria. Cada ação
 // devolve um detalhe curto para o diário.
 import { resolve } from 'node:path';
-import { expect, type Locator } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { esperarSalvo } from '../e2e/helpers';
 import type { Humano } from '../robos/humano';
 import { abrirPrimeiroItem, irPara } from '../robos/navegar';
@@ -27,6 +27,23 @@ async function aparece(alvo: Locator, ms: number, quem?: Humano) {
     .catch(() => false);
   if (!apareceu && quem) quem.sinais.tempoDoRoboMs += Date.now() - inicio;
   return apareceu;
+}
+/**
+ * Abre uma aba (parte do plano, aba do projeto) como uma pessoa: se ela não abrir no primeiro
+ * clique, clica de novo e anota o atrito. Num ensaio, um clique numa parte do plano não abriu a
+ * parte e o robô ficou 20 s procurando um botão que só existia nela.
+ */
+async function abrirAba(humano: Humano, page: Page, nome: string | RegExp) {
+  const aba = page.getByRole('tab', { name: nome });
+  await humano.clicar(aba);
+  const abriu = await expect(aba)
+    .toHaveAttribute('aria-selected', 'true', { timeout: 5_000 })
+    .then(() => true)
+    .catch(() => false);
+  if (abriu) return;
+  humano.atrito(`a aba ${String(nome)} não abriu no primeiro clique`);
+  await humano.clicar(aba);
+  await expect(aba).toHaveAttribute('aria-selected', 'true');
 }
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 /**
@@ -101,7 +118,7 @@ export async function criarLaboratorio(palco: Palco, ator: Ator) {
   } else {
     await page.goto(salvo.projetoUrl);
   }
-  await humano.clicar(page.getByRole('tab', { name: 'Convites' }));
+  await abrirAba(humano, page, 'Convites');
   await humano.clicar(page.getByRole('button', { name: 'Gerar link' }));
   const codigo = (
     await page.locator('code.font-mono, span.font-mono').first().textContent()
@@ -167,7 +184,7 @@ export async function escreverPlano(palco: Palco, ator: Ator, b: Bolsista) {
   palco.cofre.planos[ator.slug] = new URL(page.url()).pathname.replace(/\/editar$/, '');
   guardarCofre(palco.cofre);
 
-  const aba = (nome: RegExp) => humano.clicar(page.getByRole('tab', { name: nome }));
+  const aba = (nome: RegExp) => abrirAba(humano, page, nome);
   const v = vigencia();
   await aba(/1\. Dados institucionais/);
   await page.getByLabel('Início da vigência').fill(v.inicio);
@@ -286,7 +303,7 @@ export async function ajustarPlano(palco: Palco, ator: Ator, b: Bolsista) {
   if (!(await aparece(ajustes, 15_000, humano))) return 'sem ajustes pedidos';
   await humano.clicar(ajustes);
   await humano.ler(2500);
-  await humano.clicar(page.getByRole('tab', { name: /2\. Fundamentação/ }));
+  await abrirAba(humano, page, /2\. Fundamentação/);
   await humano.colar(
     page.getByLabel('Resumo'),
     `${b.tema.resumo} Detalhei as etapas e os critérios de avaliação, como pedido na revisão.`,
