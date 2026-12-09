@@ -1,0 +1,223 @@
+name: robos
+
+# Robôs de QA (Playwright, com jeito de gente) + varredura de vulnerabilidades (OWASP ZAP como
+# proxy dos robôs, Nuclei e teste de autorização pela API). Decisões do responsável
+# (08/12/2026): varredura ATIVA só no Supabase local do CI, que é descartável; na homologação,
+# só os robôs de QA e a varredura passiva. Rápida em cada PR; completa toda noite.
+# Nada de teste de carga: Vercel e Supabase proíbem isso na infraestrutura deles.
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "fase-*"
+    types: [opened, synchronize, reopened, labeled]
+  schedule:
+    - cron: "17 6 * * *" # 03:17 em Belém: a rodada completa da noite
+  workflow_dispatch:
+    inputs:
+      semente:
+        description: "Semente dos robôs (repete uma execução); vazio = nova"
+        required: false
+
+concurrency:
+  group: robos-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ZAP_IMAGEM: ghcr.io/zaproxy/zaproxy:2.16.1
+  NUCLEI_IMAGEM: projectdiscovery/nuclei:v3.3.9
+  ROBO_SEMENTE: ${{ github.event.inputs.semente }}
+
+jobs:
+  # ------------------------------------------------------------------ CI local
+  local:
+    # Em PR: a rodada rápida (ou a completa, com o rótulo "robos-completo").
+    # À noite e no botão: a completa.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.action != 'labeled' ||
+      github.event.label.name == 'robos-completo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      COMPLETA: >-
+        ${{ github.event_name != 'pull_request' ||
+        contains(github.event.pull_request.labels.*.name, 'robos-completo') }}
+      ZAP_PROXY: http://127.0.0.1:8090
+      ZAP_API: http://127.0.0.1:8090
+      ZAP_ALVOS: http://127.0.0.1:4173,http://127.0.0.1:54321
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências exatas
+        run: npm ci
+      - name: Instalar navegador Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - uses: supabase/setup-cli@v1
+        with:
+          version: "3.5.0"
+      - name: Iniciar Supabase local (migrações + seed)
+        working-directory: .
+        run: |
+          supabase start
+          supabase status -o env > /tmp/supabase.env
+          URL=$(grep -E '^API_URL=' /tmp/supabase.env | cut -d= -f2- | tr -d '"')
+          KEY=$(grep -E '^(ANON_KEY|PUBLISHABLE_KEY)=' /tmp/supabase.env | head -1 | cut -d= -f2- | tr -d '"')
+          test -n "$URL" && test -n "$KEY"
+          echo "VITE_SUPABASE_URL=$URL" >> "$GITHUB_ENV"
+          echo "VITE_SUPABASE_ANON_KEY=$KEY" >> "$GITHUB_ENV"
+      - name: Iniciar o OWASP ZAP (proxy dos robôs)
+        run: |
+          docker run -d --name zap --network host "$ZAP_IMAGEM" zap.sh -daemon \
+            -host 127.0.0.1 -port 8090 -config api.disablekey=true \
+            -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+          for i in $(seq 1 90); do
+            curl -sf "$ZAP_API/JSON/core/view/version/" && break
+            sleep 2
+          done
+      - name: Robôs de QA (rápida)
+        id: qa_rapida
+        if: env.COMPLETA != 'true'
+        continue-on-error: true
+        run: npx playwright test -c playwright.robos.config.ts --project=desktop --grep @rapida
+      - name: Robôs de QA (completa, desktop e celular, com o curioso)
+        id: qa_completa
+        if: env.COMPLETA == 'true'
+        continue-on-error: true
+        run: npx playwright test -c playwright.robos.config.ts
+      - name: ZAP — varredura passiva do que os robôs fizeram
+        id: zap_passiva
+        if: env.COMPLETA != 'true'
+        continue-on-error: true
+        run: node scripts/robos/zap.mjs relatorio
+      - name: ZAP — varredura ativa (só no ambiente descartável)
+        id: zap_ativa
+        if: env.COMPLETA == 'true'
+        continue-on-error: true
+        env:
+          ZAP_MINUTOS: "25"
+        run: node scripts/robos/zap.mjs ativo
+      - name: Nuclei (configuração exposta e falhas conhecidas)
+        id: nuclei
+        if: env.COMPLETA == 'true'
+        continue-on-error: true
+        run: |
+          mkdir -p robos-relatorio
+          docker run --rm --network host -v "$PWD/robos-relatorio:/saida" "$NUCLEI_IMAGEM" \
+            -u http://127.0.0.1:4173 -u http://127.0.0.1:54321 \
+            -tags misconfig,exposure,cve,default-login \
+            -severity low,medium,high,critical -duc -silent -jsonl -o /saida/nuclei.jsonl || true
+          node scripts/robos/nuclei.mjs
+      - name: Guardar relatórios (QA, ZAP e Nuclei)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: robos-local
+          path: |
+            frontend/robos-relatorio
+            frontend/test-results/robos
+          retention-days: 14
+      - name: Resultado
+        if: always()
+        run: |
+          falhou=""
+          for s in "${{ steps.qa_rapida.outcome }}" "${{ steps.qa_completa.outcome }}" \
+                   "${{ steps.zap_passiva.outcome }}" "${{ steps.zap_ativa.outcome }}" \
+                   "${{ steps.nuclei.outcome }}"; do
+            [ "$s" = "failure" ] && falhou="sim"
+          done
+          if [ -n "$falhou" ]; then
+            echo "Algum robô achou problema: veja o resumo e o artefato robos-local."
+            exit 1
+          fi
+
+  # ------------------------------------------------------------------ homologação
+  homologacao:
+    # Só à noite e no botão (nunca em PR). Só QA de leitura (@leve) e ZAP passivo: nada de
+    # ataque contra o ambiente hospedado.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      ROBO_BASE_URL: https://projeto-lab-iota.vercel.app
+      ROBO_BOLSISTA_EMAIL: ${{ secrets.ROBO_BOLSISTA_EMAIL }}
+      ROBO_BOLSISTA_SENHA: ${{ secrets.ROBO_BOLSISTA_SENHA }}
+      ROBO_ORIENTADOR_EMAIL: ${{ secrets.ROBO_ORIENTADOR_EMAIL }}
+      ROBO_ORIENTADOR_SENHA: ${{ secrets.ROBO_ORIENTADOR_SENHA }}
+      ROBO_COORDENADOR_EMAIL: ${{ secrets.ROBO_COORDENADOR_EMAIL }}
+      ROBO_COORDENADOR_SENHA: ${{ secrets.ROBO_COORDENADOR_SENHA }}
+      ROBO_COORDENADOR_TOTP: ${{ secrets.ROBO_COORDENADOR_TOTP }}
+      ZAP_PROXY: http://127.0.0.1:8090
+      ZAP_API: http://127.0.0.1:8090
+      ZAP_ALVOS: https://projeto-lab-iota.vercel.app,https://qwdbdiokhafrvcwairjc.supabase.co
+    steps:
+      - name: Há contas de robô cadastradas?
+        id: contas
+        working-directory: .
+        run: |
+          if [ -z "$ROBO_BOLSISTA_EMAIL" ]; then
+            echo "Sem os segredos ROBO_* (ver docs/ROBOS.md): a rodada na homologação fica para depois." >> "$GITHUB_STEP_SUMMARY"
+            echo "pronto=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "pronto=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.contas.outputs.pronto == 'sim'
+      - uses: actions/setup-node@v4
+        if: steps.contas.outputs.pronto == 'sim'
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependências e o Chromium
+        if: steps.contas.outputs.pronto == 'sim'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Iniciar o OWASP ZAP (só passivo)
+        if: steps.contas.outputs.pronto == 'sim'
+        run: |
+          docker run -d --name zap --network host "$ZAP_IMAGEM" zap.sh -daemon \
+            -host 127.0.0.1 -port 8090 -config api.disablekey=true \
+            -config api.addrs.addr.name=.* -config api.addrs.addr.regex=true
+          for i in $(seq 1 90); do
+            curl -sf "$ZAP_API/JSON/core/view/version/" && break
+            sleep 2
+          done
+      - name: Robôs de QA na homologação (@leve, desktop e celular)
+        id: qa
+        if: steps.contas.outputs.pronto == 'sim'
+        continue-on-error: true
+        run: npx playwright test -c playwright.robos.config.ts --grep @leve
+      - name: ZAP — varredura passiva
+        id: zap
+        if: steps.contas.outputs.pronto == 'sim'
+        continue-on-error: true
+        run: node scripts/robos/zap.mjs relatorio
+      # Só o resumo por tipo de alerta (sem trechos de requisição, sem traces): o repositório é
+      # público e os artefatos também.
+      - name: Guardar o resumo do ZAP
+        if: always() && steps.contas.outputs.pronto == 'sim'
+        uses: actions/upload-artifact@v4
+        with:
+          name: robos-homologacao
+          path: frontend/robos-relatorio/zap.json
+          retention-days: 14
+      - name: Resultado
+        if: always() && steps.contas.outputs.pronto == 'sim'
+        run: |
+          if [ "${{ steps.qa.outcome }}" = "failure" ] || [ "${{ steps.zap.outcome }}" = "failure" ]; then
+            echo "Algum robô achou problema na homologação: veja o resumo e o artefato."
+            exit 1
+          fi

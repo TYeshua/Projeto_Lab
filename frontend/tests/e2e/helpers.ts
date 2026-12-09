@@ -98,6 +98,11 @@ export function guardarChaveTotp(email: string, chave: string) {
   chavesTotp.set(email, chave.replace(/\s/g, ''));
 }
 
+/** Chave guardada de uma conta (os robôs a guardam em arquivo para as novas tentativas). */
+export function chaveTotpDe(email: string): string | undefined {
+  return chavesTotp.get(email);
+}
+
 /** Código de 6 dígitos que não vale agora nem nas janelas vizinhas. */
 export function codigoErrado(email: string): string {
   const chave = chavesTotp.get(email) ?? '';

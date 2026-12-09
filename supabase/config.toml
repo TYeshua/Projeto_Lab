@@ -61,6 +61,12 @@ refresh_token_reuse_interval = 10
 enable_signup = true
 enable_anonymous_sign_ins = false
 
+# Só o Supabase local (CLI): a simulação de um ano no CI faz centenas de logins em poucas horas
+# (70 robôs × 12 meses). Na nuvem os limites são os do painel; este arquivo não vai para lá.
+[auth.rate_limit]
+sign_in_sign_ups = 2000
+token_verifications = 2000
+
 [auth.email]
 double_confirm_changes = true
 enable_confirmations = false
