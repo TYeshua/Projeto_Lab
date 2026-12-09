@@ -24,7 +24,8 @@ export type NomeIconeNav =
   | 'Gauge'
   | 'Pulse'
   | 'UserCircle'
-  | 'CheckCircle';
+  | 'CheckCircle'
+  | 'Info';
 
 export interface ItemNav {
   id: string;
@@ -153,6 +154,8 @@ export function montarSecoes(p: Papeis, labEmFoco: Laboratory | null): SecaoNav[
               },
             ]
           : []),
+        // Os manuais do bolsista e da coordenação, para ler ou baixar em PDF.
+        { id: 'ajuda', rotulo: 'Ajuda', para: '/ajuda', icone: 'Info' },
       ],
     },
   ];

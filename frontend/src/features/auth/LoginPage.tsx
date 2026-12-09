@@ -135,6 +135,15 @@ export function LoginPage() {
             Criar conta
           </Link>
         </p>
+        <p className="text-tinta-suave">
+          Primeira vez por aqui?{' '}
+          <Link
+            to="/ajuda"
+            className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+          >
+            Ler o manual de uso
+          </Link>
+        </p>
       </div>
       <ConhecerSemConta />
     </AuthLayout>

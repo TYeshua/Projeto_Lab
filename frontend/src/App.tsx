@@ -41,6 +41,9 @@ const DiagnosticoPage = lazy(() =>
 const TermsPage = lazy(() =>
   import('./features/legal/TermsPage').then((m) => ({ default: m.TermsPage })),
 );
+const AjudaPage = lazy(() =>
+  import('./features/ajuda/AjudaPage').then((m) => ({ default: m.AjudaPage })),
+);
 const PrivacyPage = lazy(() =>
   import('./features/legal/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 );
@@ -210,6 +213,7 @@ export function App() {
                       <Route path="/diagnostico" element={<DiagnosticoPage />} />
                       <Route path="/termos" element={<TermsPage />} />
                       <Route path="/privacidade" element={<PrivacyPage />} />
+                      <Route path="/ajuda" element={<AjudaPage />} />
                       <Route path="/" element={protegida(<HomePage />)} />
                       <Route path="/agenda" element={protegida(<AgendaPage />)} />
                       <Route path="/oauth/consentir" element={protegida(<ConsentimentoPage />)} />
