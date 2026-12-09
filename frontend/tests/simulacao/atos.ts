@@ -29,6 +29,12 @@ async function aparece(alvo: Locator, ms: number, quem?: Humano) {
   return apareceu;
 }
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+/**
+ * "Hoje" no fuso dos laboratórios dos robôs (o padrão do app, Belém). O banco compara as datas
+ * do plano nesse fuso: com a data UTC, das 21h à meia-noite de Belém a data caía "no futuro".
+ */
+const hojeNoLab = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Belem' }).format(new Date());
 
 /** Ano comprimido (ROBO_ANO=1): planos de janeiro a dezembro, relatórios mensais, vividos mês a mês. */
 export const ANO = process.env.ROBO_ANO === '1';
@@ -49,9 +55,11 @@ function vigencia() {
     const fim = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + 12, 0));
     return { inicio: iso(inicio), fim: iso(fim) };
   }
-  const hoje = new Date();
-  const inicio = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), 1));
-  const fim = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 12, 0));
+  const hoje = hojeNoLab();
+  const ano = Number(hoje.slice(0, 4));
+  const mes = Number(hoje.slice(5, 7));
+  const inicio = new Date(Date.UTC(ano, mes - 1, 1));
+  const fim = new Date(Date.UTC(ano, mes - 1 + 12, 0));
   return { inicio: iso(inicio), fim: iso(fim) };
 }
 
@@ -257,7 +265,7 @@ export async function revisarPlano(
     return 'homologou (mensal)';
   }
   await humano.clicar(page.getByLabel('Este plano já estava em andamento antes do lab-manager'));
-  await page.getByLabel('Acompanhar no lab-manager a partir de').fill(iso(new Date()));
+  await page.getByLabel('Acompanhar no lab-manager a partir de').fill(hojeNoLab());
   await humano.colar(
     page.getByLabel('Justificativa').last(),
     'O plano começou no início do mês; o acompanhamento no app vale a partir de hoje.',
