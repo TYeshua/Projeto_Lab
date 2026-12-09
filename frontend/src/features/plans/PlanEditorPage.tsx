@@ -19,7 +19,7 @@ import {
 import { ArrowLeft, ArrowRight } from '../../components/icones';
 import { useClasseDeTela } from '../../components/useClasseDeTela';
 import { useIndicador } from '../../components/useIndicador';
-import { animar, EASE_SAIDA } from '../../lib/movimento';
+import { animar, EASE_SAIDA, movimentoReduzido } from '../../lib/movimento';
 import { mensagemParaUsuario } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { CommentsList } from './CommentsList';
@@ -74,9 +74,16 @@ export function PlanEditorPage() {
   const { id = '' } = useParams();
   const { user } = useAuth();
   const plano = usePlan(id);
+  // Busca os comentários junto com o plano (e não depois dele): num plano devolvido para
+  // ajustes, eles apareciam acima e ao lado dos campos depois que o editor já estava na tela,
+  // empurrando o texto que a pessoa estava lendo.
+  const comentarios = useComments(id);
   const [enviado, setEnviado] = useState(false);
 
-  if (plano.isLoading) return <Carregando forma="pagina" rotulo="Abrindo o plano…" />;
+  const esperandoComentarios =
+    plano.data?.meta.status === 'NEEDS_REVISION' && comentarios.isLoading;
+  if (plano.isLoading || esperandoComentarios)
+    return <Carregando forma="pagina" rotulo="Abrindo o plano…" />;
   if (plano.error || !plano.data) {
     return (
       <Pagina titulo="Editar plano">
@@ -247,6 +254,12 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
     const lado = direcao.current;
     direcao.current = 0;
     if (!lado) return;
+    // Quem troca de parte lá embaixo ("Próxima parte") começa a parte nova do início, não do
+    // meio. No celular, volta até as abas (abaixo do topo fixo); no computador, até o painel.
+    const alvo = larga ? painel.current : listaDeAbas.current;
+    if (alvo && alvo.getBoundingClientRect().top < (larga ? 0 : 56)) {
+      alvo.scrollIntoView({ block: 'start', behavior: movimentoReduzido() ? 'auto' : 'smooth' });
+    }
     animar(
       painel.current,
       [
@@ -255,13 +268,19 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
       ],
       { duration: 260, easing: EASE_SAIDA },
     );
-  }, [aba]);
+  }, [aba, larga]);
 
   const TabAtual = TAB_COMPONENTS[aba as keyof typeof TAB_COMPONENTS];
   const gerais = (comentarios.data ?? []).filter((c) => c.tab === aba && !c.field);
   const projectLabel = meta.project ? `${meta.project.code} · ${meta.project.title}` : '';
   const tituloAtual = TABS.find((t) => t.n === aba)?.titulo ?? '';
   const salvamento = ESTADO_SALVAMENTO[autosave.status];
+  const ultimaParte = aba === TABS.length;
+  const botaoEnviar = (
+    <Button variante="vez" onClick={() => void enviar()} carregando={enviando}>
+      Enviar para homologação
+    </Button>
+  );
 
   return (
     <Pagina
@@ -276,12 +295,16 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
       contexto={
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>{projectLabel}</span>
-          <LiveStatus
-            estado={salvamento}
-            rotulo="Plano"
-            salvoEm={autosave.lastSavedAt ? new Date(autosave.lastSavedAt) : null}
-            sobreFaixa
-          />
+          {/* Largura reservada: "Salvando…" e "Plano salvo às 14:32" se alternam a cada
+              salvamento e, sem isto, ora cabiam na linha, ora desciam e empurravam a página. */}
+          <div className="min-w-44">
+            <LiveStatus
+              estado={salvamento}
+              rotulo="Plano"
+              salvoEm={autosave.lastSavedAt ? new Date(autosave.lastSavedAt) : null}
+              sobreFaixa
+            />
+          </div>
         </div>
       }
       acoes={
@@ -298,11 +321,8 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
           Pré-visualizar
         </Button>
       }
-      acaoPrincipal={
-        <Button variante="vez" onClick={() => void enviar()} carregando={enviando}>
-          Enviar para homologação
-        </Button>
-      }
+      // Na última parte, o envio fica no fim dela (onde a pessoa termina), não lá no topo.
+      acaoPrincipal={ultimaParte ? undefined : botaoEnviar}
     >
       <ComentariosContexto.Provider value={contextoComentarios}>
         {backupLocal ? (
@@ -372,7 +392,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
               role="tablist"
               aria-label="Partes do plano"
               onKeyDown={aoTeclarNasAbas}
-              className="relative -mx-4 flex snap-x gap-1 overflow-x-auto border-b border-linha px-4 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:border-t lg:px-0"
+              className="relative -mx-4 flex scroll-mt-16 snap-x gap-1 overflow-x-auto border-b border-linha px-4 lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:border-t lg:px-0"
             >
               <span
                 ref={destaque}
@@ -434,7 +454,17 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                         {t.titulo}
                       </span>
                     </span>
-                    {sit !== 'desconhecido' ? (
+                    {/* A marca ocupa o lugar desde o início (invisível até a verificação):
+                        quando chegava, cada parte crescia e a lista inteira descia. */}
+                    {sit === 'desconhecido' ? (
+                      <span
+                        aria-hidden="true"
+                        className="invisible inline-flex items-center gap-1 text-texto-meta"
+                      >
+                        <IconeStatus nome="CircleDashed" size={14} />
+                        <span className="hidden lg:inline">{ROTULO_PARTE.incompleto}</span>
+                      </span>
+                    ) : (
                       <span
                         className={`inline-flex items-center gap-1 text-texto-meta font-medium ${
                           sit === 'completo'
@@ -458,7 +488,7 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                         <span className="hidden lg:inline">{ROTULO_PARTE[sit]}</span>
                         <span className="sr-only lg:hidden">{ROTULO_PARTE[sit]}</span>
                       </span>
-                    ) : null}
+                    )}
                   </button>
                 );
               })}
@@ -468,7 +498,13 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
 
           <div className="min-w-0">
             <Panel tom="superficie" as="div" className="sm:p-6">
-              <div ref={painel} id="painel-aba" role="tabpanel" aria-labelledby={`aba-${aba}`}>
+              <div
+                ref={painel}
+                id="painel-aba"
+                role="tabpanel"
+                aria-labelledby={`aba-${aba}`}
+                className="scroll-mt-12"
+              >
                 <h2 className="mb-5 text-titulo-secao font-semibold text-tinta">
                   {aba}. {tituloAtual}
                 </h2>
@@ -505,14 +541,14 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
                 >
                   Parte anterior
                 </Button>
-                <Button
-                  variante="secundario"
-                  disabled={aba === TABS.length}
-                  onClick={() => mudarAba(aba + 1)}
-                >
-                  Próxima parte
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Button>
+                {ultimaParte ? (
+                  botaoEnviar
+                ) : (
+                  <Button variante="secundario" onClick={() => mudarAba(aba + 1)}>
+                    Próxima parte
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Button>
+                )}
               </div>
             </Panel>
             {larga ? null : (
