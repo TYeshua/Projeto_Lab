@@ -32,7 +32,8 @@ export function LiveStatus({
       ? 'text-atrasado-texto'
       : 'text-tinta-suave';
   return (
-    <p role="status" aria-live="polite" className={`text-texto-meta ${cor}`}>
+    // Ocupa uma linha mesmo vazio: o primeiro "Salvando…" não empurra o que vem embaixo.
+    <p role="status" aria-live="polite" className={`min-h-lh text-texto-meta ${cor}`}>
       {texto}
     </p>
   );

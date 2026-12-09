@@ -31,6 +31,14 @@ function novoId(): string {
   return crypto.randomUUID();
 }
 
+/**
+ * Leva o foco (e a tela) ao campo do item que acabou de ser adicionado: sem isto, o item novo
+ * aparecia lá embaixo e a pessoa precisava rolar para achá-lo.
+ */
+function focarNovo(idDoCampo: string) {
+  requestAnimationFrame(() => document.getElementById(idDoCampo)?.focus());
+}
+
 /** Bloco com id `campo-<campo>` para o painel de verificação poder levar o foco até ele. */
 function Secao({
   campo,
@@ -214,14 +222,17 @@ export function TabFundamentacao({ draft, onChange }: TabProps) {
 
 export function TabEscopo({ draft, onChange }: TabProps) {
   const lista = (tipo: ObjectiveType) => draft.objectives.filter((o) => o.type === tipo);
-  const adicionar = (tipo: ObjectiveType) =>
+  const adicionar = (tipo: ObjectiveType) => {
+    const id = novoId();
     onChange({
       ...draft,
       objectives: [
         ...draft.objectives,
-        { id: novoId(), type: tipo, description: '', position: proximaPosicao(draft.objectives) },
+        { id, type: tipo, description: '', position: proximaPosicao(draft.objectives) },
       ],
     });
+    focarNovo(`obj-${id}`);
+  };
   const mover = (id: string, delta: -1 | 1) => {
     const alvo = draft.objectives.find((o) => o.id === id);
     if (!alvo) return;
@@ -402,21 +413,23 @@ export function TabMetodologia({ draft, onChange }: TabProps) {
         variante="secundario"
         icone={<Plus size={16} />}
         className="self-start"
-        onClick={() =>
+        onClick={() => {
+          const id = novoId();
           onChange({
             ...draft,
             steps: [
               ...draft.steps,
               {
-                id: novoId(),
+                id,
                 objective_id: null,
                 title: '',
                 description: '',
                 position: proximaPosicao(draft.steps),
               },
             ],
-          })
-        }
+          });
+          focarNovo(`etapa-titulo-${id}`);
+        }}
       >
         Adicionar etapa
       </Button>
@@ -605,14 +618,15 @@ function GradeDoCronograma({
         variante="secundario"
         icone={<Plus size={16} />}
         className="self-start"
-        onClick={() =>
+        onClick={() => {
+          const id = novoId();
           onChange({
             ...draft,
             activities: normalizarCronograma(
               [
                 ...draft.activities,
                 {
-                  id: novoId(),
+                  id,
                   step_id: null,
                   title: '',
                   category: 'METHODOLOGY',
@@ -630,8 +644,9 @@ function GradeDoCronograma({
               draft.start_date,
               draft.end_date,
             ),
-          })
-        }
+          });
+          focarNovo(`ativ-titulo-${id}`);
+        }}
       >
         Adicionar atividade
       </Button>
@@ -721,15 +736,17 @@ export function TabReferencias({ draft, onChange }: TabProps) {
         variante="secundario"
         icone={<Plus size={16} />}
         className="self-start"
-        onClick={() =>
+        onClick={() => {
+          const id = novoId();
           onChange({
             ...draft,
             references: [
               ...draft.references,
-              { id: novoId(), citation: '', position: proximaPosicao(draft.references) },
+              { id, citation: '', position: proximaPosicao(draft.references) },
             ],
-          })
-        }
+          });
+          focarNovo(`ref-${id}`);
+        }}
       >
         Adicionar referência
       </Button>
