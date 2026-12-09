@@ -20,6 +20,7 @@
     "fixtures:telas": "node tests/visual/fixtures/gerar-fixtures.mjs",
     "robos:montar": "node scripts/robos/simular.mjs montar",
     "robos:rotina": "node scripts/robos/simular.mjs rotina",
+    "manuais:pdf": "node scripts/manuais-pdf.mjs",
     "robos:diario": "node scripts/robos/diario.mjs"
   },
   "dependencies": {

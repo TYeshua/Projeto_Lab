@@ -8,6 +8,7 @@ import {
   FolderSimple,
   Gauge,
   House,
+  Info,
   Notebook,
   Pulse,
   Tray,
@@ -31,6 +32,7 @@ const MAPA: Record<NomeIconeNav, typeof House> = {
   Pulse,
   UserCircle,
   CheckCircle,
+  Info,
 };
 
 export function IconeNav({ nome, size = 20 }: { nome: NomeIconeNav; size?: number }) {
