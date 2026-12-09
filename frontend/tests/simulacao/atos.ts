@@ -3,6 +3,7 @@
 import { resolve } from 'node:path';
 import { expect, type Locator } from '@playwright/test';
 import { esperarSalvo } from '../e2e/helpers';
+import type { Humano } from '../robos/humano';
 import { abrirPrimeiroItem, irPara } from '../robos/navegar';
 import { guardarCofre } from './cofre';
 import type { Bolsista, Laboratorio } from './elenco';
@@ -14,15 +15,26 @@ const FOTO = resolve(process.cwd(), 'tests/e2e/fixtures/foto.jpg');
 /**
  * Espera o elemento aparecer (até `ms`) e diz se apareceu. `isVisible()` não espera: numa
  * homologação mais lenta, ele responde "não" enquanto a tela ainda carrega.
+ * Com `quem`: quando o elemento não aparece, a espera foi o robô conferindo que não há nada a
+ * fazer (não o app demorando), então conta como tempo do robô na medição.
  */
-async function aparece(alvo: Locator, ms: number) {
-  return alvo
+async function aparece(alvo: Locator, ms: number, quem?: Humano) {
+  const inicio = Date.now();
+  const apareceu = await alvo
     .first()
     .waitFor({ state: 'visible', timeout: ms })
     .then(() => true)
     .catch(() => false);
+  if (!apareceu && quem) quem.sinais.tempoDoRoboMs += Date.now() - inicio;
+  return apareceu;
 }
 const iso = (d: Date) => d.toISOString().slice(0, 10);
+/**
+ * "Hoje" no fuso dos laboratórios dos robôs (o padrão do app, Belém). O banco compara as datas
+ * do plano nesse fuso: com a data UTC, das 21h à meia-noite de Belém a data caía "no futuro".
+ */
+const hojeNoLab = () =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Belem' }).format(new Date());
 
 /** Ano comprimido (ROBO_ANO=1): planos de janeiro a dezembro, relatórios mensais, vividos mês a mês. */
 export const ANO = process.env.ROBO_ANO === '1';
@@ -43,9 +55,11 @@ function vigencia() {
     const fim = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth() + 12, 0));
     return { inicio: iso(inicio), fim: iso(fim) };
   }
-  const hoje = new Date();
-  const inicio = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth(), 1));
-  const fim = new Date(Date.UTC(hoje.getUTCFullYear(), hoje.getUTCMonth() + 12, 0));
+  const hoje = hojeNoLab();
+  const ano = Number(hoje.slice(0, 4));
+  const mes = Number(hoje.slice(5, 7));
+  const inicio = new Date(Date.UTC(ano, mes - 1, 1));
+  const fim = new Date(Date.UTC(ano, mes - 1 + 12, 0));
   return { inicio: iso(inicio), fim: iso(fim) };
 }
 
@@ -124,7 +138,7 @@ export async function aprovarMembros(palco: Palco, ator: Ator) {
       timeout: 60_000,
     });
     await humano.ler();
-    while (aprovados < 40 && (await aparece(aprovar, 5_000))) {
+    while (aprovados < 40 && (await aparece(aprovar, 5_000, humano))) {
       await humano.clicar(aprovar.first());
       aprovados++;
       await page.waitForTimeout(1500);
@@ -224,7 +238,7 @@ export async function revisarPlano(
   await humano.ler(3000);
   await humano.rolar(3);
   const aprovar = page.getByRole('button', { name: 'Aprovar', exact: true });
-  if (!(await aparece(aprovar, 20_000))) return 'nada a revisar';
+  if (!(await aparece(aprovar, 20_000, humano))) return 'nada a revisar';
   if (decisao === 'ajustes') {
     await humano.clicar(page.getByRole('button', { name: 'Pedir ajustes' }));
     await humano.digitar(
@@ -251,7 +265,7 @@ export async function revisarPlano(
     return 'homologou (mensal)';
   }
   await humano.clicar(page.getByLabel('Este plano já estava em andamento antes do lab-manager'));
-  await page.getByLabel('Acompanhar no lab-manager a partir de').fill(iso(new Date()));
+  await page.getByLabel('Acompanhar no lab-manager a partir de').fill(hojeNoLab());
   await humano.colar(
     page.getByLabel('Justificativa').last(),
     'O plano começou no início do mês; o acompanhamento no app vale a partir de hoje.',
@@ -269,7 +283,7 @@ export async function ajustarPlano(palco: Palco, ator: Ator, b: Bolsista) {
   const { page, humano } = ator;
   await palco.entrar(ator);
   const ajustes = page.getByRole('link', { name: 'Fazer ajustes' });
-  if (!(await aparece(ajustes, 15_000))) return 'sem ajustes pedidos';
+  if (!(await aparece(ajustes, 15_000, humano))) return 'sem ajustes pedidos';
   await humano.clicar(ajustes);
   await humano.ler(2500);
   await humano.clicar(page.getByRole('tab', { name: /2\. Fundamentação/ }));
