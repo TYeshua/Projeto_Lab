@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { entrar, hasSupabaseEnvConfigured, sair, semViolacoesGraves } from './helpers';
 
 // Fase 2B — H4 contra o Supabase local (seed do H4): o pesquisador do Lab H4 manda mensagem à
@@ -11,6 +11,8 @@ test.skip(
 );
 
 const SENHA_SEED = 'lab-local-123';
+/** As mensagens da conversa aberta (o texto também aparece na prévia da lista). */
+const conversa = (page: Page) => page.getByRole('list', { name: /^Mensagens com / });
 const pesquisador = 'pesq.h4@lab.local';
 const orientadora = 'orient.h4@lab.local';
 
@@ -42,9 +44,11 @@ test('T-FE-2B-H4: conversa entre pesquisador e orientadora, com contador e respo
     .fill('Professora, <b>posso</b> marcar a conversa?');
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();
   // Texto puro: as marcas aparecem como texto.
-  await expect(page.getByText('Professora, <b>posso</b> marcar a conversa?')).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(conversa(page).getByText('Professora, <b>posso</b> marcar a conversa?')).toBeVisible(
+    {
+      timeout: 20_000,
+    },
+  );
   await semViolacoesGraves(page, '/mensagens/:id');
   await sair(page);
 
@@ -57,12 +61,16 @@ test('T-FE-2B-H4: conversa entre pesquisador e orientadora, com contador e respo
   await expect(page.getByText(/posso/)).toHaveCount(0);
   await aviso.click();
   await expect(page).toHaveURL(/\/mensagens\/[0-9a-f-]{36}$/, { timeout: 20_000 });
-  await expect(page.getByText('Professora, <b>posso</b> marcar a conversa?')).toBeVisible({
-    timeout: 20_000,
-  });
+  await expect(conversa(page).getByText('Professora, <b>posso</b> marcar a conversa?')).toBeVisible(
+    {
+      timeout: 20_000,
+    },
+  );
   await page.getByLabel('Mensagem', { exact: true }).fill('Pode sim. Amanhã às 10h.');
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();
-  await expect(page.getByText('Pode sim. Amanhã às 10h.')).toBeVisible({ timeout: 20_000 });
+  await expect(conversa(page).getByText('Pode sim. Amanhã às 10h.')).toBeVisible({
+    timeout: 20_000,
+  });
   // Abrir a conversa zera o contador.
   await expect(page.getByText('1 mensagem não lida')).toHaveCount(0, { timeout: 20_000 });
 });
