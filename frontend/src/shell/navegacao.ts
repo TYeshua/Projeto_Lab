@@ -215,6 +215,12 @@ export function montarSecoes(p: Papeis, labEmFoco: Laboratory | null): SecaoNav[
           icone: 'FolderSimple',
         },
         {
+          id: 'atividades',
+          rotulo: 'Atividades do laboratório',
+          para: `/lab/${labEmFoco.id}/atividades`,
+          icone: 'CheckCircle',
+        },
+        {
           id: 'egressos',
           rotulo: 'Egressos',
           para: `/lab/${labEmFoco.id}/egressos`,

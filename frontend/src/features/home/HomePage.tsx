@@ -692,6 +692,17 @@ function GrupoDoLaboratorio({ grupo }: { grupo: LabHomeContext }) {
         ) : null}
         {temPesquisa ? <MeusPlanos grupo={grupo} /> : null}
         {grupo.projetosColaborador.length > 0 ? <Colaboracao grupo={grupo} /> : null}
+        <p className="text-texto-pequeno">
+          <Link
+            to={`/lab/${grupo.labId}/atividades`}
+            className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+          >
+            Atividades do laboratório
+          </Link>{' '}
+          <span className="text-tinta-suave">
+            · tarefas de organização e apoio, fora dos planos
+          </span>
+        </p>
       </div>
     </Section>
   );

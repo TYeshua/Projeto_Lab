@@ -19,8 +19,13 @@ const TIPOS_ACEITOS: Record<string, string> = {
   'image/webp': 'webp',
 };
 
+/**
+ * Quadro de tarefas: do plano, do projeto ou, sem projeto, do laboratório (Fase 2B, H3:
+ * "Atividades do laboratório").
+ */
 export interface Quadro {
-  projectId: string;
+  labId: string;
+  projectId: string | null;
   planId: string | null;
 }
 
@@ -94,9 +99,12 @@ export function deLinha(l: LinhaDeTarefa): TarefaDoQuadro {
 }
 
 const chaves = {
-  quadro: (q: Quadro) => ['tarefas', q.projectId, q.planId ?? 'projeto'] as const,
-  colunas: (q: Quadro) => ['tarefas-colunas', q.projectId, q.planId ?? 'projeto'] as const,
-  permissoes: (q: Quadro) => ['tarefas-permissoes', q.projectId, q.planId ?? 'projeto'] as const,
+  quadro: (q: Quadro) =>
+    ['tarefas', q.projectId ?? `lab:${q.labId}`, q.planId ?? 'projeto'] as const,
+  colunas: (q: Quadro) =>
+    ['tarefas-colunas', q.projectId ?? `lab:${q.labId}`, q.planId ?? 'projeto'] as const,
+  permissoes: (q: Quadro) =>
+    ['tarefas-permissoes', q.projectId ?? `lab:${q.labId}`, q.planId ?? 'projeto'] as const,
   rotulos: (labId: string) => ['tarefas-rotulos', labId] as const,
   detalhe: (id: string) => ['tarefa', id] as const,
   minhas: ['minhas-tarefas'] as const,
@@ -105,10 +113,15 @@ const chaves = {
 export function usePermissoesDoQuadro(q: Quadro, ativo = true) {
   return useQuery({
     queryKey: chaves.permissoes(q),
-    enabled: ativo && Boolean(q.projectId),
+    enabled: ativo && Boolean(q.projectId ?? q.labId),
     queryFn: async () =>
       unwrap(
-        await db().rpc('my_task_board_permissions', { p_project: q.projectId, p_plan: q.planId }),
+        q.projectId
+          ? await db().rpc('my_task_board_permissions', {
+              p_project: q.projectId,
+              p_plan: q.planId,
+            })
+          : await db().rpc('my_lab_task_board_permissions', { p_lab: q.labId }),
       ) as PermissoesDoQuadro,
   });
 }
@@ -117,11 +130,13 @@ export function usePermissoesDoQuadro(q: Quadro, ativo = true) {
 export function useColunas(q: Quadro, ativo = true) {
   return useQuery({
     queryKey: chaves.colunas(q),
-    enabled: ativo && Boolean(q.projectId),
+    enabled: ativo && Boolean(q.projectId ?? q.labId),
     queryFn: async () =>
       (
         unwrap(
-          await db().rpc('ensure_task_board', { p_project: q.projectId, p_plan: q.planId }),
+          q.projectId
+            ? await db().rpc('ensure_task_board', { p_project: q.projectId, p_plan: q.planId })
+            : await db().rpc('ensure_lab_task_board', { p_lab: q.labId }),
         ) as Coluna[]
       ).sort((a, b) => a.position - b.position),
   });
@@ -130,9 +145,11 @@ export function useColunas(q: Quadro, ativo = true) {
 export function useTarefasDoQuadro(q: Quadro, ativo = true) {
   return useQuery({
     queryKey: chaves.quadro(q),
-    enabled: ativo && Boolean(q.projectId),
+    enabled: ativo && Boolean(q.projectId ?? q.labId),
     queryFn: async () => {
-      let consulta = db().from('tasks').select(SELECAO_TAREFA).eq('project_id', q.projectId);
+      let consulta = q.projectId
+        ? db().from('tasks').select(SELECAO_TAREFA).eq('project_id', q.projectId)
+        : db().from('tasks').select(SELECAO_TAREFA).eq('lab_id', q.labId).is('project_id', null);
       consulta = q.planId ? consulta.eq('plan_id', q.planId) : consulta.is('plan_id', null);
       const linhas = unwrap(await consulta.range(0, 1999)) as unknown as LinhaDeTarefa[];
       return linhas.map(deLinha);
@@ -156,6 +173,8 @@ export function useRotulosDoLaboratorio(labId: string | undefined) {
 }
 
 export interface TarefaMinha extends TarefaDoQuadro {
+  lab_id: string;
+  laboratorio: { id: string; name: string } | null;
   projeto: { id: string; code: string; title: string; lab_id: string } | null;
   plano: { id: string; title: string } | null;
 }
@@ -170,13 +189,38 @@ export function useMinhasTarefas(userId: string | undefined) {
         await db()
           .from('tasks')
           .select(
-            `${SELECAO_TAREFA},eu:task_assignees!inner(profile_id),projeto:umbrella_projects(id,code,title,lab_id),plano:work_plans(id,title)`,
+            `${SELECAO_TAREFA},lab_id,laboratorio:laboratories(id,name),eu:task_assignees!inner(profile_id),projeto:umbrella_projects(id,code,title,lab_id),plano:work_plans(id,title)`,
           )
           .eq('eu.profile_id', userId)
           .range(0, 999),
-      ) as unknown as (LinhaDeTarefa & Pick<TarefaMinha, 'projeto' | 'plano'>)[];
-      return linhas.map((l) => ({ ...deLinha(l), projeto: l.projeto, plano: l.plano }));
+      ) as unknown as (LinhaDeTarefa &
+        Pick<TarefaMinha, 'lab_id' | 'laboratorio' | 'projeto' | 'plano'>)[];
+      return linhas.map((l) => ({
+        ...deLinha(l),
+        lab_id: l.lab_id,
+        laboratorio: l.laboratorio,
+        projeto: l.projeto,
+        plano: l.plano,
+      }));
     },
+  });
+}
+
+/**
+ * Fase 2B (H3): a quem a pessoa atual pode atribuir uma atividade do laboratório (a coordenação,
+ * a qualquer membro ativo; o orientador, aos orientandos e a si).
+ */
+export function usePessoasDoLaboratorio(labId: string | undefined) {
+  return useQuery({
+    queryKey: ['pessoas-atribuiveis', labId],
+    enabled: Boolean(labId),
+    queryFn: async () =>
+      (
+        (unwrap(await db().rpc('lab_assignable_people', { p_lab: labId })) as
+          { user_id: string; full_name: string; role_label: string }[] | null) ?? []
+      )
+        .map((p) => ({ id: p.user_id, full_name: p.full_name, papel: p.role_label }))
+        .sort((a, b) => a.full_name.localeCompare(b.full_name, 'pt-BR')),
   });
 }
 
@@ -204,6 +248,7 @@ export function useCriarTarefa(q: Quadro) {
         await db()
           .from('tasks')
           .insert({
+            lab_id: q.labId,
             project_id: q.projectId,
             plan_id: q.planId,
             bucket_id: n.bucket_id,
@@ -466,9 +511,13 @@ export function useAcoesDoQuadro(q: Quadro) {
     novaColuna: useMutation({
       mutationFn: async ({ name, position }: { name: string; position: number }) => {
         unwrap(
-          await db()
-            .from('task_buckets')
-            .insert({ project_id: q.projectId, plan_id: q.planId, name, position }),
+          await db().from('task_buckets').insert({
+            lab_id: q.labId,
+            project_id: q.projectId,
+            plan_id: q.planId,
+            name,
+            position,
+          }),
         );
       },
       onSuccess: depois,

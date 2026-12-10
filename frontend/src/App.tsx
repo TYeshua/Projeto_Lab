@@ -108,6 +108,11 @@ const TarefasDoPlanoPage = lazy(() =>
 const TarefasDoProjetoPage = lazy(() =>
   import('./features/tarefas/TarefasPages').then((m) => ({ default: m.TarefasDoProjetoPage })),
 );
+const AtividadesDoLaboratorioPage = lazy(() =>
+  import('./features/tarefas/TarefasPages').then((m) => ({
+    default: m.AtividadesDoLaboratorioPage,
+  })),
+);
 const MinhasTarefasPage = lazy(() =>
   import('./features/tarefas/TarefasPages').then((m) => ({ default: m.MinhasTarefasPage })),
 );
@@ -224,6 +229,10 @@ export function App() {
                       <Route path="/lab/:labId" element={protegida(<LabDetailPage />)} />
                       <Route path="/lab/:labId/piloto" element={protegida(<PilotMetricsPage />)} />
                       <Route path="/lab/:labId/egressos" element={protegida(<EgressosPage />)} />
+                      <Route
+                        path="/lab/:labId/atividades"
+                        element={protegida(<AtividadesDoLaboratorioPage />)}
+                      />
                       <Route path="/lab/:labId/projetos/:id" element={protegida(<ProjectPage />)} />
                       <Route
                         path="/lab/:labId/projetos/:id/tarefas"
