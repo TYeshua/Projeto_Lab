@@ -37,6 +37,8 @@ import { FeedbackDialog } from '../features/feedback/FeedbackDialog';
 import { useMyMemberships } from '../features/lab/labApi';
 import { AvatarDaPessoa } from '../features/profile/AvatarDaPessoa';
 import { useIdentidadeDoLab } from '../features/lab/identidade/identidadeApi';
+import { useMinhaAparencia, useSalvarAparencia } from '../features/aparencia/aparenciaApi';
+import { PaletaAplicada } from '../features/aparencia/PaletaAplicada';
 import { LogoDoLab } from '../features/lab/identidade/MarcaDoLab';
 import { useMyProfile } from '../features/profile/profileApi';
 import { academicLevelLabel } from '../lib/academicLevel';
@@ -92,6 +94,9 @@ function useConta() {
   const perfil = useMyProfile();
   const navegar = useNavigate();
   const [tema, setTema] = useTema();
+  // Fase 2B (H7): o tema escolhido no menu também fica no perfil (vale nos outros aparelhos).
+  const aparencia = useMinhaAparencia();
+  const salvarAparencia = useSalvarAparencia();
   const nome = perfil.data?.full_name?.trim() || displayName(user);
   const nivel = perfil.data?.academic_level ? academicLevelLabel(perfil.data.academic_level) : null;
   const sair = () => {
@@ -101,7 +106,10 @@ function useConta() {
     tipo: 'radio' as const,
     rotulo: ROTULO_TEMA[t],
     marcado: tema === t,
-    aoEscolher: () => setTema(t),
+    aoEscolher: () => {
+      setTema(t);
+      if (aparencia.data) salvarAparencia.mutate({ palette: aparencia.data.palette, theme: t });
+    },
   }));
   const itens: ItemMenu[] = [
     { rotulo: 'Meu perfil', para: '/perfil', icone: <UserCircle size={18} /> },
@@ -1039,6 +1047,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh">
+      <PaletaAplicada />
       {classe === 'expandida' ? <BarraLateral onOpiniao={abrirOpiniao} /> : null}
       {classe === 'media' || classe === 'baixa' ? (
         <Trilho baixa={classe === 'baixa'} onOpiniao={abrirOpiniao} />

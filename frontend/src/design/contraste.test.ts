@@ -5,8 +5,16 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatHex, parse, wcagContrast } from 'culori';
+import { converter, formatHex, parse, wcagContrast } from 'culori';
+
+const paraOklch = converter('oklch');
+const converterOklch = (hex: string) => {
+  const o = paraOklch(parse(hex)!)!;
+  return { l: o.l, c: o.c ?? 0 };
+};
 import { describe, expect, it } from 'vitest';
+import { PALETAS, gerarTokens } from '../lib/paletas';
+import { contraste as contrasteDoApp, hexParaOklch } from '../lib/cor';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const CSS = readFileSync(join(AQUI, '..', 'index.css'), 'utf8');
@@ -148,6 +156,35 @@ describe('T-UI-01 · contraste dos tokens', () => {
 
   it('pêssego nunca é texto: nenhum par usa pessego como frente de texto', () => {
     expect(PARES.filter((p) => p.frente === 'pessego' && p.minimo === TEXTO)).toEqual([]);
+  });
+
+  // Fase 2B (H7): cada paleta pronta, gerada a partir das três cores, passa em todos os pares.
+  for (const paleta of PALETAS) {
+    const gerada = gerarTokens(paleta);
+    for (const [tema, tokens] of [
+      ['claro', { ...CLARO, ...gerada.claro }],
+      ['escuro', { ...ESCURO, ...gerada.escuro }],
+    ] as const) {
+      it(`paleta ${paleta.nome} (${tema}): todos os pares passam`, () => {
+        const falhas = PARES.filter((p) => contraste(tokens, p.frente, p.fundo) < p.minimo).map(
+          (p) => `${p.uso}: ${contraste(tokens, p.frente, p.fundo).toFixed(2)}`,
+        );
+        expect(falhas).toEqual([]);
+      });
+    }
+  }
+
+  it('paletas: a conta de cor do app bate com o culori', () => {
+    for (const hex of ['#053c4b', '#f4c1a5', '#ffffff', '#000000', '#8fd3b6']) {
+      const nosso = hexParaOklch(hex);
+      const ref = converterOklch(hex);
+      expect(nosso.l).toBeCloseTo(ref.l, 3);
+      expect(nosso.c).toBeCloseTo(ref.c, 3);
+    }
+    expect(contrasteDoApp('#053c4b', '#f2f8fa')).toBeCloseTo(
+      wcagContrast(parse('#053c4b')!, parse('#f2f8fa')!),
+      3,
+    );
   });
 
   it.runIf(process.env.CONTRASTE_TABELA === '1')('grava docs/design/contraste.md', () => {

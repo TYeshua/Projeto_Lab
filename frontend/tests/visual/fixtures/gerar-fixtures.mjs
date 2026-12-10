@@ -2322,6 +2322,15 @@ function cenarioVazio() {
   return novoCenario(P.beatriz, 'Conta nova, sem laboratório nem convite.');
 }
 
+// Fase 2B (H7): a mesma bolsista, com a paleta pessoal "Floresta e areia".
+function cenarioPaletaFloresta() {
+  const c = cenarioPesquisadorIc();
+  c.descricao = 'Bolsista de IC com a paleta pessoal Floresta e areia.';
+  c.tabelas.profiles[0].palette = { tipo: 'pronta', id: 'floresta' };
+  c.tabelas.profiles[0].theme = null;
+  return c;
+}
+
 // ---------------------------------------------------------------------------
 
 const CENARIOS = {
@@ -2332,6 +2341,7 @@ const CENARIOS = {
   'pessoa-em-dois-labs': cenarioDoisLabs,
   admin: cenarioAdmin,
   vazio: cenarioVazio,
+  'paleta-floresta': cenarioPaletaFloresta,
 };
 
 for (const [nome, fn] of Object.entries(CENARIOS)) {

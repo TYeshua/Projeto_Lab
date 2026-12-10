@@ -23,6 +23,7 @@ export const CENARIOS = [
   'pessoa-em-dois-labs',
   'admin',
   'vazio',
+  'paleta-floresta',
 ] as const;
 export type Cenario = (typeof CENARIOS)[number];
 

@@ -2,9 +2,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import './index.css';
+import { aplicarPaletaGuardada } from './lib/paletaNaTela';
 import { aplicarTema } from './lib/tema';
 
-// Aplica o tema escolhido antes da primeira renderização (sem piscar o tema errado).
+// Aplica a paleta e o tema escolhidos antes da primeira renderização (sem piscar).
+aplicarPaletaGuardada();
 aplicarTema();
 
 const rootElement = document.getElementById('root');
