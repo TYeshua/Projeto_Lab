@@ -1,7 +1,14 @@
 // T-AI-C08: varredura estática. A chave de serviço só pode aparecer nas funções que precisam
-// dela (agenda-ics, agenda-sync, conexoes-oauth). NUNCA na função mcp, que age com o token do
-// próprio usuário. Também barra segredos escritos no código.
+// dela (agenda-ics, agenda-sync, conexoes-oauth e, desde a Fase 2B/H5, enviar-emails). NUNCA na
+// função mcp, que age com o token do próprio usuário, nem em função nova sem passar por esta
+// lista. Também barra segredos escritos no código.
 const PROIBIDO_NO_MCP = /service_role|SERVICE_ROLE/i;
+const COM_CHAVE_DE_SERVICO = new Set([
+  'agenda-ics',
+  'agenda-sync',
+  'conexoes-oauth',
+  'enviar-emails',
+]);
 const SEGREDO_LITERAL =
   /(eyJ[a-zA-Z0-9_-]{20,}\.[a-zA-Z0-9_-]{20,}|sk-[a-zA-Z0-9]{20,}|GOCSPX-[a-zA-Z0-9_-]{10,})/;
 
@@ -26,6 +33,14 @@ await varrer(new URL('./', import.meta.url), (c, t) => {
     problemas.push(`${c}: parece um segredo escrito no código`);
   }
 });
+for await (const e of Deno.readDir(new URL('./', import.meta.url))) {
+  if (!e.isDirectory || e.name.startsWith('_') || COM_CHAVE_DE_SERVICO.has(e.name)) continue;
+  await varrer(new URL(`./${e.name}/`, import.meta.url), (c, t) => {
+    if (/SUPABASE_SERVICE_ROLE_KEY/.test(t)) {
+      problemas.push(`${c}: só as funções autorizadas usam a chave de serviço`);
+    }
+  });
+}
 
 if (problemas.length > 0) {
   console.error(problemas.join('\n'));
