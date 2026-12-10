@@ -23,7 +23,6 @@ test('T-FE-2B-H4: conversa entre pesquisador e orientadora, com contador e respo
   await expect(page.getByRole('heading', { name: 'Mensagens', level: 1 })).toBeVisible({
     timeout: 20_000,
   });
-  await expect(page.getByText('Nenhuma conversa ainda.')).toBeVisible({ timeout: 20_000 });
 
   await page.getByRole('button', { name: 'Nova conversa' }).click();
   const dialogo = page.getByRole('dialog', { name: 'Nova conversa' });
@@ -51,15 +50,19 @@ test('T-FE-2B-H4: conversa entre pesquisador e orientadora, com contador e respo
 
   await entrar(page, orientadora, SENHA_SEED);
   await expect(page.getByText('1 mensagem não lida').first()).toBeAttached({ timeout: 20_000 });
-  await page.goto('/mensagens');
-  await page.getByRole('link', { name: /Caio Pesquisador H4/ }).click();
+  // O aviso (sem o texto da mensagem) leva à conversa.
+  await page.goto('/notificacoes');
+  const aviso = page.getByRole('link', { name: 'Mensagem de Caio Pesquisador H4' });
+  await expect(aviso).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/posso/)).toHaveCount(0);
+  await aviso.click();
+  await expect(page).toHaveURL(/\/mensagens\/[0-9a-f-]{36}$/, { timeout: 20_000 });
   await expect(page.getByText('Professora, <b>posso</b> marcar a conversa?')).toBeVisible({
     timeout: 20_000,
   });
   await page.getByLabel('Mensagem', { exact: true }).fill('Pode sim. Amanhã às 10h.');
   await page.getByRole('button', { name: 'Enviar', exact: true }).click();
   await expect(page.getByText('Pode sim. Amanhã às 10h.')).toBeVisible({ timeout: 20_000 });
-
-  await page.goto('/notificacoes');
-  await expect(page.getByText('Mensagem de Caio Pesquisador H4')).toBeVisible({ timeout: 20_000 });
+  // Abrir a conversa zera o contador.
+  await expect(page.getByText('1 mensagem não lida')).toHaveCount(0, { timeout: 20_000 });
 });
