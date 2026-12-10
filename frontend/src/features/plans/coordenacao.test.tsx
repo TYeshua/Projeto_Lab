@@ -28,6 +28,7 @@ vi.mock('../../lib/db', async (importOriginal) => {
 const { PainelDaCoordenacao } = await import('./PainelDaCoordenacao');
 const { CienciaDoPlano } = await import('./CienciaDoPlano');
 const { StatusChangeCard } = await import('./StatusChangeCard');
+const { rowToLoadedPlan } = await import('./planApi');
 
 const auth: AuthState = {
   loading: false,
@@ -173,6 +174,20 @@ describe('Fase 2B — H1 na tela', () => {
     await waitFor(() =>
       expect(rpc).toHaveBeenCalledWith('acknowledge_plan_change', { p_plan: 'p1', p_version: 2 }),
     );
+  });
+
+  it('T-FE-2B-H1f: o plano lido do banco mantém quem criou e o convite pendente', () => {
+    const { meta } = rowToLoadedPlan({
+      ...plano({ researcher_id: null, researcher: null }),
+      created_by: 'coord',
+      pending_invite: {
+        code: 'AbCdEfGh2345',
+        expires_at: '2099-01-01T00:00:00Z',
+        invited_email: null,
+      },
+    } as unknown as Parameters<typeof rowToLoadedPlan>[0]);
+    expect(meta.created_by).toBe('coord');
+    expect(meta.pending_invite?.code).toBe('AbCdEfGh2345');
   });
 
   it('T-FE-2B-H1e: a coordenação passa entre todas as situações; o revisor, só as de antes', () => {

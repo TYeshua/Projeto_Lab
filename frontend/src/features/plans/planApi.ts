@@ -93,6 +93,7 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       id: row.id,
       project_id: row.project_id,
       researcher_id: row.researcher_id,
+      created_by: row.created_by ?? null,
       status: row.status,
       updated_at: row.updated_at,
       report_frequency: row.report_frequency,
@@ -102,6 +103,7 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       editor_last_tab: row.editor_last_tab ?? null,
       project: row.project,
       researcher: row.researcher,
+      pending_invite: row.pending_invite ?? null,
       co_members: row.co_members ?? [],
     },
     draft: {
