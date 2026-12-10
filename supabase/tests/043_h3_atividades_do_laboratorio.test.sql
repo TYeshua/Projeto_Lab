@@ -70,7 +70,7 @@ select throws_ok($$ insert into public.task_assignees (task_id, profile_id)
 select throws_ok($$ insert into public.tasks (lab_id, project_id, plan_id, bucket_id, title)
   values ('10000000-0000-0000-0000-000000000001', null, '40000000-0000-0000-0000-000000000001',
           (select valor from tmp_v where nome = 'coluna'), 'Plano sem projeto') $$,
-  '23514', null, 'T-H3-05: plano exige projeto');
+  'P0001', 'O plano não pertence a este projeto.', 'T-H3-05: plano exige projeto');
 select is((public.my_lab_task_board_permissions('10000000-0000-0000-0000-000000000001') ->> 'organizar')::boolean,
   true, 'T-H3-06: a coordenação organiza as colunas');
 select pg_temp.sair();

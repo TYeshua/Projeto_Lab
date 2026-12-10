@@ -362,6 +362,7 @@ $$;
 create or replace function public.enforce_task_assignee_rules()
 returns trigger
 language plpgsql
+security definer
 set search_path = ''
 as $$
 declare
@@ -373,7 +374,8 @@ begin
     if not public._is_lab_person(v_lab, new.profile_id) then
       raise exception 'O responsável precisa ser membro ativo do laboratório.';
     end if;
-    if current_user in ('authenticated', 'anon')
+    -- Pela sessão (o gatilho roda como dono): só vale para quem chega pela API.
+    if (select auth.uid()) is not null
        and not public.is_lab_coordinator(v_lab)
        and new.profile_id is distinct from (select auth.uid())
        and not public.mentors_in_lab(v_lab, new.profile_id) then
