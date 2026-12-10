@@ -29,6 +29,7 @@ $$;
 create temp table tmp_claim (id bigint, to_email text, kind text, subject text, body_text text,
   link text, merged_count int, unsubscribe_token text);
 grant all on tmp_claim to service_role;
+grant select on tmp_claim to anon;
 
 -- Fila fechada para quem usa o app
 select pg_temp.entrar('00000000-0000-0000-0000-000000000004');
