@@ -24,7 +24,7 @@ export function LogoDoLab({
       aria-hidden="true"
       className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pilula bg-petroleo font-semibold text-sobre-petroleo ${TAMANHO[tamanho]} ${className}`}
     >
-      {iniciais(lab.name)}
+      {iniciais(lab.name ?? '')}
       {imagem.data ? (
         <img
           src={imagem.data}

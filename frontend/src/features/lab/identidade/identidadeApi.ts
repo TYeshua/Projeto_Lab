@@ -57,7 +57,7 @@ export function useIdentidadeDoConvite(codigo: string, ligado: boolean) {
         logo_path: string | null;
         banner_path: string | null;
       } | null;
-      return r
+      return r && typeof r.lab_id === 'string' && typeof r.lab_nome === 'string'
         ? ({
             id: r.lab_id,
             name: r.lab_nome,

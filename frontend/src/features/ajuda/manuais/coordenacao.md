@@ -81,6 +81,7 @@ No menu lateral, a seção **Laboratório** mostra o laboratório em foco. Quem 
 - **Bolsas**: as bolsas de todos os planos, por vencimento, com aviso das que vencem em até 90 dias. Valores aparecem só para a coordenação e a vice.
 - **Vice-coordenação**: escolha quem vice-coordena. A vice tem os mesmos poderes da coordenação, inclusive homologar e validar.
 - **Configurações**: Nome, Instituição e **Fuso horário do laboratório**. Toque em **Salvar configurações**.
+- **Logo e banner**: a identidade visual do laboratório (veja abaixo).
 - **Assistentes de IA**: a chave que permite aos membros consultar o app pelo Claude ou pelo ChatGPT (veja a seção 11).
 
 ![Visão geral do laboratório](/manuais/c02-laboratorio.webp)
@@ -88,6 +89,16 @@ _Tela 3 — Visão geral do laboratório: projetos com pedidos de entrada e a ta
 
 ![Vice-coordenação e configurações](/manuais/c03-laboratorio-vice.webp)
 _Tela 4 — Mais abaixo na mesma página: vice-coordenação e configurações._
+
+### Logo e banner
+
+O topo da página do laboratório mostra o **banner** com o **logo** no canto inferior esquerdo. Sem imagens, o banner fica na cor de destaque e o logo mostra as iniciais do laboratório.
+
+1. Em **Logo e banner**, toque em **Enviar logo** ou **Enviar banner** e escolha uma imagem JPG, PNG ou WebP.
+2. Ajuste o recorte: arraste a imagem (ou use as setas do teclado) e aproxime com o **Zoom**. O logo é quadrado e aparece redondo, e o círculo mostra o que fica visível. O banner tem formato 4:1, como no LinkedIn (por exemplo, 1584 × 396).
+3. Toque em **Salvar logo** ou **Salvar banner**. O app converte a imagem para WebP antes de enviar. O logo pode ter até 1 MB e o banner até 2 MB.
+
+Só a coordenação e a vice trocam ou removem as imagens. O logo aparece também no seletor de laboratório, na página do convite, no topo do relatório geral e, pequeno, nos e-mails de aviso. As pessoas do laboratório e quem pediu entrada por convite veem as imagens.
 
 Um projeto sem uso pode ser desativado: ele sai da lista de projetos ativos, mas membros, planos e relatórios continuam guardados, e dá para ativá-lo de novo.
 
