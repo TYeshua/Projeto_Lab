@@ -44,7 +44,7 @@ export async function cadastrar(
   await page.getByLabel('Senha', { exact: true }).fill(SENHA);
   await page.getByLabel('Repita a senha').fill(SENHA);
   await page.getByLabel(/Li e aceito os/).check();
-  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
   await expect(menuDaConta(page)).toBeVisible({
     timeout: 20_000,
   });
@@ -137,11 +137,19 @@ export async function ativarDuasEtapas(page: Page, email: string): Promise<strin
   return codigos;
 }
 
-/** Segunda etapa do login com o código do aplicativo. */
-export async function confirmarSegundaEtapa(page: Page, email: string) {
+/**
+ * Segunda etapa do login com o código do aplicativo. Fase 2B (H0): a caixa "Não pedir o código
+ * neste aparelho" vem marcada; os testes a desmarcam, salvo quando testam o aparelho confiável.
+ */
+export async function confirmarSegundaEtapa(
+  page: Page,
+  email: string,
+  { confiar = false }: { confiar?: boolean } = {},
+) {
   await expect(page.getByRole('heading', { name: 'Verificação em duas etapas' })).toBeVisible({
     timeout: 20_000,
   });
+  await page.getByLabel('Não pedir o código neste aparelho por 30 dias').setChecked(confiar);
   // Completar as 6 casas já envia (refinos visuais).
   await page.getByLabel('Código do aplicativo').fill(await codigoAtual(page, email));
 }
@@ -150,7 +158,7 @@ export async function entrar(page: Page, email: string, senha: string = SENHA) {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   // Fase 2A: contas com o aplicativo cadastrado passam pela segunda etapa.
   if (chavesTotp.has(email)) await confirmarSegundaEtapa(page, email);
   await expect(menuDaConta(page)).toBeVisible({

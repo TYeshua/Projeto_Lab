@@ -14,14 +14,19 @@ export type DecisaoConsentimento =
  * Autorizar um assistente exige a verificação em duas etapas (aal2) de quem tem fator verificado
  * e dos papéis em que ela é obrigatória (coordenação, vice e administração), mesmo no prazo de
  * carência. Assim o token entregue ao assistente já sai com aal2 e as ferramentas de supervisão
- * funcionam; sem isso elas recusam (ai_researcher_progress, ai_pending_reviews).
+ * funcionam; sem isso elas recusam (ai_researcher_progress, ai_pending_reviews). A sessão
+ * aceita por aparelho confiável também pede o código: o assistente nunca herda essa confiança.
  */
 export function decidirConsentimento(
   situacao: SituacaoDuasEtapas | null | undefined,
 ): DecisaoConsentimento {
   if (!situacao) return { tipo: 'pode' };
   if (situacao.required && !situacao.has_verified_factor) return { tipo: 'ativar-2fa' };
-  if ((situacao.required || situacao.has_verified_factor) && situacao.aal !== 'aal2') {
+  // Aparelho confiável (H0) não basta: o consentimento só vale com o código digitado agora.
+  if (
+    (situacao.required || situacao.has_verified_factor) &&
+    (situacao.aal !== 'aal2' || situacao.trusted_device === true)
+  ) {
     return { tipo: 'confirmar-codigo' };
   }
   return { tipo: 'pode' };

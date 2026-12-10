@@ -97,7 +97,7 @@ export async function entrarComo(page: Page, humano: Humano, papel: Papel) {
   await humano.ler(800);
   await humano.digitar(page.getByLabel('E-mail'), email);
   await humano.digitar(page.getByLabel('Senha', { exact: true }), senha);
-  await humano.clicar(page.getByRole('button', { name: 'Entrar' }));
+  await humano.clicar(page.getByRole('button', { name: 'Entrar', exact: true }));
 
   const menu = menuDaConta(page);
   const verificacao = page.getByRole('heading', { name: 'Verificação em duas etapas' });

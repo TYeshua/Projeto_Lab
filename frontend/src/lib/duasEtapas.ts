@@ -9,6 +9,10 @@ export interface SituacaoDuasEtapas {
   grace_until: string | null;
   blocked: boolean;
   recovery_codes_left: number;
+  /** Fase 2B (H0): o código foi digitado nesta sessão (token aal2). */
+  code_verified?: boolean;
+  /** Fase 2B (H0): a sessão vale aal2 por um aparelho confiável, sem o código. */
+  trusted_device?: boolean;
 }
 
 export type DecisaoDuasEtapas =

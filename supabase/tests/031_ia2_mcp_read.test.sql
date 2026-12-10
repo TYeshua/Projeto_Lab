@@ -133,9 +133,9 @@ select pg_temp.sair();
 
 select is(
   (select array_agg(distinct k order by k) from tmp_r, pg_temp.chaves(dados) k
-    where k ~* '(email|telefone|phone|avatar|foto|lattes|curricul|matricula|orgao|amount|valor|agenc|agency|bolsa|left_|motivo|egress|mfa|factor|totp)'),
+    where k ~* '(email|telefone|phone|avatar|foto|lattes|curricul|matricula|orgao|amount|valor|agenc|agency|bolsa|left_|motivo|egress|mfa|factor|totp|trusted|device|aparelho)'),
   null,
-  'T-AI-C05a: nenhuma chave sensível em nenhuma resposta (e-mail, telefone, foto, currículo, matrícula, bolsa, saída, 2FA)'
+  'T-AI-C05a: nenhuma chave sensível em nenhuma resposta (e-mail, telefone, foto, currículo, matrícula, bolsa, saída, 2FA, aparelho confiável)'
 );
 select ok(
   (select bool_and(dados::text !~ '(@teste\.local|202600123|70000)') from tmp_r),

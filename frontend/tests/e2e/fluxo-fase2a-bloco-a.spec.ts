@@ -73,7 +73,7 @@ test('T-FE-2A-A4: login com e sem 2FA, código errado e código de recuperação
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(pessoa.email);
   await page.getByLabel('Senha').fill(SENHA);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Verificação em duas etapas' })).toBeVisible({
     timeout: 20_000,
   });
@@ -92,7 +92,7 @@ test('T-FE-2A-A4: login com e sem 2FA, código errado e código de recuperação
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(pessoa.email);
   await page.getByLabel('Senha').fill(SENHA);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await page.getByRole('button', { name: /usar um código de recuperação/ }).click();
   await page.getByLabel('Código de recuperação').fill(codigos[0]!);
   await page.getByRole('button', { name: 'Confirmar' }).click();

@@ -7,6 +7,7 @@ import { db } from '../../lib/db';
 import { readPendingInvite } from '../invites/pendingInvite';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
+import { BotaoGoogle, erroNaVoltaDoGoogle } from './BotaoGoogle';
 import { ConhecerSemConta } from './ConhecerSemConta';
 import { destinoDepoisDoLogin } from './authRedirect';
 import { traduzirErroAuth } from './authErrors';
@@ -27,7 +28,7 @@ export function LoginPage() {
   const { user, segundaEtapaPendente } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [erro, setErro] = useState<string | null>(null);
+  const [erro, setErro] = useState<string | null>(erroNaVoltaDoGoogle);
   const [erros, setErros] = useState<{ email?: string; senha?: string }>({});
   const [enviando, setEnviando] = useState(false);
   const [verMotor, setVerMotor] = useState(false);
@@ -103,6 +104,12 @@ export function LoginPage() {
           Entrar
         </Button>
       </form>
+      <div className="mt-5 flex flex-col gap-5">
+        <p className="flex items-center gap-3 text-texto-pequeno text-tinta-suave before:h-px before:flex-1 before:bg-linha after:h-px after:flex-1 after:bg-linha">
+          ou
+        </p>
+        <BotaoGoogle onErro={setErro} />
+      </div>
       <div className="mt-5">
         {verMotor ? (
           <Suspense fallback={null}>

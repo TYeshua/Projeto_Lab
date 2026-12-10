@@ -25,7 +25,10 @@ export function PrivacyPage() {
                 Se você ativar a verificação em duas etapas, o Supabase guarda a chave do aplicativo
                 autenticador, e nós guardamos só uma impressão (hash) dos códigos de recuperação,
                 nunca os códigos. Ativação, remoção e uso de código de recuperação ficam registrados
-                no histórico de auditoria.
+                no histórico de auditoria. Se você marcar um aparelho como confiável, guardamos o
+                nome do navegador e do sistema (como “Chrome no Windows”), as datas de uso e uma
+                impressão (hash) do segredo que fica no aparelho; o segredo em si fica só nele.
+                Entrando com o Google, recebemos apenas seu nome e e-mail.
               </p>
             </>
           ),

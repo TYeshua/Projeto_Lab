@@ -38,6 +38,7 @@ Ferramenta acadêmica brasileira, gratuita para operar (Supabase e Vercel no pla
 - Nenhuma regra de negócio, RPC ou política do banco muda na Fase 1D.
 - LGPD: nada de serviços de terceiros que recebam o IP do usuário sem necessidade (por isso as fontes são hospedadas no próprio app).
 - Orçamento: JS inicial de `/entrar` ≤ 180 kB gzip, CSS ≤ 20 kB gzip, fontes ≤ 120 kB.
+- Acesso (Fase 2B, H0): e-mail e senha ou Google (só identidade). Com a verificação em duas etapas, o código é pedido uma vez por aparelho a cada 30 dias (aparelho confiável, revogável em Segurança); gerar códigos de recuperação e autorizar um assistente de IA sempre pedem o código. O assistente de IA nunca herda a confiança do aparelho.
 
 ## Brand Commitments
 

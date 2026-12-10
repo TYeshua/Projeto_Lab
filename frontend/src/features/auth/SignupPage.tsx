@@ -10,6 +10,7 @@ import { readPendingInvite } from '../invites/pendingInvite';
 import { CURRENT_TERMS_VERSION } from '../legal/termsConfig';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
+import { BotaoGoogle } from './BotaoGoogle';
 import { destinoDepoisDoLogin } from './authRedirect';
 import { traduzirErroAuth } from './authErrors';
 
@@ -191,6 +192,15 @@ export function SignupPage() {
           Criar conta
         </Button>
       </form>
+      <div className="mt-5 flex flex-col gap-3">
+        <p className="flex items-center gap-3 text-texto-pequeno text-tinta-suave before:h-px before:flex-1 before:bg-linha after:h-px after:flex-1 after:bg-linha">
+          ou
+        </p>
+        <BotaoGoogle rotulo="Criar conta com Google" onErro={setErro} />
+        <p className="text-texto-meta text-tinta-suave">
+          Com o Google, você escolhe o nível e aceita os termos no primeiro acesso.
+        </p>
+      </div>
       <p className="mt-6 text-texto-pequeno text-tinta-suave">
         Já tem conta?{' '}
         <Link

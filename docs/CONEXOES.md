@@ -232,6 +232,39 @@ O banco confere que quem envia gerencia os convites do projeto (com a verificaç
 4. No Claude, peça "Marque uma reunião amanhã às 15h pelo Meet". O resumo deve dizer "pelo Google Meet". Confirme e confira no Google Agenda.
 5. Em **Desconectar**, a conexão some. Em https://myaccount.google.com/permissions, o lab-manager não aparece mais.
 
+### 4.5 Entrar com Google (Fase 2B, H0.3)
+
+O botão **Entrar com Google** em `/entrar` (e **Criar conta com Google** em `/cadastro`) usa o login social do próprio Supabase Auth, só com identidade (`openid email profile`). Reaproveita o cliente OAuth da agenda (§4.1); nada de escopo novo, e por isso o login não depende da verificação do Google.
+
+Enquanto o provedor estiver desligado no Supabase, o botão aparece e responde "A entrada com o Google ainda não está ligada neste servidor".
+
+**Google Cloud** (projeto `lab-manager`, **Clients**, o mesmo cliente da agenda):
+1. Em **URIs de redirecionamento autorizados**, acrescente `https://<ref>.supabase.co/auth/v1/callback` (um por ambiente; na homologação, `https://qwdbdiokhafrvcwairjc.supabase.co/auth/v1/callback`). Mantenha o da `conexoes-oauth`.
+2. Em **Branding → Domínios autorizados**, confira `supabase.co` e acrescente o domínio do app (`vercel.app` na homologação), que aparece na tela de escolha da conta.
+
+**Supabase** (cada ambiente):
+1. **Authentication → Sign In / Providers → Google**: ligar, colar o **Client ID** e o **Client Secret** do mesmo cliente (os valores de `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET`) e salvar. Deixe **Skip nonce checks** desligado.
+2. **Authentication → URL Configuration**:
+   - **Site URL**: o endereço do app (`https://projeto-lab-iota.vercel.app`);
+   - **Redirect URLs**: acrescente `https://projeto-lab-iota.vercel.app/entrar` (e o equivalente de produção, quando existir).
+3. **Contas com o mesmo e-mail se ligam sozinhas**: o Supabase liga a identidade Google à conta que já existe quando o e-mail é o mesmo e está confirmado nos dois lados. Uma conta criada com e-mail ainda **não confirmado** não é ligada (proteção contra tomada de conta); a pessoa confirma o e-mail ou entra com a senha.
+4. Aplique a migração `20261214000001` (o nome vindo do Google e o aparelho confiável).
+
+**Teste de fumaça (homologação):**
+1. Em `/entrar`, **Entrar com Google** com uma conta Google que **não** tem cadastro: o app cria a conta com o nome do Google e pede o nível acadêmico e o aceite do termo.
+2. Saia e entre com **Entrar com Google** usando o e-mail de uma conta que já existe e tem a verificação em duas etapas: a conta é a mesma (mesmos planos), e o app pede o código, ou não pede, se este aparelho for confiável.
+3. Cancele na tela do Google: a entrada mostra "Entrada com o Google cancelada".
+
+### 4.6 Sessão e aparelho confiável (Fase 2B, H0)
+
+A verificação em duas etapas voltava a ser pedida depois de um dia. O que conferir no painel e o que mudou no app:
+
+- **Authentication → Sessions**: no plano gratuito, "Time-box user sessions" e "Inactivity timeout" ficam em **0 (nunca)** e só mudam no plano Pro. Conferido pelo responsável em 09/12/2026: estão em 0. Não é a causa.
+- **Authentication → Sessions → Refresh token reuse interval**: deixe em **10 s** (padrão). Com várias abas, o app instalado e o navegador renovando o mesmo token ao mesmo tempo, um reúso fora desse intervalo encerra a sessão inteira.
+- **iPhone**: o Safari apaga os dados do site depois de 7 dias sem uso (ITP), e o app instalado na tela inicial tem armazenamento separado do Safari. Abrir um link do e-mail ou do WhatsApp abre o Safari, que não tem a sessão do app instalado: lá a entrada pede senha e código de novo.
+- **Diagnóstico no app**: quando a sessão termina sem a pessoa tocar em **Sair**, o próximo login grava em **Painel da plataforma → Erros de cliente** a mensagem `Sessão encerrada sem "Sair" em <hora> (aba visible|hidden, online|offline)`. Se aparecer, consulte **Authentication → Logs** na mesma hora, procurando `refresh_token_already_used` ou `session_expired`.
+- **Aparelho confiável**: com a caixa "Não pedir o código neste aparelho por 30 dias" marcada, um novo login nesse aparelho (senha ou Google) pede só a primeira etapa. Nada a configurar no painel.
+
 ---
 
 ## 5. Custos esperados
@@ -241,4 +274,5 @@ R$ 0.
 - A `mcp` roda uma vez por pergunta ao assistente, com os tetos de 300 consultas e 20 ações por pessoa por dia.
 - O servidor OAuth do Supabase não tem custo extra.
 - A Google Calendar API é gratuita dentro da cota padrão, muito acima do uso de um laboratório.
+- O login com Google do Supabase Auth não tem custo extra.
 - O custo da IA é do plano de cada pessoa.
