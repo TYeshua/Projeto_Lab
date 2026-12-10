@@ -513,6 +513,12 @@ Cada mensagem recebida atualiza o aviso **"Mensagem de Fulano"** da conversa.
 
 O item novo na navegação muda a barra lateral de todas as telas de computador com login. As 20 linhas de base do computador foram apagadas, e o CI gerou as novas. As do celular não mudam, porque "Mensagens" fica em "Mais".
 
+"Mensagens" ganhou um ícone próprio (`ChatsCircle`, duas falas). O ícone de um balão só já era o de "Dar opinião".
+
+### JS de `/entrar`
+
+176,9 kB gzip, contra 176,6 kB antes, dentro do teto de 180 kB. A tela de mensagens é carregada sob demanda.
+
 ### Seed local
 
 O Lab H4 tem a coordenação `coord.h4@`, a orientadora (revisora) `orient.h4@` e os pesquisadores `pesq.h4@` e `pesq2.h4@`, com a senha `lab-local-123`, que só vale no seed local.
