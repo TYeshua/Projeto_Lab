@@ -1,6 +1,6 @@
 import { DocumentoLegal, LinkDoDocumento } from './DocumentoLegal';
 
-/** B4: Termos de uso públicos (versão 2027-01) em linguagem simples. */
+/** B4: Termos de uso públicos (versão 2027-02) em linguagem simples. */
 export function TermsPage() {
   return (
     <DocumentoLegal
@@ -50,7 +50,14 @@ export function TermsPage() {
                   Coordenação e vice-coordenação do laboratório:
                 </strong>{' '}
                 veem membros, planos, relatórios e métricas agregadas do próprio laboratório, nunca
-                de outros laboratórios.
+                de outros laboratórios. Podem também criar planos para membros, editar qualquer
+                plano do laboratório em qualquer situação, homologar o plano que criaram, corrigir
+                relatórios e evidências (mesmo validados) e atualizar o perfil acadêmico (nome,
+                nível, matrícula, foto) de quem tem vínculo ativo. Cada mudança pede um motivo,
+                guarda a versão anterior, fica no histórico de auditoria e avisa a pessoa. A
+                coordenação nunca altera senha, e-mail de login, verificação em duas etapas ou
+                mensagens de outras pessoas, e não age sobre o plano em que ela própria é
+                responsável.
               </li>
               <li>
                 <strong className="font-semibold">Matrícula e órgão de vínculo:</strong> só você e a

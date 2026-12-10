@@ -59,6 +59,7 @@ import type {
 import { AvatarDaPessoa } from '../profile/AvatarDaPessoa';
 import { useMatriculasDosMembros } from '../profile/profileApi';
 import { hojeIsoLocal } from '../reports/reportUtils';
+import { CriarPlanoDialog } from '../plans/CriarPlanoDialog';
 import { InviteQrCode } from './InviteQrCode';
 import {
   inviteLink,
@@ -117,6 +118,7 @@ export function ProjectPage() {
   const setAba = (nova: IdDaAba) =>
     setBusca(nova === 'membros' ? {} : { aba: nova }, { replace: true });
   const [confirmarAtivo, setConfirmarAtivo] = useState(false);
+  const [criarPlano, setCriarPlano] = useState(false);
 
   if (projeto.isLoading) return <Carregando forma="pagina" rotulo="Carregando o projeto…" />;
   if (projeto.error || !projeto.data) {
@@ -192,6 +194,11 @@ export function ProjectPage() {
             }
             itens={[
               {
+                rotulo: 'Criar plano para alguém',
+                aoEscolher: () => setCriarPlano(true),
+                icone: <FileText size={18} />,
+              },
+              {
                 rotulo: 'Adicionar demanda',
                 para: `/agenda?criar=demanda&lab=${effectiveLabId}&projeto=${p.id}`,
                 icone: <CheckSquare size={18} />,
@@ -246,6 +253,7 @@ export function ProjectPage() {
         {aba === 'convites' ? <InvitesTab projectId={id} /> : null}
       </Tabs>
 
+      <CriarPlanoDialog projectId={id} aberto={criarPlano} onFechar={() => setCriarPlano(false)} />
       <Dialog
         aberto={confirmarAtivo}
         onFechar={() => setConfirmarAtivo(false)}

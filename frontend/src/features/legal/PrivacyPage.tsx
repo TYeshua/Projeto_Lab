@@ -1,6 +1,6 @@
 import { DocumentoLegal, LinkDoDocumento } from './DocumentoLegal';
 
-/** B4: Política de privacidade pública (versão 2027-01) em linguagem simples. */
+/** B4: Política de privacidade pública (versão 2027-02) em linguagem simples. */
 export function PrivacyPage() {
   return (
     <DocumentoLegal

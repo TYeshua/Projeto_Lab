@@ -59,6 +59,16 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
         <Aviso tom="info" titulo="O que mudou desde a versão que você aceitou">
           <ul className="mt-1 flex list-disc flex-col gap-1 pl-5">
             <li>
+              A coordenação e a vice-coordenação do laboratório podem criar, editar e homologar
+              planos, corrigir relatórios (mesmo validados) e atualizar o perfil acadêmico de
+              membros. Toda mudança guarda a versão anterior, pede um motivo e avisa você. Nunca
+              mexem em senha, e-mail de login, verificação em duas etapas nem mensagens.
+            </li>
+            <li>
+              Aparelho confiável: você pode dispensar o código da verificação em duas etapas por 30
+              dias num aparelho, e removê-lo em Meu perfil → Segurança.
+            </li>
+            <li>
               Dados opcionais no perfil: matrícula e órgão de vínculo (só você e a coordenação
               veem), foto e currículos (vistos pelo laboratório).
             </li>

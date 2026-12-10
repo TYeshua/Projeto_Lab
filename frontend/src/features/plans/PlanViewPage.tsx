@@ -18,6 +18,8 @@ import { formatarPeriodo, formatarNumero } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
 import { BolsasDoPlano } from '../bolsas/BolsasDoPlano';
 import { useActivityProgress, useReportSlots } from '../reports/reportApi';
+import { CienciaDoPlano } from './CienciaDoPlano';
+import { PainelDaCoordenacao } from './PainelDaCoordenacao';
 import { PlanoEmAndamento } from './PlanoEmAndamento';
 import { hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
 import {
@@ -78,7 +80,10 @@ export function PlanViewPage() {
   const podeRevisar =
     papel.supervisiona && (meta.status === 'SUBMITTED' || meta.status === 'NEEDS_REVISION');
   const podeMudarSituacao =
-    papel.supervisiona && (meta.status === 'APPROVED' || meta.status === 'SUSPENDED');
+    papel.supervisiona &&
+    (meta.status === 'APPROVED' ||
+      meta.status === 'SUSPENDED' ||
+      (papel.comoCoordenacao && (meta.status === 'COMPLETED' || meta.status === 'CANCELLED')));
   const meu = ehEncarregadoDoPlano(meta, user?.id);
   const equipe = equipeDoPlano(meta);
   const podeGerenciarEquipe = papel.administra || podeEditar;
@@ -139,6 +144,15 @@ export function PlanViewPage() {
               Editar plano
             </LinkButton>
           ) : null}
+          {papel.comoCoordenacao ? (
+            <LinkButton
+              variante={podeRevisar ? 'secundario' : 'vez'}
+              sobreFaixa={podeRevisar}
+              to={`/planos/${id}/editar`}
+            >
+              Editar como coordenação
+            </LinkButton>
+          ) : null}
           {podeRevisar ? (
             <LinkButton variante="vez" to={`/planos/${id}/revisar`}>
               Revisar plano
@@ -155,6 +169,7 @@ export function PlanViewPage() {
               <Aviso tom="sucesso">{aviso}</Aviso>
             </div>
           ) : null}
+          {meu ? <CienciaDoPlano planId={id} /> : null}
 
           {meta.report_frequency && prazos.data ? (
             <Section
@@ -249,9 +264,23 @@ export function PlanViewPage() {
               robôs). Os prazos chegam em uma fração de segundo. */}
           {prazosCarregando ? null : (
             <>
+              {papel.comoCoordenacao ? (
+                <div id="plano-coordenacao" className="mt-10">
+                  <PainelDaCoordenacao
+                    meta={meta}
+                    inicio={draft.start_date}
+                    fim={draft.end_date}
+                    alteracoesPendentes={papel.alteracoesPendentes}
+                  />
+                </div>
+              ) : null}
               {podeMudarSituacao ? (
                 <div id="plano-situacao" className="mt-10">
-                  <StatusChangeCard planId={id} status={meta.status} />
+                  <StatusChangeCard
+                    planId={id}
+                    status={meta.status}
+                    comoCoordenacao={papel.comoCoordenacao}
+                  />
                 </div>
               ) : null}
 
@@ -273,15 +302,18 @@ export function PlanViewPage() {
                   equipe={equipe}
                 />
               </Section>
-              <div id="plano-bolsas">
-                <BolsasDoPlano
-                  planId={id}
-                  researcherId={meta.researcher_id}
-                  modalidadeDoPlano={draft.grant_modality}
-                  administra={papel.administra}
-                  fuso={meta.project?.lab?.timezone}
-                />
-              </div>
+              {/* Bolsa é de uma pessoa: o plano que aguarda o convite ainda não tem. */}
+              {meta.researcher_id ? (
+                <div id="plano-bolsas">
+                  <BolsasDoPlano
+                    planId={id}
+                    researcherId={meta.researcher_id}
+                    modalidadeDoPlano={draft.grant_modality}
+                    administra={papel.administra}
+                    fuso={meta.project?.lab?.timezone}
+                  />
+                </div>
+              ) : null}
             </>
           )}
         </div>

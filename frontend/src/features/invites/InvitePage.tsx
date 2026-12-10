@@ -10,6 +10,8 @@ interface AcceptResult {
   project_title: string;
   lab_name: string;
   status: 'PENDING' | 'ACTIVE';
+  /** Fase 2B (H1.1): convite pessoal ligado a um plano criado pela coordenação. */
+  plan_id?: string | null;
 }
 
 type Estado =
@@ -76,7 +78,19 @@ export function InvitePage() {
           <Carregando rotulo="Enviando seu pedido…" forma="painel" />
         ) : null}
         {estado.kind === 'ok' ? (
-          estado.result.status === 'ACTIVE' ? (
+          estado.result.plan_id ? (
+            <div className="flex flex-col gap-4">
+              <Aviso tom="sucesso">
+                Você entrou em <strong>{estado.result.project_title}</strong> (
+                {estado.result.lab_name}) e já é responsável pelo plano que a coordenação preparou.
+              </Aviso>
+              <div>
+                <LinkButton variante="vez" to={`/planos/${estado.result.plan_id}`}>
+                  Ver o meu plano
+                </LinkButton>
+              </div>
+            </div>
+          ) : estado.result.status === 'ACTIVE' ? (
             <Aviso tom="sucesso">
               Você já faz parte de <strong>{estado.result.project_title}</strong> (
               {estado.result.lab_name}).

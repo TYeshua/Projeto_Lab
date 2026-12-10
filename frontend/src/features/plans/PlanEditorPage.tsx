@@ -51,6 +51,7 @@ import type { FieldComment } from '../../types/domain';
 import { useAutosave, type SaveStatus } from './useAutosave';
 import { useEngineValidation } from './useEngineValidation';
 import { ValidationPanel } from './ValidationPanel';
+import { usePlanRole } from './usePlanRole';
 
 const TAB_COMPONENTS = {
   1: TabDadosInstitucionais,
@@ -78,11 +79,12 @@ export function PlanEditorPage() {
   // ajustes, eles apareciam acima e ao lado dos campos depois que o editor já estava na tela,
   // empurrando o texto que a pessoa estava lendo.
   const comentarios = useComments(id);
+  const papel = usePlanRole(plano.data?.meta);
   const [enviado, setEnviado] = useState(false);
 
   const esperandoComentarios =
     plano.data?.meta.status === 'NEEDS_REVISION' && comentarios.isLoading;
-  if (plano.isLoading || esperandoComentarios)
+  if (plano.isLoading || esperandoComentarios || (plano.data && papel.carregando))
     return <Carregando forma="pagina" rotulo="Abrindo o plano…" />;
   if (plano.error || !plano.data) {
     return (
@@ -96,12 +98,22 @@ export function PlanEditorPage() {
     );
   }
   const { meta } = plano.data;
-  const editavel =
+  const comoBolsista =
     ehEncarregadoDoPlano(meta, user?.id) &&
     (meta.status === 'DRAFT' || meta.status === 'NEEDS_REVISION');
-  if (!editavel && !enviado) return <Navigate to={`/planos/${id}`} replace />;
+  // Fase 2B (H1.2): a coordenação edita o plano de outra pessoa em qualquer situação.
+  const comoCoordenacao = !comoBolsista && papel.comoCoordenacao;
+  if (!comoBolsista && !comoCoordenacao && !enviado)
+    return <Navigate to={`/planos/${id}`} replace />;
 
-  return <Editor key={meta.id} loaded={plano.data} onEnviado={() => setEnviado(true)} />;
+  return (
+    <Editor
+      key={meta.id}
+      loaded={plano.data}
+      comoCoordenacao={comoCoordenacao}
+      onEnviado={() => setEnviado(true)}
+    />
+  );
 }
 
 type SituacaoDaParte = 'completo' | 'incompleto' | 'comentario' | 'desconhecido';
@@ -113,7 +125,15 @@ const ROTULO_PARTE: Record<SituacaoDaParte, string> = {
   desconhecido: '',
 };
 
-function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => void }) {
+function Editor({
+  loaded,
+  comoCoordenacao,
+  onEnviado,
+}: {
+  loaded: LoadedPlan;
+  comoCoordenacao: boolean;
+  onEnviado: () => void;
+}) {
   const { meta } = loaded;
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -276,7 +296,21 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
   const tituloAtual = TABS.find((t) => t.n === aba)?.titulo ?? '';
   const salvamento = ESTADO_SALVAMENTO[autosave.status];
   const ultimaParte = aba === TABS.length;
-  const botaoEnviar = (
+  const concluirComoCoordenacao = () => {
+    void autosave
+      .flush()
+      .then(() => {
+        clearBackup(chave);
+        return qc.invalidateQueries({ queryKey: ['permissoes-plano', meta.id] });
+      })
+      .then(() => qc.invalidateQueries({ queryKey: ['plano', meta.id] }))
+      .then(() => navigate(`/planos/${meta.id}#plano-coordenacao`));
+  };
+  const botaoEnviar = comoCoordenacao ? (
+    <Button variante="vez" onClick={concluirComoCoordenacao}>
+      Concluir edição
+    </Button>
+  ) : (
     <Button variante="vez" onClick={() => void enviar()} carregando={enviando}>
       Enviar para homologação
     </Button>
@@ -325,6 +359,15 @@ function Editor({ loaded, onEnviado }: { loaded: LoadedPlan; onEnviado: () => vo
       acaoPrincipal={ultimaParte ? undefined : botaoEnviar}
     >
       <ComentariosContexto.Provider value={contextoComentarios}>
+        {comoCoordenacao ? (
+          <div className="mb-6">
+            <Aviso tom="info" titulo="Editando como coordenação">
+              {meta.status === 'DRAFT' || meta.status === 'NEEDS_REVISION'
+                ? 'As mudanças são salvas no plano do bolsista enquanto você escreve.'
+                : 'O plano já está homologado. Ao concluir, registre a alteração com o motivo: ela vira uma nova versão e o bolsista recebe um aviso para dar ciência.'}
+            </Aviso>
+          </div>
+        ) : null}
         {backupLocal ? (
           <div className="mb-6">
             <Aviso tom="atencao" titulo="Há alterações neste aparelho">

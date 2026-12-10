@@ -19,6 +19,16 @@ alter type public.notification_kind add value if not exists 'PLANO_ALTERADO_PELA
 alter type public.notification_kind add value if not exists 'PLANO_ATRIBUIDO';
 alter type public.notification_kind add value if not exists 'CONVITE_DE_PLANO_ACEITO';
 
+-- Termos de uso e privacidade: versão 2027-02 (poder da coordenação e aparelho confiável).
+create or replace function public.current_terms_version()
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select '2027-02'::text;
+$$;
+
 -- ============================================================================
 -- 1. Modelo: plano aguardando o bolsista e convite pessoal
 -- ============================================================================
@@ -583,7 +593,7 @@ $$;
 -- exclusão do plano; o revoke_invite comum não mexe no plano.
 
 -- ============================================================================
--- 5. Homologar: a coordenação também homologa o plano que ela escreveu (DRAFT/NEEDS_REVISION)
+-- 5. Homologar: a coordenação também homologa, direto do rascunho, o plano que ela criou
 -- ============================================================================
 create or replace function public.approve_plan(
   p_plan uuid,
@@ -609,7 +619,10 @@ begin
   if not found or not public.can_supervise_plan(p_plan) then
     raise exception 'Somente quem supervisiona o plano pode homologá-lo.' using errcode = '42501';
   end if;
+  -- "Enviar já homologado": só o plano criado pela coordenação (created_by). O rascunho do
+  -- bolsista continua esperando o envio dele (T-DB-1A-02j).
   v_pela_coordenacao := public.coordinates_plan(p_plan)
+    and v_plan.created_by is not null
     and v_plan.status in ('DRAFT'::public.plan_status, 'NEEDS_REVISION'::public.plan_status);
   if v_plan.status <> 'SUBMITTED'::public.plan_status and not v_pela_coordenacao then
     raise exception 'Só é possível homologar um plano enviado para homologação.';

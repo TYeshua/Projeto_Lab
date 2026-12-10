@@ -28,6 +28,8 @@ export function usePlanRole(meta: PlanMeta | undefined) {
     dono: p.is_owner,
     supervisiona: p.can_supervise,
     administra: p.is_lab_admin,
+    comoCoordenacao: p.edit_as_coordination === true,
+    alteracoesPendentes: p.changes_pending === true,
     carregando: consulta.isLoading,
   };
 }

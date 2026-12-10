@@ -190,6 +190,14 @@ Na página do plano você encontra:
 - **Equipe** e **Bolsas**: quem participa do plano e a sua bolsa (agência, modalidade e prazo; o valor fica só com a coordenação).
 - **Tarefas** e **Relatório geral**, nos botões do topo.
 
+### Quando a coordenação altera o seu plano
+
+A coordenação e a vice-coordenação podem editar o seu plano mesmo depois de homologado, corrigir um relatório seu (mesmo validado) e atualizar seu nome, nível ou matrícula. Toda mudança pede um motivo, guarda a versão anterior e chega para você como aviso.
+
+Quando o plano homologado muda, a página dele mostra **A coordenação alterou este plano**, com o motivo. A alteração já vale; leia e toque em **Estou ciente**. Se a frequência ou a vigência mudou, os prazos futuros já aparecem do jeito novo. Relatórios que você já enviou não mudam.
+
+Se a coordenação preparou o seu plano antes de você ter conta, o convite que você recebeu já liga você a ele: ao aceitar, toque em **Ver o meu plano**.
+
 ### Plano compartilhado
 
 Um plano pode ter mais de um encarregado, quando duas pessoas do projeto tocam o mesmo trabalho. Enquanto o plano está em edição, na parte 1, use **Adicionar co-encarregado(a) do projeto**, escolha a pessoa e toque em **Adicionar à equipe**. Os encarregados editam o plano e enviam os relatórios juntos.

@@ -2,6 +2,7 @@
 // PDF) e os planos dela que quem vê já pode ver. Nenhuma regra nova: o banco decide
 // (profiles: quem divide projeto; currículos e foto: can_view_profile_media; planos: RLS).
 import { useQuery } from '@tanstack/react-query';
+import { EditarPerfilPelaCoordenacao } from './EditarPerfilPelaCoordenacao';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -174,7 +175,16 @@ export function PessoaPage() {
           >
             Editar meu perfil
           </Link>
-        ) : null}
+        ) : (
+          <div className="ml-auto">
+            <EditarPerfilPelaCoordenacao
+              userId={p.id}
+              nome={p.full_name}
+              nivel={p.academic_level}
+              temFoto={Boolean(p.avatar_updated_at)}
+            />
+          </div>
+        )}
       </div>
 
       <Section

@@ -16,8 +16,28 @@ const OPCOES: Record<'APPROVED' | 'SUSPENDED', { valor: PlanStatus; rotulo: stri
   ],
 };
 
-export function StatusChangeCard({ planId, status }: { planId: string; status: PlanStatus }) {
-  const opcoes = status === 'APPROVED' || status === 'SUSPENDED' ? OPCOES[status] : [];
+/** Fase 2B (H1): a coordenação passa livremente entre as situações de um plano homologado. */
+const DA_COORDENACAO: { valor: PlanStatus; rotulo: string }[] = [
+  { valor: 'APPROVED', rotulo: 'Homologado (em andamento)' },
+  { valor: 'SUSPENDED', rotulo: 'Suspenso' },
+  { valor: 'COMPLETED', rotulo: 'Concluído' },
+  { valor: 'CANCELLED', rotulo: 'Cancelado' },
+];
+
+export function StatusChangeCard({
+  planId,
+  status,
+  comoCoordenacao = false,
+}: {
+  planId: string;
+  status: PlanStatus;
+  comoCoordenacao?: boolean;
+}) {
+  const opcoes = comoCoordenacao
+    ? DA_COORDENACAO.filter((o) => o.valor !== status)
+    : status === 'APPROVED' || status === 'SUSPENDED'
+      ? OPCOES[status]
+      : [];
   const [novo, setNovo] = useState<PlanStatus | ''>(opcoes[0]?.valor ?? '');
   const [motivo, setMotivo] = useState('');
   const mudar = useSetPlanStatus(planId);

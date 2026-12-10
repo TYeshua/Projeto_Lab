@@ -119,8 +119,9 @@ begin
   select up.lab_id into v_lab
     from public.work_plans wp join public.umbrella_projects up on up.id = wp.project_id
    where wp.id = v_pr.plan_id;
+  -- ref em report_slots: o link leva o autor à página do relatório dele (não à fila de revisão).
   perform public._notify(v_pr.researcher_id, v_lab, 'RELATORIO_CORRIGIDO'::public.notification_kind,
-    'periodic_reports', p_report, 'A coordenação corrigiu um relatório seu', left(btrim(p_reason), 500),
+    'report_slots', v_pr.slot_id, 'A coordenação corrigiu um relatório seu', left(btrim(p_reason), 500),
     'relatorio-corrigido:' || p_report || ':' || p_version);
 end;
 $$;
