@@ -164,12 +164,14 @@ select pg_temp.sair();
 select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
 select lives_ok($$ select public.set_plan_status('40000000-0000-0000-0000-000000000002', 'COMPLETED', 'Bolsista defendeu antes do prazo.') $$,
   'T-H1-30: a coordenação conclui');
-select lives_ok($$ select public.set_plan_status('40000000-0000-0000-0000-000000000002', 'APPROVED', 'Conclusão registrada por engano.') $$,
-  'T-H1-31: e reabre um plano concluído (só a coordenação)');
 select pg_temp.sair();
 select pg_temp.entrar('00000000-0000-0000-0000-000000000003');
-select throws_ok($$ select public.set_plan_status('40000000-0000-0000-0000-000000000002', 'COMPLETED', 'Revisor tentando concluir.') $$,
-  'P0001', null, 'T-H1-32: o revisor mantém só as transições de antes');
+select throws_ok($$ select public.set_plan_status('40000000-0000-0000-0000-000000000002', 'APPROVED', 'Revisor tentando reabrir.') $$,
+  'P0001', null, 'T-H1-32: o revisor mantém só as transições de antes (não reabre concluído)');
+select pg_temp.sair();
+select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
+select lives_ok($$ select public.set_plan_status('40000000-0000-0000-0000-000000000002', 'APPROVED', 'Conclusão registrada por engano.') $$,
+  'T-H1-31: a coordenação reabre um plano concluído');
 select pg_temp.sair();
 
 -- ============================================================================

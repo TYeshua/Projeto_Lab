@@ -110,6 +110,13 @@ as $$
   or public.coordinates_plan(p_plan);
 $$;
 
+-- A linha alterada precisa continuar editável por quem alterou: responsável ou coordenação.
+drop policy work_plans_update on public.work_plans;
+create policy work_plans_update on public.work_plans
+  for update to authenticated
+  using (public.can_edit_plan_content(id))
+  with check (public.is_plan_assignee(id, (select auth.uid())) or public.coordinates_plan(id));
+
 -- Marca a alteração pendente quando a coordenação mexe num plano homologado.
 create or replace function public._plano_homologado(p_status public.plan_status)
 returns boolean
@@ -643,8 +650,15 @@ begin
   insert into public.plan_versions (plan_id, version_number, snapshot, approved_by)
   values (p_plan, v_version, public.build_plan_snapshot(p_plan), (select auth.uid()));
 
-  -- Sem responsável (convite pendente), os prazos nascem quando o bolsista aceitar.
-  v_count := public._generate_slots_if_missing(p_plan);
+  -- Sem responsável (convite pendente), os prazos nascem quando o bolsista aceitar. Com ele,
+  -- a gravação é estrita: um prazo em conflito aborta a homologação inteira (T-DB-1A-08).
+  if v_plan.researcher_id is not null then
+    insert into public.report_slots (plan_id, period_start, period_end, due_date)
+    select p_plan, s.period_start, s.period_end, s.due_date
+      from public.generate_plan_slots(v_plan.start_date, v_plan.end_date, p_frequency,
+             case when p_frequency = 'MONTHLY'::public.report_frequency then p_due_day else p_due_weekday end) s;
+    get diagnostics v_count = row_count;
+  end if;
 
   if v_pela_coordenacao then
     insert into public.audit_log (table_name, record_id, action, actor_id, new_data)
