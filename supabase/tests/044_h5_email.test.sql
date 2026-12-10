@@ -27,7 +27,7 @@ $$;
 
 -- Seed: 04 e 05 pesquisadores do lab A (fuso de Belém).
 create temp table tmp_claim (id bigint, to_email text, kind text, subject text, body_text text,
-  link text, merged_count int, unsubscribe_token text);
+  link text, merged_count int, unsubscribe_token text, lab_nome text, lab_logo_path text);
 grant all on tmp_claim to service_role;
 grant select on tmp_claim to anon;
 

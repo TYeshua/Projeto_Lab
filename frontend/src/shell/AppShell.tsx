@@ -36,6 +36,8 @@ import { PerguntarAIA } from '../features/assistente/PerguntarAIA';
 import { FeedbackDialog } from '../features/feedback/FeedbackDialog';
 import { useMyMemberships } from '../features/lab/labApi';
 import { AvatarDaPessoa } from '../features/profile/AvatarDaPessoa';
+import { useIdentidadeDoLab } from '../features/lab/identidade/identidadeApi';
+import { LogoDoLab } from '../features/lab/identidade/MarcaDoLab';
 import { useMyProfile } from '../features/profile/profileApi';
 import { academicLevelLabel } from '../lib/academicLevel';
 import { ROTULO_TEMA, useTema, type PreferenciaTema } from '../lib/tema';
@@ -239,6 +241,9 @@ function SeletorDeEscopo({
 }) {
   const escopo = useEscopoDeLab(meusLabs);
   const coordenados = usePapeis().labs;
+  // Fase 2B (H6): o logo do laboratório escolhido, ao lado do nome.
+  const identidade = useIdentidadeDoLab(escopo !== TODOS ? escopo : null);
+  const logo = escopo !== TODOS && identidade.data ? identidade.data : null;
   if (meusLabs.length < 2) return null;
   return (
     <div className="relative">
@@ -255,11 +260,11 @@ function SeletorDeEscopo({
           escolherEscopo(e.target.value);
           if (coordenados.some((l) => l.id === e.target.value)) guardarLabEmFoco(e.target.value);
         }}
-        className={
+        className={`${
           claro
-            ? 'min-h-12 w-full cursor-pointer appearance-none truncate rounded-controle border border-linha bg-gelo-superficie py-2 pr-8 pl-3 text-texto text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco'
-            : 'min-h-11 w-full cursor-pointer appearance-none truncate rounded-controle border border-sobre-petroleo-suave/40 bg-faixa-escura py-2 pr-8 pl-3 text-texto-pequeno text-sobre-petroleo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pessego'
-        }
+            ? 'min-h-12 w-full cursor-pointer appearance-none truncate rounded-controle border border-linha bg-gelo-superficie py-2 pr-8 text-texto text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco'
+            : 'min-h-11 w-full cursor-pointer appearance-none truncate rounded-controle border border-sobre-petroleo-suave/40 bg-faixa-escura py-2 pr-8 text-texto-pequeno text-sobre-petroleo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pessego'
+        } ${logo ? 'pl-10' : 'pl-3'}`}
       >
         <option value={TODOS}>Todos os laboratórios</option>
         {meusLabs.map((l) => (
@@ -268,6 +273,13 @@ function SeletorDeEscopo({
           </option>
         ))}
       </select>
+      {logo ? (
+        <LogoDoLab
+          lab={logo}
+          tamanho="mini"
+          className={`pointer-events-none absolute left-2 ${claro ? 'bottom-3' : 'top-1/2 -translate-y-1/2'}`}
+        />
+      ) : null}
       <CaretDown
         size={14}
         aria-hidden="true"

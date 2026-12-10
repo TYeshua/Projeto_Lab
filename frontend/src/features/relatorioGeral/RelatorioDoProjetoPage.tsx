@@ -2,6 +2,8 @@ import { useIsFetching } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';
 import { Carregando, ErrorState, LinkButton } from '../../components';
 import { dataCurta } from '../../lib/relatorioGeral';
+import { useIdentidadeDoLab } from '../lab/identidade/identidadeApi';
+import { MarcaNoRelatorio } from '../lab/identidade/MarcaDoLab';
 import { useProject } from '../lab/labApi';
 import { hojeIsoLocal } from '../reports/reportUtils';
 import { MolduraDeImpressao } from './MolduraDeImpressao';
@@ -54,6 +56,7 @@ export function RelatorioDoProjetoPage() {
   // Imprimir só depois que o relatório de cada plano chegou.
   const carregandoPlanos = useIsFetching({ queryKey: ['relatorio-geral'] }) > 0;
   const p = projeto.data;
+  const identidade = useIdentidadeDoLab(p?.lab_id);
   const voltar = `/lab/${labId ?? p?.lab_id ?? ''}/projetos/${id}`;
 
   return (
@@ -85,6 +88,7 @@ export function RelatorioDoProjetoPage() {
       ) : (
         <div className="relatorio-geral">
           <section aria-labelledby="capa-projeto" className="print:break-after-page">
+            {identidade.data ? <MarcaNoRelatorio lab={identidade.data} /> : null}
             <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
               Relatório geral do projeto
             </p>

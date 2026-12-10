@@ -26,6 +26,10 @@ import { useAuth } from '../auth/AuthContext';
 import { AssistenteDoLaboratorio } from '../assistente/AssistenteDoLaboratorio';
 import { BolsasDoLaboratorio } from '../bolsas/BolsasDoLaboratorio';
 import {
+  CabecalhoDoLaboratorio,
+  IdentidadeDoLaboratorio,
+} from './identidade/IdentidadeDoLaboratorio';
+import {
   useLab,
   useLabPeople,
   useLabProjects,
@@ -83,6 +87,8 @@ export function LabDetailPage() {
         </LinkButton>
       }
     >
+      {/* Fase 2B (H6): banner com o logo do laboratório. */}
+      <CabecalhoDoLaboratorio labId={l.id} />
       <Section
         primeira
         titulo="Projetos"
@@ -132,6 +138,9 @@ export function LabDetailPage() {
       ) : null}
       <ViceCoordenacao lab={l} projectIds={lista.map((p) => p.id)} />
       <Configuracoes key={`${l.name}-${l.timezone}`} lab={l} />
+      {user && (user.id === l.coordinator_id || user.id === l.vice_coordinator_id) ? (
+        <IdentidadeDoLaboratorio labId={l.id} />
+      ) : null}
       <AssistenteDoLaboratorio labId={l.id} />
 
       <Dialog

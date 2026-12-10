@@ -87,6 +87,59 @@ Deno.test('T-H5-F04: convite e resumo saem sem link de descadastro', () => {
   assertMatch(e.texto, /https:\/\/a\.b\/convite\/ABC/);
 });
 
+Deno.test('T-H6-F01: o e-mail mostra o logo e o nome do laboratório do aviso', async () => {
+  const pedidos: string[] = [];
+  const enviados: Record<string, unknown>[] = [];
+  const tratar = criarTratador({
+    montarResumos: () => Promise.resolve(0),
+    reservar: () =>
+      Promise.resolve([
+        item({ lab_nome: 'Lab <Poços>', lab_logo_path: 'lab/logo-1.webp' }),
+        item({ id: 2, lab_nome: 'Lab Sem Logo', lab_logo_path: null }),
+      ]),
+    registrar: () => Promise.resolve(),
+    brevo: { chave: 'k', remetente: 'avisos@exemplo.com' },
+    appUrl: 'https://app.exemplo.com',
+    fetch: ((_u: RequestInfo | URL, init?: RequestInit) => {
+      enviados.push(JSON.parse(String(init?.body)));
+      return Promise.resolve(new Response('{}', { status: 201 }));
+    }) as typeof fetch,
+    linkDoLogo: (c) => {
+      pedidos.push(c);
+      return Promise.resolve(`https://cdn.exemplo.com/${c}?token=a&b=1`);
+    },
+  });
+  await tratar(new Request('http://x'));
+  assertEquals(pedidos, ['lab/logo-1.webp']);
+  const comLogo = String(enviados[0]?.htmlContent);
+  assertMatch(
+    comLogo,
+    /<img src="https:\/\/cdn\.exemplo\.com\/lab\/logo-1\.webp\?token=a&amp;b=1"/,
+  );
+  assertMatch(comLogo, /Lab &lt;Poços&gt;/);
+  const semLogo = String(enviados[1]?.htmlContent);
+  assert(!semLogo.includes('<img'));
+  assertMatch(semLogo, /Lab Sem Logo/);
+});
+
+Deno.test('T-H6-F02: se o link do logo falhar, o e-mail sai sem ele', async () => {
+  let enviado = '';
+  const tratar = criarTratador({
+    montarResumos: () => Promise.resolve(0),
+    reservar: () => Promise.resolve([item({ lab_nome: 'Lab', lab_logo_path: 'lab/logo-1.webp' })]),
+    registrar: () => Promise.resolve(),
+    brevo: { chave: 'k', remetente: 'avisos@exemplo.com' },
+    appUrl: 'https://app.exemplo.com',
+    fetch: ((_u: RequestInfo | URL, init?: RequestInit) => {
+      enviado = String(JSON.parse(String(init?.body)).htmlContent);
+      return Promise.resolve(new Response('{}', { status: 201 }));
+    }) as typeof fetch,
+    linkDoLogo: () => Promise.reject(new Error('storage fora')),
+  });
+  await tratar(new Request('http://x'));
+  assert(!enviado.includes('<img'));
+});
+
 Deno.test('T-H5-F05: nenhum e-mail leva valor em reais', () => {
   const e = montarEmail(
     item({
