@@ -242,3 +242,81 @@ O vínculo é por projeto, então várias pessoas em vários laboratórios e vá
 ### Para o responsável
 
 Autorizar, na homologação e uma por vez: `20261216000001` e depois `20261216000002`. Nada no painel do Supabase, no Google Cloud ou no Brevo.
+
+---
+
+## H3 — Atividades fora do plano
+
+**Data:** 10/12/2026 · **Branch:** `fase-2b-h3` · **Migração:** `20261217000001_h3_atividades_do_laboratorio.sql`
+
+### Modelo
+
+- `tasks` e `task_buckets` ganharam `lab_id` obrigatório, preenchido a partir do projeto nas linhas que já existiam. `project_id` passou a aceitar nulo. Um check garante que plano exige projeto.
+- Tarefa sem projeto é uma **atividade do laboratório**. Nas linhas com projeto, os gatilhos mantêm `lab_id` igual ao laboratório do projeto, e uma tarefa não muda de laboratório.
+- As funções de escopo do quadro passaram a receber laboratório, projeto e plano: `can_view_board`, `can_manage_board` e `can_create_task_in`. As políticas de colunas e de tarefas usam essas funções.
+- Redefinidas uma vez, com o ramo do laboratório: `can_manage_task`, `is_task_assignee_or_mentor`, `can_view_task`, `can_comment_task`, as regras de coluna, de tarefa, de responsável e de rótulo, e `_user_can_view_task` (menções).
+
+### Quem pode o quê no quadro do laboratório
+
+| Ação | Quem |
+|---|---|
+| Ver e comentar | Quem participa do laboratório (coordenação, vice e membros ativos de qualquer projeto dele, inclusive colaborador e revisor) |
+| Organizar as colunas | Coordenação e vice |
+| Criar atividade | Coordenação, vice e orientador |
+| Atribuir | Coordenação e vice, a qualquer membro ativo do laboratório; o orientador, só aos orientandos (ou a si) |
+| Editar a situação | Quem gerencia e os responsáveis (e o orientador deles) |
+| Excluir | Coordenação, vice e quem criou |
+
+Outro laboratório não vê nada. Uma atividade do laboratório não se liga a atividade de cronograma: concluir continua **não** sendo entrega.
+
+### Funções que achavam o laboratório pelo projeto
+
+Copiadas da versão vigente, com só os trechos de tarefa trocados (o gerador confere que cada troca acontece uma vez). Passam a usar `tasks.lab_id`:
+
+- agenda e feed ICS: `my_agenda_items`;
+- avisos: `my_notifications`, aviso de tarefa atribuída e `comment_task`;
+- assistente de IA: `ai_my_pending`, `ai_propose_task_status` e `ai_confirm_action`.
+
+O link da atividade do laboratório é `/lab/<lab>/atividades?tarefa=<id>`.
+
+### Interface
+
+- **Atividades do laboratório** (`/lab/:labId/atividades`): o mesmo quadro do projeto (quadro, lista, resumo e cronograma). As colunas iniciais são criadas quando a coordenação abre o quadro (`ensure_lab_task_board`).
+  - Coordenação: na seção Laboratório da barra lateral.
+  - Membros: no Início, em cada laboratório.
+- **Atribuir atividade**, no quadro e na ficha da pessoa:
+  - escolhe entre **Tarefa** (vai para o quadro do laboratório) e **Demanda** (pedido com prazo, `create_lab_demand`), mantendo os dois tipos separados;
+  - a lista de pessoas vem de `lab_assignable_people`, que mostra só quem a pessoa pode escolher;
+  - na ficha de alguém que você não pode atribuir, aparece o aviso, sem o botão de enviar.
+- **Minhas tarefas** mostra a atividade do laboratório com o nome do laboratório e o link para o quadro.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| pgTAP `043_h3_atividades_do_laboratorio` | 26 |
+| Vitest | 3 |
+| E2E `fluxo-fase2b-h3` | 1 fluxo com o seed do H2 |
+
+- **pgTAP:**
+  - colunas iniciais;
+  - atribuição à colaboradora, com aviso e link certos;
+  - responsável de fora recusado;
+  - plano sem projeto recusado;
+  - a colaboradora vê e conclui, mas não exclui nem cria;
+  - o revisor vê e não cria;
+  - o orientador cria e atribui só ao orientando;
+  - outro laboratório não vê;
+  - agenda, feed ICS e assistente mostram a atividade;
+  - tarefa de projeto continua igual e herda o laboratório;
+  - atividade do laboratório não se liga a cronograma.
+- **Vitest:** tarefa sem projeto no quadro do laboratório, demanda pelo RPC próprio e aviso para quem não pode receber.
+- **E2E:** a coordenação do Lab H2 Um abre o quadro e atribui uma tarefa à Marina.
+
+### JS de `/entrar`
+
+Sem mudança (o quadro fica na área logada).
+
+### Para o responsável
+
+Autorizar, na homologação: `20261217000001`. Ela preenche `lab_id` nas tarefas e colunas que já existem antes de tornar a coluna obrigatória. Nada no painel do Supabase, no Google Cloud ou no Brevo.

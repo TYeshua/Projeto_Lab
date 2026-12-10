@@ -2,6 +2,7 @@
 // PDF) e os planos dela que quem vê já pode ver. Nenhuma regra nova: o banco decide
 // (profiles: quem divide projeto; currículos e foto: can_view_profile_media; planos: RLS).
 import { useQuery } from '@tanstack/react-query';
+import { AtribuirAtividade } from '../tarefas/AtribuirAtividade';
 import { EditarPerfilPelaCoordenacao } from './EditarPerfilPelaCoordenacao';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -176,7 +177,8 @@ export function PessoaPage() {
             Editar meu perfil
           </Link>
         ) : (
-          <div className="ml-auto">
+          <div className="ml-auto flex flex-wrap gap-2">
+            <AtribuirAtividade pessoa={{ id: p.id, nome: p.full_name }} />
             <EditarPerfilPelaCoordenacao
               userId={p.id}
               nome={p.full_name}

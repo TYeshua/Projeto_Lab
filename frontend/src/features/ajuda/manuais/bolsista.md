@@ -227,6 +227,8 @@ Toque num cartão para ver os detalhes: prazo, responsáveis, rótulos, notas, l
 ![Quadro de tarefas do plano](/manuais/b10-tarefas-plano.webp)
 _Tela 14 — O quadro de tarefas do plano._
 
+Além das tarefas do plano e do projeto, o laboratório pode ter **Atividades do laboratório** (organização, apoio, eventos), num quadro próprio. Quando a coordenação ou quem orienta você atribui uma, ela aparece em **Minhas tarefas** como "atividade do laboratório". Concluir não muda o avanço do seu plano.
+
 ### Agenda, avisos e demandas
 
 A **Agenda** mostra no calendário os seus prazos de relatório, as reuniões e apresentações para as quais você foi chamado, as demandas e os avisos com data. Clique num dia para ver só os itens dele. Numa reunião, **Abrir link da reunião** entra na chamada.

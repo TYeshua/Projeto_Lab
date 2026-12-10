@@ -58,7 +58,8 @@ export interface Pessoa {
 
 export interface Tarefa {
   id: string;
-  project_id: string;
+  /** Fase 2B (H3): nulo na atividade do laboratório (sem projeto). */
+  project_id: string | null;
   plan_id: string | null;
   bucket_id: string;
   activity_id: string | null;

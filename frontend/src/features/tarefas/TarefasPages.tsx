@@ -22,11 +22,12 @@ import {
   type Pessoa,
 } from '../../lib/tarefas';
 import { useAuth } from '../auth/AuthContext';
-import { useProject, useProjectMembers } from '../lab/labApi';
+import { useLab, useProject, useProjectMembers } from '../lab/labApi';
 import { usePlan } from '../plans/planApi';
 import { hojeIsoLocal } from '../reports/reportUtils';
 import { QuadroDeTarefas } from './QuadroDeTarefas';
-import { useMinhasTarefas, type TarefaMinha } from './tarefasApi';
+import { AtribuirAtividade } from './AtribuirAtividade';
+import { useMinhasTarefas, usePessoasDoLaboratorio, type TarefaMinha } from './tarefasApi';
 
 function usePessoasAtivas(projectId: string): Pessoa[] {
   const membros = useProjectMembers(projectId);
@@ -67,7 +68,7 @@ export function TarefasDoPlanoPage() {
     >
       <Section titulo="Quadro do plano" primeira>
         <QuadroDeTarefas
-          quadro={{ projectId: meta.project_id, planId: id }}
+          quadro={{ labId: meta.project?.lab_id ?? '', projectId: meta.project_id, planId: id }}
           labId={meta.project?.lab_id}
           fuso={meta.project?.lab?.timezone}
           atividades={draft.activities.map((a) => ({ id: a.id, title: a.title }))}
@@ -116,7 +117,7 @@ export function TarefasDoProjetoPage() {
     >
       <Section titulo="Quadro do projeto" primeira>
         <QuadroDeTarefas
-          quadro={{ projectId: id, planId: null }}
+          quadro={{ labId: p.lab_id, projectId: id, planId: null }}
           labId={p.lab_id}
           fuso={p.lab?.timezone}
           pessoas={pessoas}
@@ -126,10 +127,51 @@ export function TarefasDoProjetoPage() {
   );
 }
 
+/**
+ * /lab/:labId/atividades: "Atividades do laboratório" (Fase 2B, H3), tarefas sem projeto. Vê quem
+ * participa do laboratório; cria e atribui a coordenação, a vice e o orientador (aos orientandos).
+ */
+export function AtividadesDoLaboratorioPage() {
+  const { labId = '' } = useParams();
+  const lab = useLab(labId);
+  const pessoas = usePessoasDoLaboratorio(labId);
+  if (lab.isLoading) return <Carregando forma="pagina" rotulo="Carregando o laboratório…" />;
+  if (lab.error || !lab.data) {
+    return (
+      <Pagina titulo="Atividades do laboratório">
+        <ErrorState
+          titulo="Não foi possível abrir o laboratório."
+          erro={lab.error}
+          orientacao="Confira se você participa deste laboratório."
+          onRetry={() => void lab.refetch()}
+        />
+      </Pagina>
+    );
+  }
+  return (
+    <Pagina
+      titulo="Atividades do laboratório"
+      tituloDaAba={`Atividades · ${lab.data.name}`}
+      trilha={[{ rotulo: lab.data.name, para: '/' }, { rotulo: 'Atividades do laboratório' }]}
+      contexto="Trabalho que não é de um plano nem de um projeto: organização, apoio, eventos."
+      atalhos={<AtribuirAtividade labId={labId} sobreFaixa />}
+    >
+      <Section titulo="Quadro do laboratório" primeira>
+        <QuadroDeTarefas
+          quadro={{ labId, projectId: null, planId: null }}
+          labId={labId}
+          fuso={lab.data.timezone}
+          pessoas={pessoas.data ?? []}
+        />
+      </Section>
+    </Pagina>
+  );
+}
+
 function linkDaTarefa(t: TarefaMinha): string {
-  return t.plan_id
-    ? `/planos/${t.plan_id}/tarefas?tarefa=${t.id}`
-    : `/lab/${t.projeto?.lab_id ?? ''}/projetos/${t.project_id}/tarefas?tarefa=${t.id}`;
+  if (t.plan_id) return `/planos/${t.plan_id}/tarefas?tarefa=${t.id}`;
+  if (!t.project_id) return `/lab/${t.lab_id}/atividades?tarefa=${t.id}`;
+  return `/lab/${t.lab_id}/projetos/${t.project_id}/tarefas?tarefa=${t.id}`;
 }
 
 /** /tarefas: tudo o que está atribuído a mim, agrupado pelo prazo. */
@@ -233,12 +275,18 @@ export function MinhasTarefasPage() {
                             {t.title}
                           </Link>
                           <p className="text-texto-meta text-tinta-suave">
-                            <span className="dado" translate="no">
-                              {t.projeto?.code}
-                            </span>
+                            {t.projeto ? (
+                              <span className="dado" translate="no">
+                                {t.projeto.code}
+                              </span>
+                            ) : (
+                              <span>{t.laboratorio?.name ?? 'Laboratório'}</span>
+                            )}
                             {t.plano
                               ? ` · ${t.plano.title || 'Plano sem título'}`
-                              : ' · quadro do projeto'}
+                              : t.projeto
+                                ? ' · quadro do projeto'
+                                : ' · atividade do laboratório'}
                             {t.priority === 'URGENTE' || t.priority === 'IMPORTANTE'
                               ? ` · ${ROTULO_PRIORIDADE[t.priority]}`
                               : ''}

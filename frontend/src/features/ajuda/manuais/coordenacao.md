@@ -414,6 +414,16 @@ Quem é responsável por uma tarefa vê a tarefa em **Minhas tarefas** e recebe 
 - Troque a visão: **Quadro**, **Lista** (ordenada pelo prazo), **Resumo** (tarefas abertas por responsável, para ver quem está sobrecarregado) e **Cronograma** (tarefas com data numa linha do tempo).
 - **Exportar planilha** baixa as tarefas filtradas.
 
+### Atividades do laboratório
+
+Trabalho que não é de nenhum plano nem projeto (organizar o almoxarifado, preparar um evento, apoiar uma defesa) fica em **Laboratório → Atividades do laboratório**. É um quadro como o do projeto, com as mesmas visões.
+
+- Quem participa do laboratório vê o quadro. A coordenação e a vice organizam as colunas.
+- **Atribuir atividade** (no quadro e na ficha da pessoa) escolhe entre **Tarefa**, que vai para este quadro, e **Demanda**, um pedido com prazo que aparece na Agenda. Os dois tipos continuam separados.
+- A coordenação atribui a qualquer membro ativo do laboratório, inclusive colaboradores e quem não tem plano. O orientador atribui só aos próprios orientandos.
+
+Concluir uma tarefa ou demanda organiza o trabalho, mas não é entrega: o plano só avança com relatório validado.
+
 ## 10. Notificações, métricas e orientandos
 
 ### Notificações
