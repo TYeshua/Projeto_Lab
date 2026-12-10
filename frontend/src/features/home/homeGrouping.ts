@@ -8,6 +8,10 @@ export interface LabHomeContext {
   isLabAdmin: boolean;
   isTitular: boolean;
   projetosPesquisador: { id: string; label: string }[];
+  /** Fase 2B (H2): projetos em que a pessoa colabora (sem plano). */
+  projetosColaborador: { id: string; label: string }[];
+  /** Fase 2B (H2): projetos em que a pessoa revisa. */
+  projetosRevisor: { id: string; label: string }[];
   pendentes: MyMembership[];
   meusPlanos: LoadedPlan[];
   planosCoordenacao: LoadedPlan[];
@@ -51,6 +55,8 @@ export function agruparContextosPorLab({
         isLabAdmin: false,
         isTitular: false,
         projetosPesquisador: [],
+        projetosColaborador: [],
+        projetosRevisor: [],
         pendentes: [],
         meusPlanos: [],
         planosCoordenacao: [],
@@ -72,11 +78,11 @@ export function agruparContextosPorLab({
     const ctx = garantir(v.lab_id, v.lab_name, v.lab_timezone);
     if (v.status === 'PENDING') {
       ctx.pendentes.push(v);
-    } else if (v.status === 'ACTIVE' && v.role === 'RESEARCHER') {
-      ctx.projetosPesquisador.push({
-        id: v.project_id,
-        label: `${v.project_code} · ${v.project_title}`,
-      });
+    } else if (v.status === 'ACTIVE') {
+      const projeto = { id: v.project_id, label: `${v.project_code} · ${v.project_title}` };
+      if (v.role === 'RESEARCHER') ctx.projetosPesquisador.push(projeto);
+      else if (v.role === 'COLLABORATOR') ctx.projetosColaborador.push(projeto);
+      else ctx.projetosRevisor.push(projeto);
     }
   }
 

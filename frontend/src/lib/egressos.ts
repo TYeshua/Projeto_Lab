@@ -30,7 +30,7 @@ export interface Egresso {
   project_id: string;
   project_code: string;
   project_title: string;
-  role: 'RESEARCHER' | 'REVIEWER';
+  role: 'RESEARCHER' | 'REVIEWER' | 'COLLABORATOR';
   joined_at: string;
   left_at: string;
   left_reason: LeftReason | null;

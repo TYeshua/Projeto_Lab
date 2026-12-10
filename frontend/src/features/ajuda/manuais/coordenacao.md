@@ -99,7 +99,7 @@ A equipe entra por um convite do projeto: um link (ou código, ou QR code) que l
 
 1. Abra o projeto (Visão geral → clique no projeto, ou **Projetos e membros**).
 2. Na aba **Convites**, em **Gerar convite**, escolha:
-   - **Papel**: Pesquisador(a) para bolsistas; Revisor(a) para quem só revisa.
+   - **Papel**: Pesquisador(a) para bolsistas; Colaborador(a) para quem participa das tarefas, demandas e agenda sem plano de trabalho (técnicos, voluntários, egressos que seguem ajudando); Revisor(a) para quem só revisa.
    - **Validade (dias)**: até 90 dias (padrão 14).
    - **Usos**: quantas pessoas podem usar o mesmo link, até 500 para pesquisadores e 10 para revisores (padrão 20).
    - **Aprovação automática**: marque para quem usar o link entrar direto, sem esperar sua aprovação. Útil numa sessão com a turma inteira.
@@ -138,10 +138,15 @@ Cada pessoa vê e faz só o que o papel dela permite. Ninguém aprova o próprio
 | Papel            | Onde se define             | O que vê e faz                                                                                                                                  |
 | ---------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pesquisador(a)   | Convite ou aba Membros     | Escreve o próprio plano, envia relatórios, cuida das próprias tarefas.                                                                          |
+| Colaborador(a)   | Convite ou aba Membros     | Participa das tarefas, demandas, agenda e avisos do projeto. Não tem plano nem relatório periódico e não entra no semáforo nem nas métricas.    |
 | Revisor(a)       | Convite ou aba Membros     | Vê planos e relatórios do projeto em que foi adicionado e revisa.                                                                               |
 | Orientação       | Aba Orientações do projeto | Acompanha os planos e relatórios dos orientandos com os mesmos poderes de revisão da coordenação: comentar, pedir ajustes, homologar e validar. |
 | Vice-coordenação | Visão geral do laboratório | Os mesmos poderes da coordenação.                                                                                                               |
 | Coordenação      | Quem cria o laboratório    | Tudo no laboratório: projetos, convites, papéis, homologação, validação, bolsas, egressos e métricas.                                           |
+
+Quem ainda é responsável por um plano ativo no projeto não pode virar colaborador: transfira ou encerre o plano antes.
+
+Uma pessoa pode estar em vários laboratórios, com um papel diferente em cada um (por exemplo, bolsista num, colaboradora noutro e coordenadora de um terceiro). O que ela pode num laboratório não vale nos outros.
 
 ### Designar a orientação
 

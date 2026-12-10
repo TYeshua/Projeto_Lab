@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import {
   Aviso,
   BarraProgresso,
@@ -47,6 +47,7 @@ import {
 import { CATEGORIA_LABEL } from '../plans/planTypes';
 import { useActivityProgress, useReportSlots, useReviewQueuePage } from '../reports/reportApi';
 import { escolherPrazoDaVez, hojeIsoLocal, situacaoDoPrazo } from '../reports/reportUtils';
+import { laboratoriosDaPessoa, TODOS, useEscopoDeLab } from '../../shell/escopoDeLab';
 import { agruparContextosPorLab, type LabHomeContext } from './homeGrouping';
 import { LinhaDaFila } from '../reports/LinhaDaFila';
 import { NewPlanForm } from './NewPlanForm';
@@ -68,7 +69,7 @@ function textoDoPrazo(hoje: string, vencimento: string): string {
 
 // ---------------------------------------------------------------- relatório da vez
 
-function PainelDaVez({ plano }: { plano: LoadedPlan }) {
+function PainelDaVez({ plano, comLab = false }: { plano: LoadedPlan; comLab?: boolean }) {
   const { meta } = plano;
   // A lista traz o plano em resumo; as atividades vêm do plano completo.
   const completo = usePlan(meta.id);
@@ -118,6 +119,7 @@ function PainelDaVez({ plano }: { plano: LoadedPlan }) {
               Prazo <Data valor={vez.due_date} className="text-tinta" />,{' '}
               {textoDoPrazo(hoje, vez.due_date)}
               {' · '}
+              {comLab && meta.project?.lab?.name ? `${meta.project.lab.name} · ` : ''}
               <span className="dado" translate="no">
                 {meta.project?.code}
               </span>{' '}
@@ -204,7 +206,7 @@ function PainelDaVez({ plano }: { plano: LoadedPlan }) {
 
 // ---------------------------------------------------------------- plano em edição
 
-function PlanoEmEdicao({ plano }: { plano: LoadedPlan }) {
+function PlanoEmEdicao({ plano, comLab = false }: { plano: LoadedPlan; comLab?: boolean }) {
   const { meta } = plano;
   // A completude é calculada sobre o plano inteiro (a lista traz só o resumo).
   const completo = usePlan(meta.id);
@@ -237,8 +239,11 @@ function PlanoEmEdicao({ plano }: { plano: LoadedPlan }) {
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="dado text-texto-meta text-tinta-suave" translate="no">
-            {meta.project?.code}
+          <p className="text-texto-meta text-tinta-suave">
+            {comLab && meta.project?.lab?.name ? `${meta.project.lab.name} · ` : ''}
+            <span className="dado" translate="no">
+              {meta.project?.code}
+            </span>
           </p>
           <h2 className="text-titulo-secao font-semibold wrap-break-word text-tinta">
             {draft.title.trim() || 'Plano sem título'}
@@ -605,14 +610,41 @@ function MeusPlanos({ grupo }: { grupo: LabHomeContext }) {
   );
 }
 
-function descreverPapeis(grupo: LabHomeContext): string {
+/** Fase 2B (H2): o papel da pessoa neste laboratório, com os nomes de sempre. */
+export function descreverPapeis(grupo: LabHomeContext): string {
   const papeis: string[] = [];
   if (grupo.isLabAdmin) papeis.push(grupo.isTitular ? 'Coordenação' : 'Vice-coordenação');
+  if (grupo.projetosPesquisador.length > 0 || grupo.meusPlanos.length > 0) papeis.push('Bolsista');
+  if (grupo.projetosColaborador.length > 0) papeis.push('Colaborador');
+  if (grupo.projetosRevisor.length > 0) papeis.push('Revisor');
   if (grupo.orientandos.length > 0) papeis.push('Orientação');
-  if (grupo.planosAcompanhados.length > 0 && grupo.orientandos.length === 0) papeis.push('Revisão');
-  if (grupo.projetosPesquisador.length > 0 || grupo.meusPlanos.length > 0) papeis.push('Pesquisa');
   if (grupo.pendentes.length > 0) papeis.push('Pedido pendente');
   return papeis.join(' · ') || 'Membro';
+}
+
+/** Colaborador: sem plano, trabalha nos quadros de tarefas, nas demandas e na agenda. */
+function Colaboracao({ grupo }: { grupo: LabHomeContext }) {
+  return (
+    <div>
+      <h3 className="mb-1 text-texto font-semibold text-tinta">Onde você colabora</h3>
+      <p className="medida mb-2 text-texto-pequeno text-tinta-suave">
+        Como colaborador(a), você participa das tarefas, das demandas e da agenda, sem plano de
+        trabalho nem relatório periódico.
+      </p>
+      <ul className="flex flex-col gap-2">
+        {grupo.projetosColaborador.map((p) => (
+          <li key={p.id}>
+            <Link
+              to={`/lab/${grupo.labId}/projetos/${p.id}/tarefas`}
+              className="font-medium text-petroleo-link underline-offset-2 hover:underline"
+            >
+              Tarefas de {p.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 function GrupoDoLaboratorio({ grupo }: { grupo: LabHomeContext }) {
@@ -659,6 +691,7 @@ function GrupoDoLaboratorio({ grupo }: { grupo: LabHomeContext }) {
           />
         ) : null}
         {temPesquisa ? <MeusPlanos grupo={grupo} /> : null}
+        {grupo.projetosColaborador.length > 0 ? <Colaboracao grupo={grupo} /> : null}
       </div>
     </Section>
   );
@@ -673,6 +706,9 @@ export function HomePage() {
   const planos = useVisiblePlans();
   const supervisionados = useSupervisedPlanIds();
   const orientandos = useMyMentees();
+  const escopo = useEscopoDeLab(
+    laboratoriosDaPessoa(user?.id ?? '', labs.data ?? [], memberships.data ?? []),
+  );
 
   const carregando =
     labs.isLoading ||
@@ -706,7 +742,7 @@ export function HomePage() {
   const vinculos = memberships.data ?? [];
   if (meusLabs.length === 0 && vinculos.length === 0) return <Navigate to="/comecar" replace />;
 
-  const grupos = agruparContextosPorLab({
+  const todosOsGrupos = agruparContextosPorLab({
     userId: user?.id ?? '',
     labs: meusLabs,
     memberships: vinculos,
@@ -714,7 +750,15 @@ export function HomePage() {
     supervisedPlanIds: new Set(supervisionados.data ?? []),
     mentees: orientandos.data ?? [],
   });
-  const meus = (planos.data ?? []).filter((p) => ehEncarregadoDoPlano(p.meta, user?.id));
+  // Fase 2B (H2): "Todos os laboratórios" ou o escolhido no topo da navegação.
+  const naEscolha = escopo === TODOS ? null : escopo;
+  const grupos = naEscolha ? todosOsGrupos.filter((g) => g.labId === naEscolha) : todosOsGrupos;
+  const variosLabs = todosOsGrupos.length > 1;
+  const meus = (planos.data ?? []).filter(
+    (p) =>
+      ehEncarregadoDoPlano(p.meta, user?.id) &&
+      (!naEscolha || p.meta.project?.lab_id === naEscolha),
+  );
   const homologados = meus.filter((p) => p.meta.status === 'APPROVED');
   const emEdicao = meus.filter(
     (p) => p.meta.status === 'DRAFT' || p.meta.status === 'NEEDS_REVISION',
@@ -733,10 +777,10 @@ export function HomePage() {
     >
       <div className="flex flex-col gap-10">
         {homologados.map((p) => (
-          <PainelDaVez key={p.meta.id} plano={p} />
+          <PainelDaVez key={p.meta.id} plano={p} comLab={variosLabs} />
         ))}
         {emEdicao.map((p) => (
-          <PlanoEmEdicao key={p.meta.id} plano={p} />
+          <PlanoEmEdicao key={p.meta.id} plano={p} comLab={variosLabs} />
         ))}
         {supervisiona ? <ResumoDaFila /> : null}
       </div>
