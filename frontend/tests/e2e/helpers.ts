@@ -44,7 +44,7 @@ export async function cadastrar(
   await page.getByLabel('Senha', { exact: true }).fill(SENHA);
   await page.getByLabel('Repita a senha').fill(SENHA);
   await page.getByLabel(/Li e aceito os/).check();
-  await page.getByRole('button', { name: 'Criar conta' }).click();
+  await page.getByRole('button', { name: 'Criar conta', exact: true }).click();
   await expect(menuDaConta(page)).toBeVisible({
     timeout: 20_000,
   });
@@ -158,7 +158,7 @@ export async function entrar(page: Page, email: string, senha: string = SENHA) {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(email);
   await page.getByLabel('Senha').fill(senha);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   // Fase 2A: contas com o aplicativo cadastrado passam pela segunda etapa.
   if (chavesTotp.has(email)) await confirmarSegundaEtapa(page, email);
   await expect(menuDaConta(page)).toBeVisible({

@@ -213,7 +213,7 @@ export class Palco {
       const email = emailDoRobo(tentativa === 1 ? ator.slug : `${ator.slug}-${tentativa}`);
       await page.getByLabel('E-mail').fill('');
       await humano.digitar(page.getByLabel('E-mail'), email);
-      await humano.clicar(page.getByRole('button', { name: 'Criar conta' }));
+      await humano.clicar(page.getByRole('button', { name: 'Criar conta', exact: true }));
       // Guarda já: se algo der errado daqui em diante, a conta existe e a próxima rodada entra.
       this.cofre.atores[ator.slug] = { email, senha };
       guardarCofre(this.cofre);
@@ -276,7 +276,7 @@ export class Palco {
     if (!(await menu.isVisible())) {
       await humano.digitar(login, cred.email);
       await humano.digitar(page.getByLabel('Senha', { exact: true }), cred.senha);
-      await humano.clicar(page.getByRole('button', { name: 'Entrar' }));
+      await humano.clicar(page.getByRole('button', { name: 'Entrar', exact: true }));
     }
     await this.passarPelasPortas(ator, opcoes.tentativaUnica ? 1 : 6);
     await this.guardarSessao(ator);

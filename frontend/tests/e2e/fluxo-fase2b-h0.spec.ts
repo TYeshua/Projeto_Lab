@@ -26,7 +26,7 @@ async function senha(page: Page) {
   await page.goto('/entrar');
   await page.getByLabel('E-mail').fill(pessoa.email);
   await page.getByLabel('Senha').fill(SENHA);
-  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
 }
 
 /** aal do token guardado pelo supabase-js neste navegador. */
