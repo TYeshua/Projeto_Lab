@@ -43,7 +43,7 @@ jobs:
         with:
           version: "3.5.0"
 
-      - name: Publicar agenda-ics, agenda-sync, conexoes-oauth e mcp
+      - name: Publicar agenda-ics, agenda-sync, conexoes-oauth, enviar-emails e mcp
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           REF_HOMOLOG: ${{ secrets.HOMOLOG_PROJECT_REF }}
@@ -53,7 +53,7 @@ jobs:
           if [ "$AMBIENTE" = "producao" ]; then REF="$REF_PROD"; else REF="$REF_HOMOLOG"; fi
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "Falta o secret SUPABASE_ACCESS_TOKEN." >&2; exit 1; }
           test -n "$REF" || { echo "Falta o secret do project ref do ambiente." >&2; exit 1; }
-          for f in agenda-ics agenda-sync conexoes-oauth mcp; do
+          for f in agenda-ics agenda-sync conexoes-oauth enviar-emails mcp; do
             # --yes: a CLI 3.5 pede confirmação interativa, e o Actions não tem terminal.
             supabase functions deploy "$f" --project-ref "$REF" --yes
           done

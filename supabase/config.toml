@@ -103,5 +103,9 @@ verify_jwt = true
 [functions.conexoes-oauth]
 verify_jwt = false
 
+# Fase 2B (H5): o carteiro de e-mails; chamado pelo pg_cron/pg_net com a chave do Vault.
+[functions.enviar-emails]
+verify_jwt = true
+
 [functions.mcp]
 verify_jwt = false

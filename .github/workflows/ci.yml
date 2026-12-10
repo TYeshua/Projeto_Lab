@@ -75,10 +75,10 @@ jobs:
       - name: Verificar lint (deno lint)
         run: deno lint
       - name: Verificar tipos das funções
-        run: deno check agenda-ics/index.ts agenda-sync/index.ts conexoes-oauth/index.ts mcp/index.ts
+        run: deno check agenda-ics/index.ts agenda-sync/index.ts conexoes-oauth/index.ts enviar-emails/index.ts mcp/index.ts
       - name: Executar testes das funções (Deno test)
         run: deno test --allow-read --allow-env
-      - name: Varredura de segredos (service_role fora da função mcp)
+      - name: Varredura de segredos (service_role só nas funções autorizadas, nunca na mcp)
         run: deno run --allow-read verificar_segredos.ts
 
   database:

@@ -267,7 +267,82 @@ A verificação em duas etapas voltava a ser pedida depois de um dia. O que conf
 
 ---
 
-## 5. Custos esperados
+## 5. Avisos por e-mail (Brevo, Fase 2B, H5)
+
+Cada aviso do app também pode chegar por e-mail. A pessoa escolhe, por tipo, em **Meu perfil → Notificações por e-mail**:
+- **Na hora**: padrão para atribuições, reuniões, menções e mensagens;
+- **Resumo diário**: padrão para o resto, um e-mail às 7h no fuso do laboratório;
+- **Só no app**.
+
+Cada e-mail tem um link de descadastro de um clique para aquele tipo. O convite pessoal de um plano (H1) também sai por e-mail quando a coordenação informa o endereço.
+
+O envio usa a API do **Brevo**, no plano gratuito, com **300 e-mails por dia**. Perto do limite (270 no dia), só sai o que é "na hora", e o resumo fica para o dia seguinte.
+
+**Nada sensível no e-mail.** Ele leva só:
+- o título e o texto curto do aviso, que nunca trazem valor de bolsa nem texto de relatório;
+- o link para o app.
+
+A Edge Function `enviar-emails` é o carteiro: lê a fila `email_outbox`, envia e tenta de novo com intervalo crescente, até 5 vezes. Ela é a quarta função com a chave de serviço (com `agenda-ics`, `agenda-sync` e `conexoes-oauth`). A varredura do CI só aceita essas quatro, e nunca a `mcp`.
+
+### 5.1 Conta no Brevo (uma vez, gratuita)
+
+1. Crie a conta em https://www.brevo.com (plano **Free**).
+2. Em **Senders, Domains & Dedicated IPs → Senders**, cadastre o remetente, por exemplo `avisos.labmanager@gmail.com` ou um e-mail institucional, e confirme pelo link que chega nele.
+3. Se houver domínio próprio, em **Domains** autentique o domínio (registros **SPF**, **DKIM** e **DMARC** no DNS). Sem domínio, o e-mail sai, mas tem mais chance de cair no spam. Peça às pessoas para marcar "não é spam" na primeira vez.
+4. Em **SMTP & API → API Keys**, gere uma chave (`xkeysib-…`). Ela só aparece uma vez.
+
+### 5.2 Supabase (cada ambiente)
+
+1. **Edge Functions → Secrets**:
+
+   | Secret | Valor |
+   |---|---|
+   | `BREVO_API_KEY` | a chave `xkeysib-…` |
+   | `EMAIL_REMETENTE` | o remetente verificado no passo 5.1.2 |
+   | `APP_URL` | já existe (§4.2) |
+
+2. Aplique a migração `20261218000001` e publique as funções (§1.2; o workflow já inclui `enviar-emails`).
+3. **Envio na hora e de 10 em 10 minutos** (igual ao §4.3; precisa de `pg_cron` e `pg_net`). No **SQL Editor**, troque `<ref>` e a chave (a mesma `service_role` antiga do §4.3):
+
+```sql
+select vault.create_secret('https://<ref>.supabase.co/functions/v1/enviar-emails', 'enviar_emails_url');
+select vault.create_secret('<service_role JWT>', 'enviar_emails_key');
+select cron.schedule('lab-enviar-emails', '*/10 * * * *', $job$
+  select net.http_post(
+    url := s.url,
+    headers := jsonb_build_object('Authorization', 'Bearer ' || s.chave, 'Content-Type', 'application/json'),
+    body := '{}'::jsonb)
+  from (select
+      (select decrypted_secret from vault.decrypted_secrets where name = 'enviar_emails_url') as url,
+      (select decrypted_secret from vault.decrypted_secrets where name = 'enviar_emails_key') as chave) s
+  where s.url is not null and s.chave is not null;
+$job$);
+```
+
+Com os dois segredos no Vault, cada aviso "na hora" também chama a função na mesma hora (pg_net). O cron de 10 em 10 minutos manda os resumos e tenta de novo o que falhou.
+
+### 5.3 O mesmo Brevo para os e-mails do login (Supabase Auth)
+
+A recuperação de senha e a confirmação de e-mail passam a sair pelo Brevo, sem o limite baixo do servidor de e-mail padrão do Supabase.
+
+1. No Brevo, em **SMTP & API → SMTP**, copie o **login** e gere uma **chave SMTP**.
+2. No Supabase, em **Authentication → Emails → SMTP Settings**, ligue **Enable Custom SMTP**:
+   - **Sender email**: o remetente verificado; **Sender name**: `lab-manager`;
+   - **Host**: `smtp-relay.brevo.com`; **Port**: `587`;
+   - **Username**: o login SMTP; **Password**: a chave SMTP.
+3. Em **Authentication → Rate Limits**, ajuste **Emails sent per hour** (por exemplo, 30). Esses e-mails contam nos mesmos 300 por dia.
+
+### 5.4 Teste de fumaça (homologação)
+
+1. Com uma conta de teste, em **Meu perfil → Notificações por e-mail**, deixe **Tarefa atribuída** em **Na hora**.
+2. Pela coordenação, atribua uma atividade a essa conta (H3). O e-mail chega em até 1 minuto (com pg_net) ou em até 10 (só com o cron).
+3. Clique em **Descadastrar** no rodapé: a página confirma, e o tipo passa a **Só no app**.
+4. Em **Esqueci minha senha**, o e-mail de recuperação chega pelo remetente do Brevo.
+5. No SQL Editor, `select status, count(*) from public.email_outbox group by 1;` mostra os enviados e as falhas (com `last_error`).
+
+---
+
+## 6. Custos esperados
 
 R$ 0.
 - A `agenda-ics` só roda quando um calendário relê o link, algumas vezes por dia por pessoa, muito abaixo do limite gratuito de invocações de Edge Functions do Supabase. As respostas trazem `Cache-Control: private, max-age=900`.
@@ -275,4 +350,5 @@ R$ 0.
 - O servidor OAuth do Supabase não tem custo extra.
 - A Google Calendar API é gratuita dentro da cota padrão, muito acima do uso de um laboratório.
 - O login com Google do Supabase Auth não tem custo extra.
+- O Brevo gratuito manda até 300 e-mails por dia (avisos e e-mails do login juntos); acima disso, só com um plano pago do Brevo.
 - O custo da IA é do plano de cada pessoa.

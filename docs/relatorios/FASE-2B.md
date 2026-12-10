@@ -320,3 +320,98 @@ Sem mudança (o quadro fica na área logada).
 ### Para o responsável
 
 Autorizar, na homologação: `20261217000001`. Ela preenche `lab_id` nas tarefas e colunas que já existem antes de tornar a coluna obrigatória. Nada no painel do Supabase, no Google Cloud ou no Brevo.
+
+---
+
+## H5 — Notificações também por e-mail
+
+**Data:** 10/12/2026 · **Branch:** `fase-2b-h5` · **Migração:** `20261218000001_h5_email.sql` · **Função nova:** `enviar-emails`
+
+### Como funciona
+
+1. Todo aviso novo em `notifications` passa por um gatilho que olha a preferência da pessoa para aquele tipo.
+   - **Só no app:** nada vai para a fila.
+   - **Na hora:** o e-mail entra na fila e a função de envio é chamada na hora (pelo pg_net, se ligado). Avisos do mesmo assunto em 10 minutos viram um e-mail só, com "e mais N avisos".
+   - **Resumo diário:** o aviso espera o resumo das 7h, no fuso do laboratório da pessoa. É um e-mail com até 20 títulos e a contagem do resto.
+2. A função `enviar-emails` (Deno) monta os resumos que já venceram e reserva até 20 e-mails "na hora". Depois envia pela API do Brevo e registra o resultado.
+   - Em falha, o e-mail volta para a fila com recuo de 2, 4, 8… minutos.
+   - Depois de 5 tentativas, fica como `FALHOU`, com o erro guardado.
+3. O pg_cron chama a função a cada 10 minutos, nos mesmos passos do `agenda-sync`.
+
+### Padrões e o que gera e-mail
+
+| Na hora | Resumo diário |
+|---|---|
+| Tarefa, demanda e plano atribuídos, reunião marcada ou cancelada (inclusive pelo assistente), menção e, no H4, mensagem | Relatório vencendo ou atrasado, revisão pendente, plano devolvido, alteração da coordenação em plano, relatório ou perfil (H1), bolsa vencendo, avanço pedido ou decidido, convite de plano aceito |
+
+- **Demanda atribuída** ganhou um aviso próprio (`DEMANDA_ATRIBUIDA`); antes não avisava.
+- **Convite pessoal do plano (H1)** com e-mail informado sai por e-mail, com o link do convite (o envio que o H1 deixou para o H5).
+- **Reunião alterada:** o app não tem edição de reunião (só marcar e cancelar), então não há esse aviso.
+
+### Limite de 300 por dia (a parada do prompt)
+
+O Brevo gratuito manda 300 e-mails por dia, contando avisos e os e-mails do login (se o SMTP do Auth também for o Brevo). A conta para o piloto:
+
+| | Por dia |
+|---|---|
+| Resumos (no máximo 1 por pessoa com aviso pendente) | ~40 num laboratório de 40 bolsistas |
+| "Na hora" (atribuições, reuniões, menções, mensagens) | dezenas, com o agrupamento de 10 minutos |
+| E-mails do login (recuperação, confirmação) | poucos |
+
+Cabe com folga num laboratório, e em dois de tamanho parecido. O banco conta os envios do dia.
+- A partir de 270, os resumos não são montados, e só sai o que é "na hora".
+- Em 300, nada mais sai até o dia seguinte. Nada se perde: fica na fila.
+
+Se o piloto crescer para vários laboratórios grandes ao mesmo tempo, o limite passa a apertar, e a saída é um plano pago do Brevo. Por isso não houve parada.
+
+### Privacidade e segurança
+
+- O e-mail leva só o título e o texto curto do aviso, que já nunca traziam valor de bolsa nem texto de relatório, e o link para o app. Os dois testes conferem que nenhum e-mail tem "R$".
+- **Descadastro de um clique por tipo.** O link leva a `/descadastrar?t=…` (página pública) e muda aquele tipo para "só no app".
+  - O token tem 24 bytes aleatórios; o banco guarda só o hash.
+  - O e-mail também leva o cabeçalho `List-Unsubscribe`.
+- **Contas dos robôs da simulação** (`robo-…`, `…+robo-…`) nunca recebem e-mail.
+- **Acesso à fila:** a fila e os tokens ficam fechados. Só o `service_role` reserva e registra; a pessoa lê e muda só as próprias preferências, e o assistente de IA (`client_id`) não vê.
+- **Chave de serviço:** a função `enviar-emails` usa a chave de serviço, como o `agenda-sync`. A regra das fases anteriores listava três funções com essa chave; o H5 pede um carteiro igual ao `agenda-sync`, então ela é a quarta. A varredura do CI passou de "nunca na `mcp`" para uma **lista fechada** (`agenda-ics`, `agenda-sync`, `conexoes-oauth`, `enviar-emails`): uma função nova com a chave quebra o CI.
+- Política de privacidade e o "O que mudou" dos termos citam o Brevo. A versão continua `2027-02`, que só existe na homologação.
+
+### Telas
+
+- **Meu perfil → Notificações por e-mail:** um seletor por tipo (Na hora, Resumo diário, Só no app), com o padrão marcado.
+- **`/descadastrar`:** página pública que confirma o descadastro e leva às preferências.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| pgTAP `044_h5_email` | 29 |
+| Deno (`enviar-emails`) | 5 |
+| Vitest | 3 |
+
+- **pgTAP:**
+  - fila fechada; padrões; preferência só da própria pessoa;
+  - na hora entra, só no app não entra, resumo espera;
+  - agrupamento em 10 minutos; robô fora;
+  - reserva com destinatário e token (só o hash no banco);
+  - falha com recuo, desistência após 5, enviado;
+  - descadastro sem entrar e token errado;
+  - resumo depois das 7h; limite (resumo adiado, só 1 envio no fim do dia, nada depois);
+  - convite pessoal por e-mail; demanda atribuída avisa;
+  - nenhum "R$"; o assistente não vê preferências.
+- **Deno:** envio com remetente, link e descadastro; o HTML escapa o texto; falha do Brevo volta para a fila; agrupamento; convite sem descadastro; nada em reais.
+- **Vitest:** preferências (padrão marcado, troca salva) e a página de descadastro (válido e inválido).
+
+### JS de `/entrar`
+
+Sem mudança relevante (as telas novas são carregadas sob demanda).
+
+### Para o responsável
+
+- **Brevo:** conta gratuita, remetente verificado e chave da API (CONEXOES §5.1).
+- **Supabase:**
+  - secrets `BREVO_API_KEY` e `EMAIL_REMETENTE`;
+  - autorizar a migração `20261218000001` e publicar as funções;
+  - no Vault e no pg_cron, os segredos `enviar_emails_url` e `enviar_emails_key` e o agendamento (§5.2).
+- **Opcional:** o mesmo Brevo como SMTP do login (§5.3).
+
+Sem a chave, nada é enviado. Os e-mails ficam na fila, e quando a chave for cadastrada saem os da fila (os resumos, uma vez por dia).

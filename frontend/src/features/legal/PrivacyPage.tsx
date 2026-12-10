@@ -157,7 +157,12 @@ export function PrivacyPage() {
               O banco de dados e o armazenamento de imagens ficam hospedados no Supabase. Para
               corrigir falhas rapidamente durante o piloto, o mantenedor do aplicativo lê as
               mensagens enviadas em “Dar opinião” e os registros automáticos de erro técnico (que
-              registram apenas a tela e a mensagem do erro, sem texto de formulários ou senhas).
+              registram apenas a tela e a mensagem do erro, sem texto de formulários ou senhas). Os
+              avisos por e-mail (e os e-mails de recuperação de senha) saem pelo Brevo, que recebe o
+              seu e-mail, o título e o texto curto do aviso. Nenhum e-mail leva valor de bolsa nem
+              texto de relatório. Você escolhe, por tipo de aviso, entre receber na hora, no resumo
+              diário ou só no app (Meu perfil → Notificações por e-mail), e cada e-mail tem um link
+              para deixar de receber aquele tipo.
             </p>
           ),
         },

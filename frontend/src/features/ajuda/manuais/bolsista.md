@@ -241,7 +241,9 @@ _Tela 15 — A agenda do bolsista._
 
 ### Notificações
 
-O sino (**Notificações**) avisa quando um relatório está vencendo, uma revisão foi decidida, o plano voltou com ajustes, uma bolsa vai terminar ou alguém atribuiu uma tarefa ou mencionou você. Alterne entre **Não lidas** e **Todas** e use **Marcar como lida**. As notificações ficam só no app; nada vai por e-mail.
+O sino (**Notificações**) avisa quando um relatório está vencendo, uma revisão foi decidida, o plano voltou com ajustes, uma bolsa vai terminar ou alguém atribuiu uma tarefa ou mencionou você. Alterne entre **Não lidas** e **Todas** e use **Marcar como lida**.
+
+Os avisos também chegam por e-mail. Em **Meu perfil → Notificações por e-mail**, escolha para cada tipo: **Na hora**, **Resumo diário** (um e-mail às 7h com o que ficou para ele) ou **Só no app**. Por padrão, atribuições, reuniões, menções e mensagens chegam na hora, e o resto vai no resumo. Todo e-mail tem, no rodapé, um link para deixar de receber aquele tipo. O e-mail nunca traz valor de bolsa nem o texto dos seus relatórios.
 
 ![Notificações](/manuais/b09-notificacoes.webp)
 _Tela 16 — As notificações, com as não lidas em destaque._
