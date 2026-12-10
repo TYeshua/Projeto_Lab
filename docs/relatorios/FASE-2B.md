@@ -101,7 +101,7 @@ Passo a passo completo em `docs/CONEXOES.md` §4.5 e §4.6.
 
 **Data:** 09/12/2026 · **Branch:** `fase-2b-h1` · **Migrações:** `20261215000001_h1_poder_sobre_planos.sql`, `20261215000002_h1_relatorios_e_perfil.sql`
 
-Esta etapa muda uma regra de fundação, a pedido do responsável. Nenhum teste de segurança da 2A precisou ser quebrado. Um teste da 1A (T-DB-1A-02j, "rascunho do bolsista não é homologado direto") continuou valendo: a homologação direta do rascunho ficou só para o plano **criado pela coordenação**, como pede o H1.1. O único teste antigo alterado é o da versão dos termos (T-DB-2A-A5), que sobe para `2027-02`.
+Esta etapa muda uma regra de fundação, a pedido do responsável. Nenhum teste de segurança da 2A precisou ser quebrado. Um teste da 1A (T-DB-1A-02j, "rascunho do bolsista não é homologado direto") continuou valendo: a homologação direta do rascunho ficou só para o plano **criado pela coordenação**, como pede o H1.1. Dois testes antigos mudaram: o da versão dos termos (T-DB-2A-A5), que sobe para `2027-02`, e o T-DB-07b da Fase 1A, que dizia que a coordenação não altera o título do plano. Essa é exatamente a regra que o H1 muda; o teste agora confirma que ela altera (T-DB-07b e 07c), e o status direto continua recusado (T-DB-07a).
 
 ### Quem pode o quê
 

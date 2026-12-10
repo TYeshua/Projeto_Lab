@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path = public, extensions;
 
-select plan(25);
+select plan(26);
 
 -- Preparação auxiliar dentro da transação de teste (revertida ao final pelo rollback):
 -- Cria um plano no Lab B para que T-DB-04 valide isolamento real entre Lab A e Lab B,
@@ -272,27 +272,29 @@ select results_eq(
   'T-DB-04: coordenador A vê os planos do Lab A e não vê o plano do Lab B'
 );
 
--- Fase 1A (C8): o status do plano só muda por RPC. A atualização direta do coordenador
--- é filtrada pela RLS (0 linhas) e o status não muda.
-update public.work_plans
-   set status = 'SUBMITTED'
- where id = '40000000-0000-0000-0000-000000000002';
-
-select is(
-  (select status::text from public.work_plans where id = '40000000-0000-0000-0000-000000000002'),
-  'DRAFT',
+-- Fase 1A (C8): o status do plano só muda por RPC, nem a coordenação o altera direto.
+select throws_ok(
+  $$ update public.work_plans set status = 'SUBMITTED'
+      where id = '40000000-0000-0000-0000-000000000002' $$,
+  'P0001',
+  'O status do plano só muda pelas ações do sistema (enviar, pedir ajustes, aprovar).',
   'T-DB-07a: coordenador A não altera o status do plano diretamente (só por RPC)'
 );
 
-update public.work_plans
-   set title = 'Título alterado indevidamente pelo coordenador'
- where id = '40000000-0000-0000-0000-000000000002';
-
+-- Fase 2B (H1.2, mudança de regra pedida pelo responsável): a coordenação edita o conteúdo de
+-- qualquer plano do laboratório. Antes (1A), este teste dizia o contrário.
+select lives_ok(
+  $$ update public.work_plans set title = 'Título revisto pela coordenação'
+      where id = '40000000-0000-0000-0000-000000000002' $$,
+  'T-DB-07b: coordenador A edita o título do plano (Fase 2B, H1)'
+);
 select is(
   (select title from public.work_plans where id = '40000000-0000-0000-0000-000000000002'),
-  'Plano de Trabalho Mestrado — Otimização Combinatória',
-  'T-DB-07b: coordenador A não altera o title do plano'
+  'Título revisto pela coordenação',
+  'T-DB-07c: o título mudou'
 );
+update public.work_plans set title = 'Plano de Trabalho Mestrado — Otimização Combinatória'
+ where id = '40000000-0000-0000-0000-000000000002';
 
 -- Preparação para T-DB-06: o plano de A2 vai para SUBMITTED pelo caminho administrativo.
 reset role;
