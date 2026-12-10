@@ -428,7 +428,9 @@ Concluir uma tarefa ou demanda organiza o trabalho, mas não é entrega: o plano
 
 ### Notificações
 
-O sino (**Notificações**, no menu e no topo do celular) mostra quantas estão sem ler. O app avisa quando um relatório está vencendo, uma revisão espera, uma bolsa vai terminar, alguém atribui uma tarefa a você ou menciona você num comentário. Alterne entre **Não lidas** e **Todas**, use **Marcar como lida** em cada uma ou **Marcar notificações como lidas** de uma vez. Nada é enviado por e-mail: as notificações ficam no app.
+O sino (**Notificações**, no menu e no topo do celular) mostra quantas estão sem ler. O app avisa quando um relatório está vencendo, uma revisão espera, uma bolsa vai terminar, alguém atribui uma tarefa a você ou menciona você num comentário. Alterne entre **Não lidas** e **Todas**, use **Marcar como lida** em cada uma ou **Marcar notificações como lidas** de uma vez.
+
+Os avisos também chegam por e-mail, conforme a escolha de cada pessoa em **Meu perfil → Notificações por e-mail**: **Na hora**, **Resumo diário** (às 7h no fuso do laboratório) ou **Só no app**. Quando você cria um plano para alguém sem conta (seção 5) e informa o e-mail, o convite vai por e-mail também. O plano gratuito do serviço de e-mail permite 300 envios por dia; perto disso, só saem os avisos "na hora", e os resumos ficam para o dia seguinte.
 
 ### Métricas do piloto
 

@@ -32,6 +32,7 @@ import {
   useUpdateMyProfile,
 } from './profileApi';
 import { SegurancaSection } from './SegurancaSection';
+import { EmailSection } from '../notificacoes/EmailSection';
 import { AssistentesSection } from '../assistente/AssistentesSection';
 import { ConexoesSection } from '../conexoes/ConexoesSection';
 
@@ -80,6 +81,7 @@ export function ProfilePage() {
       <CurriculosSection userId={perfil.data.id} />
       <Senha />
       <SegurancaSection />
+      <EmailSection />
       <ConexoesSection />
       <AssistentesSection />
       <Aparencia />
