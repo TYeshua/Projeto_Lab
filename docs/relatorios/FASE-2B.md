@@ -530,3 +530,76 @@ O Lab H4 tem a coordenação `coord.h4@`, a orientadora (revisora) `orient.h4@` 
   - o **Realtime** vem ligado no projeto, e a migração põe `messages` na publicação. Sem ele, a conversa atualiza a cada 20 s;
   - o bucket `mensagens` é criado pela migração.
 - **Brevo:** nada novo. O e-mail de mensagem usa a fila do H5.
+
+---
+
+## H6 — Logo e banner do laboratório
+
+**Data:** 10/12/2026 · **Branch:** `fase-2b-h6` · **Migração:** `20261220000001_h6_identidade_do_laboratorio.sql`
+
+### Como funciona
+
+- **Colunas:** `laboratories.logo_path` e `banner_path` guardam o caminho no bucket privado novo `laboratorios`. Uma restrição impede que um laboratório aponte para a imagem de outro.
+- **Bucket:** aceita WebP, JPEG e PNG. O logo pode ter até 1 MiB e o banner até 2 MiB.
+- **Nome do arquivo:** muda a cada troca (`<lab>/logo-<uuid>.webp`), para o navegador e o e-mail não mostrarem a imagem antiga.
+- **Quem troca:** só a coordenação e a vice, com a segunda etapa, pela RPC `set_lab_image`.
+  - A RPC confere o caminho, se o arquivo existe e o tamanho.
+  - Ela devolve o caminho antigo, que o app apaga.
+  - Cada troca fica no `audit_log`.
+- **Quem vê:** as pessoas do laboratório e quem pediu entrada por convite (vínculo pendente). As imagens abrem por URL assinada de 10 minutos.
+- **Recorte no navegador:** arrastar, zoom de 1 a 4 vezes e setas do teclado (Shift anda mais). O logo é quadrado e o círculo mostra o que fica visível. O banner é 4:1. A saída é WebP: logo com 512 × 512 e banner com 1584 × 396. A qualidade baixa até a imagem caber no limite.
+- **Onde aparece:**
+  - topo da página do laboratório, com o banner e o logo sobreposto no canto inferior esquerdo;
+  - seletor de laboratório, com o logo do laboratório escolhido;
+  - página do convite, depois do pedido de entrada, pela RPC `invite_lab_identity`;
+  - topo do relatório geral do plano e capa do relatório do projeto;
+  - e-mails, com o logo pequeno e o nome do laboratório do aviso. A `email_claim` devolve o logo, e a `enviar-emails` assina um link de 30 dias. Se a assinatura falhar, o e-mail sai sem o logo.
+- **Sem imagem:**
+  - o logo mostra as iniciais do laboratório;
+  - o banner vira uma **faixa curta (64 px) na cor de destaque**, com o logo por cima.
+
+### Desvio do prompt: a faixa curta
+
+O prompt pede, sem imagem, "banner com a cor de destaque". Um bloco 4:1 inteiro em pêssego deixou a página do laboratório com **22,9% de destaque**, e o teto da regra 60/30/10 é 12% (T-UI-12). A faixa curta mantém a cor de destaque e passa na medição. Com um banner enviado, o formato 4:1 volta.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| pgTAP `046_h6_identidade_do_laboratorio` | 23 |
+| Deno (`enviar-emails`) | 2 |
+| Vitest | 6 |
+| E2E `fluxo-fase2b-h6` | 1 |
+
+- **pgTAP:**
+  - quem troca: o pesquisador, a coordenação sem a segunda etapa e a de outro laboratório não trocam;
+  - caminho de outro laboratório, logo no lugar do banner, arquivo inexistente e logo acima de 1 MB são recusados;
+  - trocar devolve o caminho antigo, e cada troca fica no histórico;
+  - uma restrição impede um laboratório de apontar para a imagem de outro;
+  - quem vê: as pessoas do laboratório veem, e as de outro laboratório não;
+  - o vínculo pendente vê, pela página do convite e pela imagem;
+  - remover a imagem funciona;
+  - o e-mail sabe o laboratório e o logo do aviso.
+- **Deno:** o e-mail mostra o logo (com o link escapado) e o nome; sem logo, ou com falha na assinatura, sai sem a imagem.
+- **Vitest:**
+  - as contas do recorte: encaixe, zoom e limites do arraste;
+  - a pré-visualização usa a mesma conta do recorte;
+  - sem imagem, aparecem as iniciais e a cor de destaque;
+  - com imagem, o app pede a URL assinada;
+  - a seção da coordenação troca e remove a imagem, e remover apaga o arquivo antigo.
+- **E2E:** a coordenação do Lab H4 ativa a segunda etapa e envia um PNG. Ela ajusta o recorte com o teclado e salva (WebP no bucket e `set_lab_image`). O logo aparece no banner, e o axe roda na página.
+- **Contraste:** as iniciais do logo usam as cores do avatar "petróleo". `bg-petroleo` com `text-sobre-petroleo` falhava no axe do tema escuro.
+
+### Linhas de base
+
+As 4 linhas de base da página do laboratório (tela-chave) foram refeitas pelo CI, por causa da faixa e do logo.
+
+### JS de `/entrar`
+
+177,0 kB gzip, contra 176,9 kB antes, dentro do teto de 180 kB.
+
+### Para o responsável
+
+- **Migração:** autorizar a `20261220000001` na homologação.
+- **Funções:** publicar de novo as funções, porque a `enviar-emails` mudou (logo no e-mail).
+- **Painel do Supabase:** nada a configurar. O bucket `laboratorios` é criado pela migração.

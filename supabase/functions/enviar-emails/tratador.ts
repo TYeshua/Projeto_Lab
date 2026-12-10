@@ -15,6 +15,9 @@ export interface ItemDaFila {
   link: string | null;
   merged_count: number;
   unsubscribe_token: string | null;
+  /** Fase 2B (H6): laboratório do aviso, para o logo pequeno no topo do e-mail. */
+  lab_nome?: string | null;
+  lab_logo_path?: string | null;
 }
 
 export interface Dependencias {
@@ -24,6 +27,8 @@ export interface Dependencias {
   brevo: { chave: string; remetente: string; nome?: string };
   appUrl: string;
   fetch: typeof fetch;
+  /** Fase 2B (H6): link assinado do logo do laboratório (null se não houver ou falhar). */
+  linkDoLogo?(caminho: string): Promise<string | null>;
 }
 
 const BREVO = 'https://api.brevo.com/v3/smtp/email';
@@ -35,8 +40,19 @@ function escapar(t: string): string {
   );
 }
 
+/** Topo do e-mail com o logo pequeno (redondo) e o nome do laboratório do aviso. */
+function topoDoLaboratorio(nome: string | null | undefined, logoUrl: string | null): string {
+  if (!nome) return '';
+  const logo = logoUrl
+    ? `<img src="${
+      escapar(logoUrl)
+    }" width="32" height="32" alt="" style="border-radius:50%;vertical-align:middle;margin-right:8px">`
+    : '';
+  return `<p style="margin:0 0 16px;font-size:13px;color:#5b6b73">${logo}${escapar(nome)}</p>`;
+}
+
 /** Conteúdo do e-mail (texto e HTML simples), a partir do item da fila. */
-export function montarEmail(item: ItemDaFila, appUrl: string) {
+export function montarEmail(item: ItemDaFila, appUrl: string, logoUrl: string | null = null) {
   const base = appUrl.replace(/\/$/, '');
   const link = `${base}${item.link ?? '/notificacoes'}`;
   const descadastro = item.unsubscribe_token
@@ -61,7 +77,7 @@ export function montarEmail(item: ItemDaFila, appUrl: string) {
     .join('');
   const html =
     `<!doctype html><html lang="pt-BR"><body style="font-family:Arial,sans-serif;color:#1d2b33;line-height:1.5">
-${paragrafos}
+${topoDoLaboratorio(item.lab_nome, logoUrl)}${paragrafos}
 <p style="margin:16px 0"><a href="${escapar(link)}">Abrir no lab-manager</a></p>
 <p style="margin:24px 0 0;font-size:12px;color:#5b6b73">${
       descadastro
@@ -86,7 +102,12 @@ export function criarTratador(d: Dependencias) {
         falhas++;
         continue;
       }
-      const e = montarEmail(item, d.appUrl);
+      let logoUrl: string | null = null;
+      if (item.lab_logo_path && d.linkDoLogo) {
+        // Sem o logo, o e-mail sai do mesmo jeito.
+        logoUrl = await d.linkDoLogo(item.lab_logo_path).catch(() => null);
+      }
+      const e = montarEmail(item, d.appUrl, logoUrl);
       try {
         const r = await d.fetch(BREVO, {
           method: 'POST',

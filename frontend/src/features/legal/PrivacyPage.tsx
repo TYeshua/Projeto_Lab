@@ -88,6 +88,11 @@ export function PrivacyPage() {
                 existir. O aviso e o e-mail de mensagem nova dizem só quem escreveu, nunca o texto.
               </p>
               <p className="mt-3">
+                Logo e banner do laboratório: enviados pela coordenação, ficam em área privada e são
+                vistos pelas pessoas do laboratório e por quem pediu entrada por convite. O logo vai
+                também, pequeno, nos e-mails de aviso.
+              </p>
+              <p className="mt-3">
                 Agenda assinada: se você gerar o link da sua agenda (Meu perfil → Conexões), quem
                 tiver o link vê os seus compromissos, prazos, demandas e tarefas com data, com
                 título, horário, local, link da chamada e laboratório. Guardamos só uma impressão

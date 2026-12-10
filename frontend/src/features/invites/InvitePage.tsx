@@ -4,6 +4,8 @@ import { Navigate, useParams } from 'react-router-dom';
 import { Aviso, Carregando, ErrorState, LinkButton, Pagina } from '../../components';
 import { db, erroDoBanco } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
+import { useIdentidadeDoConvite } from '../lab/identidade/identidadeApi';
+import { BannerDoLab } from '../lab/identidade/MarcaDoLab';
 import { clearPendingInvite, savePendingInvite } from './pendingInvite';
 
 interface AcceptResult {
@@ -23,6 +25,8 @@ export function InvitePage() {
   const qc = useQueryClient();
   const [estado, setEstado] = useState<Estado>({ kind: 'aceitando' });
   const chamado = useRef(false);
+  // Fase 2B (H6): depois do pedido, o banner e o logo do laboratório do convite.
+  const identidade = useIdentidadeDoConvite(codigo, estado.kind === 'ok');
 
   useEffect(() => {
     if (!loading && !user && !explicitSignOut && !chamado.current) savePendingInvite(codigo);
@@ -73,6 +77,7 @@ export function InvitePage() {
         </>
       }
     >
+      {estado.kind === 'ok' && identidade.data ? <BannerDoLab lab={identidade.data} /> : null}
       <div aria-live="polite">
         {estado.kind === 'aceitando' ? (
           <Carregando rotulo="Enviando seu pedido…" forma="painel" />

@@ -37,5 +37,12 @@ Deno.serve(
     brevo: { chave: exigir('BREVO_API_KEY'), remetente: exigir('EMAIL_REMETENTE') },
     appUrl: exigir('APP_URL'),
     fetch,
+    // Fase 2B (H6): o logo do laboratório no e-mail, com link assinado por 30 dias.
+    async linkDoLogo(caminho) {
+      const { data, error } = await banco.storage
+        .from('laboratorios')
+        .createSignedUrl(caminho, 60 * 60 * 24 * 30);
+      return error ? null : data.signedUrl;
+    },
   }),
 );

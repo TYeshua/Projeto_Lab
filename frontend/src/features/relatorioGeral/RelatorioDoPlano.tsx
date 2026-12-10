@@ -148,13 +148,22 @@ function PlanejadoRealizado({ dados }: { dados: DadosDoRelatorioGeral }) {
   );
 }
 
-function FolhaDeResumo({ dados, principal }: { dados: DadosDoRelatorioGeral; principal: boolean }) {
+function FolhaDeResumo({
+  dados,
+  principal,
+  marca,
+}: {
+  dados: DadosDoRelatorioGeral;
+  principal: boolean;
+  marca?: ReactNode;
+}) {
   const Titulo = principal ? 'h1' : 'h2';
   const { plano, contagem, bolsa } = dados;
   const resumo = resumirAtividades(dados);
   const arvore = emOrdemDeArvore(dados.atividades);
   return (
     <section aria-labelledby={`resumo-${plano.id}`} className="break-after-page">
+      {marca}
       <p className="text-texto-meta font-semibold tracking-wide text-tinta-suave uppercase">
         Relatório geral do plano de trabalho
       </p>
@@ -474,14 +483,17 @@ function EntradaDaLinhaDoTempo({ r, fuso }: { r: RelatorioValidado; fuso: string
 export function RelatorioDoPlano({
   dados,
   principal = false,
+  marca,
 }: {
   dados: DadosDoRelatorioGeral;
   /** Página do plano: o título do plano é o h1. No relatório do projeto, o h1 é o projeto. */
   principal?: boolean;
+  /** Fase 2B (H6): logo e nome do laboratório no topo da primeira folha. */
+  marca?: ReactNode;
 }) {
   return (
     <div className="relatorio-geral">
-      <FolhaDeResumo dados={dados} principal={principal} />
+      <FolhaDeResumo dados={dados} principal={principal} marca={marca} />
       <section aria-labelledby={`linha-${dados.plano.id}`} className="mt-8 print:mt-0">
         <h2 id={`linha-${dados.plano.id}`} className="mb-4 font-serif text-titulo-secao text-tinta">
           Linha do tempo dos relatórios validados
