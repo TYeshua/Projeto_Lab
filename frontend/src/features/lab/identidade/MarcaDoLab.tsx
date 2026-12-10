@@ -1,5 +1,6 @@
 // Fase 2B (H6): logo (redondo) e banner (4:1) do laboratório. Sem imagem, o logo mostra as
-// iniciais e o banner fica com a cor de destaque da paleta.
+// iniciais e o banner vira uma faixa curta na cor de destaque da paleta: um bloco 4:1 inteiro
+// em destaque passaria do teto de 10% da regra 60/30/10 (T-UI-12).
 import { iniciais } from '../../../components/estilos';
 import { useImagemDoLab, type IdentidadeDoLab } from './identidadeApi';
 
@@ -22,7 +23,7 @@ export function LogoDoLab({
   return (
     <span
       aria-hidden="true"
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pilula bg-petroleo font-semibold text-sobre-petroleo ${TAMANHO[tamanho]} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-pilula bg-petroleo-tint font-semibold text-petroleo-link ${TAMANHO[tamanho]} ${className}`}
     >
       {iniciais(lab.name ?? '')}
       {imagem.data ? (
@@ -43,7 +44,11 @@ export function BannerDoLab({ lab }: { lab: IdentidadeDoLab }) {
   const imagem = useImagemDoLab(lab.banner_path);
   return (
     <div className="relative mb-12" data-testid="banner-do-lab">
-      <div className="relative aspect-[4/1] w-full overflow-hidden rounded-controle bg-pessego">
+      <div
+        className={`relative w-full overflow-hidden rounded-controle bg-pessego ${
+          lab.banner_path ? 'aspect-[4/1]' : 'h-16'
+        }`}
+      >
         {imagem.data ? (
           <img
             src={imagem.data}
@@ -54,11 +59,9 @@ export function BannerDoLab({ lab }: { lab: IdentidadeDoLab }) {
           />
         ) : null}
       </div>
-      <LogoDoLab
-        lab={lab}
-        tamanho="grande"
-        className="absolute -bottom-10 left-4 ring-4 ring-gelo sm:left-6"
-      />
+      <span className="absolute -bottom-10 left-4 inline-flex sm:left-6">
+        <LogoDoLab lab={lab} tamanho="grande" className="ring-4 ring-gelo" />
+      </span>
     </div>
   );
 }
