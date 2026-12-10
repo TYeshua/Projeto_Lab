@@ -370,7 +370,8 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
           </button>
         </div>
       ) : null}
-      {recolhida ? null : (
+      {/* Só com dois ou mais laboratórios: sem o seletor, nada ocupa espaço no topo. */}
+      {recolhida || papeis.meusLabs.length < 2 ? null : (
         <div className="px-3 pb-2">
           <SeletorDeEscopo meusLabs={papeis.meusLabs} />
         </div>
