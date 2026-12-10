@@ -32,7 +32,7 @@ insert into auth.users (instance_id, id, aud, role, email, encrypted_password, e
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, email_change,
   email_change_token_new, recovery_token)
 values ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-000000000008', 'authenticated',
-   'authenticated', 'tres.labs@lab.local', '', now(), '{}', '{"full_name":"Pessoa em Três Labs"}', now(), now(), '', '', '', '');
+   'authenticated', 'tres.labs.pgtap@lab.local', '', now(), '{}', '{"full_name":"Pessoa em Três Labs"}', now(), now(), '', '', '', '');
 
 insert into public.laboratories (id, name, institution, coordinator_id) values
   ('10000000-0000-0000-0000-000000000003', 'Laboratório C', 'UFPA', '00000000-0000-0000-0000-000000000008'),
