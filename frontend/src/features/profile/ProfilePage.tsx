@@ -37,6 +37,7 @@ import { ConexoesSection } from '../conexoes/ConexoesSection';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
+  COLLABORATOR: 'Colaborador(a)',
   REVIEWER: 'Revisor(a)',
 };
 

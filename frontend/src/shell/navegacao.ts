@@ -8,7 +8,9 @@ import { useMyLabs, useMyMemberships, useMyMentees } from '../features/lab/labAp
 import { useSupervisedPlanIds } from '../features/plans/planApi';
 import { useReviewQueuePage } from '../features/reports/reportApi';
 import { useContagemNaoLidas } from '../features/notificacoes/notificacoesApi';
+import { useAuth } from '../features/auth/AuthContext';
 import type { Laboratory } from '../types/domain';
+import { laboratoriosDaPessoa, type LabDaPessoa } from './escopoDeLab';
 
 export type NomeIconeNav =
   | 'House'
@@ -90,12 +92,15 @@ export interface Papeis {
   coordena: boolean;
   admin: boolean;
   labs: Laboratory[];
+  /** Fase 2B (H2): todos os laboratórios da pessoa, com o papel em cada um. */
+  meusLabs: LabDaPessoa[];
   pendentesNaFila: number;
   /** Fase 2A (G2): notificações não lidas. */
   notificacoes: number;
 }
 
 export function usePapeis(): Papeis {
+  const { user } = useAuth();
   const labs = useMyLabs();
   const vinculos = useMyMemberships();
   const supervisionados = useSupervisedPlanIds();
@@ -114,6 +119,7 @@ export function usePapeis(): Papeis {
     coordena: (labs.data ?? []).length > 0,
     admin: admin.data === true,
     labs: labs.data ?? [],
+    meusLabs: laboratoriosDaPessoa(user?.id ?? '', labs.data ?? [], vinculos.data ?? []),
     pendentesNaFila: supervisiona ? (fila.data?.total ?? 0) : 0,
     notificacoes: naoLidas.data ?? 0,
   };

@@ -181,3 +181,52 @@ insert into public.work_plans (
     null,
     10
   );
+
+
+-- ============================================================================
+-- Fase 2B (H2): uma pessoa em três laboratórios, com papéis diferentes
+-- (IDs próprios, fora do mundo dos testes de banco). Senha: lab-local-123.
+--  - Lab H2 Um: bolsista, com plano em rascunho;
+--  - Lab H2 Dois: colaboradora, sem plano;
+--  - Lab H2 Três: coordenadora (a 2FA é pedida no primeiro acesso).
+-- ============================================================================
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+) values
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000a9', 'authenticated',
+   'authenticated', 'tres.labs@lab.local', extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
+   now(), '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"Marina Três Laboratórios"}'::jsonb, now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000aa', 'authenticated',
+   'authenticated', 'coord.h2.um@lab.local', extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
+   now(), '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"Prof. Coordenação Um"}'::jsonb, now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000ab', 'authenticated',
+   'authenticated', 'coord.h2.dois@lab.local', extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
+   now(), '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"Profa. Coordenação Dois"}'::jsonb, now(), now(), '', '', '', '');
+
+update public.profiles
+   set academic_level = 'MESTRADO', terms_version = public.current_terms_version(), terms_accepted_at = now()
+ where id in ('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000aa',
+              '00000000-0000-0000-0000-0000000000ab');
+
+insert into public.laboratories (id, name, institution, coordinator_id) values
+  ('10000000-0000-0000-0000-0000000000a1', 'Lab H2 Um', 'UFPA', '00000000-0000-0000-0000-0000000000aa'),
+  ('10000000-0000-0000-0000-0000000000a2', 'Lab H2 Dois', 'UFPA', '00000000-0000-0000-0000-0000000000ab'),
+  ('10000000-0000-0000-0000-0000000000a3', 'Lab H2 Três', 'UFPA', '00000000-0000-0000-0000-0000000000a9');
+
+insert into public.umbrella_projects (id, lab_id, code, title, active) values
+  ('20000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-0000000000a1', 'H2-UM', 'Projeto do Lab Um', true),
+  ('20000000-0000-0000-0000-0000000000a2', '10000000-0000-0000-0000-0000000000a2', 'H2-DOIS', 'Projeto do Lab Dois', true),
+  ('20000000-0000-0000-0000-0000000000a3', '10000000-0000-0000-0000-0000000000a3', 'H2-TRES', 'Projeto do Lab Três', true);
+
+insert into public.memberships (project_id, user_id, role, status) values
+  ('20000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a9', 'RESEARCHER', 'ACTIVE'),
+  ('20000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a9', 'COLLABORATOR', 'ACTIVE');
+
+insert into public.work_plans (id, project_id, researcher_id, title, status) values
+  ('40000000-0000-0000-0000-0000000000a9', '20000000-0000-0000-0000-0000000000a1',
+   '00000000-0000-0000-0000-0000000000a9', 'Plano da Marina no Lab Um', 'DRAFT');

@@ -187,3 +187,58 @@ Versão `2027-02` (`current_terms_version()` na migração 1 e `CURRENT_TERMS_VE
 ### Para o responsável
 
 Autorizar, na homologação e uma por vez, `20261215000001` e depois `20261215000002`. Nada no painel do Supabase, no Google Cloud ou no Brevo.
+
+---
+
+## H2 — Vários laboratórios, papéis diferentes, trabalho sem plano
+
+**Data:** 10/12/2026 · **Branch:** `fase-2b-h2` · **Migrações:** `20261216000001_h2_papel_colaborador.sql`, `20261216000002_h2_colaborador_e_varios_labs.sql`
+
+Antes deste bloco, as migrações `20261214000001`, `20261215000001` e `20261215000002` foram aplicadas na homologação (10/12/2026), uma por vez, com autorização do responsável.
+
+### O que já existia
+
+O vínculo é por projeto, então várias pessoas em vários laboratórios e vários planos já cabiam no banco, e o Início já agrupava por laboratório. Faltavam o papel de colaborador, a escolha do laboratório na tela e o teste de que nada vaza de um laboratório para outro.
+
+### Papel de colaborador
+
+- `member_role` ganhou `COLLABORATOR`, sozinho na migração 1 (um valor novo de enum só pode ser usado depois de confirmado).
+- O colaborador participa de tarefas, demandas, agenda e avisos. Demandas, agenda e avisos já valiam para qualquer membro ativo. Nas tarefas, `can_create_task`, `can_comment_task` e `my_task_board_permissions` passaram a aceitar o colaborador como o pesquisador. Mensagens entram no H4.
+- Não tem plano nem relatório: a política de criar plano e as regras de co-responsável continuam só para `RESEARCHER`. Por isso fica fora do semáforo e das métricas do piloto, que contam planos e pesquisadores.
+- `set_member_role`: quem ainda é responsável por plano ativo no projeto não vira colaborador ("transfira ou encerre o plano antes").
+- `list_lab_people` mostra "Colaborador(a)"; o assistente de IA (`ai_whoami`, "quem sou eu") mostra "colaboracao" em vez de "pesquisa".
+- Convite com papel de colaborador e troca de papel na aba Membros.
+
+### Interface
+
+- **Seletor no topo da navegação** (barra lateral; no celular, no topo de "Mais"): "Todos os laboratórios" ou um deles, com o papel da pessoa em cada um ("Lab X · Bolsista", "· Colaborador", "· Revisor", "· Coordenação"). Aparece para quem tem dois ou mais laboratórios e fica guardado no aparelho. Escolher um laboratório que a pessoa coordena também o coloca em foco na seção de coordenação.
+- **Início:** junta tudo de todos os laboratórios ou mostra só o escolhido; cada laboratório traz o papel com esses nomes; com vários laboratórios, o relatório da vez e o plano em edição mostram o nome do laboratório; o colaborador vê "Onde você colabora", com os quadros de tarefas dos projetos.
+- **"Um plano por pessoa":** a busca por `[0]` e `single()` em planos achou um caso. O atalho "Relatório da vez" levava ao primeiro plano homologado; com mais de um, agora abre "Meus planos" para a pessoa escolher.
+- "Minhas pendências" não existe como tela no app (é a ferramenta do assistente); no app, o Início faz esse papel.
+
+### Seed e testes
+
+- **Seed** (`supabase/seed.sql`, IDs próprios, senha `lab-local-123`): a Marina (`tres.labs@lab.local`) é bolsista no Lab H2 Um (com plano em rascunho), colaboradora no Lab H2 Dois e coordenadora do Lab H2 Três.
+- **pgTAP `042_h2_varios_laboratorios`** (25), com outra pessoa em três laboratórios e um quarto laboratório onde ela não está:
+  - no A, vê o próprio plano e não o dos outros;
+  - no B, cria e comenta tarefas e não cria plano;
+  - no C, tem o poder da coordenação, que não vale para os planos do A nem para o próprio plano;
+  - no D, não vê nada;
+  - IA: `ai_whoami` traz os três papéis e não traz o D; `ai_researcher_progress` recusa o bolsista do A;
+  - feed ICS: entra a reunião do B, não a do D;
+  - `set_member_role` e `list_lab_people` com o colaborador.
+- **Vitest** (3 novos): papéis por laboratório, agrupamento do colaborador no Início e o escopo guardado no aparelho.
+- **E2E `fluxo-fase2b-h2`**: a Marina entra, ativa a 2FA (coordenadora), vê os três laboratórios com os papéis, escolhe o Lab H2 Dois (só ele, sem o plano do Um), recarrega e a escolha continua, volta a "Todos".
+
+### JS de `/entrar`
+
+176,5 kB (sem mudança: o seletor e o escopo ficam na área logada).
+
+### O que ficou de fora
+
+- Logo do laboratório no seletor: entra com o H6.
+- Tela "Minhas pendências" própria (o Início cobre; a do assistente continua igual).
+
+### Para o responsável
+
+Autorizar, na homologação e uma por vez: `20261216000001` e depois `20261216000002`. Nada no painel do Supabase, no Google Cloud ou no Brevo.

@@ -83,6 +83,7 @@ import {
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
+  COLLABORATOR: 'Colaborador(a)',
   REVIEWER: 'Revisor(a)',
 };
 
@@ -468,7 +469,7 @@ function MembersTab({ projectId, fuso }: { projectId: string; fuso?: string }) {
                   rotulo: 'Papel',
                   todos: 'Todos os papéis',
                   valor: filtroPapel,
-                  opcoes: (['RESEARCHER', 'REVIEWER'] as const).map((r) => ({
+                  opcoes: (['RESEARCHER', 'COLLABORATOR', 'REVIEWER'] as const).map((r) => ({
                     valor: r,
                     rotulo: ROLE_LABEL[r],
                   })),
@@ -537,7 +538,7 @@ function MembersTab({ projectId, fuso }: { projectId: string; fuso?: string }) {
                         conteudoDoBotao={<DotsThree size={20} aria-hidden="true" />}
                         itens={[
                           { tipo: 'grupo', rotulo: 'Papel no projeto' },
-                          ...(['RESEARCHER', 'REVIEWER'] as const).map((r) => ({
+                          ...(['RESEARCHER', 'COLLABORATOR', 'REVIEWER'] as const).map((r) => ({
                             tipo: 'radio' as const,
                             rotulo: ROLE_LABEL[r],
                             marcado: m.role === r,
@@ -903,6 +904,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
               }}
             >
               <option value="RESEARCHER">{ROLE_LABEL.RESEARCHER}</option>
+              <option value="COLLABORATOR">{ROLE_LABEL.COLLABORATOR}</option>
               <option value="REVIEWER">{ROLE_LABEL.REVIEWER}</option>
             </SelectField>
             <TextField

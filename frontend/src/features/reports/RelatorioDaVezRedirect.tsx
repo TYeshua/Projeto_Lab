@@ -6,15 +6,17 @@ import { useReportSlots } from './reportApi';
 import { escolherPrazoDaVez, hojeIsoLocal } from './reportUtils';
 
 /**
- * "Relatórios" na navegação: leva direto ao relatório da vez do plano homologado mais
- * recente da pessoa. Sem plano homologado, mostra "Meus planos".
+ * "Relatórios" na navegação: leva direto ao relatório da vez do plano homologado da pessoa.
+ * Sem plano homologado, ou com mais de um (Fase 2B, H2: planos em vários projetos e
+ * laboratórios), mostra "Meus planos" para ela escolher.
  */
 export function RelatorioDaVezRedirect() {
   const { user } = useAuth();
   const planos = useVisiblePlans();
-  const meu = (planos.data ?? []).find(
+  const homologados = (planos.data ?? []).filter(
     (p) => ehEncarregadoDoPlano(p.meta, user?.id) && p.meta.status === 'APPROVED',
   );
+  const meu = homologados.length === 1 ? homologados[0] : undefined;
   const prazos = useReportSlots(meu?.meta.id, Boolean(meu));
 
   if (planos.isLoading || (meu && prazos.isLoading)) {

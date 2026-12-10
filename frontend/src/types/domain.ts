@@ -4,7 +4,8 @@ import type { LeftReason } from '../lib/egressos';
 // Quando houver Docker, prefira regenerar com: supabase gen types typescript --local
 
 export type AcademicLevel = 'IC' | 'MESTRADO' | 'DOUTORADO' | 'POSDOC' | 'OUTRO';
-export type MemberRole = 'REVIEWER' | 'RESEARCHER';
+/** Fase 2B (H2): COLLABORATOR participa de tarefas, demandas e agenda, sem plano. */
+export type MemberRole = 'REVIEWER' | 'RESEARCHER' | 'COLLABORATOR';
 export type MembershipStatus = 'PENDING' | 'ACTIVE' | 'REMOVED';
 export type PlanStatus =
   'DRAFT' | 'SUBMITTED' | 'NEEDS_REVISION' | 'APPROVED' | 'COMPLETED' | 'SUSPENDED' | 'CANCELLED';

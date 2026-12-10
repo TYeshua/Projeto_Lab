@@ -40,6 +40,7 @@ import { useMyProfile } from '../features/profile/profileApi';
 import { academicLevelLabel } from '../lib/academicLevel';
 import { ROTULO_TEMA, useTema, type PreferenciaTema } from '../lib/tema';
 import type { Laboratory } from '../types/domain';
+import { escolherEscopo, TODOS, useEscopoDeLab, type LabDaPessoa } from './escopoDeLab';
 import { IconeNav } from './IconeNav';
 import {
   destinosDaBarraInferior,
@@ -225,6 +226,57 @@ function SeletorDeLab({ labs, atual }: { labs: Laboratory[]; atual: Laboratory }
   );
 }
 
+/**
+ * Fase 2B (H2): escopo no topo da navegação: "Todos os laboratórios" ou um deles, com o papel da
+ * pessoa em cada um. O Início mostra só o escopo escolhido. Lembrado no aparelho.
+ */
+function SeletorDeEscopo({
+  meusLabs,
+  claro = false,
+}: {
+  meusLabs: LabDaPessoa[];
+  claro?: boolean;
+}) {
+  const escopo = useEscopoDeLab(meusLabs);
+  const coordenados = usePapeis().labs;
+  if (meusLabs.length < 2) return null;
+  return (
+    <div className="relative">
+      <label
+        htmlFor={claro ? 'escopo-de-lab-folha' : 'escopo-de-lab'}
+        className={claro ? 'mb-1 block text-texto-meta text-tinta-suave' : 'sr-only'}
+      >
+        Laboratório
+      </label>
+      <select
+        id={claro ? 'escopo-de-lab-folha' : 'escopo-de-lab'}
+        value={escopo}
+        onChange={(e) => {
+          escolherEscopo(e.target.value);
+          if (coordenados.some((l) => l.id === e.target.value)) guardarLabEmFoco(e.target.value);
+        }}
+        className={
+          claro
+            ? 'min-h-12 w-full cursor-pointer appearance-none truncate rounded-controle border border-linha bg-gelo-superficie py-2 pr-8 pl-3 text-texto text-tinta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foco'
+            : 'min-h-11 w-full cursor-pointer appearance-none truncate rounded-controle border border-sobre-petroleo-suave/40 bg-faixa-escura py-2 pr-8 pl-3 text-texto-pequeno text-sobre-petroleo focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pessego'
+        }
+      >
+        <option value={TODOS}>Todos os laboratórios</option>
+        {meusLabs.map((l) => (
+          <option key={l.id} value={l.id}>
+            {l.nome} · {l.papeis.join(', ')}
+          </option>
+        ))}
+      </select>
+      <CaretDown
+        size={14}
+        aria-hidden="true"
+        className={`pointer-events-none absolute right-3 ${claro ? 'bottom-4 text-tinta-suave' : 'top-1/2 -translate-y-1/2 text-sobre-petroleo-suave'}`}
+      />
+    </div>
+  );
+}
+
 function ListaDeSecoes({
   secoes,
   recolhida,
@@ -318,6 +370,11 @@ function BarraLateral({ onOpiniao }: { onOpiniao: () => void }) {
           </button>
         </div>
       ) : null}
+      {recolhida ? null : (
+        <div className="px-3 pb-2">
+          <SeletorDeEscopo meusLabs={papeis.meusLabs} />
+        </div>
+      )}
       <nav
         ref={navegacao}
         aria-label="Navegação principal"
@@ -470,6 +527,7 @@ function FolhasDaNavegacao({
     <>
       <Sheet aberto={folha === 'mais'} onFechar={fechar} titulo="Mais">
         <nav aria-label="Mais destinos" className="flex flex-col gap-4">
+          <SeletorDeEscopo meusLabs={papeis.meusLabs} claro />
           {papeis.labs.length > 1 && labEmFoco ? (
             <button
               type="button"

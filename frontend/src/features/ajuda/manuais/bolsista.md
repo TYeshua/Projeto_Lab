@@ -16,6 +16,8 @@ O **Início** mostra primeiro o que é sua vez: o **Relatório da vez**, com o p
 ![Início do bolsista](/manuais/b03-inicio.webp)
 _Tela 1 — O Início de uma bolsista de IC: relatório da vez atrasado, 15 relatórios validados e o progresso de cada atividade._
 
+Se você participa de mais de um laboratório, o topo do menu da esquerda tem a escolha do laboratório: **Todos os laboratórios** ou um deles, com o seu papel em cada um (Bolsista, Colaborador, Revisor, Coordenação). O Início mostra só o que você escolheu, e a escolha fica guardada no aparelho. Com **Todos**, cada plano mostra o nome do laboratório. No celular, a escolha fica no topo de **Mais**.
+
 O menu da esquerda tem **Início**, **Notificações**, **Agenda** e **Minhas tarefas**, e a seção **Pesquisa** com **Meus planos** e **Relatórios**. Este manual fica em **Ajuda**, no mesmo menu. No celular, os mesmos destinos ficam na barra de baixo e em **Mais**.
 
 ## 1. Entrar no laboratório
