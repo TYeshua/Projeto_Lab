@@ -29,7 +29,9 @@ as $$
     end
   );
 $$;
-revoke all on function public._paleta_valida(jsonb, boolean) from public, anon, authenticated;
+-- As restrições das tabelas rodam com a permissão de quem grava: função pura, liberada.
+revoke all on function public._paleta_valida(jsonb, boolean) from public, anon;
+grant execute on function public._paleta_valida(jsonb, boolean) to authenticated;
 
 alter table public.profiles
   add column palette jsonb,
