@@ -603,3 +603,79 @@ As 4 linhas de base da página do laboratório (tela-chave) foram refeitas pelo 
 - **Migração:** autorizar a `20261220000001` na homologação.
 - **Funções:** publicar de novo as funções, porque a `enviar-emails` mudou (logo no e-mail).
 - **Painel do Supabase:** nada a configurar. O bucket `laboratorios` é criado pela migração.
+
+---
+
+## H7 — Paletas de cores (60 / 30 / 10)
+
+**Data:** 10/12/2026 · **Branch:** `fase-2b-h7` · **Migração:** `20261221000001_h7_paletas.sql`
+
+### H7.1 Paletas prontas
+
+As oito paletas do prompt estão em `lib/paletas.ts`. A primeira, "Petróleo e pêssego", é a padrão: com ela não se gera CSS, e vale o `index.css` de antes.
+
+Para cada paleta, o app gera a escala completa de tokens que o `index.css` usa, no claro e no escuro: `gelo-2`, `gelo-3`, `linha`, `linha-forte`, `hover`, `tinta`, `tinta-suave`, `link`, `tint`, faixa e "sobre".
+
+- A conta é em OKLCH (`lib/cor.ts`), sem biblioteca no pacote do app. Os testes conferem a conta contra o culori, que é só de desenvolvimento.
+- Em seguida, o app **ajusta a luminosidade** até cada par de uso passar no contraste: texto ≥ 4,5:1, controles e foco ≥ 3:1. Os pares são os mesmos do T-UI-01.
+- As cores de estado (aguardando, ajuste, atrasado, desvio) não mudam com a paleta.
+- O T-UI-01 (`contraste.test.ts`) passou a gerar as oito paletas e conferir todos os pares nos dois temas: são 16 testes novos.
+
+### H7.2 Onde vale
+
+- **Pessoal:** em **Meu perfil → Aparência**, a pessoa escolhe a paleta e o tema.
+  - Os dois ficam em `profiles.palette` e `profiles.theme` e valem em todos os aparelhos.
+  - O tema escolhido no menu da conta também vai para o perfil.
+- **Cópia local, sem piscar:** o CSS gerado fica guardado no aparelho e entra na página antes da primeira pintura (`lib/paletaNaTela.ts`). O gerador não entra em `/entrar`.
+- **Do laboratório:** a coordenação e a vice definem a paleta em **Laboratório → Paleta do laboratório** (`laboratories.palette`, RPC `set_lab_palette`, com a segunda etapa e registro no histórico).
+  - Ela vale nas páginas do laboratório (`/lab/:id`) para quem não escolheu paleta pessoal.
+  - Ela aparece como opção **Paleta do laboratório** no perfil. Fora das páginas de um laboratório, essa opção usa a paleta do primeiro laboratório da pessoa que tiver uma.
+- **Pré-visualização ao vivo:** escolher uma paleta muda o app inteiro na hora. **Salvar** guarda, e sair da página sem salvar desfaz. **Voltar ao padrão** fica sempre à vista.
+- **Formato:** `pronta` com um id da lista, `laboratorio` (só no perfil) ou `propria` com três cores `#rrggbb`. Ele é validado pela restrição das tabelas e pelas RPCs. O assistente de IA não muda a aparência, e a varredura T-AI-C05a passou a barrar a chave `palet`.
+
+### H7.3 "Sugerir paleta a partir da imagem"
+
+- **Onde fica:** ao lado da paleta, no perfil (a partir da foto) e no laboratório (a partir do logo). A imagem é baixada do Storage (sem "sujar" o canvas) e reduzida para cerca de 64 × 64.
+- **Como agrupa as cores:** k-médias em OKLab, com k = 5 e início determinístico pelos pontos mais distantes. Quase-brancos, quase-pretos e cinzas ficam de fora.
+- **Como monta a paleta:**
+  - a dominante vira a **principal**;
+  - a de matiz mais distante, com croma ≥ 0,06, vira o **destaque**; se só houver uma cor, o destaque é o complemento dela;
+  - a **base** é a principal com luminosidade 0,975 e croma de 0,005 a 0,012;
+  - a principal escurece e o destaque clareia até passarem no contraste.
+- **Sem cor aproveitável** (imagem cinza): o app avisa e sugere a paleta pronta mais próxima.
+- **Na tela:** a sugestão aparece com **Usar esta paleta**, **Ajustar** (três seletores de cor) e **Descartar**.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| pgTAP `047_h7_paletas` | 20 |
+| Vitest (contraste das paletas e conta de cor) | 17 |
+| Vitest (sugestão, seletor, aplicação) | 9 |
+| E2E `fluxo-fase2b-h7` | 1 |
+| Banco de telas | tela `paleta-floresta` (chave): linha de base nova; axe, reflow e foco nas quatro variações |
+
+- **pgTAP:**
+  - paleta pronta, própria, do laboratório e padrão;
+  - id inexistente, cor fora do formato, campo a mais e tema inválido são recusados, também pela tabela;
+  - o assistente de IA não muda a aparência;
+  - só a coordenação do próprio laboratório muda a paleta dele, e o laboratório não aponta para si mesmo;
+  - cada troca fica no histórico, e os membros leem a paleta.
+- **Vitest:**
+  - as imagens sintéticas pedidas no prompt: logo azul e laranja, foto em tons de cinza e logo em fundo branco;
+  - os tokens da paleta sugerida passam no contraste;
+  - as oito opções aparecem, com a padrão marcada;
+  - "Paleta do laboratório" e "Própria" aparecem quando existem;
+  - a paleta entra na página e é relida do aparelho;
+  - o CSS cobre os três blocos (claro, escuro do sistema e escuro escolhido);
+  - a resolução da escolha (pronta, própria, do laboratório, padrão).
+- **E2E:** a pesquisadora escolhe "Floresta e areia" e a página muda na hora. Ela salva, roda o axe e recarrega, e a paleta continua. Depois volta ao padrão.
+
+### JS de `/entrar`
+
+177,3 kB gzip, contra 177,0 kB antes, dentro do teto de 180 kB. Só o aplicador da cópia local entra na abertura. O gerador e a sugestão vêm com a área logada.
+
+### Para o responsável
+
+- **Migração:** autorizar a `20261221000001` na homologação.
+- **Painel:** nada a configurar.
