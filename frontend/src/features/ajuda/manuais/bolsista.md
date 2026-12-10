@@ -248,6 +248,17 @@ Os avisos também chegam por e-mail. Em **Meu perfil → Notificações por e-ma
 ![Notificações](/manuais/b09-notificacoes.webp)
 _Tela 16 — As notificações, com as não lidas em destaque._
 
+### Mensagens
+
+Em **Mensagens**, no menu, você conversa com a coordenação, a vice e quem orienta ou revisa no seu laboratório. O número ao lado mostra as mensagens não lidas. Para começar, toque em **Nova conversa** e escolha a pessoa, ou use **Mandar mensagem** na ficha dela. Conversar com outros pesquisadores só funciona se a coordenação ligar essa opção no laboratório.
+
+- Escreva e toque em **Enviar** (no computador, **Ctrl+Enter** também envia). O texto vai como está, sem formatação, com até 4.000 caracteres.
+- **Anexar PDF ou imagem** junta um arquivo de até 5 MB.
+- Nas suas mensagens, **Editar** corrige o texto (aparece "editada") e **Apagar** deixa no lugar "Mensagem apagada".
+- Só vocês dois leem a conversa. A coordenação não lê conversas de que não participa, e o assistente de IA não tem acesso.
+- Quando chega mensagem, você recebe um aviso, e um e-mail se escolheu assim. Eles dizem só quem escreveu, nunca o texto. Enquanto você não abrir a conversa, as mensagens seguintes só aumentam a contagem do mesmo aviso.
+- Se a pessoa sair do laboratório, ela aparece como "Ex-membro" e a conversa fica só para leitura.
+
 ## 7. Perfil, segurança, conexões e celular
 
 Abra **Meu perfil** pelo seu nome, no canto inferior do menu (no celular, pelo círculo com suas iniciais no topo).
