@@ -8,6 +8,7 @@ import {
   sessaoIncompleta,
   type SituacaoDuasEtapas,
 } from './duasEtapas';
+import { idDaSessao } from './sessaoIncompleta';
 
 describe('Fase 2A — currículos e matrícula (A1, A3)', () => {
   it('T-FE-2A-A1: matrícula aceita letras, números, ponto, hífen e barra (3 a 30)', () => {
@@ -107,6 +108,21 @@ describe('Fase 2A — verificação em duas etapas (A4)', () => {
     ).toBe(false);
     expect(sessaoIncompleta({ access_token: token(), user: {} })).toBe(false);
     expect(sessaoIncompleta(null)).toBe(false);
+  });
+
+  it('T-FE-2B-H0a: sessão aal1 que o banco confirmou como confiável não pede o código', () => {
+    const token = (aal: string, session_id?: string) =>
+      `x.${btoa(JSON.stringify({ sub: 'u1', aal, session_id })).replace(/=+$/, '')}.y`;
+    const verificado = [{ status: 'verified' }];
+    const sessao = { access_token: token('aal1', 's1'), user: { factors: verificado } };
+    expect(idDaSessao(sessao)).toBe('s1');
+    expect(sessaoIncompleta(sessao, new Set(['s1']))).toBe(false);
+    expect(sessaoIncompleta(sessao, new Set(['outra']))).toBe(true);
+    expect(sessaoIncompleta(sessao)).toBe(true);
+    // Sem session_id no token, a confiança não vale.
+    const semId = { access_token: token('aal1'), user: { factors: verificado } };
+    expect(sessaoIncompleta(semId, new Set(['undefined']))).toBe(true);
+    expect(idDaSessao(null)).toBeNull();
   });
 
   it('T-FE-2A-A4e: formatos dos códigos', () => {

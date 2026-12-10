@@ -94,7 +94,7 @@ export function ConsentimentoPage() {
           ) : (
             <Link
               to="/entrar/verificacao"
-              state={{ from: `${location.pathname}${location.search}` }}
+              state={{ from: `${location.pathname}${location.search}`, confirmar: true }}
               className="font-medium text-petroleo-link underline underline-offset-2"
             >
               Confirmar com o código do aplicativo

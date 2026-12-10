@@ -16,6 +16,10 @@ Itens conhecidos que ficaram fora das etapas entregues, com a origem e o motivo.
 | Tirar o `supabase-js` de `/entrar` (login por `fetch` direto ao Auth) | ESPEC-IA A0 (meta de ≤ −8% do JS de `/entrar`) | Mudança de segurança no login; merece etapa própria | Hoje: 178,8 kB, com teto de 180 |
 | Gemini como assistente | ESPEC-IA C5 | O Gemini só aceita apps MCP personalizados para maiores de 18 anos nos EUA | A ajuda diz "Ainda não disponível no Brasil" |
 | Logotipo do assistente na tela de consentimento | IA-2 | O `logo_uri` vem do registro dinâmico, sem verificação; mostrar a imagem ajudaria um impostor | Hoje a tela mostra o nome e o domínio de retorno |
-| Login com Google e Microsoft (ESPEC A1) | IA-4 | Não pedido agora; pesaria no `/entrar`, a 0,5 kB do teto | Depende de tirar o `supabase-js` de `/entrar` (item acima) |
+| Login com Microsoft (ESPEC A1) | IA-4; o Google entrou na Fase 2B (H0.3) | Não pedido na 2B | Exige a declaração `xms_edov` no app do Entra para ligar contas pelo e-mail |
 | Outlook e Microsoft Teams | IA-4 | Decisão do responsável: depois, numa etapa própria | Precisa de app no Microsoft Entra |
 | Selo da sincronização na reunião ("No seu Google Agenda", "tentar de novo") | IA-4 | As RPCs existem; falta a tela | `my_event_sync_status`, `retry_agenda_sync` |
+| Conversas em grupo | Fase 2B (H4) | A 2B entrega só mensagens diretas | — |
+| Retenção de mensagens (apagar depois de N meses) | Fase 2B (H4) | Pede decisão de prazo e de LGPD | — |
+| Tema por projeto | Fase 2B (H7) | A paleta é por laboratório | — |
+| Notificações push | Fase 2B (H5) | O e-mail cobre o aviso fora do app nesta fase | Exige service worker com push e chaves VAPID |

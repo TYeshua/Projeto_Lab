@@ -1,9 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { Aviso, Button, CampoDeCodigo, Carregando, TextField } from '../../components';
+import { Aviso, Button, CampoDeCodigo, Carregando, Checkbox, TextField } from '../../components';
 import { mensagemParaUsuario } from '../../lib/db';
+import { queryClient } from '../../lib/queryClient';
+import { sessaoIncompleta } from '../../lib/sessaoIncompleta';
 import { codigoRecuperacaoValido, codigoTotpValido } from '../../lib/duasEtapas';
 import { readPendingInvite } from '../invites/pendingInvite';
+import { confiarNesteAparelho } from './aparelhoConfiavelApi';
 import { useAuth } from './AuthContext';
 import { AuthLayout } from './AuthLayout';
 import { destinoDepoisDoLogin } from './authRedirect';
@@ -12,9 +15,12 @@ import { confirmarCodigo, fatorVerificado, usarCodigoRecuperacao } from './duasE
 /**
  * Segunda etapa do login (Fase 2A, A4): o código de 6 dígitos do aplicativo autenticador ou,
  * sem o celular, um código de recuperação (que desliga a verificação e pede o cadastro de novo).
+ * Fase 2B (H0.2): com a caixa marcada, este aparelho não pede o código por 30 dias. Com
+ * `state.confirmar`, pede o código mesmo numa sessão aceita pelo aparelho confiável (autorizar
+ * um assistente de IA exige o código digitado).
  */
 export function VerificacaoPage() {
-  const { user, loading, segundaEtapaPendente, signOut } = useAuth();
+  const { user, session, loading, segundaEtapaPendente, signOut } = useAuth();
   const location = useLocation();
   const [modo, setModo] = useState<'aplicativo' | 'recuperacao'>('aplicativo');
   const [erro, setErro] = useState<string | null>(null);
@@ -24,13 +30,16 @@ export function VerificacaoPage() {
   const campoRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const [recusas, setRecusas] = useState(0);
+  const [confiar, setConfiar] = useState(true);
 
   if (loading) return <Carregando forma="pagina" rotulo="Verificando sua sessão…" />;
   if (!user) return <Navigate to="/entrar" replace />;
-  if (recuperado && !segundaEtapaPendente) {
+  const confirmar = Boolean((location.state as { confirmar?: boolean } | null)?.confirmar);
+  const pedeCodigo = segundaEtapaPendente || (confirmar && sessaoIncompleta(session));
+  if (recuperado && !pedeCodigo) {
     return <Navigate to="/perfil" replace state={{ duasEtapasRemovidas: true }} />;
   }
-  if (!segundaEtapaPendente) {
+  if (!pedeCodigo) {
     return <Navigate to={destinoDepoisDoLogin(location.state, readPendingInvite())} replace />;
   }
 
@@ -59,6 +68,9 @@ export function VerificacaoPage() {
           return;
         }
         await confirmarCodigo(fator.id, codigo);
+        void queryClient.invalidateQueries({ queryKey: ['duas-etapas'] });
+        // A sessão já é aal2 e a tela segue; o registro termina em segundo plano.
+        if (confiar && user) void confiarNesteAparelho(user.id);
       } else {
         const aceito = await usarCodigoRecuperacao(codigo);
         if (!aceito) {
@@ -89,6 +101,16 @@ export function VerificacaoPage() {
     >
       <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         {erro ? <Aviso tom="erro">{erro}</Aviso> : null}
+        {/* Antes do campo: completar as 6 casas já envia. */}
+        {aplicativo ? (
+          <Checkbox
+            id="confiar-aparelho"
+            label="Não pedir o código neste aparelho por 30 dias"
+            hint="Desmarque em computador compartilhado. Você pode remover o aparelho em Perfil, Segurança."
+            checked={confiar}
+            onChange={(e) => setConfiar(e.target.checked)}
+          />
+        ) : null}
         {aplicativo ? (
           <CampoDeCodigo
             key="aplicativo"

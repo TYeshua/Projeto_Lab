@@ -48,9 +48,13 @@ Os códigos de recuperação aparecem uma única vez. Cada um vale para uma entr
 
 ### Entrar nas próximas vezes
 
-1. Em **Entrar**, digite e-mail e senha.
+1. Em **Entrar**, digite e-mail e senha, ou toque em **Entrar com Google** se o seu e-mail de login for uma conta Google.
 2. Na tela **Verificação em duas etapas**, digite o **Código do aplicativo**. O app envia sozinho quando o sexto número é digitado.
 3. Sem o celular, troque para **Código de recuperação** e use um dos códigos guardados.
+
+A caixa **Não pedir o código neste aparelho por 30 dias** vem marcada. Deixe marcada no seu computador e no seu celular: nesses aparelhos, a entrada pede só a senha (ou o Google) por 30 dias. Desmarque antes de digitar o código em computador compartilhado. A lista dos aparelhos fica em **Meu perfil → Segurança → Aparelhos confiáveis**, com **Remover** e **Remover todos**. Trocar a senha, desativar a verificação ou usar um código de recuperação remove todos.
+
+Algumas ações sempre pedem o código, mesmo num aparelho confiável: gerar novos códigos de recuperação e autorizar um assistente de IA.
 
 Esqueceu a senha? Toque em **Esqueci minha senha**, informe o e-mail e use o link que chegar para **Criar senha nova**.
 
@@ -442,19 +446,19 @@ Com o assistente conectado, o botão **Perguntar à IA** abre o Claude ou o Chat
 
 Abra **Meu perfil** pelo seu nome, no canto inferior do menu (no celular, pelo círculo com suas iniciais no topo).
 
-| Parte do perfil              | O que fazer                                                                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Foto                         | Escolha uma foto ou **Remover foto**. Colegas do laboratório e a coordenação veem.                                                                           |
-| Dados pessoais               | **Nome completo** e **Seu nível atual**. Toque em **Salvar perfil**.                                                                                         |
-| Vínculo institucional        | **Matrícula** e **Universidade ou órgão** (opcionais). Só você e a coordenação veem.                                                                         |
-| Banco de egressos            | **Manter meu contato no banco de egressos** deixa seu e-mail visível para a coordenação depois que você sair de um projeto.                                  |
-| Currículos                   | **Adicionar currículo**: escolha o **Tipo** (Lattes, ORCID e outros) e adicione **Por link** ou **Por arquivo PDF**.                                         |
-| Senha                        | **Nova senha**, **Confirmar nova senha** e **Alterar senha**.                                                                                                |
-| Verificação em duas etapas   | Veja quantos **Códigos de recuperação restantes** você tem, use **Gerar novos códigos de recuperação** ou **Trocar de aplicativo** quando trocar de celular. |
-| Aparência                    | Tema claro, escuro ou o do sistema, para este navegador.                                                                                                     |
-| Conexões e Assistentes de IA | Veja a seção 11.                                                                                                                                             |
-| Vínculos                     | Seus projetos e papéis.                                                                                                                                      |
-| Conta                        | **Solicitar exclusão da conta**: a equipe responsável confirma por e-mail antes de encerrar, respeitando a guarda dos relatórios.                            |
+| Parte do perfil              | O que fazer                                                                                                                                                                                                                      |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foto                         | Escolha uma foto ou **Remover foto**. Colegas do laboratório e a coordenação veem.                                                                                                                                               |
+| Dados pessoais               | **Nome completo** e **Seu nível atual**. Toque em **Salvar perfil**.                                                                                                                                                             |
+| Vínculo institucional        | **Matrícula** e **Universidade ou órgão** (opcionais). Só você e a coordenação veem.                                                                                                                                             |
+| Banco de egressos            | **Manter meu contato no banco de egressos** deixa seu e-mail visível para a coordenação depois que você sair de um projeto.                                                                                                      |
+| Currículos                   | **Adicionar currículo**: escolha o **Tipo** (Lattes, ORCID e outros) e adicione **Por link** ou **Por arquivo PDF**.                                                                                                             |
+| Senha                        | **Nova senha**, **Confirmar nova senha** e **Alterar senha**.                                                                                                                                                                    |
+| Verificação em duas etapas   | Veja quantos **Códigos de recuperação restantes** você tem, use **Gerar novos códigos de recuperação** ou **Trocar de aplicativo** quando trocar de celular. Em **Aparelhos confiáveis**, remova um aparelho perdido ou vendido. |
+| Aparência                    | Tema claro, escuro ou o do sistema, para este navegador.                                                                                                                                                                         |
+| Conexões e Assistentes de IA | Veja a seção 11.                                                                                                                                                                                                                 |
+| Vínculos                     | Seus projetos e papéis.                                                                                                                                                                                                          |
+| Conta                        | **Solicitar exclusão da conta**: a equipe responsável confirma por e-mail antes de encerrar, respeitando a guarda dos relatórios.                                                                                                |
 
 ![Perfil e segurança](/manuais/c17-perfil-seguranca.webp)
 _Tela 19 — O perfil: troca de senha e o quadro da verificação em duas etapas (aqui ainda desligada, como aparece antes da ativação)._

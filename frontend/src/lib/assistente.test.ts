@@ -37,6 +37,27 @@ describe('IA-2 · regras do conector', () => {
     });
   });
 
+  it('sessão aceita por aparelho confiável também confirma o código (H0)', () => {
+    expect(
+      decidirConsentimento({
+        ...base,
+        has_verified_factor: true,
+        aal: 'aal2',
+        code_verified: false,
+        trusted_device: true,
+      }),
+    ).toEqual({ tipo: 'confirmar-codigo' });
+    expect(
+      decidirConsentimento({
+        ...base,
+        has_verified_factor: true,
+        aal: 'aal2',
+        code_verified: true,
+        trusted_device: false,
+      }),
+    ).toEqual({ tipo: 'pode' });
+  });
+
   it('coordenação sem 2FA precisa ativar antes, mesmo no prazo de carência', () => {
     expect(
       decidirConsentimento({

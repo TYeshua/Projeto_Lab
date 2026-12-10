@@ -20,12 +20,14 @@ import {
 } from '../../lib/duasEtapas';
 import { CadastroDuasEtapas, CodigosDeRecuperacao } from '../auth/CadastroDuasEtapas';
 import {
+  confirmarCodigo,
   desativarComCodigo,
   fatorVerificado,
   gerarCodigosRecuperacao,
   usarCodigoRecuperacao,
   useSituacaoDuasEtapas,
 } from '../auth/duasEtapasApi';
+import { AparelhosConfiaveis } from './AparelhosConfiaveis';
 
 /** Sem resposta do banco (demonstração e banco de telas): conta sem fator e sem obrigação. */
 const SEM_SITUACAO: SituacaoDuasEtapas = {
@@ -40,6 +42,9 @@ const SEM_SITUACAO: SituacaoDuasEtapas = {
 
 type Tela = { tipo: 'resumo' } | { tipo: 'codigos'; codigos: string[] } | { tipo: 'cadastro' };
 
+/** Ações que pedem o código atual. "gerar": a sessão entrou pelo aparelho confiável (H0). */
+type AcaoComCodigo = 'desativar' | 'trocar' | 'gerar';
+
 /** Segurança da conta (Fase 2A, A4): verificação em duas etapas por aplicativo autenticador. */
 export function SegurancaSection() {
   const situacao = useSituacaoDuasEtapas();
@@ -48,13 +53,24 @@ export function SegurancaSection() {
     (location.state as { duasEtapasRemovidas?: boolean } | null)?.duasEtapasRemovidas,
   );
   const [tela, setTela] = useState<Tela>({ tipo: 'resumo' });
-  const [dialogo, setDialogo] = useState<'desativar' | 'trocar' | null>(null);
+  const [dialogo, setDialogo] = useState<AcaoComCodigo | null>(null);
   const [gerando, setGerando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   const voltar = () => {
     setTela({ tipo: 'resumo' });
     void situacao.refetch();
+  };
+
+  const gerar = () => {
+    setErro(null);
+    setGerando(true);
+    gerarCodigosRecuperacao()
+      .then((codigos) => setTela({ tipo: 'codigos', codigos }))
+      .catch((err: unknown) =>
+        setErro(mensagemParaUsuario(err, 'Não foi possível gerar os códigos.')),
+      )
+      .finally(() => setGerando(false));
   };
 
   const dados = situacao.data ?? SEM_SITUACAO;
@@ -112,16 +128,8 @@ export function SegurancaSection() {
           <Button
             variante="secundario"
             carregando={gerando}
-            onClick={() => {
-              setErro(null);
-              setGerando(true);
-              gerarCodigosRecuperacao()
-                .then((codigos) => setTela({ tipo: 'codigos', codigos }))
-                .catch((err: unknown) =>
-                  setErro(mensagemParaUsuario(err, 'Não foi possível gerar os códigos.')),
-                )
-                .finally(() => setGerando(false));
-            }}
+            // Códigos novos exigem o código digitado nesta sessão, não só o aparelho confiável.
+            onClick={() => (dados.code_verified === false ? setDialogo('gerar') : gerar())}
           >
             Gerar novos códigos de recuperação
           </Button>
@@ -132,6 +140,7 @@ export function SegurancaSection() {
             Desativar
           </Button>
         </div>
+        <AparelhosConfiaveis sessaoPeloAparelho={dados.trusted_device === true} />
       </div>
     );
   }
@@ -150,7 +159,8 @@ export function SegurancaSection() {
         onRemovido={(acao) => {
           setDialogo(null);
           void situacao.refetch();
-          setTela(acao === 'trocar' ? { tipo: 'cadastro' } : { tipo: 'resumo' });
+          if (acao === 'gerar') gerar();
+          else setTela(acao === 'trocar' ? { tipo: 'cadastro' } : { tipo: 'resumo' });
         }}
       />
     </Section>
@@ -176,17 +186,20 @@ function Explicacao({ situacao }: { situacao: SituacaoDuasEtapas }) {
   );
 }
 
-/** Remover ou trocar o aplicativo exige o código atual ou um código de recuperação. */
+/**
+ * Remover ou trocar o aplicativo exige o código atual ou um código de recuperação. Gerar códigos
+ * novos numa sessão aceita pelo aparelho confiável exige o código do aplicativo.
+ */
 function ConfirmarRemocao({
   acao,
   obrigatoria,
   onFechar,
   onRemovido,
 }: {
-  acao: 'desativar' | 'trocar' | null;
+  acao: AcaoComCodigo | null;
   obrigatoria: boolean;
   onFechar: () => void;
-  onRemovido: (acao: 'desativar' | 'trocar') => void;
+  onRemovido: (acao: AcaoComCodigo) => void;
 }) {
   const [recuperacao, setRecuperacao] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -224,7 +237,8 @@ function ConfirmarRemocao({
         }
       } else {
         const fator = await fatorVerificado();
-        if (fator) await desativarComCodigo(fator.id, codigo);
+        if (fator && acao === 'gerar') await confirmarCodigo(fator.id, codigo);
+        else if (fator) await desativarComCodigo(fator.id, codigo);
       }
       setRecuperacao(false);
       onRemovido(acao);
@@ -238,19 +252,28 @@ function ConfirmarRemocao({
   };
 
   const trocar = acao === 'trocar';
+  const gerarCodigos = acao === 'gerar';
   return (
     <Dialog
       aberto={acao !== null}
       onFechar={fechar}
-      titulo={trocar ? 'Trocar de aplicativo?' : 'Desativar a verificação em duas etapas?'}
+      titulo={
+        gerarCodigos
+          ? 'Gerar novos códigos de recuperação?'
+          : trocar
+            ? 'Trocar de aplicativo?'
+            : 'Desativar a verificação em duas etapas?'
+      }
       descricao={
-        trocar
-          ? 'Confirme com o código atual. Depois, cadastre o aplicativo novo.'
-          : 'Confirme com o código atual. A entrada volta a pedir só a senha.'
+        gerarCodigos
+          ? 'Você entrou sem o código, por este aparelho confiável. Confirme com o código do aplicativo.'
+          : trocar
+            ? 'Confirme com o código atual. Depois, cadastre o aplicativo novo.'
+            : 'Confirme com o código atual. A entrada volta a pedir só a senha.'
       }
     >
       <form noValidate className="flex flex-col gap-4" onSubmit={(e) => void onSubmit(e)}>
-        {obrigatoria && !trocar ? (
+        {obrigatoria && acao === 'desativar' ? (
           <Aviso tom="atencao">
             Para o seu papel, a verificação é obrigatória: a gestão fica bloqueada até você
             cadastrar um aplicativo de novo.
@@ -281,22 +304,28 @@ function ConfirmarRemocao({
             recusas={recusas}
           />
         )}
-        <button
-          type="button"
-          className="min-h-11 self-start text-texto-pequeno font-medium text-petroleo-link underline-offset-2 hover:underline"
-          onClick={() => {
-            setRecuperacao(!recuperacao);
-            setErro(null);
-          }}
-        >
-          {recuperacao ? 'Usar o código do aplicativo' : 'Usar um código de recuperação'}
-        </button>
+        {gerarCodigos ? null : (
+          <button
+            type="button"
+            className="min-h-11 self-start text-texto-pequeno font-medium text-petroleo-link underline-offset-2 hover:underline"
+            onClick={() => {
+              setRecuperacao(!recuperacao);
+              setErro(null);
+            }}
+          >
+            {recuperacao ? 'Usar o código do aplicativo' : 'Usar um código de recuperação'}
+          </button>
+        )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variante="secundario" onClick={fechar}>
             Cancelar
           </Button>
-          <Button type="submit" variante={trocar ? 'principal' : 'perigo'} carregando={enviando}>
-            {trocar ? 'Confirmar e trocar' : 'Desativar'}
+          <Button
+            type="submit"
+            variante={acao === 'desativar' ? 'perigo' : 'principal'}
+            carregando={enviando}
+          >
+            {gerarCodigos ? 'Confirmar e gerar' : trocar ? 'Confirmar e trocar' : 'Desativar'}
           </Button>
         </div>
       </form>

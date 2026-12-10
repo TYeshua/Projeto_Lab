@@ -43,7 +43,7 @@ Depois do cadastro, o seu pedido de entrada vai para a coordenação. Enquanto e
 
 ### Entrar nas próximas vezes
 
-Na tela **Entrar**, digite e-mail e senha. Esqueceu a senha? Toque em **Esqueci minha senha**, informe o e-mail e use o link que chegar para **Criar senha nova**. Se você ativar a verificação em duas etapas (opcional para bolsistas, veja a seção 7), o app pede também o código do celular.
+Na tela **Entrar**, digite e-mail e senha, ou toque em **Entrar com Google** se o seu e-mail for uma conta Google (a conta é a mesma). Esqueceu a senha? Toque em **Esqueci minha senha**, informe o e-mail e use o link que chegar para **Criar senha nova**. Se você ativar a verificação em duas etapas (opcional para bolsistas, veja a seção 7), o app pede também o código do celular.
 
 Quando os Termos de uso mudam, o app mostra o que mudou e pede **Aceitar e continuar**.
 
@@ -261,6 +261,8 @@ Com ela, além da senha, a entrada pede um código de 6 números do celular.
 2. Instale um aplicativo autenticador (Microsoft Authenticator, Google Authenticator ou Authy) e leia o QR code.
 3. Digite o código do aplicativo e toque em **Confirmar e ativar**.
 4. Guarde os 10 códigos de recuperação (**Copiar os códigos** ou **Baixar arquivo .txt**). Eles servem para entrar sem o celular.
+
+Na entrada, a caixa **Não pedir o código neste aparelho por 30 dias** vem marcada: no seu celular e no seu computador, o código só volta a ser pedido depois de 30 dias. Em computador compartilhado, desmarque antes de digitar o código. Os aparelhos aparecem em **Aparelhos confiáveis**, com **Remover**.
 
 ### Conexões e assistente de IA
 
