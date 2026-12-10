@@ -17,7 +17,7 @@ export type NomeIconeNav =
   | 'House'
   | 'CalendarBlank'
   | 'Bell'
-  | 'ChatCircleText'
+  | 'ChatsCircle'
   | 'Notebook'
   | 'FileText'
   | 'Tray'
@@ -159,7 +159,7 @@ export function montarSecoes(p: Papeis, labEmFoco: Laboratory | null): SecaoNav[
           id: 'mensagens',
           rotulo: 'Mensagens',
           para: '/mensagens',
-          icone: 'ChatCircleText',
+          icone: 'ChatsCircle',
           contador: p.mensagens,
           rotuloContador:
             p.mensagens === 1 ? '1 mensagem não lida' : `${p.mensagens} mensagens não lidas`,

@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Dialog, useToast } from '../../components';
-import { ChatCircleText } from '../../components/icones';
+import { ChatsCircle } from '../../components/icones';
 import { mensagemParaUsuario } from '../../lib/db';
 import { useContatos, useIniciarConversa } from './mensagensApi';
 
@@ -41,7 +41,7 @@ export function MandarMensagem({
       <Button
         variante="secundario"
         sobreFaixa={sobreFaixa}
-        icone={<ChatCircleText size={16} />}
+        icone={<ChatsCircle size={16} />}
         carregando={iniciar.isPending}
         onClick={() => (labs.length === 1 && labs[0] ? abrir(labs[0].lab_id) : setEscolher(true))}
       >
