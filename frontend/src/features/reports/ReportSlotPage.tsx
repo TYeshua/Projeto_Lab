@@ -14,6 +14,7 @@ import { formatarPeriodo } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
 import { ehEncarregadoDoPlano, equipeDoPlano, usePlan } from '../plans/planApi';
 import { usePlanRole } from '../plans/usePlanRole';
+import { CorrecaoPelaCoordenacao } from './CorrecaoPelaCoordenacao';
 import { useReportBySlot, useReportSlots, useResubmitReport, useSubmitReport } from './reportApi';
 import { ReportForm, type ReportFormSubmitData } from './ReportForm';
 import { hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
@@ -177,7 +178,12 @@ export function ReportSlotPage() {
           onSubmitReport={handleFormSubmit}
         />
       ) : existing ? (
-        <ReportViewSection report={existing} />
+        <>
+          <ReportViewSection report={existing} />
+          {papel.comoCoordenacao && existing.researcher_id !== user?.id ? (
+            <CorrecaoPelaCoordenacao report={existing} />
+          ) : null}
+        </>
       ) : (
         <EmptyState
           titulo={

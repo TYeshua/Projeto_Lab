@@ -158,6 +158,10 @@ export interface PlanPermissions {
   is_owner: boolean;
   is_primary_owner?: boolean;
   is_lab_admin: boolean;
+  /** Fase 2B (H1): coordenação ou vice do laboratório, sem ser do plano. */
+  edit_as_coordination?: boolean;
+  /** Fase 2B (H1): alteração da coordenação em plano homologado ainda não registrada. */
+  changes_pending?: boolean;
 }
 
 export interface PlanTeamMember {

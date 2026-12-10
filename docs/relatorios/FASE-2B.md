@@ -94,3 +94,96 @@ A causa não está no painel, então não houve parada.
 **Google Cloud** (mesmo cliente OAuth da agenda): acrescentar `https://qwdbdiokhafrvcwairjc.supabase.co/auth/v1/callback` às URIs de redirecionamento.
 
 Passo a passo completo em `docs/CONEXOES.md` §4.5 e §4.6.
+
+---
+
+## H1 — Poder da coordenação sobre planos
+
+**Data:** 09/12/2026 · **Branch:** `fase-2b-h1` · **Migrações:** `20261215000001_h1_poder_sobre_planos.sql`, `20261215000002_h1_relatorios_e_perfil.sql`
+
+Esta etapa muda uma regra de fundação, a pedido do responsável. Nenhum teste de segurança da 2A precisou ser quebrado. Um teste da 1A (T-DB-1A-02j, "rascunho do bolsista não é homologado direto") continuou valendo: a homologação direta do rascunho ficou só para o plano **criado pela coordenação**, como pede o H1.1. Dois testes antigos mudaram: o da versão dos termos (T-DB-2A-A5), que sobe para `2027-02`, e o T-DB-07b da Fase 1A, que dizia que a coordenação não altera o título do plano. Essa é exatamente a regra que o H1 muda; o teste agora confirma que ela altera (T-DB-07b e 07c), e o status direto continua recusado (T-DB-07a).
+
+### Quem pode o quê
+
+Uma função decide o "poder da coordenação" sobre um plano: `coordinates_plan(plano)`. Ela é verdadeira quando a pessoa:
+
+- é coordenação ou vice do laboratório do plano, com `aal2` (código ou aparelho confiável);
+- **não** é responsável nem co-responsável pelo plano (no próprio plano, ela é bolsista);
+- não está num token do assistente de IA (`client_id` nulo).
+
+`can_edit_plan_content` (redefinida uma vez, casos no teste 040):
+1. responsável ou co-responsável, em rascunho ou ajuste;
+2. `coordinates_plan`, em qualquer situação.
+
+Orientador e revisor não editam. "Ninguém aprova o próprio plano" continua: `can_supervise_plan` segue excluindo responsável e co-responsáveis.
+
+### H1.1 Plano criado pela coordenação
+
+- `coordinator_create_plan(projeto, título, pessoa?, e-mail?, dias?)`:
+  - para um pesquisador ativo do projeto (avisado com `PLANO_ATRIBUIDO`); ou
+  - sem pessoa: convite pessoal de **uso único** (`invites.plan_id`, `invited_email`, `max_uses = 1`), e o plano fica com `researcher_id` nulo e `pending_invite_id` (check: um dos dois presente).
+- `renew_plan_invite`: novo link (o anterior deixa de valer).
+- `accept_invite` com plano: a pessoa entra **ativa** (a coordenação escolheu), vira responsável, a coordenação é avisada (`CONVITE_DE_PLANO_ACEITO`) e, se o plano já estava homologado, os prazos nascem agora. Quem já tem plano ativo no mesmo projeto recebe "peça à coordenação para confirmar"; a confirmação é a transferência (`transfer_plan`).
+- `approve_plan` aceita rascunho ou ajuste quando quem homologa tem `coordinates_plan` **e** o plano foi criado pela coordenação (`created_by`); valida as seis partes como o envio do bolsista. Auditoria: `HOMOLOGADO_PELA_COORDENACAO`.
+- Tela: **Projeto → Mais ações → Criar plano para alguém**; o editor abre direto. Na página do plano, **Coordenação do plano → Aguardando o bolsista** mostra o link, **Copiar o link** e **Gerar outro link**; **Enviar já homologado** usa o mesmo painel de homologação de sempre. Quem aceita vê **Ver o meu plano**.
+- E-mail do convite: copiar e enviar como preferir (o H5 trará o envio pelo app).
+
+### H1.2 Coordenação edita qualquer plano
+
+- Política `work_plans_update` e o gatilho `enforce_work_plan_update_rules` ganharam o ramo da coordenação: conteúdo, frequência, dia de corte, imagem e vigência; status só por RPC; responsável só por `transfer_plan`; a última aba do editor (`editor_last_tab`) é do bolsista e não muda.
+- Num plano homologado (inclusive suspenso, concluído ou cancelado), a mudança da coordenação marca `coordinator_changes_pending_at` (também pelas partes: objetivos, metodologia, cronograma, referências e dependências). **Registrar alteração** (`coordinator_publish_plan_changes`, motivo de 10 a 1000 caracteres):
+  - guarda nova versão em `plan_versions`;
+  - refaz os prazos **futuros** sem relatório (em andamento ou suspenso), respeitando "acompanhar a partir de"; nada enviado é apagado;
+  - cria o pedido de **ciência** (`plan_acknowledgements`) para responsável e co-responsáveis e avisa (`PLANO_ALTERADO_PELA_COORDENACAO`);
+  - audita com o motivo.
+- `coordinator_set_report_rules`: frequência, dia e imagem de plano homologado, já registrando.
+- `transfer_plan`: troca o responsável (pesquisador ativo do projeto, nunca a própria coordenação), com motivo; revoga convite pendente; os dois são avisados.
+- `set_plan_status`: a coordenação passa livremente entre homologado, suspenso, concluído e cancelado; os demais supervisores mantêm as transições de antes.
+- Ciência: `acknowledge_plan_change`; o bolsista vê **A coordenação alterou este plano** na página do plano, com o motivo e **Estou ciente**.
+- Tela: **Editar como coordenação** (editor com o aviso "Editando como coordenação" e **Concluir edição**), painel **Coordenação do plano** (registrar, regras de relatório, transferir) e situações completas no cartão de situação.
+- Motor: sem mudança. Ele já recalcula com a versão vigente em cada período.
+
+### H1.3 Coordenação edita o resto
+
+- `coordinator_edit_report(relatório, patch, motivo)`: texto e avanço das atividades, em qualquer estado (inclusive validado). A versão anterior vai para `report_versions` (o texto original nunca é apagado), o autor é avisado (`RELATORIO_CORRIGIDO`, com link para a página do relatório) e a auditoria guarda o antes.
+- Evidências: `coordinator_add_evidence` e `coordinator_remove_evidence` (versão guardada e aviso). No Storage, a coordenação do plano envia imagem para qualquer relatório do plano, e o arquivo só sai do bucket quando nenhum relatório o cita.
+- Perfil acadêmico: `coordinator_update_member_profile` para quem tem vínculo **ativo** no laboratório: nome, nível, matrícula, órgão, links de currículo e retirada da foto (o arquivo sai pela API do Storage, política `avatares_delete_coordenacao`). Pedir `email`, `password`, `mfa`, `factors`, `recovery_codes`, `trusted_devices` ou `terms_version` devolve 42501.
+- Tela: quadro **Correção pela coordenação** na página do relatório (correção, incluir e retirar imagem, versões anteriores) e **Editar perfil (coordenação)** na ficha da pessoa.
+- Bolsas, tarefas, status e exclusão de demandas, cancelamento de reuniões e egressos já davam controle total à coordenação (verificado). Não existe edição do texto de demanda ou de reunião para ninguém; isso seria um recurso novo, não uma permissão, e ficou de fora.
+
+### IA
+
+Nenhuma ferramenta nova. Todas as RPCs novas recusam token com `client_id`, e `coordinates_plan` também, então a sessão do assistente vinculada em `aal2` (IA-3b) continua sem editar plano, relatório, perfil ou membros (testes T-H1-15, T-H1-16, T-H1R-16, T-H1R-17).
+
+### Termos e privacidade
+
+Versão `2027-02` (`current_terms_version()` na migração 1 e `CURRENT_TERMS_VERSION`): o quadro "O que mudou" lista o poder da coordenação e o aparelho confiável. `/termos` descreve o que a coordenação pode e o que nunca pode. Todo mundo aceita de novo no próximo acesso.
+
+### Migrações (aplicar em ordem)
+
+1. `20261215000001_h1_poder_sobre_planos.sql`
+2. `20261215000002_h1_relatorios_e_perfil.sql`
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| pgTAP `040_h1_poder_sobre_planos` | Edição em qualquer estado, pendência e registro com versão, prazos refeitos sem apagar relatório, ciência, aviso e auditoria; status; plano para membro e por convite; uso único; plano ativo pede confirmação; transferência; homologar o rascunho criado pela coordenação; bolsista e revisor sem o poder novo; a coordenação no próprio plano é bolsista; outro laboratório, sem `aal2` e pela IA recebem 42501; vice com os mesmos poderes |
+| pgTAP `041_h1_relatorios_e_perfil` | 33: correção de relatório validado com versão e aviso; evidência incluída e retirada; Storage; perfil com nível, matrícula e links; dados de acesso recusados; o próprio perfil e pessoa sem vínculo fora; outro laboratório, sem `aal2` e IA recebem 42501; nenhuma RPC `coordinator_*` de senha, e-mail, 2FA ou mensagens |
+| pgTAP `020` | T-DB-2A-A5 na versão `2027-02` |
+| Vitest | 5 novos (registrar alteração, "Enviar já homologado" só no plano criado pela coordenação, link do convite, ciência, situações da coordenação) |
+| E2E `fluxo-fase2b-h1` | Coordenação com 2FA cria o laboratório, cria o plano por convite e vê o link; a pessoa abre o link, cria a conta e já é responsável pelo plano |
+
+### JS de `/entrar`
+
+176,5 kB (sem mudança).
+
+### O que ficou de fora
+
+- Linha de base visual do painel da coordenação: as fixtures do banco de telas não trazem as permissões novas. O E2E e o Vitest cobrem o painel.
+- Edição do texto de demandas e de reuniões (não existe para ninguém).
+- Upload de currículo em PDF e de foto pela coordenação (ela edita os links e retira a foto).
+
+### Para o responsável
+
+Autorizar, na homologação e uma por vez, `20261215000001` e depois `20261215000002`. Nada no painel do Supabase, no Google Cloud ou no Brevo.

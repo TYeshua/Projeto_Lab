@@ -25,10 +25,11 @@ import {
 } from './planTypes';
 
 const PLAN_SELECT = `
-  id, project_id, researcher_id, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image, editor_last_tab,
+  id, project_id, researcher_id, created_by, status, updated_at, report_frequency, due_weekday, due_day_of_month, require_image, editor_last_tab,
   title, call_notice, grant_modality, grant_type, knowledge_area, start_date, end_date, summary, introduction, justification, general_objective,
   project:umbrella_projects(id, code, title, lab_id, lab:laboratories(id, name, timezone)),
   researcher:profiles!work_plans_researcher_id_fkey(full_name, academic_level),
+  pending_invite:invites!work_plans_pending_invite_id_fkey(code, expires_at, invited_email),
   co_members:work_plan_members(user_id, user:profiles!work_plan_members_user_id_fkey(full_name, academic_level)),
   objectives:plan_objectives(id, type, description, position),
   steps:methodology_steps(id, objective_id, title, description, position),
@@ -92,6 +93,7 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       id: row.id,
       project_id: row.project_id,
       researcher_id: row.researcher_id,
+      created_by: row.created_by ?? null,
       status: row.status,
       updated_at: row.updated_at,
       report_frequency: row.report_frequency,
@@ -101,6 +103,7 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
       editor_last_tab: row.editor_last_tab ?? null,
       project: row.project,
       researcher: row.researcher,
+      pending_invite: row.pending_invite ?? null,
       co_members: row.co_members ?? [],
     },
     draft: {
@@ -138,13 +141,15 @@ export function rowToLoadedPlan(row: PlanRow): LoadedPlan {
 export function equipeDoPlano(meta: PlanMeta): PlanTeamMember[] {
   const equipe: PlanTeamMember[] = [
     {
-      user_id: meta.researcher_id,
-      full_name: meta.researcher?.full_name ?? 'Pesquisador(a)',
+      user_id: meta.researcher_id ?? '',
+      full_name: meta.researcher_id
+        ? (meta.researcher?.full_name ?? 'Pesquisador(a)')
+        : 'Aguardando o bolsista (convite)',
       academic_level: meta.researcher?.academic_level ?? null,
       is_primary: true,
     },
   ];
-  const vistos = new Set<string>([meta.researcher_id]);
+  const vistos = new Set<string>([meta.researcher_id ?? '']);
   for (const m of meta.co_members ?? []) {
     if (vistos.has(m.user_id)) continue;
     vistos.add(m.user_id);

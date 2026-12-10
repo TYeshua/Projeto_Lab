@@ -14,7 +14,12 @@ export type TipoNotificacao =
   | 'REUNIAO_MARCADA'
   | 'REUNIAO_CANCELADA'
   | 'AVANCO_PEDIDO'
-  | 'AVANCO_DECIDIDO';
+  | 'AVANCO_DECIDIDO'
+  | 'PLANO_ALTERADO_PELA_COORDENACAO'
+  | 'PLANO_ATRIBUIDO'
+  | 'CONVITE_DE_PLANO_ACEITO'
+  | 'RELATORIO_CORRIGIDO'
+  | 'PERFIL_ALTERADO_PELA_COORDENACAO';
 
 export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   RELATORIO_VENCENDO: 'Relatório vencendo',
@@ -29,6 +34,11 @@ export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   REUNIAO_CANCELADA: 'Reunião cancelada',
   AVANCO_PEDIDO: 'Avanço para homologar',
   AVANCO_DECIDIDO: 'Decisão sobre o avanço',
+  PLANO_ALTERADO_PELA_COORDENACAO: 'Plano alterado pela coordenação',
+  PLANO_ATRIBUIDO: 'Plano para você',
+  CONVITE_DE_PLANO_ACEITO: 'Convite do plano aceito',
+  RELATORIO_CORRIGIDO: 'Relatório corrigido',
+  PERFIL_ALTERADO_PELA_COORDENACAO: 'Perfil alterado pela coordenação',
 };
 
 export interface Notificacao {

@@ -265,6 +265,30 @@ Para um plano que começou antes do lab-manager, o cartão **Plano já em andame
 
 O botão **Relatório geral** (na página do plano e na do projeto) monta um documento com o plano, o planejado × realizado até a data, os relatórios validados com imagens e os comentários de revisão. Escolha a data em **Até**, toque em **Atualizar** e depois em **Imprimir ou salvar PDF**. A versão do projeto reúne todos os planos homologados. Cada geração fica registrada no histórico.
 
+### Criar um plano para alguém
+
+Em **Projeto → Mais ações → Criar plano para alguém**:
+
+1. Dê um título ao plano.
+2. Escolha **Um pesquisador deste projeto** ou **Alguém que ainda não tem conta**. No segundo caso, o app gera um convite pessoal, de uso único, já ligado ao plano. O e-mail é opcional e serve só para lembrar para quem é.
+3. Toque em **Criar e escrever o plano**. O editor abre para você escrever as seis partes.
+
+O link do convite fica na página do plano, em **Coordenação do plano → Aguardando o bolsista**, com **Copiar o link** e **Gerar outro link**. Quando a pessoa cria a conta e aceita, ela entra ativa no projeto e vira responsável pelo plano. Quem já tem um plano ativo no mesmo projeto não aceita sozinho: passe o plano para ela com **Transferir para outra pessoa**.
+
+Na página do plano, **Enviar já homologado** homologa o plano que você criou sem esperar o envio do bolsista. Se a pessoa ainda não aceitou o convite, os prazos de relatório nascem no aceite.
+
+### Editar qualquer plano do laboratório
+
+Coordenação e vice-coordenação editam o plano de qualquer pessoa do laboratório, em qualquer situação, pelo botão **Editar como coordenação** na página do plano. O editor mostra o aviso **Editando como coordenação**.
+
+- Em rascunho ou em ajuste, a mudança vale como está.
+- Num plano homologado (em andamento, suspenso, concluído ou cancelado), a página do plano mostra **Alterações da coordenação ainda não registradas**. Escreva **O que mudou e por quê** e toque em **Registrar alteração**. O app guarda uma nova versão, refaz os prazos futuros sem relatório (se a vigência mudou) e pede a ciência do bolsista. Relatórios já enviados não mudam.
+- **Regras de relatório → Mudar frequência ou prazo** troca a frequência, o dia do prazo e a exigência de imagem, já registrando a alteração.
+- **Transferir para outra pessoa** troca o responsável, com motivo. Os relatórios já enviados continuam com quem os escreveu.
+- Em **Mudar a situação do plano**, a coordenação passa livremente entre homologado, suspenso, concluído e cancelado.
+
+Você nunca age como coordenação no plano em que você mesma é responsável ou co-responsável: nele, você é bolsista e não homologa.
+
 ## 7. Revisar os relatórios
 
 Todo relatório enviado entra na **Fila de revisão** e só conta no progresso do plano depois de validado. A meta do piloto é revisar em até 72 horas.
@@ -296,6 +320,15 @@ Escreva em **Comentário para o pesquisador** e toque na decisão. Use **Próxim
 _Tela 14 — Um relatório na revisão: o relato, as atividades com percentual e o painel de decisão._
 
 Quem orienta também revisa os relatórios dos orientandos. A coordenação vê a fila do laboratório inteiro.
+
+### Corrigir um relatório
+
+Na página de um relatório de outra pessoa, o quadro **Correção pela coordenação** permite:
+
+- **Corrigir como coordenação**: o que foi feito, o que travou, os próximos passos e o avanço de cada atividade, mesmo num relatório já validado. Escreva o motivo e toque em **Salvar correção**.
+- **Imagens do relatório**: com o motivo preenchido, inclua uma imagem ou **Retire** uma evidência (por exemplo, com dado pessoal de terceiros).
+
+O texto anterior nunca é apagado: ele fica em **Versões anteriores**, e o autor recebe um aviso com o motivo.
 
 ## 8. Agenda, reuniões, avisos e demandas
 
@@ -399,6 +432,8 @@ _Tela 17 — Métricas do piloto: cada indicador com a meta e se ela foi atingid
 Mais abaixo, **Rascunhos parados há 7 dias ou mais** mostra em que parte do plano as pessoas pararam; **Por nível** e **Por pesquisador(a)** detalham os números. Os **Fatos do período** podem ser copiados (**Copiar tabela**) ou baixados (**Baixar CSV**). **Opiniões recebidas** lista o que a equipe enviou pelo botão **Dar opinião**.
 
 ### Meus orientandos e a ficha da pessoa
+
+Na ficha de alguém com vínculo ativo no laboratório, **Editar perfil (coordenação)** muda o nome exibido, o nível, a matrícula, o órgão de vínculo e retira a foto, com motivo. A pessoa recebe um aviso. E-mail de login, senha e verificação em duas etapas ficam só com ela.
 
 Quem orienta alguém ganha **Meus orientandos** no menu: cada orientando com o plano e o andamento. Tocar no nome de qualquer pessoa abre a ficha dela: currículos (Lattes, ORCID e outros) e os planos que você pode ver.
 

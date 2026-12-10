@@ -101,7 +101,10 @@ export interface PlanDraft extends PlanFields {
 export interface PlanMeta {
   id: string;
   project_id: string;
-  researcher_id: string;
+  /** Nulo só enquanto o plano criado pela coordenação aguarda o convite (Fase 2B, H1.1). */
+  researcher_id: string | null;
+  /** Quem criou o plano pela coordenação (H1.1); nulo quando o próprio bolsista criou. */
+  created_by?: string | null;
   status: PlanStatus;
   updated_at: string;
   report_frequency: ReportFrequency | null;
@@ -117,6 +120,8 @@ export interface PlanMeta {
     lab?: { id: string; name: string; timezone: string } | null;
   } | null;
   researcher: { full_name: string; academic_level: AcademicLevel | null } | null;
+  /** Convite pessoal do plano que aguarda o bolsista (só a coordenação lê). */
+  pending_invite?: { code: string; expires_at: string; invited_email: string | null } | null;
   /** Co-encarregados adicionais além do responsável principal (planos compartilhados). */
   co_members?: {
     user_id: string;
