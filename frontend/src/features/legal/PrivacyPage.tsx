@@ -77,7 +77,15 @@ export function PrivacyPage() {
                 revisões que ela acompanha, bolsas que ela já vê, planos devolvidos, tarefas
                 atribuídas e menções em comentários de tarefa (quem mencionou fica registrado à
                 parte do texto). Só a própria pessoa lê as suas notificações. Avisos de bolsa nunca
-                trazem valor. Nada é enviado por e-mail.
+                trazem valor. Cópia por e-mail, só como a pessoa escolher (seção 4).
+              </p>
+              <p className="mt-3">
+                Mensagens diretas: conversas de duas pessoas dentro de um laboratório, com texto e
+                anexos (PDF ou imagem de até 5 MB, em área privada). Só as duas pessoas da conversa
+                leem; a coordenação não lê conversas de que não participa, e o mantenedor não as lê
+                pelo painel. Quem sai do laboratório deixa de ver as conversas dele e aparece como
+                “Ex-membro” para a outra pessoa. As mensagens ficam guardadas enquanto o laboratório
+                existir. O aviso e o e-mail de mensagem nova dizem só quem escreveu, nunca o texto.
               </p>
               <p className="mt-3">
                 Agenda assinada: se você gerar o link da sua agenda (Meu perfil → Conexões), quem
@@ -121,12 +129,13 @@ export function PrivacyPage() {
               <p className="mt-3">
                 O assistente <strong className="font-semibold">nunca</strong> recebe: e-mail,
                 telefone, fotos, currículo ou Lattes de outras pessoas; valores de bolsa; dados de
-                saúde ou motivos de saída de membros; anexos de tarefas e imagens de relatórios; e
-                dados de laboratórios com o recurso desligado. Ele também não aprova, devolve nem
-                envia relatórios e planos, e não mexe em membros, convites ou papéis. Ações como
-                marcar ou cancelar as suas reuniões, criar demandas e mudar a situação de demandas e
-                tarefas só acontecem depois de o assistente mostrar um resumo e você confirmar, e
-                ficam registradas como feitas pelo assistente.
+                saúde ou motivos de saída de membros; anexos de tarefas e imagens de relatórios;
+                mensagens diretas e os avisos delas; e dados de laboratórios com o recurso
+                desligado. Ele também não aprova, devolve nem envia relatórios e planos, e não mexe
+                em membros, convites ou papéis. Ações como marcar ou cancelar as suas reuniões,
+                criar demandas e mudar a situação de demandas e tarefas só acontecem depois de o
+                assistente mostrar um resumo e você confirmar, e ficam registradas como feitas pelo
+                assistente.
               </p>
               <p className="mt-3">
                 Cada consulta do assistente fica no histórico de auditoria com o nome da ferramenta,

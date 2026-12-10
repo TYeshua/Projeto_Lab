@@ -65,6 +65,10 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
               mexem em senha, e-mail de login, verificação em duas etapas nem mensagens.
             </li>
             <li>
+              Mensagens diretas entre as pessoas do laboratório: só as duas pessoas da conversa
+              leem, e o assistente de IA não tem acesso.
+            </li>
+            <li>
               Avisos por e-mail, pelo Brevo: você escolhe por tipo (na hora, resumo diário ou só no
               app) em Meu perfil. O e-mail nunca leva valor de bolsa nem texto de relatório.
             </li>

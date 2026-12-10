@@ -2880,7 +2880,85 @@
         "created_at": "2026-11-30T13:00:00+00:00",
         "is_read": false
       }
-    ]
+    ],
+    "my_unread_messages_count": 1,
+    "my_conversations": [
+      {
+        "id": "c9200000-0000-4000-8000-000000000001",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "outra_id": "a1000000-0000-4000-8000-000000000005",
+        "outra_nome": "Marina Assunção Farias",
+        "quando": "2026-12-02T12:12:00+00:00",
+        "ultima_texto": "Pode mandar o rascunho até amanhã?",
+        "ultima_anexo": null,
+        "ultima_apagada": false,
+        "ultima_minha": false,
+        "nao_lidas": 1,
+        "pode_enviar": true
+      },
+      {
+        "id": "c9200000-0000-4000-8000-000000000002",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "outra_id": "a1000000-0000-4000-8000-000000000001",
+        "outra_nome": "Helena Duarte Vasconcelos",
+        "quando": "2026-11-30T18:30:00+00:00",
+        "ultima_texto": "Obrigada, professora!",
+        "ultima_anexo": null,
+        "ultima_apagada": false,
+        "ultima_minha": true,
+        "nao_lidas": 0,
+        "pode_enviar": true
+      }
+    ],
+    "conversation_messages": {
+      "id": "c9200000-0000-4000-8000-000000000001",
+      "lab_id": "b1000000-0000-4000-8000-000000000001",
+      "lab_nome": "Laboratório de Simulação de Poços",
+      "outra_id": "a1000000-0000-4000-8000-000000000005",
+      "outra_nome": "Marina Assunção Farias",
+      "outra_papel": "Orientação e revisão",
+      "outra_leu_em": "2026-12-01T21:05:00+00:00",
+      "pode_enviar": true,
+      "mensagens": [
+        {
+          "id": "c9300000-0000-4000-8000-000000000001",
+          "minha": true,
+          "autor": "Ana Clara Ribeiro Lobato",
+          "texto": "Professora, terminei a revisão da literatura.\nSegue o cronograma atualizado.",
+          "criada_em": "2026-12-01T20:40:00+00:00",
+          "editada_em": null,
+          "apagada": false,
+          "anexo": null
+        },
+        {
+          "id": "c9300000-0000-4000-8000-000000000002",
+          "minha": true,
+          "autor": "Ana Clara Ribeiro Lobato",
+          "texto": "",
+          "criada_em": "2026-12-01T20:41:00+00:00",
+          "editada_em": null,
+          "apagada": false,
+          "anexo": {
+            "caminho": "c9200000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000003/c9400000-0000-4000-8000-000000000001.pdf",
+            "nome": "cronograma-dezembro.pdf",
+            "tipo": "application/pdf",
+            "tamanho": 184320
+          }
+        },
+        {
+          "id": "c9300000-0000-4000-8000-000000000003",
+          "minha": false,
+          "autor": "Marina Assunção Farias",
+          "texto": "Ótimo! Li o cronograma. Pode mandar o rascunho até amanhã?",
+          "criada_em": "2026-12-02T12:12:00+00:00",
+          "editada_em": null,
+          "apagada": false,
+          "anexo": null
+        }
+      ]
+    }
   },
   "rotas": {
     "plano": "/planos/d1000000-0000-4000-8000-000000000001",
@@ -2890,6 +2968,7 @@
     "relatorioGeral": "/planos/d1000000-0000-4000-8000-000000000001/relatorio-geral",
     "tarefasPlano": "/planos/d1000000-0000-4000-8000-000000000001/tarefas",
     "minhasTarefas": "/tarefas",
-    "notificacoes": "/notificacoes"
+    "notificacoes": "/notificacoes",
+    "mensagens": "/mensagens/c9200000-0000-4000-8000-000000000001"
   }
 }

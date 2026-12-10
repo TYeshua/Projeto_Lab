@@ -1268,6 +1268,88 @@ function cenarioPesquisadorIc() {
     },
   ];
   c.rotas.notificacoes = '/notificacoes';
+  // Fase 2B (H4): mensagens diretas com a orientadora e com a coordenação.
+  const CONVERSA_MARINA = 'c9200000-0000-4000-8000-000000000001';
+  const CONVERSA_HELENA = 'c9200000-0000-4000-8000-000000000002';
+  c.rpc.my_unread_messages_count = 1;
+  c.rpc.my_conversations = [
+    {
+      id: CONVERSA_MARINA,
+      lab_id: LAB_LASP.id,
+      lab_name: LAB_LASP.name,
+      outra_id: P.marina.id,
+      outra_nome: P.marina.nome,
+      quando: emBelem(HOJE, 9, 12),
+      ultima_texto: 'Pode mandar o rascunho até amanhã?',
+      ultima_anexo: null,
+      ultima_apagada: false,
+      ultima_minha: false,
+      nao_lidas: 1,
+      pode_enviar: true,
+    },
+    {
+      id: CONVERSA_HELENA,
+      lab_id: LAB_LASP.id,
+      lab_name: LAB_LASP.name,
+      outra_id: P.helena.id,
+      outra_nome: P.helena.nome,
+      quando: emBelem(addDias(HOJE, -2), 15, 30),
+      ultima_texto: 'Obrigada, professora!',
+      ultima_anexo: null,
+      ultima_apagada: false,
+      ultima_minha: true,
+      nao_lidas: 0,
+      pode_enviar: true,
+    },
+  ];
+  c.rpc.conversation_messages = {
+    id: CONVERSA_MARINA,
+    lab_id: LAB_LASP.id,
+    lab_nome: LAB_LASP.name,
+    outra_id: P.marina.id,
+    outra_nome: P.marina.nome,
+    outra_papel: 'Orientação e revisão',
+    outra_leu_em: emBelem(addDias(HOJE, -1), 18, 5),
+    pode_enviar: true,
+    mensagens: [
+      {
+        id: 'c9300000-0000-4000-8000-000000000001',
+        minha: true,
+        autor: P.ana.nome,
+        texto: 'Professora, terminei a revisão da literatura.\nSegue o cronograma atualizado.',
+        criada_em: emBelem(addDias(HOJE, -1), 17, 40),
+        editada_em: null,
+        apagada: false,
+        anexo: null,
+      },
+      {
+        id: 'c9300000-0000-4000-8000-000000000002',
+        minha: true,
+        autor: P.ana.nome,
+        texto: '',
+        criada_em: emBelem(addDias(HOJE, -1), 17, 41),
+        editada_em: null,
+        apagada: false,
+        anexo: {
+          caminho: `${CONVERSA_MARINA}/${P.ana.id}/c9400000-0000-4000-8000-000000000001.pdf`,
+          nome: 'cronograma-dezembro.pdf',
+          tipo: 'application/pdf',
+          tamanho: 184320,
+        },
+      },
+      {
+        id: 'c9300000-0000-4000-8000-000000000003',
+        minha: false,
+        autor: P.marina.nome,
+        texto: 'Ótimo! Li o cronograma. Pode mandar o rascunho até amanhã?',
+        criada_em: emBelem(HOJE, 9, 12),
+        editada_em: null,
+        apagada: false,
+        anexo: null,
+      },
+    ],
+  };
+  c.rotas.mensagens = `/mensagens/${CONVERSA_MARINA}`;
   return c;
 }
 

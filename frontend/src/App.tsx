@@ -50,6 +50,9 @@ const AjudaPage = lazy(() =>
 const PrivacyPage = lazy(() =>
   import('./features/legal/PrivacyPage').then((m) => ({ default: m.PrivacyPage })),
 );
+const MensagensPage = lazy(() =>
+  import('./features/mensagens/MensagensPage').then((m) => ({ default: m.MensagensPage })),
+);
 const LabPage = lazy(() => import('./features/lab/LabPage').then((m) => ({ default: m.LabPage })));
 const LabDetailPage = lazy(() =>
   import('./features/lab/LabDetailPage').then((m) => ({ default: m.LabDetailPage })),
@@ -281,6 +284,8 @@ export function App() {
                       <Route path="/pessoas/:id" element={protegida(<PessoaPage />)} />
                       <Route path="/tarefas" element={protegida(<MinhasTarefasPage />)} />
                       <Route path="/notificacoes" element={protegida(<NotificacoesPage />)} />
+                      <Route path="/mensagens" element={protegida(<MensagensPage />)} />
+                      <Route path="/mensagens/:conversaId" element={protegida(<MensagensPage />)} />
                       <Route path="/lab/:labId/projetos" element={protegida(<LabProjectsPage />)} />
                       <Route path="*" element={<NaoEncontradaPage />} />
                     </Routes>

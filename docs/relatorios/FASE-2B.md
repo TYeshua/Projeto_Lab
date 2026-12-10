@@ -1,6 +1,6 @@
 # Relatório da Fase 2B — Poder da coordenação, vários laboratórios, mensagens, e-mail, identidade visual e acesso
 
-Prompt: `docs/prompts/PROMPT-FASE-2B.md`. Ordem dos blocos: H0 → H1 → H2 → H3 → H5 → H4 → H6 → H7 → H8, uma branch e um PR por bloco. Nada foi aplicado em produção nem na homologação.
+Prompt: `docs/prompts/PROMPT-FASE-2B.md`. Ordem dos blocos: H0 → H1 → H2 → H3 → H5 → H4 → H6 → H7 → H8, uma branch e um PR por bloco. Nada foi aplicado em produção. Na homologação, as migrações de cada bloco foram aplicadas uma por vez, com a autorização do responsável.
 
 Os robôs (`robos.yml` e `simulacao.yml`) foram desligados em 09/12/2026 a pedido do responsável: os testes desta fase são manuais. O `robo-diario` (manutenção, avisos e cópias) continua ligado.
 
@@ -415,3 +415,118 @@ Sem mudança relevante (as telas novas são carregadas sob demanda).
 - **Opcional:** o mesmo Brevo como SMTP do login (§5.3).
 
 Sem a chave, nada é enviado. Os e-mails ficam na fila, e quando a chave for cadastrada saem os da fila (os resumos, uma vez por dia).
+
+---
+
+## H4 — Mensagens diretas
+
+**Data:** 10/12/2026 · **Branch:** `fase-2b-h4` · **Migrações:** `20261219000001_h4_tipo_mensagem.sql` e `20261219000002_h4_mensagens.sql`. O tipo de aviso `MENSAGEM` tem uma migração própria porque o valor novo do enum só pode ser usado depois de gravado.
+
+### Como funciona
+
+- **Tabelas:**
+  - `conversations`: uma por par de pessoas e laboratório;
+  - `conversation_members`;
+  - `messages`: texto até 4.000 caracteres, `edited_at`, `deleted_at` e anexo opcional;
+  - `message_reads`: até quando cada pessoa leu a conversa, uma linha por pessoa e conversa em vez de uma por mensagem.
+- **Escrita só por RPC:** `start_conversation`, `send_message`, `edit_message`, `delete_message` e `mark_conversation_read`.
+- **Leitura:** `my_conversations`, `conversation_messages`, `my_unread_messages_count` e `my_message_contacts`. A única leitura direta é a de `messages`, para o Realtime, e a RLS a limita a quem está na conversa.
+- **Quem conversa com quem (decisão 4):**
+  - coordenação, vice e orientação (revisor ativo ou orientador num projeto do laboratório) falam com qualquer pessoa do laboratório, e qualquer pessoa fala com elas;
+  - pesquisador com pesquisador (e colaborador) só com o interruptor do laboratório ligado. O interruptor fica em **Mensagens → Conversa entre pesquisadores**, só para a coordenação e a vice, e vem desligado;
+  - a regra vale a cada envio: com o interruptor desligado, as conversas entre pesquisadores ficam só para leitura.
+- **Anexos:** bucket novo `mensagens` (PDF e imagem até 5 MiB), no caminho `<conversa>/<quem enviou>/<uuid>.<ext>`.
+  - Lê quem está na conversa.
+  - Envia só quem ainda pode mandar mensagem, e só na própria pasta.
+  - O banco confere o arquivo antes de aceitar a mensagem.
+- **Tempo real:** `messages` entrou na publicação `supabase_realtime`, que respeita a RLS. A tela assina a conversa aberta. Enquanto o canal não liga, ela consulta a cada 20 s, só com a aba visível, e mostra "Atualiza a cada 20 segundos".
+- **Telas:**
+  - **Mensagens** na navegação, com o número das não lidas;
+  - **Nova conversa**, que só lista as pessoas permitidas;
+  - **Mandar mensagem** na ficha da pessoa e no plano, para falar com a pessoa responsável pelo plano;
+  - texto puro, escapado pelo React, com as quebras de linha;
+  - editar e apagar a própria mensagem;
+  - "Lida" quando a outra pessoa abriu a conversa.
+
+### Aviso e e-mail
+
+Cada mensagem recebida atualiza o aviso **"Mensagem de Fulano"** da conversa.
+
+- O aviso nasce na primeira mensagem não lida. As seguintes só mudam a contagem ("3 mensagens novas") até a pessoa abrir a conversa, o que marca o aviso como lido.
+- O e-mail (H5, padrão **Na hora**) sai só quando o aviso nasce. Assim uma conversa animada não gasta o limite de 300 e-mails por dia.
+- O aviso e o e-mail dizem só quem escreveu, **nunca o texto**. O texto da mensagem não passa pelo Brevo.
+
+### Privacidade e segurança
+
+- **Coordenação:** não lê conversas de que não participa, nem pela RPC, nem pela tabela, nem pelos anexos (decisão 3). Os testes conferem os três caminhos.
+- **Assistente de IA (`client_id`):** não lê conversas, contatos nem anexos e não começa conversa. A ferramenta `minhas_notificacoes` deixou de trazer os avisos de mensagem.
+- **Varreduras estendidas:**
+  - a T-AI-C05a agora barra as chaves `mensag`, `message`, `convers`, `anexo` e `attachment` nas respostas `ai_*`;
+  - a varredura estática (`verificar_segredos.ts`) barra qualquer tabela, RPC ou bucket de mensagens na função `mcp`.
+- **Ex-membro:** quem sai do laboratório, ou tem a conta excluída, aparece como "Ex-membro". Essa pessoa deixa de ler as conversas daquele laboratório, e quem ficou continua lendo.
+- **Retenção:** as mensagens ficam enquanto o laboratório existir, o padrão do prompt. O prazo de retenção está no backlog.
+- **Freio de envio:** no máximo 30 mensagens por minuto por pessoa.
+- **Termos:** a privacidade, os termos e o "O que mudou" citam as mensagens. A versão continua `2027-02`, que só existe na homologação.
+
+### O que ficou de fora
+
+- **Conversas em grupo e retenção:** estão no backlog, como pedia o prompt.
+- **Contador de mensagens na barra de baixo do celular:** a barra tem só 3 ou 4 destinos, e "Mensagens" fica em "Mais". O sino conta o aviso de mensagem nova. Está no backlog.
+- **"Mandar mensagem" para quem é responsável pelo plano:** no próprio plano, o botão não aparece para essa pessoa. Para falar com a orientação, ela usa **Nova conversa**.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| pgTAP `045_h4_mensagens` | 59 |
+| Vitest | 7 |
+| E2E `fluxo-fase2b-h4` | 1 |
+| Banco de telas | tela `mensagens` (chave): linha de base nova; axe, reflow e foco nas quatro variações |
+
+- **pgTAP:**
+  - tabelas fechadas e escrita só por RPC;
+  - contatos por papel, com o interruptor desligado e ligado, e nada de outro laboratório;
+  - a mesma conversa volta, dos dois lados;
+  - texto vazio e acima de 4.000 caracteres;
+  - um aviso e um e-mail por leva de não lidas, sem o texto e com o link da conversa;
+  - não lidas, marcar como lida e o aviso lido junto;
+  - a coordenação e a colega não leem, nem pela tabela, e não escrevem;
+  - o assistente de IA não lê nem começa conversa, e `minhas_notificacoes` não traz mensagem;
+  - editar e apagar só a própria mensagem;
+  - anexo sem arquivo, fora da pasta e válido;
+  - anexo visto por quem está na conversa e não pela coordenação;
+  - interruptor só da coordenação, e conversa só para leitura depois de desligar;
+  - Ex-membro;
+  - publicação do Realtime.
+- **Vitest:**
+  - prévia na lista;
+  - texto puro (`<b>` aparece como texto);
+  - abrir marca como lida;
+  - envio pela RPC;
+  - conversa só para leitura;
+  - aviso de consulta a cada 20 s sem tempo real;
+  - "Mandar mensagem" só para quem pode receber;
+  - interruptor da coordenação.
+- **E2E:** o pesquisador do Lab H4 não vê o colega na lista e manda mensagem à orientadora, com marcas HTML que aparecem como texto. A orientadora vê o contador, lê, responde e encontra o aviso "Mensagem de…". O axe roda na conversa.
+
+### Linhas de base
+
+O item novo na navegação muda a barra lateral de todas as telas de computador com login. As 20 linhas de base do computador foram apagadas, e o CI gerou as novas. As do celular não mudam, porque "Mensagens" fica em "Mais".
+
+"Mensagens" ganhou um ícone próprio (`ChatsCircle`, duas falas). O ícone de um balão só já era o de "Dar opinião".
+
+### JS de `/entrar`
+
+176,9 kB gzip, contra 176,6 kB antes, dentro do teto de 180 kB. A tela de mensagens é carregada sob demanda.
+
+### Seed local
+
+O Lab H4 tem a coordenação `coord.h4@`, a orientadora (revisora) `orient.h4@` e os pesquisadores `pesq.h4@` e `pesq2.h4@`, com a senha `lab-local-123`, que só vale no seed local.
+
+### Para o responsável
+
+- **Migrações:** autorizar `20261219000001` e depois `20261219000002` na homologação, uma por vez.
+- **Supabase:**
+  - o **Realtime** vem ligado no projeto, e a migração põe `messages` na publicação. Sem ele, a conversa atualiza a cada 20 s;
+  - o bucket `mensagens` é criado pela migração.
+- **Brevo:** nada novo. O e-mail de mensagem usa a fila do H5.

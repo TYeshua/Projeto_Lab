@@ -30,6 +30,7 @@ const ICONES = {
   CaretRight: [],
   ChartBar: [],
   ChatCircleText: [],
+  ChatsCircle: [],
   Check: ['bold'],
   CheckCircle: [],
   CheckSquare: [],

@@ -289,7 +289,9 @@ A Edge Function `enviar-emails` é o carteiro: lê a fila `email_outbox`, envia 
 1. Crie a conta em https://www.brevo.com (plano **Free**).
 2. Em **Senders, Domains & Dedicated IPs → Senders**, cadastre o remetente, por exemplo `avisos.labmanager@gmail.com` ou um e-mail institucional, e confirme pelo link que chega nele.
 3. Se houver domínio próprio, em **Domains** autentique o domínio (registros **SPF**, **DKIM** e **DMARC** no DNS). Sem domínio, o e-mail sai, mas tem mais chance de cair no spam. Peça às pessoas para marcar "não é spam" na primeira vez.
-4. Em **SMTP & API → API Keys**, gere uma chave (`xkeysib-…`). Ela só aparece uma vez.
+4. Em **SMTP & API → API Keys**, gere uma chave (`xkeysib-…`). Ela só aparece uma vez. É a aba **Chaves API e MCP**, não a de chave SMTP.
+5. **Verifique o telefone da conta** quando o Brevo pedir. Sem isso, a conta não envia.
+6. Em **Configurações → Segurança → IPs autorizados**, **desative o bloqueio de IPs não autorizados para as chaves API**. O Supabase envia de endereços que mudam, e com o bloqueio ligado o Brevo segura cada envio pedindo para "verificar um novo IP". O primeiro teste na homologação (10/12/2026) parou aí.
 
 ### 5.2 Supabase (cada ambiente)
 
@@ -302,7 +304,7 @@ A Edge Function `enviar-emails` é o carteiro: lê a fila `email_outbox`, envia 
    | `APP_URL` | já existe (§4.2) |
 
 2. Aplique a migração `20261218000001` e publique as funções (§1.2; o workflow já inclui `enviar-emails`).
-3. **Envio na hora e de 10 em 10 minutos** (igual ao §4.3; precisa de `pg_cron` e `pg_net`). No **SQL Editor**, troque `<ref>` e a chave (a mesma `service_role` antiga do §4.3):
+3. **Envio na hora e de 10 em 10 minutos** (igual ao §4.3; precisa de `pg_cron` e `pg_net`). No **SQL Editor**, troque `<ref>` e a chave. A chave é a `service_role` **legada**, que começa com `eyJ`, em **Project Settings → API Keys → Legacy API Keys**. As chaves novas (`sb_secret_…`) não passam pela verificação de JWT da função. O Supabase vai aposentar as chaves legadas, e a troca está no backlog.
 
 ```sql
 select vault.create_secret('https://<ref>.supabase.co/functions/v1/enviar-emails', 'enviar_emails_url');

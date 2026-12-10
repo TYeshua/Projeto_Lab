@@ -84,6 +84,12 @@ export function TermsPage() {
                 próprias, no app. Aviso de bolsa vai só a quem já vê a bolsa, sem valor.
               </li>
               <li>
+                <strong className="font-semibold">Mensagens diretas:</strong> só as duas pessoas da
+                conversa leem. A coordenação não lê conversas de que não participa, e o assistente
+                de IA não lê nenhuma. Pesquisadores conversam entre si só se a coordenação do
+                laboratório ligar essa opção.
+              </li>
+              <li>
                 <strong className="font-semibold">Agenda assinada:</strong> o link da sua agenda
                 funciona como uma senha. Quem o tiver vê seus compromissos; troque o link se ele
                 vazar.
@@ -111,7 +117,8 @@ export function TermsPage() {
                 Ligar um assistente de IA seu (Claude, ChatGPT) ao lab-manager é opcional e depende
                 de a coordenação do laboratório permitir. O assistente age como você, só muda algo
                 depois de mostrar um resumo e receber o seu sim, e vê apenas o que você já vê no
-                app, sem e-mail, telefone ou Lattes de outras pessoas e sem valores de bolsa.
+                app, sem e-mail, telefone ou Lattes de outras pessoas, sem valores de bolsa e sem
+                mensagens diretas.
               </li>
               <li>
                 O que o assistente ler passa a seguir também os termos da empresa da IA. Planos

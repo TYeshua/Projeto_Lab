@@ -101,6 +101,8 @@ export const TELAS: Tela[] = [
   { nome: 'minhas-tarefas', cenario: 'pesquisador-ic', rota: 'minhasTarefas', trabalho: true },
   // Fase 2A (G2): notificações do app e avisos do mural num só lugar.
   { nome: 'notificacoes', cenario: 'pesquisador-ic', rota: 'notificacoes', trabalho: true },
+  // Fase 2B (H4): mensagens diretas, com a conversa aberta.
+  { nome: 'mensagens', cenario: 'pesquisador-ic', rota: 'mensagens', chave: true },
   // Fase 2A (Bloco D): relatórios gerais, documentos para imprimir (fora do shell).
   { nome: 'relatorio-geral', cenario: 'pesquisador-ic', rota: 'relatorioGeral' },
   {

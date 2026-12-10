@@ -230,3 +230,45 @@ insert into public.memberships (project_id, user_id, role, status) values
 insert into public.work_plans (id, project_id, researcher_id, title, status) values
   ('40000000-0000-0000-0000-0000000000a9', '20000000-0000-0000-0000-0000000000a1',
    '00000000-0000-0000-0000-0000000000a9', 'Plano da Marina no Lab Um', 'DRAFT');
+
+-- ============================================================================
+-- Fase 2B (H4): mensagens diretas. Lab H4 com coordenação, uma orientadora (revisora) e dois
+-- pesquisadores. Pesquisador com pesquisador fica desligado (padrão). Senha: lab-local-123.
+-- ============================================================================
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, email_change, email_change_token_new, recovery_token
+) values
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b0', 'authenticated',
+   'authenticated', 'coord.h4@lab.local', extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
+   now(), '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"Prof. Coordenação H4"}'::jsonb, now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b1', 'authenticated',
+   'authenticated', 'orient.h4@lab.local', extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
+   now(), '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"Profa. Orientação H4"}'::jsonb, now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b2', 'authenticated',
+   'authenticated', 'pesq.h4@lab.local', extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
+   now(), '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"Caio Pesquisador H4"}'::jsonb, now(), now(), '', '', '', ''),
+  ('00000000-0000-0000-0000-000000000000', '00000000-0000-0000-0000-0000000000b3', 'authenticated',
+   'authenticated', 'pesq2.h4@lab.local', extensions.crypt('lab-local-123', extensions.gen_salt('bf')),
+   now(), '{"provider":"email","providers":["email"]}'::jsonb,
+   '{"full_name":"Lia Pesquisadora H4"}'::jsonb, now(), now(), '', '', '', '');
+
+update public.profiles
+   set academic_level = 'MESTRADO', terms_version = public.current_terms_version(), terms_accepted_at = now()
+ where id in ('00000000-0000-0000-0000-0000000000b0', '00000000-0000-0000-0000-0000000000b1',
+              '00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000b3');
+
+insert into public.laboratories (id, name, institution, coordinator_id) values
+  ('10000000-0000-0000-0000-0000000000b4', 'Lab H4', 'UFPA', '00000000-0000-0000-0000-0000000000b0');
+
+insert into public.umbrella_projects (id, lab_id, code, title, active) values
+  ('20000000-0000-0000-0000-0000000000b4', '10000000-0000-0000-0000-0000000000b4', 'H4', 'Projeto do Lab H4', true);
+
+insert into public.memberships (project_id, user_id, role, status) values
+  ('20000000-0000-0000-0000-0000000000b4', '00000000-0000-0000-0000-0000000000b1', 'REVIEWER', 'ACTIVE'),
+  ('20000000-0000-0000-0000-0000000000b4', '00000000-0000-0000-0000-0000000000b2', 'RESEARCHER', 'ACTIVE'),
+  ('20000000-0000-0000-0000-0000000000b4', '00000000-0000-0000-0000-0000000000b3', 'RESEARCHER', 'ACTIVE');

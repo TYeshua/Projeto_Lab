@@ -432,6 +432,16 @@ O sino (**Notificações**, no menu e no topo do celular) mostra quantas estão 
 
 Os avisos também chegam por e-mail, conforme a escolha de cada pessoa em **Meu perfil → Notificações por e-mail**: **Na hora**, **Resumo diário** (às 7h no fuso do laboratório) ou **Só no app**. Quando você cria um plano para alguém sem conta (seção 5) e informa o e-mail, o convite vai por e-mail também. O plano gratuito do serviço de e-mail permite 300 envios por dia; perto disso, só saem os avisos "na hora", e os resumos ficam para o dia seguinte.
 
+### Mensagens
+
+**Mensagens**, no menu, reúne as suas conversas com as pessoas do laboratório, com o número das não lidas. Coordenação, vice e quem orienta ou revisa conversam com qualquer pessoa do laboratório, e qualquer pessoa conversa com vocês. Comece em **Nova conversa** ou com **Mandar mensagem** na ficha da pessoa ou no plano.
+
+- Só as duas pessoas da conversa leem. A coordenação **não** lê conversas de que não participa, e o assistente de IA não tem acesso.
+- O texto vai sem formatação (até 4.000 caracteres), com anexo opcional em PDF ou imagem de até 5 MB. Cada pessoa edita ou apaga as próprias mensagens.
+- Em **Conversa entre pesquisadores**, embaixo da lista, você liga ou desliga, para cada laboratório, a conversa entre pesquisadores e colaboradores. Ela vem **desligada**. Ao desligar, as conversas que já existem ficam só para leitura.
+- O aviso e o e-mail de mensagem nova dizem só quem escreveu. Um aviso vale por leva de mensagens não lidas, para não encher a caixa de e-mail.
+- Quem sai do laboratório aparece como "Ex-membro", e as mensagens ficam guardadas enquanto o laboratório existir.
+
 ### Métricas do piloto
 
 Em **Laboratório → Métricas do piloto**, a coordenação e a vice acompanham como o laboratório está usando o app. Filtre por **Projeto**, **Nível acadêmico** e período (**De** e **Até**).

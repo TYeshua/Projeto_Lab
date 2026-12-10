@@ -20,6 +20,8 @@ Itens conhecidos que ficaram fora das etapas entregues, com a origem e o motivo.
 | Outlook e Microsoft Teams | IA-4 | Decisão do responsável: depois, numa etapa própria | Precisa de app no Microsoft Entra |
 | Selo da sincronização na reunião ("No seu Google Agenda", "tentar de novo") | IA-4 | As RPCs existem; falta a tela | `my_event_sync_status`, `retry_agenda_sync` |
 | Conversas em grupo | Fase 2B (H4) | A 2B entrega só mensagens diretas | — |
+| Contador de mensagens na barra de baixo do celular | Fase 2B (H4) | A barra tem só 3 ou 4 destinos por papel; "Mensagens" fica em "Mais" | No celular, o sino conta o aviso de mensagem nova |
+| Trocar a chave `service_role` legada do `agenda-sync` e do `enviar-emails` | Configuração do H5 na homologação (10/12/2026) | O pg_cron chama as funções com a chave legada (JWT `eyJ…`), e o Supabase vai aposentá-la | Fazer antes da aposentadoria anunciada pelo Supabase: chave nova `sb_secret_…` e a função conferindo o cabeçalho, sem `verify_jwt` |
 | Retenção de mensagens (apagar depois de N meses) | Fase 2B (H4) | Pede decisão de prazo e de LGPD | — |
 | Tema por projeto | Fase 2B (H7) | A paleta é por laboratório | — |
 | Notificações push | Fase 2B (H5) | O e-mail cobre o aviso fora do app nesta fase | Exige service worker com push e chaves VAPID |
