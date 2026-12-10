@@ -1,8 +1,11 @@
 // T-AI-C08: varredura estática. A chave de serviço só pode aparecer nas funções que precisam
 // dela (agenda-ics, agenda-sync, conexoes-oauth e, desde a Fase 2B/H5, enviar-emails). NUNCA na
 // função mcp, que age com o token do próprio usuário, nem em função nova sem passar por esta
-// lista. Também barra segredos escritos no código.
+// lista. Também barra segredos escritos no código e, desde o H4, mensagens diretas na mcp.
 const PROIBIDO_NO_MCP = /service_role|SERVICE_ROLE/i;
+// Fase 2B (H4): a IA não lê mensagens diretas. Nenhuma tabela, RPC ou bucket delas na função mcp.
+const MENSAGENS_NO_MCP =
+  /\b(conversations|conversation_members|conversation_messages|my_conversations|message_reads|send_message|start_conversation|my_message_contacts|my_unread_messages_count)\b|['"]messages['"]|['"]mensagens['"]/;
 const COM_CHAVE_DE_SERVICO = new Set([
   'agenda-ics',
   'agenda-sync',
@@ -26,6 +29,9 @@ async function varrer(dir: URL, regra: (caminho: string, texto: string) => void)
 await varrer(new URL('./mcp/', import.meta.url), (c, t) => {
   if (PROIBIDO_NO_MCP.test(t)) {
     problemas.push(`${c}: a função mcp não pode usar a chave de serviço`);
+  }
+  if (MENSAGENS_NO_MCP.test(t)) {
+    problemas.push(`${c}: a função mcp não pode ler mensagens diretas (Fase 2B, H4)`);
   }
 });
 await varrer(new URL('./', import.meta.url), (c, t) => {

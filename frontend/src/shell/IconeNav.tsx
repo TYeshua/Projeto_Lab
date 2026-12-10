@@ -2,6 +2,7 @@ import {
   Bell,
   CalendarBlank,
   ChartBar,
+  ChatCircleText,
   CheckCircle,
   FileText,
   Flask,
@@ -19,6 +20,7 @@ import type { NomeIconeNav } from './navegacao';
 
 const MAPA: Record<NomeIconeNav, typeof House> = {
   Bell,
+  ChatCircleText,
   House,
   CalendarBlank,
   Notebook,

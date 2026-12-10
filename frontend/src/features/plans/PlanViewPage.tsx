@@ -17,6 +17,7 @@ import { CheckCircle, FileText } from '../../components/icones';
 import { formatarPeriodo, formatarNumero } from '../../lib/formatos';
 import { useAuth } from '../auth/AuthContext';
 import { BolsasDoPlano } from '../bolsas/BolsasDoPlano';
+import { MandarMensagem } from '../mensagens/MandarMensagem';
 import { useActivityProgress, useReportSlots } from '../reports/reportApi';
 import { CienciaDoPlano } from './CienciaDoPlano';
 import { PainelDaCoordenacao } from './PainelDaCoordenacao';
@@ -125,6 +126,10 @@ export function PlanViewPage() {
       }
       acoes={
         <>
+          {/* Fase 2B (H4): falar com quem é responsável pelo plano. */}
+          {meta.researcher_id && meta.researcher_id !== user?.id ? (
+            <MandarMensagem pessoaId={meta.researcher_id} labId={meta.project?.lab_id} sobreFaixa />
+          ) : null}
           {temRelatorios ? (
             <LinkButton
               variante="secundario"

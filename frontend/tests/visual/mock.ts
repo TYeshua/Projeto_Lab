@@ -354,6 +354,10 @@ export async function instalarMock(page: Page, cenario: Cenario, opcoes: OpcoesM
     return route.fulfill({ json: {} });
   });
 
+  // Fase 2B (H4): o tempo real das mensagens fica sem servidor (o canal nunca liga), e a tela
+  // mostra o modo "consulta a cada 20 s". Nada sai da máquina.
+  await page.routeWebSocket(/\/realtime\/v1\//, () => undefined);
+
   await page.route(`${SUPABASE_TELAS_URL}/storage/v1/**`, async (route: Route) => {
     const req = route.request();
     const url = new URL(req.url());

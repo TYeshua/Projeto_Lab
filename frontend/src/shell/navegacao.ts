@@ -8,6 +8,7 @@ import { useMyLabs, useMyMemberships, useMyMentees } from '../features/lab/labAp
 import { useSupervisedPlanIds } from '../features/plans/planApi';
 import { useReviewQueuePage } from '../features/reports/reportApi';
 import { useContagemNaoLidas } from '../features/notificacoes/notificacoesApi';
+import { useMensagensNaoLidas } from '../features/mensagens/mensagensApi';
 import { useAuth } from '../features/auth/AuthContext';
 import type { Laboratory } from '../types/domain';
 import { laboratoriosDaPessoa, type LabDaPessoa } from './escopoDeLab';
@@ -16,6 +17,7 @@ export type NomeIconeNav =
   | 'House'
   | 'CalendarBlank'
   | 'Bell'
+  | 'ChatCircleText'
   | 'Notebook'
   | 'FileText'
   | 'Tray'
@@ -97,6 +99,8 @@ export interface Papeis {
   pendentesNaFila: number;
   /** Fase 2A (G2): notificações não lidas. */
   notificacoes: number;
+  /** Fase 2B (H4): mensagens diretas não lidas. */
+  mensagens: number;
 }
 
 export function usePapeis(): Papeis {
@@ -109,6 +113,7 @@ export function usePapeis(): Papeis {
   const supervisiona = (supervisionados.data ?? []).length > 0;
   const fila = useReviewQueuePage({ limit: 1, offset: 0 });
   const naoLidas = useContagemNaoLidas();
+  const mensagens = useMensagensNaoLidas();
   return {
     carregando: labs.isLoading || vinculos.isLoading || supervisionados.isLoading,
     pesquisador: (vinculos.data ?? []).some(
@@ -122,6 +127,7 @@ export function usePapeis(): Papeis {
     meusLabs: laboratoriosDaPessoa(user?.id ?? '', labs.data ?? [], vinculos.data ?? []),
     pendentesNaFila: supervisiona ? (fila.data?.total ?? 0) : 0,
     notificacoes: naoLidas.data ?? 0,
+    mensagens: mensagens.data ?? 0,
   };
 }
 
@@ -147,6 +153,16 @@ export function montarSecoes(p: Papeis, labEmFoco: Laboratory | null): SecaoNav[
             p.notificacoes === 1
               ? '1 notificação não lida'
               : `${p.notificacoes} notificações não lidas`,
+        },
+        // Fase 2B (H4): mensagens diretas, com o contador das não lidas.
+        {
+          id: 'mensagens',
+          rotulo: 'Mensagens',
+          para: '/mensagens',
+          icone: 'ChatCircleText',
+          contador: p.mensagens,
+          rotuloContador:
+            p.mensagens === 1 ? '1 mensagem não lida' : `${p.mensagens} mensagens não lidas`,
         },
         { id: 'agenda', rotulo: 'Agenda', para: '/agenda', icone: 'CalendarBlank' },
         // Fase 2A (Bloco C): tudo o que está atribuído à pessoa, de todos os projetos.

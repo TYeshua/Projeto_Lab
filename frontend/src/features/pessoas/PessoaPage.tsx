@@ -4,6 +4,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AtribuirAtividade } from '../tarefas/AtribuirAtividade';
 import { EditarPerfilPelaCoordenacao } from './EditarPerfilPelaCoordenacao';
+import { MandarMensagem } from '../mensagens/MandarMensagem';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
@@ -178,6 +179,7 @@ export function PessoaPage() {
           </Link>
         ) : (
           <div className="ml-auto flex flex-wrap gap-2">
+            <MandarMensagem pessoaId={p.id} />
             <AtribuirAtividade pessoa={{ id: p.id, nome: p.full_name }} />
             <EditarPerfilPelaCoordenacao
               userId={p.id}
