@@ -2,6 +2,8 @@
 // as outras rotas validam o JWT do app por dentro). Usa o service role para criar e apagar as contas
 // sintéticas no Auth, enviar as imagens de evidência e chamar as funções internas _sandbox_*.
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
+import { chaveDoAmbiente, decifrarTexto } from '../_shared/cofre.ts';
+import { revogar } from '../_shared/google.ts';
 import { imagemDeEvidencia } from './imagem.ts';
 import { criarTratador, type Teste } from './tratador.ts';
 
@@ -13,7 +15,8 @@ function exigir(nome: string): string {
 
 const url = exigir('SUPABASE_URL');
 const chaveAnonima = exigir('SUPABASE_ANON_KEY');
-const banco = createClient(url, exigir('SUPABASE_SERVICE_ROLE_KEY'), {
+const chaveDeServico = exigir('SUPABASE_SERVICE_ROLE_KEY');
+const banco = createClient(url, chaveDeServico, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
@@ -75,9 +78,18 @@ Deno.serve(
     },
     imagem: imagemDeEvidencia,
     listarParaApagar: (teste) =>
-      rpc<{ arquivos: { bucket: string; caminho: string }[] }>('_sandbox_purge_list', {
-        p_sandbox: teste,
-      }),
+      rpc<
+        {
+          arquivos: { bucket: string; caminho: string }[];
+          usuarios: string[];
+          eventos_google: number;
+        }
+      >(
+        '_sandbox_purge_list',
+        {
+          p_sandbox: teste,
+        },
+      ),
     async apagarArquivos(bucket, caminhos) {
       const { error } = await banco.storage.from(bucket).remove(caminhos);
       if (error) throw new Error(`Arquivos de ${bucket}: ${error.message}`);
@@ -117,6 +129,37 @@ Deno.serve(
       };
     },
     vencidos: async () => (await rpc<string[] | null>('_sandboxes_para_apagar', {})) ?? [],
+    avisarVencimento: async () =>
+      (await rpc<number | null>('_sandboxes_avisar_vencimento', {})) ?? 0,
+    async sincronizarAgenda() {
+      await fetch(`${url.replace(/\/$/, '')}/functions/v1/agenda-sync`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${chaveDeServico}`, 'content-type': 'application/json' },
+        body: '{}',
+      });
+    },
+    async revogarGoogle(usuarios) {
+      if (usuarios.length === 0) return 0;
+      const { data } = await banco
+        .from('external_connections')
+        .select('user_id, token_ciphertext, token_iv')
+        .in('user_id', usuarios)
+        .eq('provider', 'GOOGLE');
+      const linhas = (data ?? []) as {
+        user_id: string;
+        token_ciphertext: string;
+        token_iv: string;
+      }[];
+      if (linhas.length === 0) return 0;
+      const chave = await chaveDoAmbiente();
+      for (const l of linhas) {
+        const token = await decifrarTexto(chave, { ciphertext: l.token_ciphertext, iv: l.token_iv })
+          .catch(() => null);
+        if (token) await revogar(fetch, token);
+      }
+      await banco.from('external_connections').delete().in('user_id', usuarios);
+      return linhas.length;
+    },
     async registrar(acao, dona, dados) {
       await banco.from('audit_log').insert({
         table_name: 'sandboxes',

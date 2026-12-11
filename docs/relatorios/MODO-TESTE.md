@@ -236,3 +236,63 @@ Os testes cobrem:
 ### Linhas de base
 
 Nenhuma mudou: nas fixturas do banco de telas não há teste, e a barra não aparece.
+
+---
+
+## T4 — Integrações e documentos
+
+**Data:** 11/12/2026 · **Branch:** `modo-teste-t4` · **Migração:** `20261223000001_modo_teste_avisos.sql`
+
+### O que entrou
+
+- **Aviso de vencimento:**
+  - A limpeza diária chama primeiro `_sandboxes_avisar_vencimento()`. Ela avisa a dona de cada teste que vence nas próximas 36 horas, uma vez por prazo. Como a limpeza roda uma vez por dia, o aviso chega cerca de um dia antes.
+  - O aviso `MODO_TESTE` sai também por e-mail, na hora (novo padrão desse tipo).
+  - Tanto o aviso quanto o e-mail levam a `/perfil#modo-teste`, onde fica o **Manter por mais 7 dias**.
+  - Mudar o prazo ou adiar zera o aviso, para que ele volte no novo prazo.
+- **`[Teste]` nos convites:**
+  - pelo **Gmail**: `prepare_invite_email` devolve `teste_de`, e o texto do convite ganha `[Teste]` no assunto e a linha "Este convite vem de um ambiente de teste do lab-manager, de …";
+  - pelo **Brevo**: o convite pessoal do plano é reconhecido pelo código do link e leva o mesmo `[Teste]`.
+- **Google na limpeza:**
+  - `_sandbox_purge_list` cancela os eventos do teste que estão no Google Agenda, sem avisos nem e-mails;
+  - a função chama o `agenda-sync`, que os cancela lá;
+  - a função revoga no Google o acesso das contas de teste e apaga essas conexões antes de apagar as contas.
+- **Conectar o Google numa conta de teste:** a confirmação avisa que os eventos serão criados na agenda Google de quem testa e cancelados quando o teste for apagado.
+- **Termos, privacidade e "O que mudou":**
+  - dados de teste guardados só até o prazo, com o histórico ficando só com as contagens;
+  - e-mails das contas de teste redirecionados;
+  - pessoas fictícias sem e-mail;
+  - aviso a quem foi convidado.
+- **`docs/MODO-TESTE.md`:** o passo a passo para ligar num ambiente e o texto para quem vai testar.
+
+### O que ficou de fora
+
+- **Cancelar eventos no Outlook:** o app ainda não tem a integração com a Microsoft. A limpeza apaga a conexão Microsoft se houver.
+- **Assistentes de IA das contas de teste:** as autorizações OAuth somem quando o Auth apaga as contas. Conta que ficou **desativada**, por ter dados num laboratório real, continua com elas até a pessoa revogar.
+- **E2E completo** (ligar, validar, trocar, mensagem, convite e apagar): o Supabase local do CI não executa Edge Functions. O roteiro está no teste de fumaça do `docs/MODO-TESTE.md`.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| pgTAP `049_modo_teste_avisos` | 14 |
+| Deno (`modo-teste`) | 3 (total 17) |
+| Deno (convite) | 1 |
+
+- **pgTAP:**
+  - o aviso só a um dia do prazo, uma vez, com e-mail na hora e o link para o Modo teste;
+  - adiar zera o aviso;
+  - `[Teste]` no convite pelo Gmail e pelo Brevo;
+  - eventos do Google cancelados sem e-mail;
+  - a lista das contas para revogar o Google.
+- **Deno:**
+  - na limpeza, o Google vem antes de apagar as contas;
+  - sem eventos, o `agenda-sync` não é chamado;
+  - o aviso vem antes da limpeza diária;
+  - o texto do convite de teste.
+
+### Para o responsável
+
+- **Migração:** autorizar a `20261223000001` na homologação.
+- **Funções:** publicar de novo, porque a `modo-teste` e a `conexoes-oauth` mudaram.
+- **Nada novo no painel:** os secrets e o agendamento são os do `docs/MODO-TESTE.md`.

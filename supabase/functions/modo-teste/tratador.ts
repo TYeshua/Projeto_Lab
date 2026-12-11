@@ -44,13 +44,23 @@ export interface Dependencias {
   ): Promise<{ evidencias: string[] }>;
   enviarImagem(caminho: string, bytes: Uint8Array): Promise<void>;
   imagem(semente: number): Promise<Uint8Array>;
-  listarParaApagar(teste: string): Promise<{ arquivos: { bucket: string; caminho: string }[] }>;
+  listarParaApagar(teste: string): Promise<{
+    arquivos: { bucket: string; caminho: string }[];
+    usuarios?: string[];
+    eventos_google?: number;
+  }>;
   apagarArquivos(bucket: string, caminhos: string[]): Promise<void>;
   apagarNoBanco(teste: string): Promise<{ usuarios: string[] }>;
   apagarConta(userId: string): Promise<boolean>;
   desativarConta(userId: string): Promise<void>;
   sessaoDe(userId: string): Promise<Sessao>;
   vencidos(): Promise<string[]>;
+  /** Avisa as donas dos testes que vencem em até um dia e meio (uma vez por prazo). */
+  avisarVencimento(): Promise<number>;
+  /** Roda o agenda-sync, que cancela no Google os eventos cancelados pela limpeza. */
+  sincronizarAgenda(): Promise<void>;
+  /** Revoga no Google e apaga as conexões Google das contas de teste. */
+  revogarGoogle(usuarios: string[]): Promise<number>;
   registrar(acao: string, dona: string, dados: Record<string, unknown>): Promise<void>;
   aleatorio(bytes: number): string;
   esperar(ms: number): Promise<void>;
@@ -91,6 +101,9 @@ class Recusa extends Error {
 /** Apaga o teste: arquivos, banco e contas (as que não dá para apagar ficam desativadas). */
 export async function apagarTeste(dep: Dependencias, teste: string) {
   const lista = await dep.listarParaApagar(teste);
+  // Antes de apagar as contas: o que foi para o Google é cancelado lá, e o acesso é revogado.
+  if ((lista.eventos_google ?? 0) > 0) await dep.sincronizarAgenda().catch(() => undefined);
+  const google = await dep.revogarGoogle(lista.usuarios ?? []).catch(() => 0);
   const porBalde = new Map<string, string[]>();
   for (const a of lista.arquivos) {
     porBalde.set(a.bucket, [...(porBalde.get(a.bucket) ?? []), a.caminho]);
@@ -112,7 +125,13 @@ export async function apagarTeste(dep: Dependencias, teste: string) {
       mantidas++;
     }
   }
-  return { arquivos, contas: usuarios.length - mantidas, contas_desativadas: mantidas };
+  return {
+    arquivos,
+    contas: usuarios.length - mantidas,
+    contas_desativadas: mantidas,
+    eventos_google: lista.eventos_google ?? 0,
+    conexoes_google: google,
+  };
 }
 
 async function criarTeste(dep: Dependencias, dona: string, dias: number, fuso: string) {
@@ -172,6 +191,7 @@ export function criarTratador(dep: Dependencias) {
         if (!dep.segredoLimpeza || !(await senhaConfere(segredo, dep.segredoLimpeza))) {
           throw new Recusa(403, 'Sem permissão.');
         }
+        const avisados = await dep.avisarVencimento().catch(() => 0);
         const ids = await dep.vencidos();
         const resultados = [];
         for (const id of ids) {
@@ -181,7 +201,7 @@ export function criarTratador(dep: Dependencias) {
             resultados.push({ id, ok: false, erro: e instanceof Error ? e.message : String(e) });
           }
         }
-        return json({ apagados: resultados.filter((r) => r.ok).length, resultados });
+        return json({ avisados, apagados: resultados.filter((r) => r.ok).length, resultados });
       }
 
       if (!dep.senha) throw new Recusa(503, 'O Modo teste está desligado neste ambiente.');

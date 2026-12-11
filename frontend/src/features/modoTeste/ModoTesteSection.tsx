@@ -1,6 +1,7 @@
 // Modo teste (T3): Meu perfil → Modo teste. Liga um laboratório de teste com a Coordenação de teste
 // e a Bolsista de teste (contas reais no banco, apagadas no prazo), troca entre elas e apaga.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   Aviso,
   Button,
@@ -42,6 +43,13 @@ export function ModoTesteSection() {
   const [erro, setErro] = useState<string | null>(null);
   const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const t = teste.data;
+  // O aviso de vencimento leva a /perfil#modo-teste: desce até aqui.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === '#modo-teste' && !teste.isLoading) {
+      document.getElementById('modo-teste')?.scrollIntoView({ block: 'start' });
+    }
+  }, [hash, teste.isLoading]);
 
   const ajuda = <Ajuda chave="modo-teste" nome="Modo teste" />;
   const descricao =
@@ -50,7 +58,7 @@ export function ModoTesteSection() {
   // Numa persona de teste, a seção só explica como voltar.
   if (quem !== 'eu' || (t && t.eu_sou !== 'dona')) {
     return (
-      <Section titulo="Modo teste" descricao={descricao} ajuda={ajuda}>
+      <Section id="modo-teste" titulo="Modo teste" descricao={descricao} ajuda={ajuda}>
         <Aviso tom="info">
           Você está numa conta de teste. Para ligar, apagar ou mudar o prazo, volte para a sua conta
           pelo botão “Voltar para minha conta”, no topo.
@@ -77,7 +85,7 @@ export function ModoTesteSection() {
   };
 
   return (
-    <Section titulo="Modo teste" descricao={descricao} ajuda={ajuda}>
+    <Section id="modo-teste" titulo="Modo teste" descricao={descricao} ajuda={ajuda}>
       <div className="flex flex-col gap-4">
         {!t ? (
           <>
