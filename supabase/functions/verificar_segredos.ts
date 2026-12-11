@@ -1,7 +1,7 @@
 // T-AI-C08: varredura estática. A chave de serviço só pode aparecer nas funções que precisam
-// dela (agenda-ics, agenda-sync, conexoes-oauth e, desde a Fase 2B/H5, enviar-emails). NUNCA na
-// função mcp, que age com o token do próprio usuário, nem em função nova sem passar por esta
-// lista. Também barra segredos escritos no código e, desde o H4, mensagens diretas na mcp.
+// dela (agenda-ics, agenda-sync, conexoes-oauth, desde a Fase 2B/H5 enviar-emails e, no Modo
+// teste, modo-teste). NUNCA na função mcp, que age com o token do próprio usuário, nem em função
+// nova sem passar por esta lista. Também barra segredos escritos no código e, desde o H4, mensagens diretas na mcp.
 const PROIBIDO_NO_MCP = /service_role|SERVICE_ROLE/i;
 // Fase 2B (H4): a IA não lê mensagens diretas. Nenhuma tabela, RPC ou bucket delas na função mcp.
 const MENSAGENS_NO_MCP =
@@ -11,6 +11,7 @@ const COM_CHAVE_DE_SERVICO = new Set([
   'agenda-sync',
   'conexoes-oauth',
   'enviar-emails',
+  'modo-teste',
 ]);
 const SEGREDO_LITERAL =
   /(eyJ[a-zA-Z0-9_-]{20,}\.[a-zA-Z0-9_-]{20,}|sk-[a-zA-Z0-9]{20,}|GOCSPX-[a-zA-Z0-9_-]{10,})/;

@@ -105,3 +105,76 @@ pgTAP `048_modo_teste`, com 65 testes:
 - e-mail redirecionado, pessoa fictícia sem e-mail e `[Teste]` para conta real;
 - painel da plataforma;
 - limpeza: lista, apagamento, versões homologadas, histórico, aviso a quem é real, vínculos de fora intactos e repetição.
+
+---
+
+## T2 — Função `modo-teste`
+
+**Data:** 11/12/2026 · **Branch:** `modo-teste-t2` · **Sem migração**
+
+### Rotas
+
+Todas são `POST`. A função tem `verify_jwt = false` e valida o JWT do app por dentro.
+
+| Rota | Quem chama | O que faz |
+|---|---|---|
+| `/criar` | conta real logada, com a **senha** | Cria seis contas sintéticas no Auth e preenche o laboratório de teste (`_sandbox_begin` e `_sandbox_seed`). Envia as imagens de evidência. Se algo falhar no meio, desfaz tudo. |
+| `/entrar` `{ persona }` | a dona do teste ou uma das personas, com a **senha** | Devolve a sessão da Coordenação de teste ou da Bolsista de teste. |
+| `/apagar` | só a dona | Apaga agora: arquivos em lotes de 100, banco e contas. |
+| `/recriar` | só a dona, com a **senha** | Apaga e cria de novo do zero. |
+| `/limpar-vencidos` | pg_cron, com o cabeçalho `x-segredo-limpeza` | Apaga os testes vencidos, os pedidos para apagar e os que ficaram pela metade. |
+
+### Senha e segredos
+
+Nenhum dos dois fica no repositório:
+- **`MODO_TESTE_SENHA`:** a senha do Modo teste.
+  - Sem ela, a função responde que o Modo teste está desligado.
+  - A comparação é feita em tempo constante, pelo resumo SHA-256.
+  - Uma senha errada espera 1,5 s antes de responder.
+- **`MODO_TESTE_SEGREDO_LIMPEZA`:** o segredo da limpeza diária, que também vai para o Vault.
+
+### Sessão da persona (o método usado)
+
+1. `auth.admin.generateLink({ type: 'magiclink', email })` devolve `properties.hashed_token` e não envia e-mail.
+2. Num cliente novo, sem memória, `auth.verifyOtp({ token_hash, type: 'email' })` troca o token por uma sessão.
+3. A sessão vai só para quem pediu. Cada entrada fica no `audit_log` como `MODO_TESTE_ENTROU`.
+
+Os nomes dos campos foram conferidos nos tipos da `@supabase/auth-js` instalada (`GenerateLinkProperties.hashed_token` e `VerifyTokenHashParams`), porque a página da documentação não detalha o retorno.
+
+### Contas sintéticas
+
+- **E-mail:** `papel.xxxxxx@teste.invalid`. O domínio pode mudar pelo secret `MODO_TESTE_DOMINIO`, caso o Auth recuse o `.invalid`.
+- **Senha:** aleatória, com 64 caracteres. Ela não sai do servidor e não aparece na resposta.
+- **Contas levadas a laboratórios reais:** se a conta tem dados num laboratório real, o Auth não deixa apagá-la. Ela fica **desativada** (sem conseguir entrar) e o resto do teste é apagado.
+
+### Imagem de evidência
+
+Um gráfico de barras de 480 × 320, sem pessoas, gerado em PNG dentro da própria função, sem biblioteca. O teste confere que o arquivo é um PNG válido, e a verificação com a `zlib` conferiu os CRCs e os dados.
+
+### Testes
+
+Deno (`modo-teste/tratador_test.ts`), 14 testes:
+- a senha confere em tempo constante;
+- sem o secret, o Modo teste fica desligado;
+- senha errada é recusada, com espera;
+- sem conta logada, nada é feito;
+- criar: seis contas no domínio de teste, com senha longa que não volta na resposta; preenchimento; imagens;
+- uma falha no meio desfaz tudo;
+- um teste por pessoa;
+- entrar como cada persona, inclusive trocando de uma para a outra, sem entrar no teste de outra pessoa e recusando persona inválida;
+- apagar em lotes, com a conta que não sai ficando desativada;
+- só a dona apaga;
+- recriar pede a senha;
+- a limpeza diária só roda com o segredo;
+- CORS;
+- o PNG.
+
+A varredura de segredos do CI passou a aceitar a chave de serviço também na `modo-teste`. A `mcp` continua sem ela.
+
+### Para o responsável (quando formos ligar)
+
+- **Publicar as funções** (workflow `publicar-funcoes`, que já inclui `modo-teste`).
+- **Secrets da função:**
+  - `MODO_TESTE_SENHA`: a senha, que você mesmo digita no painel;
+  - `MODO_TESTE_SEGREDO_LIMPEZA`: um texto aleatório.
+- **Vault e pg_cron:** os segredos e o agendamento diário da limpeza. O passo a passo vai em `docs/MODO-TESTE.md`, no T4.
