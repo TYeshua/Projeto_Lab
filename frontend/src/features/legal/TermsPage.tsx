@@ -12,7 +12,7 @@ export function TermsPage() {
           conteudo: (
             <p>
               O lab-manager apoia o acompanhamento de planos de trabalho e relatórios periódicos de
-              bolsistas, orientadores, revisores e coordenações de laboratório durante o piloto.
+              bolsistas, orientadores, supervisores e coordenações de laboratório durante o piloto.
             </p>
           ),
         },
@@ -42,7 +42,7 @@ export function TermsPage() {
                 relatórios e evidências somente dos orientandos vinculados a ele(a).
               </li>
               <li>
-                <strong className="font-semibold">Revisor(a) do projeto:</strong> vê planos e
+                <strong className="font-semibold">Supervisor(a) do projeto:</strong> vê planos e
                 relatórios do projeto em que atua.
               </li>
               <li>
@@ -77,7 +77,7 @@ export function TermsPage() {
               <li>
                 <strong className="font-semibold">Tarefas:</strong> as tarefas de um plano são
                 vistas por quem vê o plano, e as do projeto, por quem participa dele. A pessoa
-                responsável vê a própria tarefa. Revisores sem orientação só leem.
+                responsável vê a própria tarefa. Supervisores sem orientação só leem.
               </li>
               <li>
                 <strong className="font-semibold">Notificações:</strong> cada pessoa vê só as

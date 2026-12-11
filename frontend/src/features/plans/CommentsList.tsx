@@ -20,7 +20,7 @@ export function CommentsList({ comentarios, podeResolver, onResolver, vazio }: P
       {comentarios.map((c) => (
         <li key={c.id} className={`py-2 first:pt-0 last:pb-0 ${c.resolved ? 'opacity-70' : ''}`}>
           <p className="text-texto-meta font-medium text-ajuste-texto">
-            {rotuloDoCampo(c.field)} · {c.author?.full_name ?? 'Revisor'} ·{' '}
+            {rotuloDoCampo(c.field)} · {c.author?.full_name ?? 'Supervisor'} ·{' '}
             <span className="dado">{formatarData(c.created_at)}</span>
             {c.resolved ? ' · resolvido' : ''}
           </p>

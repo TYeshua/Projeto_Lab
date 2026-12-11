@@ -190,7 +190,7 @@ describe('Fase 2B — H1 na tela', () => {
     expect(meta.pending_invite?.code).toBe('AbCdEfGh2345');
   });
 
-  it('T-FE-2B-H1e: a coordenação passa entre todas as situações; o revisor, só as de antes', () => {
+  it('T-FE-2B-H1e: a coordenação passa entre todas as situações; o supervisor, só as de antes', () => {
     const { unmount } = montar(<StatusChangeCard planId="p1" status="COMPLETED" comoCoordenacao />);
     const opcoes = screen.getAllByRole('option').map((o) => o.textContent);
     expect(opcoes).toContain('Homologado (em andamento)');

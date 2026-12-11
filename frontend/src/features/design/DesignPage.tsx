@@ -497,7 +497,7 @@ export function DesignPage() {
               classeBotao="inline-flex min-h-11 items-center rounded-controle border border-linha-forte px-2"
               posicao="abaixo-inicio"
               itens={[
-                { rotulo: 'Tornar revisor', icone: <ArrowRight size={16} /> },
+                { rotulo: 'Tornar supervisor', icone: <ArrowRight size={16} /> },
                 { tipo: 'separador' },
                 { rotulo: 'Remover do projeto', perigo: true },
               ]}

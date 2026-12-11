@@ -579,7 +579,7 @@ export function ReportForm({
       {latestAdjustmentReview ? (
         <Panel tom="ajuste" as="div">
           <p className="font-semibold text-ajuste-texto">
-            Ajuste pedido por {latestAdjustmentReview.reviewer?.full_name ?? 'revisor(a)'}
+            Ajuste pedido por {latestAdjustmentReview.reviewer?.full_name ?? 'supervisor(a)'}
           </p>
           <p className="mt-1 whitespace-pre-line wrap-break-word text-tinta">
             {latestAdjustmentReview.comment}

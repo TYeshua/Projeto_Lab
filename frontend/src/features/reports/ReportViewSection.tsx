@@ -39,7 +39,7 @@ export function HistoricoDeRevisoes({
               {REVIEW_ACTION_LABEL[rev.action]}
             </p>
             <p className="mt-0.5 text-texto-meta text-tinta-suave">
-              {rev.reviewer?.full_name ?? 'Revisor'} ·{' '}
+              {rev.reviewer?.full_name ?? 'Supervisor'} ·{' '}
               <Data valor={rev.created_at} fuso={fuso} formato="dataHora" />
             </p>
             {rev.comment ? (

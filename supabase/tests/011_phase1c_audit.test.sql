@@ -20,13 +20,13 @@ select pg_temp.entrar('00000000-0000-0000-0000-000000000001');
 -- D1
 select throws_ok(
   $$ select public.create_invite('20000000-0000-0000-0000-000000000001', 'REVIEWER', 7, 5, true) $$,
-  'P0001', 'Convite de revisor não pode ter aprovação automática: aprove cada revisor.',
+  'P0001', 'Convite de supervisor não pode ter aprovação automática: aprove cada supervisor.',
   'D1a: convite de revisor com aprovação automática é recusado'
 );
 
 select throws_ok(
   $$ select public.create_invite('20000000-0000-0000-0000-000000000001', 'REVIEWER', 7, 11, false) $$,
-  'P0001', 'Convite de revisor pode ter no máximo 10 usos.',
+  'P0001', 'Convite de supervisor pode ter no máximo 10 usos.',
   'D1b: convite de revisor com mais de 10 usos é recusado'
 );
 
