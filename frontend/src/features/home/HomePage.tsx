@@ -617,7 +617,7 @@ export function descreverPapeis(grupo: LabHomeContext): string {
   if (grupo.isLabAdmin) papeis.push(grupo.isTitular ? 'Coordenação' : 'Vice-coordenação');
   if (grupo.projetosPesquisador.length > 0 || grupo.meusPlanos.length > 0) papeis.push('Bolsista');
   if (grupo.projetosColaborador.length > 0) papeis.push('Colaborador');
-  if (grupo.projetosRevisor.length > 0) papeis.push('Revisor');
+  if (grupo.projetosRevisor.length > 0) papeis.push('Supervisor');
   if (grupo.orientandos.length > 0) papeis.push('Orientação');
   if (grupo.pendentes.length > 0) papeis.push('Pedido pendente');
   return papeis.join(' · ') || 'Membro';
@@ -677,7 +677,7 @@ function GrupoDoLaboratorio({ grupo }: { grupo: LabHomeContext }) {
         {grupo.planosAcompanhados.length > 0 ? (
           <ListaDePlanos
             titulo="Planos que você acompanha"
-            descricao="Como revisor(a) do projeto ou orientador(a) designado(a). Os que pedem sua revisão aparecem primeiro."
+            descricao="Como supervisor(a) do projeto ou orientador(a) designado(a). Os que pedem sua revisão aparecem primeiro."
             planos={grupo.planosAcompanhados}
             link={(p) => (emRevisao(p) ? `/planos/${p.meta.id}/revisar` : `/planos/${p.meta.id}`)}
             vazio="Nenhum plano."

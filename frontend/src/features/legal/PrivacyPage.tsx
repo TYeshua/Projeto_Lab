@@ -40,7 +40,7 @@ export function PrivacyPage() {
             <>
               <p>
                 Cada laboratório é isolado dos demais. Pesquisadores veem apenas seus próprios
-                registros; orientadores veem apenas seus orientandos; revisores veem apenas os
+                registros; orientadores veem apenas seus orientandos; supervisores veem apenas os
                 projetos em que foram adicionados; coordenação e vice-coordenação veem apenas o
                 próprio laboratório.
               </p>

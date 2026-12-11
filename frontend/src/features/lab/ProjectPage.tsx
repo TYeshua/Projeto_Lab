@@ -85,7 +85,7 @@ import { Ajuda } from '../ajuda/Ajuda';
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
   COLLABORATOR: 'Colaborador(a)',
-  REVIEWER: 'Revisor(a)',
+  REVIEWER: 'Supervisor(a)',
 };
 
 type IdDaAba = 'membros' | 'orientacoes' | 'convites';
@@ -900,7 +900,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
               onChange={(e) => {
                 const novo = e.target.value as MemberRole;
                 setRole(novo);
-                // Revisor sempre passa pela aprovação e vale no máximo 10 usos (auditoria 1C, D1).
+                // Supervisor (REVIEWER) sempre passa pela aprovação e vale no máximo 10 usos (auditoria 1C, D1).
                 if (novo === 'REVIEWER') {
                   setAutoApprove(false);
                   setUsos((u) => Math.min(u, 10));
@@ -939,7 +939,7 @@ function InvitesTab({ projectId }: { projectId: string }) {
             label="Aprovação automática"
             hint={
               role === 'REVIEWER'
-                ? 'Não disponível para revisores: cada revisor vê todos os planos do projeto e precisa da sua aprovação.'
+                ? 'Não disponível para supervisores: cada supervisor vê todos os planos do projeto e precisa da sua aprovação.'
                 : 'Quem usar este link entra direto, sem esperar sua aprovação.'
             }
             checked={autoApprove}

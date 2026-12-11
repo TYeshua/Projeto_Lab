@@ -476,7 +476,7 @@ export function useSetPlanStatus(planId: string) {
   });
 }
 
-/** Ids dos planos que o usuário supervisiona (coordenação, vice, revisor do projeto ou orientação). */
+/** Ids dos planos que o usuário supervisiona (coordenação, vice, supervisor do projeto ou orientação). */
 export function useSupervisedPlanIds() {
   const { user } = useAuth();
   return useQuery({

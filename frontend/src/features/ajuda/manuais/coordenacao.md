@@ -116,9 +116,9 @@ A equipe entra por um convite do projeto: um link (ou código, ou QR code) que l
 
 1. Abra o projeto (Visão geral → clique no projeto, ou **Projetos e membros**).
 2. Na aba **Convites**, em **Gerar convite**, escolha:
-   - **Papel**: Pesquisador(a) para bolsistas; Colaborador(a) para quem participa das tarefas, demandas e agenda sem plano de trabalho (técnicos, voluntários, egressos que seguem ajudando); Revisor(a) para quem só revisa.
+   - **Papel**: Pesquisador(a) para bolsistas; Colaborador(a) para quem participa das tarefas, demandas e agenda sem plano de trabalho (técnicos, voluntários, egressos que seguem ajudando); Supervisor(a) para quem só revisa.
    - **Validade (dias)**: até 90 dias (padrão 14).
-   - **Usos**: quantas pessoas podem usar o mesmo link, até 500 para pesquisadores e 10 para revisores (padrão 20).
+   - **Usos**: quantas pessoas podem usar o mesmo link, até 500 para pesquisadores e 10 para supervisores (padrão 20).
    - **Aprovação automática**: marque para quem usar o link entrar direto, sem esperar sua aprovação. Útil numa sessão com a turma inteira.
 3. Toque em **Gerar link**. Use **Copiar link** e envie por WhatsApp, e-mail ou como preferir.
 
@@ -156,7 +156,7 @@ Cada pessoa vê e faz só o que o papel dela permite. Ninguém aprova o próprio
 | ---------------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pesquisador(a)   | Convite ou aba Membros     | Escreve o próprio plano, envia relatórios, cuida das próprias tarefas.                                                                          |
 | Colaborador(a)   | Convite ou aba Membros     | Participa das tarefas, demandas, agenda e avisos do projeto. Não tem plano nem relatório periódico e não entra no semáforo nem nas métricas.    |
-| Revisor(a)       | Convite ou aba Membros     | Vê planos e relatórios do projeto em que foi adicionado e revisa.                                                                               |
+| Supervisor(a)    | Convite ou aba Membros     | Vê planos e relatórios do projeto em que foi adicionado e revisa.                                                                               |
 | Orientação       | Aba Orientações do projeto | Acompanha os planos e relatórios dos orientandos com os mesmos poderes de revisão da coordenação: comentar, pedir ajustes, homologar e validar. |
 | Vice-coordenação | Visão geral do laboratório | Os mesmos poderes da coordenação.                                                                                                               |
 | Coordenação      | Quem cria o laboratório    | Tudo no laboratório: projetos, convites, papéis, homologação, validação, bolsas, egressos e métricas.                                           |
@@ -584,5 +584,5 @@ _Tela 20 — O Início da coordenação no celular._
 | Um bolsista se afastou por um tempo.                                          | Na página do plano, mude a situação para **Suspender**. Depois, **Retomar o plano**.                                                  |
 | Um bolsista foi substituído.                                                  | **Cancelar** o plano dele e registrar a saída na aba **Membros**. O novo bolsista entra por convite e escreve o próprio plano.        |
 | Os prazos antigos aparecem como atrasados num plano que começou antes do app. | No cartão **Plano já em andamento**, ajuste **Acompanhar no lab-manager a partir de** e use **Dispensar prazos anteriores**.          |
-| A fila de revisão está grande.                                                | Designe orientações e revisores nos projetos; eles revisam com os mesmos poderes, cada um na sua parte.                               |
+| A fila de revisão está grande.                                                | Designe orientações e supervisores nos projetos; eles revisam com os mesmos poderes, cada um na sua parte.                            |
 | Uma tela mostra "Não foi possível…".                                          | Toque em **Tentar de novo**. Se continuar, use **Dar opinião → Algo não funcionou** e conte o que estava fazendo.                     |

@@ -19,7 +19,7 @@ export interface DetalhesDoConvite {
 
 const PAPEL: Record<string, string> = {
   RESEARCHER: 'pesquisador(a)',
-  REVIEWER: 'revisor(a)',
+  REVIEWER: 'supervisor(a)',
 };
 
 /** E-mails válidos, sem repetição e em minúsculas. Devolve também os recusados. */

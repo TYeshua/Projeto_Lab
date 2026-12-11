@@ -39,7 +39,7 @@ import { ConexoesSection } from '../conexoes/ConexoesSection';
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
   COLLABORATOR: 'Colaborador(a)',
-  REVIEWER: 'Revisor(a)',
+  REVIEWER: 'Supervisor(a)',
 };
 
 export function ProfilePage() {
@@ -327,7 +327,7 @@ function MeusVinculos() {
         />
       ) : lista.length === 0 ? (
         <p className="text-texto-pequeno text-tinta-suave">
-          Você não tem vínculos como pesquisador(a) ou revisor(a) em projetos no momento.
+          Você não tem vínculos como pesquisador(a) ou supervisor(a) em projetos no momento.
         </p>
       ) : (
         <ul className="divide-y divide-linha border-y border-linha">

@@ -36,7 +36,7 @@ describe('Fase 2B — H2 vários laboratórios', () => {
   it('T-FE-2B-H2a: o papel da pessoa aparece claro em cada laboratório', () => {
     expect(laboratoriosDaPessoa('eu', [labC], vinculos)).toEqual([
       { id: 'a', nome: 'Lab A', papeis: ['Bolsista'] },
-      { id: 'b', nome: 'Lab B', papeis: ['Colaborador', 'Revisor'] },
+      { id: 'b', nome: 'Lab B', papeis: ['Colaborador', 'Supervisor'] },
       { id: 'c', nome: 'Lab C', papeis: ['Coordenação'] },
     ]);
   });

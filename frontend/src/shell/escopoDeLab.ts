@@ -6,16 +6,16 @@ import type { Laboratory, MyMembership } from '../types/domain';
 export interface LabDaPessoa {
   id: string;
   nome: string;
-  /** "Coordenação", "Vice-coordenação", "Bolsista", "Colaborador", "Revisor", "Pedido pendente". */
+  /** "Coordenação", "Vice-coordenação", "Bolsista", "Colaborador", "Supervisor", "Pedido pendente". */
   papeis: string[];
 }
 
 const ROTULO_DO_VINCULO: Record<MyMembership['role'], string> = {
   RESEARCHER: 'Bolsista',
   COLLABORATOR: 'Colaborador',
-  REVIEWER: 'Revisor',
+  REVIEWER: 'Supervisor',
 };
-const ORDEM = ['Coordenação', 'Vice-coordenação', 'Bolsista', 'Colaborador', 'Revisor'];
+const ORDEM = ['Coordenação', 'Vice-coordenação', 'Bolsista', 'Colaborador', 'Supervisor'];
 
 export function laboratoriosDaPessoa(
   userId: string,

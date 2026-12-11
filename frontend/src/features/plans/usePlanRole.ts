@@ -13,7 +13,7 @@ const SEM_PERMISSAO: PlanPermissions = {
 
 /**
  * Permissões do usuário sobre um plano, calculadas no banco (my_plan_permissions):
- * dono, quem supervisiona (coordenação, vice, revisor do projeto ou orientador designado)
+ * dono, quem supervisiona (coordenação, vice, supervisor do projeto ou orientador designado)
  * e se administra o laboratório.
  */
 export function usePlanRole(meta: PlanMeta | undefined) {
