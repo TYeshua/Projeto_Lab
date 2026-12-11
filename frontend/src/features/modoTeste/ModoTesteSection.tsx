@@ -24,6 +24,7 @@ import {
   useRecriarModoTeste,
 } from './modoTesteApi';
 import { useQuemVejo } from './sessoesDeTeste';
+import { GuiaDoModoTeste } from './GuiaDoModoTeste';
 import { PedirSenha, useTrocarDeConta } from './VerComo';
 
 const dataLonga = (iso: string) =>
@@ -65,6 +66,9 @@ export function ModoTesteSection() {
           botão “Voltar para minha conta”, no topo. Para encerrar, use “Sair do modo teste”, também
           no topo: os dados de teste são apagados e você pode ligar de novo quando quiser.
         </Aviso>
+        <div className="mt-4">
+          <GuiaDoModoTeste />
+        </div>
       </Section>
     );
   }
@@ -103,8 +107,9 @@ export function ModoTesteSection() {
                 </option>
               ))}
             </SelectField>
-            <div>
+            <div className="flex flex-wrap gap-2">
               <Button onClick={() => setPedindo('ligar')}>Ligar o modo teste</Button>
+              <GuiaDoModoTeste />
             </div>
           </>
         ) : (
@@ -161,6 +166,7 @@ export function ModoTesteSection() {
               </Button>
             </div>
             <div className="flex flex-wrap gap-2 border-t border-linha pt-4">
+              <GuiaDoModoTeste />
               <Button variante="secundario" onClick={() => setPedindo('recriar')}>
                 Recriar do zero
               </Button>

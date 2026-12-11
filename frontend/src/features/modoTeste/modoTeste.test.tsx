@@ -1,5 +1,5 @@
 // Modo teste (T3): troca de sessão ("Ver como"), a barra do topo e a seção do perfil.
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import type { ReactNode } from 'react';
@@ -162,6 +162,17 @@ describe('Modo teste — telas', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ligar o modo teste' }));
     expect(screen.getByLabelText('Senha do Modo teste')).toHaveAttribute('type', 'password');
     expect(container.querySelector('[aria-label="Barra do Modo teste"]')).toBeNull();
+  });
+
+  it('T-FE-MT-f2: "Como funciona o Modo teste" abre o guia detalhado', async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    montar(<ModoTesteSection />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Como funciona o Modo teste' }));
+    const guia = screen.getByRole('dialog', { name: 'Como funciona o Modo teste' });
+    for (const titulo of ['O que vem pronto', 'Como trocar de conta', 'Sair do modo teste']) {
+      expect(within(guia).getByRole('heading', { name: titulo })).toBeInTheDocument();
+    }
+    expect(within(guia).getByText(/ligar o Modo teste de novo normalmente/)).toBeInTheDocument();
   });
 
   it('T-FE-MT-g: com teste, a dona vê o prazo, as personas, recriar e apagar; e a barra "Ver como"', async () => {
