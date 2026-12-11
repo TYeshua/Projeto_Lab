@@ -544,6 +544,17 @@ _Tela 19 — O perfil: troca de senha e o quadro da verificação em duas etapas
 
 Trocou de celular? Antes de apagar o aplicativo antigo, use **Trocar de aplicativo** e leia o novo QR code. Se entrar com um código de recuperação, o app pede para cadastrar o aplicativo de novo: para a coordenação, a gestão fica bloqueada até isso ser feito.
 
+### Modo teste
+
+Para experimentar o app sem criar contas, ligue o **Modo teste** em **Meu perfil → Modo teste**. Ele cria um laboratório de teste com duas contas prontas: a **Coordenação de teste** e a **Bolsista de teste**, com plano homologado, relatórios, tarefas, reuniões, mensagens e notificações de cerca de 90 dias.
+
+1. Escolha o prazo (3, 7, 15 ou 30 dias) e toque em **Ligar o modo teste**. O app pede a **senha do Modo teste**, que a administração do lab-manager passa a quem vai testar.
+2. No topo, **Ver como** troca entre você, a Coordenação de teste e a Bolsista de teste. Na conta de teste aparece uma faixa com a data em que tudo será apagado e o botão **Voltar para minha conta**, que não pede login.
+3. Os e-mails das contas de teste chegam no **seu** e-mail, com `[Teste · como coordenação]` ou `[Teste · como bolsista]` no assunto.
+4. **Manter por mais 7 dias** adia a limpeza (até 60 dias desde a criação). **Recriar do zero** começa de novo, e **Apagar agora** apaga tudo na hora.
+
+Tudo o que você fizer no laboratório de teste é real e fica salvo até o prazo. Depois, o laboratório, as contas de teste e os arquivos são apagados sozinhos.
+
 ### Ajuda em cada parte (botão ?)
 
 Ao lado do título das partes principais do app fica um botão **?**. Ele abre um painel curto com **O que é**, **Como usar** (de 2 a 4 passos, com o texto da coordenação quando muda) e **Ver no manual**, que leva direto à seção certa deste manual. No celular, o painel sobe de baixo. Feche com **Esc** ou com o **X**.

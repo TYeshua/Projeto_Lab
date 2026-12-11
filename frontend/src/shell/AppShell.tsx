@@ -39,6 +39,7 @@ import { AvatarDaPessoa } from '../features/profile/AvatarDaPessoa';
 import { useIdentidadeDoLab } from '../features/lab/identidade/identidadeApi';
 import { useMinhaAparencia, useSalvarAparencia } from '../features/aparencia/aparenciaApi';
 import { PaletaAplicada } from '../features/aparencia/PaletaAplicada';
+import { BarraDoModoTeste } from '../features/modoTeste/VerComo';
 import { LogoDoLab } from '../features/lab/identidade/MarcaDoLab';
 import { useMyProfile } from '../features/profile/profileApi';
 import { academicLevelLabel } from '../lib/academicLevel';
@@ -1063,6 +1064,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           }`}
         >
           {perfilDaDemonstracao ? <FaixaDaDemonstracao perfil={perfilDaDemonstracao} /> : null}
+          {perfilDaDemonstracao ? null : <BarraDoModoTeste />}
           {children}
         </div>
         {/* Faixa opaca sobre a área segura de baixo (indicador da tela inicial): o conteúdo

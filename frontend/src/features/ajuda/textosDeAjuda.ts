@@ -325,6 +325,18 @@ export const TEXTOS_DE_AJUDA: Record<string, EntradaDeAjuda> = {
       manual: { id: 'coordenacao', secao: 'Ligar o assistente de IA no laboratório' },
     },
   },
+  'modo-teste': {
+    oQueE:
+      'Um laboratório de teste com duas contas prontas (Coordenação de teste e Bolsista de teste) para experimentar o app sem criar contas. Tudo é real e é apagado sozinho no prazo.',
+    comoUsar: [
+      'Em Meu perfil → Modo teste, escolha o prazo e toque em "Ligar o modo teste" (pede a senha do Modo teste).',
+      'No topo, "Ver como" troca entre você, a Coordenação de teste e a Bolsista de teste.',
+      'Os e-mails das contas de teste chegam no seu e-mail, com [Teste] no assunto.',
+      '"Voltar para minha conta" não pede login; "Apagar agora" apaga tudo na hora.',
+    ],
+    manual: { id: 'bolsista', secao: 'Modo teste' },
+    coordenacao: { manual: { id: 'coordenacao', secao: 'Modo teste' } },
+  },
   metricas: {
     oQueE:
       'Como o laboratório está usando o app: entregas no prazo, tempo de preenchimento, tempo de revisão e desistência no cadastro.',

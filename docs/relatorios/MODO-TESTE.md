@@ -178,3 +178,61 @@ A varredura de segredos do CI passou a aceitar a chave de serviço também na `m
   - `MODO_TESTE_SENHA`: a senha, que você mesmo digita no painel;
   - `MODO_TESTE_SEGREDO_LIMPEZA`: um texto aleatório.
 - **Vault e pg_cron:** os segredos e o agendamento diário da limpeza. O passo a passo vai em `docs/MODO-TESTE.md`, no T4.
+
+---
+
+## T3 — Tela
+
+**Data:** 11/12/2026 · **Branch:** `modo-teste-t3` · **Sem migração**
+
+### O que entrou
+
+- **Meu perfil → Modo teste:**
+  - **Sem teste:** escolha do prazo (3, 7, 15 ou 30 dias) e o botão **Ligar o modo teste**, que pede a senha.
+  - **Com teste:**
+    - o nome do laboratório e a data em que tudo será apagado;
+    - a troca do prazo e **Manter por mais 7 dias**;
+    - **Entrar como Coordenação de teste** e **Entrar como Bolsista de teste**;
+    - **Recriar do zero**, que pede a senha;
+    - **Apagar agora**, com confirmação.
+  - **Estando numa persona:** a seção só explica como voltar para a própria conta.
+- **Barra do Modo teste**, no topo do conteúdo, fixa ao rolar a página. Ela só aparece para quem tem um teste.
+  - Mostra o seletor **Ver como: Eu · Coordenação de teste · Bolsista de teste** e o "?".
+  - Numa persona, vira uma faixa: "Você está no Modo teste como Coordenação de teste. Os dados serão apagados em DD/MM.", com **Voltar para minha conta**.
+  - Se o teste for apagado ou vencer enquanto se está numa persona, o app volta sozinho para a conta real.
+- **"?" do Modo teste:** a chave `modo-teste` e uma seção "Modo teste" nos dois manuais, com os PDFs refeitos.
+
+### Troca de sessão (`features/modoTeste/sessoesDeTeste.ts`)
+
+- **Uma conexão só com o Supabase**, trocando a sessão com `auth.setSession`.
+- **Guardado neste aparelho:** a sessão real fica guardada à parte, e cada persona tem a própria chave (`lab-manager:modo-teste:sessao:<quem>`).
+- **Voltar para "Eu"** usa a sessão guardada e não pede login.
+- **Voltar a uma persona já aberta** também não pede a senha.
+- **A senha:** fica só na memória da aba e só é pedida quando a persona não tem sessão guardada ou quando a guardada não vale mais.
+- **A cada troca:** o cache de dados da tela é limpo e o app abre o Início.
+- **O controle de login não estranha a troca:** `setSession` dispara um evento de entrada, e não de saída, então nem o diagnóstico de "saída inesperada" nem o aparelho confiável são acionados.
+- **"Sair" numa persona:** sai da persona, esquece as sessões de teste e então sai da conta real, como sempre.
+- **Sessão real que não vale mais** (saiu em outro aparelho, por exemplo): o app pede para entrar de novo.
+
+### O que ficou de fora
+
+**E2E do Modo teste.** O Supabase local do CI não executa as Edge Functions, então o fluxo real só pode ser testado na homologação. O passo a passo vai no `docs/MODO-TESTE.md`, no T4. A troca de sessão está coberta pelo Vitest, com um cliente falso.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| Vitest (`modoTeste.test.tsx`) | 8 |
+
+Os testes cobrem:
+- sem sessão guardada, a senha é pedida e nada troca;
+- com a senha, a persona entra e a volta não pede login;
+- voltar à persona usa a sessão guardada, sem chamar a função;
+- persona para persona usa a senha da aba;
+- sessão guardada vencida pede uma nova;
+- "Sair" numa persona;
+- a barra e a seção sem teste, com teste e numa persona.
+
+### Linhas de base
+
+Nenhuma mudou: nas fixturas do banco de telas não há teste, e a barra não aparece.
