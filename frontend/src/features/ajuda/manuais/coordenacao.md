@@ -554,7 +554,7 @@ Para experimentar o app sem criar contas, ligue o **Modo teste** em **Meu perfil
 4. **Manter por mais 7 dias** adia a limpeza (até 60 dias desde a criação). **Recriar do zero** começa de novo.
 5. Para encerrar, toque em **Sair do modo teste**, no topo da tela ou em Meu perfil. Os dados de teste são apagados na hora, e você pode ligar o Modo teste de novo normalmente quando quiser: ele começa do zero.
 
-Tudo o que você fizer no laboratório de teste é real e fica salvo até o prazo. Depois, o laboratório, as contas de teste e os arquivos são apagados sozinhos.
+Tudo o que você fizer no laboratório de teste é real e fica salvo até o prazo. Depois, o laboratório, as contas de teste e os arquivos são apagados sozinhos. O botão **Como funciona o Modo teste**, em Meu perfil → Modo teste, abre o guia completo: o que vem pronto, um roteiro para experimentar, e-mails, prazos e o que é apagado.
 
 ### Ajuda em cada parte (botão ?)
 
