@@ -679,3 +679,102 @@ Para cada paleta, o app gera a escala completa de tokens que o `index.css` usa, 
 
 - **Migração:** autorizar a `20261221000001` na homologação.
 - **Painel:** nada a configurar.
+
+---
+
+## H8 — Botão "?" de ajuda nas partes principais
+
+**Data:** 11/12/2026 · **Branch:** `fase-2b-h8` · **Sem migração**
+
+### Como funciona
+
+- **Componente `Ajuda`** (`features/ajuda/Ajuda.tsx`): um botão pequeno com "?" ao lado do título.
+  - O rótulo é `aria-label="Ajuda: <nome da parte>"`.
+  - O botão abre um painel com **O que é**, **Como usar** (de 2 a 4 passos) e **Ver no manual**.
+  - O painel usa o `Dialog` do app (`<dialog>` com `showModal`): o foco fica preso, Esc fecha e o foco volta ao botão. No celular, ele abre como folha inferior.
+  - O componente `dica.ts` continua só para os nomes dos ícones.
+- **Textos num único arquivo** (`features/ajuda/textosDeAjuda.ts`), com uma chave por parte, em linguagem direta.
+  - Quando o texto muda para a coordenação, há uma variação `coordenacao`. Ela vale para quem coordena ou supervisiona e troca os passos ou a seção do manual.
+  - O arquivo só é carregado quando alguém abre um painel. Ele não pesa no pacote inicial nem em `/entrar`.
+- **Ver no manual:** o link leva a `/ajuda?manual=…#seção`, e a página de Ajuda agora rola até a seção. A âncora usa a mesma função `slug` dos manuais, que foi para `lib/slug.ts`.
+- **Onde está (29 pontos):**
+  - início;
+  - as seis partes do plano no editor, com o cronograma em grade e Gantt;
+  - homologação;
+  - relatório periódico;
+  - fila de revisão;
+  - relatório geral, na barra de impressão;
+  - quadros de tarefas (plano, projeto, laboratório e Minhas tarefas);
+  - demandas e avisos, no topo das abas da agenda;
+  - agenda;
+  - notificações;
+  - mensagens;
+  - bolsas;
+  - egressos;
+  - ficha da pessoa;
+  - laboratório;
+  - convites, na aba do projeto;
+  - no perfil: currículos, segurança, aparência, notificações por e-mail, conexões e assistentes de IA;
+  - métricas do piloto.
+- **Onde encaixa:** a `Section` ganhou a prop `ajuda`. No cabeçalho, o botão entra em `aoLado`, com a versão clara sobre a faixa.
+
+### Testes
+
+| Suíte | Novos |
+|---|---|
+| Vitest (`textosDeAjuda.test.tsx`) | 5 |
+
+- **T-FE-2B-H8a**, o teste pedido: varre o código (`<Ajuda chave="…">` e `chaveDeAjuda('…')`) e confere que as chaves usadas são exatamente as do arquivo de textos, nos dois sentidos.
+- **T-FE-2B-H8b:** todas as partes da lista mínima do prompt têm ajuda.
+- **T-FE-2B-H8c:** cada texto tem de 2 a 4 passos, e cada "Ver no manual" aponta para um título que existe no manual, nas versões do bolsista e da coordenação.
+- **T-FE-2B-H8d e H8e:** o botão tem o rótulo, o painel abre e o link vai ao manual certo; para a coordenação, valem o texto e o manual da coordenação.
+- **Banco de telas:** axe, reflow e foco passaram em todas as telas com o botão novo.
+
+### Linhas de base
+
+10 linhas de base foram refeitas pelo CI, onde o "?" mexeu no layout:
+- editor do plano: 4;
+- página do laboratório: 4;
+- formulário do relatório no celular: 2.
+
+### JS de `/entrar`
+
+177,4 kB gzip, contra 177,3 kB antes, dentro do teto de 180 kB.
+
+### Para o responsável
+
+Nada a aplicar: o H8 não tem migração nem função.
+
+---
+
+## Fechamento da Fase 2B
+
+### Entregue
+
+| Bloco | PR | Migrações | Homologação |
+|---|---|---|---|
+| H0 — Acesso: aparelho confiável e Google | #39 | `20261214000001` | aplicada; Google ligado e testado |
+| H1 — Poder da coordenação | #40 | `20261215000001`, `20261215000002` | aplicadas |
+| H2 — Vários laboratórios e colaborador | #41 | `20261216000001`, `20261216000002` | aplicadas |
+| H3 — Atividades fora do plano | #42 | `20261217000001` | aplicada |
+| H5 — E-mail (Brevo) | #43 | `20261218000001` | aplicada; Brevo e envio automático ligados, teste recebido |
+| H4 — Mensagens diretas | #44 | `20261219000001`, `20261219000002` | aplicadas |
+| H6 — Logo e banner | #45 | `20261220000001` | aplicada; funções republicadas |
+| H7 — Paletas de cores | #46 | `20261221000001` | aplicada |
+| H8 — Ajuda em cada parte | #47 | — | — |
+
+Nada foi aplicado em produção. O projeto de produção ainda não existe, por decisão do responsável.
+
+### Desvios do prompt, com o motivo
+
+- **H6:** sem banner, aparece uma faixa curta de destaque em vez de um bloco 4:1, porque o bloco quebrava a regra 60/30/10 (T-UI-12).
+- **H4:** o aviso e o e-mail de mensagem saem uma vez por leva de mensagens não lidas, e não um por mensagem. Assim, uma conversa não gasta o limite de 300 e-mails por dia do Brevo. As mensagens seguintes só atualizam a contagem do aviso.
+
+### O que fica para depois (em `docs/BACKLOG.md`)
+
+- Conversas em grupo e prazo de retenção das mensagens.
+- Contador de mensagens na barra de baixo do celular.
+- Tema por projeto.
+- Notificações push.
+- Trocar a chave `service_role` legada do `agenda-sync` e do `enviar-emails` antes de o Supabase aposentar essas chaves.
+- Opcional: o Brevo como SMTP do login (CONEXOES §5.3).

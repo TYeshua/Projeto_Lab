@@ -19,6 +19,7 @@ import { useReportBySlot, useReportSlots, useResubmitReport, useSubmitReport } f
 import { ReportForm, type ReportFormSubmitData } from './ReportForm';
 import { hojeIsoLocal, situacaoDoPrazo } from './reportUtils';
 import { ReportViewSection } from './ReportViewSection';
+import { Ajuda } from '../ajuda/Ajuda';
 
 export function ReportSlotPage() {
   const { id = '', slotId = '' } = useParams();
@@ -139,7 +140,12 @@ export function ReportSlotPage() {
         { rotulo: 'Plano', para: `/planos/${id}` },
         { rotulo: `Relatório de ${periodo}` },
       ]}
-      aoLado={<StatusTag prazo={situacao} />}
+      aoLado={
+        <>
+          <StatusTag prazo={situacao} />
+          <Ajuda chave="relatorio-periodico" nome="Relatório periódico" sobreFaixa />
+        </>
+      }
       contexto={
         <>
           <span className="dado text-sobre-petroleo">{periodo}</span> · prazo{' '}

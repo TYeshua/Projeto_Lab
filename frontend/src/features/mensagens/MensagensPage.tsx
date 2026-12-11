@@ -42,6 +42,7 @@ import {
   type Mensagem,
   type ResumoDaConversa,
 } from './mensagensApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 export function MensagensPage() {
   const { conversaId = '' } = useParams();
@@ -52,6 +53,7 @@ export function MensagensPage() {
   return (
     <Pagina
       titulo="Mensagens"
+      aoLado={<Ajuda chave="mensagens" nome="Mensagens" sobreFaixa />}
       contexto="Só quem está na conversa lê. A coordenação não lê conversas de que não participa."
       atalhos={<NovaConversa />}
     >

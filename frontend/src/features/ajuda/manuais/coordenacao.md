@@ -544,6 +544,10 @@ _Tela 19 — O perfil: troca de senha e o quadro da verificação em duas etapas
 
 Trocou de celular? Antes de apagar o aplicativo antigo, use **Trocar de aplicativo** e leia o novo QR code. Se entrar com um código de recuperação, o app pede para cadastrar o aplicativo de novo: para a coordenação, a gestão fica bloqueada até isso ser feito.
 
+### Ajuda em cada parte (botão ?)
+
+Ao lado do título das partes principais do app fica um botão **?**. Ele abre um painel curto com **O que é**, **Como usar** (de 2 a 4 passos, com o texto da coordenação quando muda) e **Ver no manual**, que leva direto à seção certa deste manual. No celular, o painel sobe de baixo. Feche com **Esc** ou com o **X**.
+
 ### Dar opinião
 
 O botão **Dar opinião**, no fim do menu, abre uma janela: escolha **Sugestão ou opinião** ou **Algo não funcionou**, escreva em **Sua mensagem** e toque em **Enviar mensagem**. A mensagem vai para a equipe do app e aparece também em **Opiniões recebidas**, nas métricas do seu laboratório.

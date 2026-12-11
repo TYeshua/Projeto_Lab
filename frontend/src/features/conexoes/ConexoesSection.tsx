@@ -14,6 +14,7 @@ import { db, mensagemParaUsuario, unwrap } from '../../lib/db';
 import { formatarDataHora } from '../../lib/formatos';
 import { enderecoDoFeed, linksDeAssinatura } from '../../lib/feedAgenda';
 import { AgendaGoogle } from './AgendaGoogle';
+import { Ajuda } from '../ajuda/Ajuda';
 
 interface EstadoDoFeed {
   ativo: boolean;
@@ -167,6 +168,7 @@ export function ConexoesSection() {
   return (
     <Section
       titulo="Conexões"
+      ajuda={<Ajuda chave="perfil-conexoes" nome="Conexões" />}
       id="conexoes"
       descricao="Leve suas reuniões do lab-manager para o calendário que você já usa."
     >

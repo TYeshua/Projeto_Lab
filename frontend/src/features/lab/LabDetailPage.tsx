@@ -39,6 +39,7 @@ import {
   useSetViceCoordinator,
   useUpdateLab,
 } from './labApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 /**
  * A2 & A9: detalhes do laboratório em /lab/:labId (projetos, vice-coordenação e configurações).
@@ -76,6 +77,7 @@ export function LabDetailPage() {
   return (
     <Pagina
       titulo={l.name}
+      aoLado={<Ajuda chave="laboratorio" nome="Laboratório" sobreFaixa />}
       trilha={[{ rotulo: 'Laboratórios', para: '/lab' }, { rotulo: l.name }]}
       contexto={
         <>

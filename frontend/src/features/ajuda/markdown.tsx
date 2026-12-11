@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import { TAMANHO_DAS_IMAGENS } from './manuais/imagens';
+import { slug } from '../../lib/slug';
 
 /**
  * Leitor do pequeno Markdown dos manuais (o texto é nosso, versionado no app): títulos ## e ###,
@@ -13,14 +14,7 @@ export interface SecaoDoManual {
   titulo: string;
 }
 
-export function slug(texto: string): string {
-  return texto
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export { slug };
 
 /** **negrito** e *itálico* dentro de uma linha. */
 function emLinha(texto: string, chave: string): ReactNode[] {

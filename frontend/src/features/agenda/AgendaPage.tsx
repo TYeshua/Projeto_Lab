@@ -76,6 +76,7 @@ import {
   intervaloDoMes,
   rotuloMesAno,
 } from './icsExport';
+import { Ajuda } from '../ajuda/Ajuda';
 
 type IdAba = 'agenda' | 'demandas' | 'avisos';
 type ModalCriacao = 'demanda' | 'evento' | 'aviso' | null;
@@ -980,6 +981,7 @@ export function AgendaPage() {
   return (
     <Pagina
       titulo="Agenda"
+      aoLado={<Ajuda chave="agenda" nome="Agenda" sobreFaixa />}
       contexto="Reuniões, apresentações, demandas, avisos e prazos de relatórios em um só lugar"
       acoes={
         podeCriar ? (
@@ -1087,6 +1089,15 @@ export function AgendaPage() {
           />
         ) : null}
 
+        {aba === 'demandas' || aba === 'avisos' ? (
+          <div className="mb-3 flex justify-end">
+            {aba === 'demandas' ? (
+              <Ajuda chave="demandas" nome="Demandas" />
+            ) : (
+              <Ajuda chave="avisos" nome="Avisos" />
+            )}
+          </div>
+        ) : null}
         {aba === 'demandas' ? (
           <AbaDemandas
             demandas={demandas.data ?? []}

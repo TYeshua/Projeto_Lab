@@ -21,6 +21,7 @@ import { useAddComment, useComments, usePlan, useRequestRevision } from './planA
 import { CAMPOS_POR_ABA, TABS } from './planTypes';
 import { PlanView } from './PlanView';
 import { usePlanRole } from './usePlanRole';
+import { Ajuda } from '../ajuda/Ajuda';
 
 export function PlanReviewPage() {
   const { id = '' } = useParams();
@@ -228,7 +229,12 @@ export function PlanReviewPage() {
         { rotulo: 'Plano', para: `/planos/${id}` },
         { rotulo: 'Revisar' },
       ]}
-      aoLado={<StatusTag plano={meta.status} />}
+      aoLado={
+        <>
+          <StatusTag plano={meta.status} />
+          <Ajuda chave="homologacao" nome="Homologação" sobreFaixa />
+        </>
+      }
       contexto={`${meta.researcher?.full_name ?? ''} · ${projectLabel}`}
       acoes={
         <LinkButton variante="secundario" sobreFaixa to={`/planos/${id}`}>

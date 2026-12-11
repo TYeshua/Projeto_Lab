@@ -271,7 +271,7 @@ Abra **Meu perfil** pelo seu nome, no canto inferior do menu (no celular, pelo c
 | Banco de egressos     | **Manter meu contato no banco de egressos**: deixa seu e-mail visível para a coordenação depois que você sair do projeto. Desmarque quando quiser. |
 | Currículos            | **Adicionar currículo**: Lattes, ORCID e outros, **Por link** ou **Por arquivo PDF**.                                                              |
 | Senha                 | **Nova senha**, **Confirmar nova senha** e **Alterar senha**.                                                                                      |
-| Aparência             | Tema (claro, escuro ou o do sistema) e paleta de cores, guardados no perfil: valem em todos os seus aparelhos. Veja abaixo.                         |
+| Aparência             | Tema (claro, escuro ou o do sistema) e paleta de cores, guardados no perfil: valem em todos os seus aparelhos. Veja abaixo.                        |
 | Vínculos              | Seus projetos. **Sair do projeto** encerra o vínculo; para voltar, é preciso um novo convite.                                                      |
 | Conta                 | **Solicitar exclusão da conta**: a equipe responsável confirma por e-mail antes de encerrar.                                                       |
 
@@ -304,6 +304,10 @@ Na entrada, a caixa **Não pedir o código neste aparelho por 30 dias** vem marc
 - **Assinar a agenda**: em **Meu perfil → Conexões**, **Gerar link** e **Adicionar ao Google Agenda** ou **Adicionar ao Outlook**. Seus prazos e compromissos aparecem no calendário do celular. Guarde o link: ele só aparece uma vez e funciona como uma senha.
 - **Agenda Google**: conectando, as reuniões que você marcar vão direto para o seu Google Agenda.
 - **Assistente de IA**: se o laboratório liberou, você pode consultar o lab-manager pelo seu Claude ou ChatGPT ("qual é meu próximo prazo?"). O assistente vê só o que você vê, não envia relatórios nem planos e só muda algo depois de mostrar um resumo e receber o seu "sim". Revogue em **Meu perfil → Assistentes de IA**.
+
+### Ajuda em cada parte (botão ?)
+
+Ao lado do título das partes principais do app fica um botão **?**. Ele abre um painel curto com **O que é**, **Como usar** (de 2 a 4 passos) e **Ver no manual**, que leva direto à seção certa deste manual. No celular, o painel sobe de baixo. Feche com **Esc** ou com o **X**.
 
 ### Dar opinião
 

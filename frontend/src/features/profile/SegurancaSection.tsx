@@ -28,6 +28,7 @@ import {
   useSituacaoDuasEtapas,
 } from '../auth/duasEtapasApi';
 import { AparelhosConfiaveis } from './AparelhosConfiaveis';
+import { Ajuda } from '../ajuda/Ajuda';
 
 /** Sem resposta do banco (demonstração e banco de telas): conta sem fator e sem obrigação. */
 const SEM_SITUACAO: SituacaoDuasEtapas = {
@@ -149,6 +150,7 @@ export function SegurancaSection() {
     <Section
       id="seguranca"
       titulo="Verificação em duas etapas"
+      ajuda={<Ajuda chave="perfil-seguranca" nome="Segurança" />}
       descricao="Um código do celular, além da senha, para entrar."
     >
       {conteudo}

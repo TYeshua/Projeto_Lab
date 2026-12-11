@@ -22,6 +22,7 @@ import {
   useDefinirAcumulo,
   type BolsaDoLaboratorio,
 } from './bolsasApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 /**
  * Painel de bolsas do laboratório (Fase 2A, Bloco E), só para a coordenação: ordenado pelo
@@ -37,6 +38,7 @@ export function BolsasDoLaboratorio({ labId, fuso }: { labId: string; fuso: stri
   return (
     <Section
       titulo="Bolsas"
+      ajuda={<Ajuda chave="bolsas" nome="Bolsas" />}
       descricao="Por vencimento. Valores visíveis só para a coordenação e a vice-coordenação."
     >
       {bolsas.isLoading ? (

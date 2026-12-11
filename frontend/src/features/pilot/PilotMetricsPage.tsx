@@ -49,6 +49,7 @@ import {
   levelRowsForExport,
   researcherRowsForExport,
 } from './pilotCsv';
+import { Ajuda } from '../ajuda/Ajuda';
 
 type LinhaNivel = PilotMetricsResult['por_nivel'][number];
 type LinhaPesquisador = PilotMetricsResult['por_pesquisador'][number];
@@ -241,6 +242,7 @@ export function PilotMetricsPage() {
   return (
     <Pagina
       titulo="Métricas do piloto"
+      aoLado={<Ajuda chave="metricas" nome="Métricas do piloto" sobreFaixa />}
       trilha={trilha}
       contexto={
         lab.data ? (

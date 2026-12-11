@@ -52,6 +52,7 @@ import { agruparContextosPorLab, type LabHomeContext } from './homeGrouping';
 import { LinhaDaFila } from '../reports/LinhaDaFila';
 import { NewPlanForm } from './NewPlanForm';
 import { LinhaDeOrientando } from './OrientandosPage';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const DIA_MS = 86_400_000;
 
@@ -779,6 +780,7 @@ export function HomePage() {
   return (
     <Pagina
       titulo="Início"
+      aoLado={<Ajuda chave="inicio" nome="Início" sobreFaixa />}
       contexto={
         <>
           <Data valor={hojeNoFuso()} className="text-sobre-petroleo" /> ·{' '}

@@ -5,6 +5,7 @@ export function Section({
   titulo,
   descricao,
   acao,
+  ajuda,
   children,
   primeira = false,
   id,
@@ -14,6 +15,8 @@ export function Section({
   titulo: ReactNode;
   descricao?: ReactNode;
   acao?: ReactNode;
+  /** Fase 2B (H8): botão "?" de ajuda, ao lado do título. */
+  ajuda?: ReactNode;
   children?: ReactNode;
   /** A primeira seção da página não tem divisória acima. */
   primeira?: boolean;
@@ -31,16 +34,19 @@ export function Section({
     >
       <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
-          <H
-            id={tituloId}
-            className={
-              nivel === 2
-                ? 'text-titulo-secao font-semibold text-tinta'
-                : 'text-texto-destaque font-semibold text-tinta'
-            }
-          >
-            {titulo}
-          </H>
+          <div className="flex items-center gap-2">
+            <H
+              id={tituloId}
+              className={
+                nivel === 2
+                  ? 'text-titulo-secao font-semibold text-tinta'
+                  : 'text-texto-destaque font-semibold text-tinta'
+              }
+            >
+              {titulo}
+            </H>
+            {ajuda}
+          </div>
           {descricao ? (
             <p className="medida mt-1 text-texto-pequeno text-tinta-suave">{descricao}</p>
           ) : null}

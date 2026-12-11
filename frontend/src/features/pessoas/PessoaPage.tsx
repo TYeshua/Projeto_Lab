@@ -25,6 +25,7 @@ import type { AcademicLevel, PlanStatus } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
 import { AvatarDaPessoa } from '../profile/AvatarDaPessoa';
 import { abrirPdfDoCurriculo, useCurriculos } from '../profile/profileApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 interface Pessoa {
   id: string;
@@ -156,6 +157,7 @@ export function PessoaPage() {
   return (
     <Pagina
       titulo={p.full_name}
+      aoLado={<Ajuda chave="pessoas" nome="Ficha da pessoa" sobreFaixa />}
       largura="estreita"
       trilha={[{ rotulo: 'Início', para: '/' }, { rotulo: 'Pessoa' }]}
     >

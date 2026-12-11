@@ -13,6 +13,7 @@ import {
 import { formatarDataHora } from '../../lib/formatos';
 import { EnderecoDoConector } from './EnderecoDoConector';
 import { useAppsAutorizados, useLabsDoAssistente, useRevogarApp } from './assistenteApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const PASSOS: { plataforma: string; passos: string }[] = [
   {
@@ -102,6 +103,7 @@ export function AssistentesSection() {
     <Section
       id="assistentes"
       titulo="Assistentes de IA"
+      ajuda={<Ajuda chave="perfil-assistentes" nome="Assistentes de IA" />}
       descricao="Use o Claude ou o ChatGPT que você já tem para consultar o lab-manager, com as mesmas permissões que você tem aqui. Antes de qualquer ação (marcar reunião, criar demanda, mudar uma situação), o assistente mostra um resumo e espera o seu sim. Ele não aprova, não envia relatórios e não apaga nada."
     >
       <div className="flex flex-col gap-5">
