@@ -15,11 +15,12 @@ Nenhuma senha nem segredo vai para o repositório. **Você cadastra os dois secr
 
 ## 1. Banco (uma vez por ambiente)
 
-Aplique as duas migrações, nesta ordem e uma por vez:
+Aplique as três migrações, nesta ordem e uma por vez:
 1. `20261222000001_modo_teste_tipo_de_aviso.sql`;
-2. `20261222000002_modo_teste_banco.sql`.
+2. `20261222000002_modo_teste_banco.sql`;
+3. `20261223000001_modo_teste_avisos.sql` (aviso de vencimento, `[Teste]` nos convites e Google na limpeza).
 
-Na homologação, elas já foram aplicadas em 11/12/2026.
+Na homologação, as duas primeiras foram aplicadas em 11/12/2026.
 
 ## 2. Secrets da função
 
@@ -96,7 +97,8 @@ Depois de alguns segundos, `select status_code, content from net._http_response 
 ## 5. Conferir as integrações
 
 - **E-mail (Brevo, CONEXOES §5):** os avisos das contas de teste vão para o e-mail de quem ligou o teste, com `[Teste · como …]` no assunto.
-- **Google (CONEXOES §4.5):** nada de novo.
+- **Google (CONEXOES §4.5):** nada de novo no painel. Se alguém conectar o Google numa conta de teste, os eventos serão criados na agenda dessa pessoa. Na limpeza, eles são cancelados lá (pelo `agenda-sync`) e o acesso é revogado.
+- **Aviso de vencimento:** a limpeza diária avisa a dona do teste cerca de um dia antes, no app e por e-mail, com o caminho para "Manter por mais 7 dias".
 
 ## 6. Teste de fumaça
 

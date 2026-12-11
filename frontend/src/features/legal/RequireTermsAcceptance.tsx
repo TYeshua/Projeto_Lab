@@ -65,6 +65,10 @@ export function RequireTermsAcceptance({ children }: { children: ReactNode }) {
               mexem em senha, e-mail de login, verificação em duas etapas nem mensagens.
             </li>
             <li>
+              Modo teste: um laboratório de teste com duas contas prontas, apagado no prazo
+              escolhido; os e-mails das contas de teste vão para quem ligou o teste.
+            </li>
+            <li>
               Mensagens diretas entre as pessoas do laboratório: só as duas pessoas da conversa
               leem, e o assistente de IA não tem acesso.
             </li>

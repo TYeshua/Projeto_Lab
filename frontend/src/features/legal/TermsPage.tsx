@@ -90,6 +90,12 @@ export function TermsPage() {
                 laboratório ligar essa opção.
               </li>
               <li>
+                <strong className="font-semibold">Modo teste:</strong> o laboratório de teste e as
+                contas de teste existem só até o prazo escolhido e então são apagados. Os e-mails
+                das contas de teste vão para quem ligou o teste. Use o Modo teste para experimentar,
+                não para guardar trabalho de verdade.
+              </li>
+              <li>
                 <strong className="font-semibold">Agenda assinada:</strong> o link da sua agenda
                 funciona como uma senha. Quem o tiver vê seus compromissos; troque o link se ele
                 vazar.

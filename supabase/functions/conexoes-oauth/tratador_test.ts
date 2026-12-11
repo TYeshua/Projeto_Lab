@@ -331,3 +331,12 @@ Deno.test('IA-4c: volta para a página do app pedida (e só do próprio app)', a
     assertEquals(retorno.headers.get('location'), esperado);
   }
 });
+
+Deno.test('Modo teste: convite de laboratório de teste leva [Teste] e a linha de ambiente de teste', () => {
+  const { assunto, texto } = textoDoConvite(
+    { ...DETALHES, teste_de: 'Ana Lobato' },
+    'https://app.exemplo/',
+  );
+  assertEquals(assunto, '[Teste] Convite para o projeto PERF-02 — Lab do Yeshua');
+  assertMatch(texto, /ambiente de teste do lab-manager, de Ana Lobato\./);
+});

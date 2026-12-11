@@ -13,6 +13,7 @@ import {
 import { mensagemParaUsuario } from '../../lib/db';
 import { formatarDataHora } from '../../lib/formatos';
 import { useConectarGoogle, useDesconectarGoogle, useMinhasConexoes } from './conexoesApi';
+import { useMeuTeste } from '../modoTeste/modoTesteApi';
 
 const CONSENTIMENTO =
   'O lab-manager vai criar e cancelar, na sua agenda Google, apenas as reuniões que você marcar aqui, com o link do Google Meet quando você escolher. Não lemos seus outros eventos.';
@@ -28,6 +29,7 @@ export function AgendaGoogle() {
   const [params, setParams] = useSearchParams();
   const conexoes = useMinhasConexoes();
   const conectar = useConectarGoogle();
+  const meuTeste = useMeuTeste();
   const desconectar = useDesconectarGoogle();
   const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
   const google = (conexoes.data ?? []).find((c) => c.provider === 'GOOGLE');
@@ -42,10 +44,22 @@ export function AgendaGoogle() {
     setParams(resto, { replace: true });
   }, [retorno, params, setParams, toast]);
 
+  // Modo teste: numa conta de teste, os eventos vão para a agenda Google de quem testa.
+  const contaDeTeste = (meuTeste.data?.eu_sou ?? 'dona') !== 'dona';
   const pedirConexao = () =>
     setConfirmacao({
       titulo: 'Conectar a agenda Google?',
-      texto: CONSENTIMENTO,
+      texto: contaDeTeste ? (
+        <>
+          <p className="mb-2 font-semibold">
+            Esta é uma conta do Modo teste: os eventos serão criados na sua agenda Google e
+            cancelados quando o laboratório de teste for apagado.
+          </p>
+          {CONSENTIMENTO}
+        </>
+      ) : (
+        CONSENTIMENTO
+      ),
       rotulo: 'Continuar no Google',
       acao: () => conectar.mutateAsync(),
     });

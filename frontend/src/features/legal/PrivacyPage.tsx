@@ -93,6 +93,16 @@ export function PrivacyPage() {
                 também, pequeno, nos e-mails de aviso.
               </p>
               <p className="mt-3">
+                Modo teste: quem liga o Modo teste ganha um laboratório de teste com duas contas de
+                teste e pessoas fictícias. O que for feito nele fica guardado só até o prazo
+                escolhido (de 3 a 30 dias, prorrogável até 60) e então é apagado: o laboratório, as
+                contas de teste, os arquivos e o histórico, que guarda só as contagens. Os e-mails
+                destinados às contas de teste vão para o e-mail de quem ligou o teste, com [Teste]
+                no assunto, e as pessoas fictícias não recebem nada. Quem for convidado para um
+                laboratório de teste é avisado quando ele for apagado, e nada dessa pessoa fora dele
+                muda.
+              </p>
+              <p className="mt-3">
                 Agenda assinada: se você gerar o link da sua agenda (Meu perfil → Conexões), quem
                 tiver o link vê os seus compromissos, prazos, demandas e tarefas com data, com
                 título, horário, local, link da chamada e laboratório. Guardamos só uma impressão

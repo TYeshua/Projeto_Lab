@@ -13,6 +13,8 @@ export interface DetalhesDoConvite {
   project_title: string;
   lab_name: string;
   inviter_name: string;
+  /** Modo teste: nome da dona do laboratório de teste (convite de laboratório de teste). */
+  teste_de?: string | null;
 }
 
 const PAPEL: Record<string, string> = {
@@ -42,10 +44,15 @@ export function textoDoConvite(d: DetalhesDoConvite, appUrl: string) {
     month: '2-digit',
     year: 'numeric',
   }).format(new Date(d.expires_at));
-  const assunto = `Convite para o projeto ${d.project_code} — ${d.lab_name}`;
+  const assunto = `${
+    d.teste_de ? '[Teste] ' : ''
+  }Convite para o projeto ${d.project_code} — ${d.lab_name}`;
   const texto = [
     'Olá!',
     '',
+    ...(d.teste_de
+      ? [`Este convite vem de um ambiente de teste do lab-manager, de ${d.teste_de}.`, '']
+      : []),
     `${d.inviter_name} convidou você para participar do projeto "${d.project_title}" (${d.project_code}), do ${d.lab_name}, no lab-manager, como ${
       PAPEL[d.role] ?? 'membro'
     }.`,

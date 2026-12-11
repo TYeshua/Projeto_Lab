@@ -67,7 +67,10 @@ function cenario(extra: Partial<Dependencias> = {}, testeAtual: Teste | null = n
       arquivosApagados.push({ bucket, caminhos });
       return Promise.resolve();
     },
-    apagarNoBanco: () => Promise.resolve({ usuarios: ['u1', 'u2', 'u3'] }),
+    apagarNoBanco: () => {
+      chamadas.push('banco');
+      return Promise.resolve({ usuarios: ['u1', 'u2', 'u3'] });
+    },
     apagarConta: (id) => {
       apagadas.push(id);
       return Promise.resolve(id !== 'u2');
@@ -79,6 +82,18 @@ function cenario(extra: Partial<Dependencias> = {}, testeAtual: Teste | null = n
     sessaoDe: (id) =>
       Promise.resolve({ access_token: `acesso-${id}`, refresh_token: `renova-${id}` }),
     vencidos: () => Promise.resolve(['v1', 'v2']),
+    avisarVencimento: () => {
+      chamadas.push('avisar');
+      return Promise.resolve(1);
+    },
+    sincronizarAgenda: () => {
+      chamadas.push('sincronizar');
+      return Promise.resolve();
+    },
+    revogarGoogle: (usuarios) => {
+      chamadas.push(`revogar:${usuarios.join(',')}`);
+      return Promise.resolve(usuarios.length);
+    },
     registrar: (acao) => {
       chamadas.push(`registrar:${acao}`);
       return Promise.resolve();
@@ -264,4 +279,32 @@ Deno.test('T-MT-F14: a imagem de evidência é um PNG válido de 480 × 320', as
   assertEquals(v.getUint32(16), 480);
   assertEquals(v.getUint32(20), 320);
   assertMatch(new TextDecoder().decode(png.subarray(png.length - 8, png.length - 4)), /IEND/);
+});
+
+Deno.test('T-MT-F15: na limpeza, o Google vem antes: cancela eventos, revoga o acesso e só então apaga', async () => {
+  const c = cenario({
+    listarParaApagar: () =>
+      Promise.resolve({ arquivos: [], usuarios: ['u1', 'u2'], eventos_google: 2 }),
+  }, ATIVO);
+  const r = await c.pedir('apagar', {});
+  const corpo = await r.json();
+  assertEquals(c.chamadas, ['sincronizar', 'revogar:u1,u2', 'banco']);
+  assertEquals(corpo.eventos_google, 2);
+  assertEquals(corpo.conexoes_google, 2);
+});
+
+Deno.test('T-MT-F16: sem eventos no Google, não chama o agenda-sync', async () => {
+  const c = cenario({
+    listarParaApagar: () => Promise.resolve({ arquivos: [], usuarios: ['u1'], eventos_google: 0 }),
+  }, ATIVO);
+  await c.pedir('apagar', {});
+  assert(!c.chamadas.includes('sincronizar'));
+});
+
+Deno.test('T-MT-F17: a limpeza diária avisa quem vence em um dia antes de apagar os vencidos', async () => {
+  const c = cenario();
+  const r = await c.pedir('limpar-vencidos', {}, '', { 'x-segredo-limpeza': 'segredo-da-limpeza' });
+  const corpo = await r.json();
+  assertEquals(corpo.avisados, 1);
+  assertEquals(c.chamadas[0], 'avisar');
 });
