@@ -209,13 +209,14 @@ select ok((select subject like '[Teste] %' from tmp_claim where subject like '%T
 -- Painel da plataforma
 -- ============================================================================
 insert into public.platform_admins (user_id) values ('00000000-0000-0000-0000-000000000001') on conflict do nothing;
+insert into tmp_v select 'reais', (select count(*) from public.profiles where not is_synthetic)::text;
 select pg_temp.entrar('00000000-0000-0000-0000-000000000001', 'aal2');
 select is((public.platform_overview() -> 'totais' ->> 'laboratorios_de_teste')::int, 1,
   'T-MT-50: o painel conta os testes ativos');
 select ok(not exists (select 1 from jsonb_array_elements(public.platform_overview() -> 'laboratorios') x
   where x ->> 'id' = (select valor from tmp_v where nome = 'lab')), 'T-MT-51: e não mostra o laboratório de teste');
 select is((public.platform_overview() -> 'totais' ->> 'usuarios')::bigint,
-  (select count(*) from public.profiles where not is_synthetic), 'T-MT-52: nem conta as contas sintéticas');
+  (select valor from tmp_v where nome = 'reais')::bigint, 'T-MT-52: nem conta as contas sintéticas');
 select pg_temp.sair();
 
 -- ============================================================================
