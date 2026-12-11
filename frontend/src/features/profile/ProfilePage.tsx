@@ -17,6 +17,7 @@ import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { ERRO_MATRICULA, ERRO_ORGAO, matriculaValida, orgaoValido } from '../../lib/curriculos';
 import { db, mensagemParaUsuario } from '../../lib/db';
 import { AparenciaSection } from '../aparencia/AparenciaSecoes';
+import { ModoTesteSection } from '../modoTeste/ModoTesteSection';
 import type { AcademicLevel, MemberRole, MyMembership } from '../../types/domain';
 import { traduzirErroAuth } from '../auth/authErrors';
 import { useSendFeedback } from '../feedback/feedbackApi';
@@ -84,6 +85,7 @@ export function ProfilePage() {
       <ConexoesSection />
       <AssistentesSection />
       <AparenciaSection />
+      <ModoTesteSection />
       <MeusVinculos />
       <Conta />
     </Pagina>

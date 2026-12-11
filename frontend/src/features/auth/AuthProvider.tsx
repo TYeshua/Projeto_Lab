@@ -137,6 +137,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setExplicitSignOut(true);
         setRecovering(false);
         queryClient.clear();
+        // Modo teste: sai da persona e esquece as sessões de teste; depois sai da conta real.
+        if (supabase) {
+          const { sairDasPersonas } = await import('../modoTeste/sessoesDeTeste');
+          await sairDasPersonas(supabase).catch(() => undefined);
+        }
         await supabase?.auth.signOut();
         setSession(null);
       },
