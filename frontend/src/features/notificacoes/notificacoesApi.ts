@@ -21,7 +21,8 @@ export type TipoNotificacao =
   | 'RELATORIO_CORRIGIDO'
   | 'PERFIL_ALTERADO_PELA_COORDENACAO'
   | 'DEMANDA_ATRIBUIDA'
-  | 'MENSAGEM';
+  | 'MENSAGEM'
+  | 'MODO_TESTE';
 
 export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   RELATORIO_VENCENDO: 'Relatório vencendo',
@@ -43,6 +44,7 @@ export const ROTULO_TIPO: Record<TipoNotificacao, string> = {
   PERFIL_ALTERADO_PELA_COORDENACAO: 'Perfil alterado pela coordenação',
   DEMANDA_ATRIBUIDA: 'Demanda atribuída',
   MENSAGEM: 'Mensagem recebida',
+  MODO_TESTE: 'Modo teste',
 };
 
 export interface Notificacao {
