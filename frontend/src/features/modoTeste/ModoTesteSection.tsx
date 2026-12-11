@@ -15,6 +15,7 @@ import { mensagemParaUsuario } from '../../lib/db';
 import { Ajuda } from '../ajuda/Ajuda';
 import {
   PRAZOS,
+  SAIR_DO_MODO_TESTE,
   useApagarModoTeste,
   useLigarModoTeste,
   useManterMais7Dias,
@@ -53,15 +54,16 @@ export function ModoTesteSection() {
 
   const ajuda = <Ajuda chave="modo-teste" nome="Modo teste" />;
   const descricao =
-    'Um laboratório de teste com duas contas prontas, a Coordenação de teste e a Bolsista de teste, para experimentar o app sem criar contas. Tudo é real e fica salvo até o prazo; depois é apagado sozinho.';
+    'Um laboratório de teste com duas contas prontas, a Coordenação de teste e a Bolsista de teste, para experimentar o app sem criar contas. Tudo é real e fica salvo até o prazo; depois é apagado sozinho. Se sair do modo teste antes, os dados são apagados na hora, e você pode ligar de novo normalmente quando quiser.';
 
   // Numa persona de teste, a seção só explica como voltar.
   if (quem !== 'eu' || (t && t.eu_sou !== 'dona')) {
     return (
       <Section id="modo-teste" titulo="Modo teste" descricao={descricao} ajuda={ajuda}>
         <Aviso tom="info">
-          Você está numa conta de teste. Para ligar, apagar ou mudar o prazo, volte para a sua conta
-          pelo botão “Voltar para minha conta”, no topo.
+          Você está numa conta de teste. Para mudar o prazo ou recriar, volte para a sua conta pelo
+          botão “Voltar para minha conta”, no topo. Para encerrar, use “Sair do modo teste”, também
+          no topo: os dados de teste são apagados e você pode ligar de novo quando quiser.
         </Aviso>
       </Section>
     );
@@ -166,16 +168,16 @@ export function ModoTesteSection() {
                 variante="perigo"
                 onClick={() =>
                   setConfirmacao({
-                    titulo: 'Apagar o laboratório de teste?',
-                    texto:
-                      'Tudo o que foi feito nele e as duas contas de teste são apagados agora. Não dá para desfazer.',
-                    rotulo: 'Apagar agora',
+                    ...SAIR_DO_MODO_TESTE,
                     perigo: true,
-                    acao: () => apagar.mutateAsync(),
+                    acao: async () => {
+                      await apagar.mutateAsync();
+                      toast.mostrar(SAIR_DO_MODO_TESTE.aviso);
+                    },
                   })
                 }
               >
-                Apagar agora
+                Sair do modo teste
               </Button>
             </div>
           </>

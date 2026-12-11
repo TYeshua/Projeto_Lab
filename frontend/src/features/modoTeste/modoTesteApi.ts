@@ -21,6 +21,15 @@ export interface MeuTeste {
 
 export const PRAZOS = [3, 7, 15, 30] as const;
 
+/** Confirmação de "Sair do modo teste" (na barra do topo e em Meu perfil). */
+export const SAIR_DO_MODO_TESTE = {
+  titulo: 'Sair do modo teste?',
+  texto:
+    'Ao sair, o laboratório de teste, as duas contas de teste e tudo o que foi feito nelas são apagados agora. Depois, você pode ligar o Modo teste de novo normalmente, em Meu perfil → Modo teste: ele começa do zero.',
+  rotulo: 'Sair e apagar os dados de teste',
+  aviso: 'Modo teste desligado. Para usar de novo, ligue em Meu perfil → Modo teste.',
+} as const;
+
 const chave = (u: string) => ['modo-teste', u] as const;
 
 export function useMeuTeste() {
