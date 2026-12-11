@@ -227,8 +227,9 @@ begin
   values ('invites', v_i.id, 'CONVITE_POR_EMAIL', v_user,
           jsonb_build_object('quantidade', p_quantidade));
 
+  -- teste_de só aparece em laboratório de teste (o resto continua igual ao IA-4c).
   return (
-    select jsonb_build_object(
+    select jsonb_strip_nulls(jsonb_build_object(
       'code', v_i.code,
       'role', v_i.role,
       'expires_at', v_i.expires_at,
@@ -240,7 +241,7 @@ begin
       'teste_de', case when l.is_sandbox then coalesce((
         select d.full_name from public.sandboxes s join public.profiles d on d.id = s.owner_id
          where s.lab_id = l.id limit 1), 'quem testa') end
-    )
+    ))
     from public.umbrella_projects up
     join public.laboratories l on l.id = up.lab_id
     join public.profiles p on p.id = v_user

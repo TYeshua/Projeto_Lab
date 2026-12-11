@@ -89,9 +89,10 @@ select is((select warned_at from public.sandboxes where id = (select valor from 
 insert into tmp_v select 'codigo', (select i.code from public.invites i join public.umbrella_projects up
   on up.id = i.project_id where up.lab_id = (select valor from tmp_v where nome = 'lab')::uuid limit 1);
 
+insert into tmp_v select 'dona_nome', (select full_name from public.profiles where id = '00000000-0000-0000-0000-000000000004');
 select pg_temp.entrar('5b000000-0000-4000-8000-000000000001');
 select is(public.prepare_invite_email((select valor from tmp_v where nome = 'codigo'), 1) ->> 'teste_de',
-  (select full_name from public.profiles where id = '00000000-0000-0000-0000-000000000004'),
+  (select valor from tmp_v where nome = 'dona_nome'),
   'T-MT4-09: o convite pelo Gmail sabe que é de um laboratório de teste');
 select pg_temp.sair();
 
