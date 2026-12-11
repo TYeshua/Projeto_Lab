@@ -1,5 +1,6 @@
 // Tema: segue o sistema por padrão; a escolha manual (Claro ou Escuro) fica neste aparelho.
 import { useSyncExternalStore } from 'react';
+import { faixaDaPaleta } from './paletaNaTela';
 
 export type PreferenciaTema = 'sistema' | 'claro' | 'escuro';
 
@@ -24,14 +25,21 @@ export function aplicarTema(pref: PreferenciaTema = ler()) {
   else raiz.setAttribute('data-tema', pref);
   // As duas <meta name="theme-color"> (claro e escuro) do index.html: com escolha manual,
   // as duas passam a usar a cor da faixa do tema escolhido.
+  // Fase 2B (H7): com uma paleta, a cor da faixa é a dela.
+  const faixa = faixaDaPaleta() ?? COR_DA_FAIXA;
   for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
     meta.dataset.original ??= meta.content;
+    const escuroDoSistema = (meta.getAttribute('media') ?? '').includes('dark');
     meta.content =
       pref === 'sistema'
-        ? meta.dataset.original
+        ? faixaDaPaleta()
+          ? escuroDoSistema
+            ? faixa.escuro
+            : faixa.claro
+          : meta.dataset.original
         : pref === 'escuro'
-          ? COR_DA_FAIXA.escuro
-          : COR_DA_FAIXA.claro;
+          ? faixa.escuro
+          : faixa.claro;
   }
 }
 

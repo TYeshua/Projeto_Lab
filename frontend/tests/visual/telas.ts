@@ -120,6 +120,8 @@ export const TELAS: Tela[] = [
   { nome: 'admin', cenario: 'admin', rota: 'admin', chave: true },
   { nome: 'diagnostico', cenario: 'admin', rota: 'diagnostico' },
   { nome: 'perfil', cenario: 'pesquisador-ic', rota: '/perfil', chave: true, trabalho: true },
+  // Fase 2B (H7): paleta pessoal diferente da padrão (o contraste real passa pelo axe).
+  { nome: 'paleta-floresta', cenario: 'paleta-floresta', rota: '/', chave: true },
 ];
 
 export function resolverRota(tela: Tela): string {

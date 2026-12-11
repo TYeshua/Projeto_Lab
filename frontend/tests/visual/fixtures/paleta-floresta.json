@@ -1,0 +1,2976 @@
+{
+  "descricao": "Bolsista de IC com a paleta pessoal Floresta e areia.",
+  "usuario": {
+    "id": "a1000000-0000-4000-8000-000000000003",
+    "email": "ana.lobato@discente.universidade.example",
+    "nome": "Ana Clara Ribeiro Lobato"
+  },
+  "tabelas": {
+    "profiles": [
+      {
+        "id": "a1000000-0000-4000-8000-000000000003",
+        "full_name": "Ana Clara Ribeiro Lobato",
+        "academic_level": "IC",
+        "lattes_url": null,
+        "terms_version": "2027-02",
+        "terms_accepted_at": "2026-11-04T17:22:00+00:00",
+        "palette": { "tipo": "pronta", "id": "floresta" },
+        "theme": null
+      }
+    ],
+    "laboratories": [],
+    "umbrella_projects": [],
+    "memberships": [],
+    "invites": [],
+    "mentorships": [],
+    "work_plans": [
+      {
+        "id": "d1000000-0000-4000-8000-000000000034",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "status": "APPROVED",
+        "updated_at": "2026-08-07T19:05:00+00:00",
+        "report_frequency": "WEEKLY",
+        "due_weekday": 5,
+        "due_day_of_month": null,
+        "require_image": false,
+        "editor_last_tab": null,
+        "project": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001",
+          "lab": {
+            "id": "b1000000-0000-4000-8000-000000000001",
+            "name": "Laboratório de Simulação de Poços",
+            "timezone": "America/Belem"
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "title": "Simulador didático de perfuração direcional",
+        "call_notice": "Edital PIBIC/PROPESP 2026–2027",
+        "grant_type": "PIBIC/CNPq",
+        "grant_modality": "IC_PIBIC",
+        "knowledge_area": "Engenharias · Engenharia de Petróleo",
+        "start_date": "2026-08-10",
+        "end_date": "2027-07-30",
+        "summary": "Este plano propõe desenvolver e validar um modelo computacional aplicado ao projeto, com foco em casos de poços da Margem Equatorial e no uso didático em disciplinas de graduação.",
+        "introduction": "A perfuração de poços em águas profundas exige previsões confiáveis de pressões, cargas e trajetórias. Ferramentas didáticas abertas ainda são raras no ensino de engenharia de petróleo no Norte do país.",
+        "justification": "O laboratório já dispõe de dados de sondagem cedidos por parceiros e de uma base de código inicial. O plano aproveita esse material para formar o bolsista em modelagem e programação científica.",
+        "general_objective": "Desenvolver e validar um modelo computacional de apoio ao projeto de poços.",
+        "objectives": [
+          {
+            "id": "51000000-0000-4000-8000-000000000100",
+            "type": "SPECIFIC_OBJECTIVE",
+            "description": "Revisar a literatura sobre o tema e os modelos usados na indústria",
+            "position": 0
+          },
+          {
+            "id": "51000000-0000-4000-8000-000000000101",
+            "type": "SPECIFIC_OBJECTIVE",
+            "description": "Implementar e validar o modelo numérico com dados de campo",
+            "position": 1
+          },
+          {
+            "id": "51000000-0000-4000-8000-000000000102",
+            "type": "SPECIFIC_OBJECTIVE",
+            "description": "Documentar os resultados em relatório técnico e resumo para evento",
+            "position": 2
+          },
+          {
+            "id": "51000000-0000-4000-8000-000000000103",
+            "type": "EXPECTED_RESULT",
+            "description": "Protótipo funcional do simulador com testes automatizados",
+            "position": 3
+          },
+          {
+            "id": "51000000-0000-4000-8000-000000000104",
+            "type": "EXPECTED_RESULT",
+            "description": "Resumo aceito no Seminário de Iniciação Científica da UFPA",
+            "position": 4
+          }
+        ],
+        "steps": [
+          {
+            "id": "61000000-0000-4000-8000-00000000009a",
+            "objective_id": "51000000-0000-4000-8000-000000000100",
+            "title": "Revisão bibliográfica",
+            "description": "Levantamento em bases SPE OnePetro, Scopus e periódicos da CAPES.",
+            "position": 0
+          },
+          {
+            "id": "61000000-0000-4000-8000-00000000009b",
+            "objective_id": "51000000-0000-4000-8000-000000000101",
+            "title": "Modelagem e implementação",
+            "description": "Implementação em Python com testes de regressão.",
+            "position": 1
+          },
+          {
+            "id": "61000000-0000-4000-8000-00000000009c",
+            "objective_id": "51000000-0000-4000-8000-000000000102",
+            "title": "Validação e escrita",
+            "description": "Comparação com casos publicados e escrita do relatório final.",
+            "position": 2
+          }
+        ],
+        "activities": [
+          {
+            "id": "41000000-0000-4000-8000-000000000133",
+            "step_id": "61000000-0000-4000-8000-00000000009a",
+            "title": "Levantamento bibliográfico",
+            "category": "METHODOLOGY",
+            "start_month": 1,
+            "end_month": 3,
+            "position": 0,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-08-10",
+            "end_date": "2026-10-31",
+            "is_milestone": false,
+            "responsible_id": null
+          },
+          {
+            "id": "41000000-0000-4000-8000-000000000134",
+            "step_id": "61000000-0000-4000-8000-00000000009b",
+            "title": "Implementação do modelo hidráulico",
+            "category": "METHODOLOGY",
+            "start_month": 3,
+            "end_month": 7,
+            "position": 1,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2026-10-01",
+            "end_date": "2027-02-28",
+            "is_milestone": false,
+            "responsible_id": null
+          },
+          {
+            "id": "41000000-0000-4000-8000-000000000135",
+            "step_id": "61000000-0000-4000-8000-00000000009b",
+            "title": "Testes com dados de campo",
+            "category": "METHODOLOGY",
+            "start_month": 6,
+            "end_month": 9,
+            "position": 2,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-01-01",
+            "end_date": "2027-04-30",
+            "is_milestone": false,
+            "responsible_id": null
+          },
+          {
+            "id": "41000000-0000-4000-8000-000000000136",
+            "step_id": "61000000-0000-4000-8000-00000000009c",
+            "title": "Registro do software no INPI",
+            "category": "IP_SOFTWARE",
+            "start_month": 9,
+            "end_month": 10,
+            "position": 3,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-04-01",
+            "end_date": "2027-05-31",
+            "is_milestone": false,
+            "responsible_id": null
+          },
+          {
+            "id": "41000000-0000-4000-8000-000000000137",
+            "step_id": "61000000-0000-4000-8000-00000000009c",
+            "title": "Resumo para o seminário de IC",
+            "category": "PUBLICATION",
+            "start_month": 10,
+            "end_month": 11,
+            "position": 4,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-05-01",
+            "end_date": "2027-06-30",
+            "is_milestone": false,
+            "responsible_id": null
+          },
+          {
+            "id": "41000000-0000-4000-8000-000000000138",
+            "step_id": "61000000-0000-4000-8000-00000000009c",
+            "title": "Relatório final",
+            "category": "INSTITUTIONAL",
+            "start_month": 11,
+            "end_month": 12,
+            "position": 5,
+            "parent_id": null,
+            "level": "MACRO",
+            "start_date": "2027-06-01",
+            "end_date": "2027-07-30",
+            "is_milestone": false,
+            "responsible_id": null
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "af100000-0000-4000-8000-000000000034",
+            "predecessor_id": "41000000-0000-4000-8000-000000000135",
+            "successor_id": "41000000-0000-4000-8000-000000000136",
+            "kind": "FS"
+          }
+        ],
+        "references": [
+          {
+            "id": "71000000-0000-4000-8000-0000000000cd",
+            "citation": "BOURGOYNE, A. T. et al. Applied Drilling Engineering. Richardson: SPE, 1986.",
+            "position": 0
+          },
+          {
+            "id": "71000000-0000-4000-8000-0000000000ce",
+            "citation": "AADNØY, B. S. Modern Well Design. 2. ed. Boca Raton: CRC Press, 2010.",
+            "position": 1
+          },
+          {
+            "id": "71000000-0000-4000-8000-0000000000cf",
+            "citation": "MITCHELL, R. F.; MISKA, S. Z. Fundamentals of Drilling Engineering. Richardson: SPE, 2011.",
+            "position": 2
+          },
+          {
+            "id": "71000000-0000-4000-8000-0000000000d0",
+            "citation": "ROCHA, L. A. S.; AZEVEDO, C. T. Projetos de Poços de Petróleo. 3. ed. Rio de Janeiro: Interciência, 2019.",
+            "position": 3
+          }
+        ]
+      }
+    ],
+    "field_comments": [],
+    "activity_progress": [
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000133",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "validated_progress": 100,
+        "last_validated_at": "2026-11-28T12:12:00+00:00"
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000134",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "validated_progress": 64,
+        "last_validated_at": "2026-11-28T12:12:00+00:00"
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000135",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "validated_progress": 22,
+        "last_validated_at": "2026-11-28T12:12:00+00:00"
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000136",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "validated_progress": 0,
+        "last_validated_at": null
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000137",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "validated_progress": 0,
+        "last_validated_at": null
+      },
+      {
+        "activity_id": "41000000-0000-4000-8000-000000000138",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "validated_progress": 0,
+        "last_validated_at": null
+      }
+    ],
+    "periodic_reports": [
+      {
+        "id": "f1000000-0000-4000-8000-00000000024e",
+        "slot_id": "e1000000-0000-4000-8000-000000000805",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+        "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+        "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-08-13T22:10:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-08-13T22:10:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000805",
+          "period_start": "2026-08-10",
+          "period_end": "2026-08-16",
+          "due_date": "2026-08-14"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-0000000000ff",
+            "report_id": "f1000000-0000-4000-8000-00000000024e",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 20,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000100",
+            "report_id": "f1000000-0000-4000-8000-00000000024e",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 35,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000066",
+            "report_id": "f1000000-0000-4000-8000-00000000024e",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-08-16T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000024f",
+        "slot_id": "e1000000-0000-4000-8000-000000000806",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+        "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+        "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-08-21T23:17:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-08-21T23:17:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000806",
+          "period_start": "2026-08-17",
+          "period_end": "2026-08-23",
+          "due_date": "2026-08-21"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000101",
+            "report_id": "f1000000-0000-4000-8000-00000000024f",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 24,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000102",
+            "report_id": "f1000000-0000-4000-8000-00000000024f",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 39,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000067",
+            "report_id": "f1000000-0000-4000-8000-00000000024f",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-08-23T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000250",
+        "slot_id": "e1000000-0000-4000-8000-000000000807",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+        "blocked_text": null,
+        "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-08-28T00:24:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-08-28T00:24:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000807",
+          "period_start": "2026-08-24",
+          "period_end": "2026-08-30",
+          "due_date": "2026-08-28"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000103",
+            "report_id": "f1000000-0000-4000-8000-000000000250",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 28,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000104",
+            "report_id": "f1000000-0000-4000-8000-000000000250",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 43,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000068",
+            "report_id": "f1000000-0000-4000-8000-000000000250",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-08-30T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000251",
+        "slot_id": "e1000000-0000-4000-8000-000000000808",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+        "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+        "next_text": "Revisar o texto com as sugestões da orientadora.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-04T22:31:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-04T22:31:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000808",
+          "period_start": "2026-08-31",
+          "period_end": "2026-09-06",
+          "due_date": "2026-09-04"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000105",
+            "report_id": "f1000000-0000-4000-8000-000000000251",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 32,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000106",
+            "report_id": "f1000000-0000-4000-8000-000000000251",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 47,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000069",
+            "report_id": "f1000000-0000-4000-8000-000000000251",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-06T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000252",
+        "slot_id": "e1000000-0000-4000-8000-000000000809",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+        "blocked_text": null,
+        "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-10T23:38:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-10T23:38:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000809",
+          "period_start": "2026-09-07",
+          "period_end": "2026-09-13",
+          "due_date": "2026-09-11"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000107",
+            "report_id": "f1000000-0000-4000-8000-000000000252",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 36,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000108",
+            "report_id": "f1000000-0000-4000-8000-000000000252",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 51,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000006a",
+            "report_id": "f1000000-0000-4000-8000-000000000252",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-13T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000253",
+        "slot_id": "e1000000-0000-4000-8000-00000000080a",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Testei o modelo de Bingham contra o de lei de potência com os dados de reometria do laboratório. O de lei de potência teve erro médio de 6,2%.",
+        "blocked_text": null,
+        "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-19T00:45:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-19T00:45:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000080a",
+          "period_start": "2026-09-14",
+          "period_end": "2026-09-20",
+          "due_date": "2026-09-18"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000109",
+            "report_id": "f1000000-0000-4000-8000-000000000253",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 40,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000010a",
+            "report_id": "f1000000-0000-4000-8000-000000000253",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 55,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000006b",
+            "report_id": "f1000000-0000-4000-8000-000000000253",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-20T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000254",
+        "slot_id": "e1000000-0000-4000-8000-00000000080b",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Participei da reunião do grupo e apresentei os resultados parciais da trajetória tipo J. Recebi sugestões para incluir o efeito da tortuosidade.",
+        "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+        "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-09-24T22:52:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-09-24T22:52:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000080b",
+          "period_start": "2026-09-21",
+          "period_end": "2026-09-27",
+          "due_date": "2026-09-25"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000010b",
+            "report_id": "f1000000-0000-4000-8000-000000000254",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 44,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000010c",
+            "report_id": "f1000000-0000-4000-8000-000000000254",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 59,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000006c",
+            "report_id": "f1000000-0000-4000-8000-000000000254",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-09-27T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000255",
+        "slot_id": "e1000000-0000-4000-8000-00000000080c",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Corrigi o cálculo do dogleg severity, que estava em graus por metro em vez de graus por 30 m. Atualizei os testes automatizados.",
+        "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+        "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-02T23:59:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-02T23:59:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000080c",
+          "period_start": "2026-09-28",
+          "period_end": "2026-10-04",
+          "due_date": "2026-10-02"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000010d",
+            "report_id": "f1000000-0000-4000-8000-000000000255",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 48,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000010e",
+            "report_id": "f1000000-0000-4000-8000-000000000255",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 63,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000006d",
+            "report_id": "f1000000-0000-4000-8000-000000000255",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-10-04T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000256",
+        "slot_id": "e1000000-0000-4000-8000-00000000080d",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Comecei a interface do simulador em Python com Streamlit: entrada da trajetória, gráfico 3D do poço e exportação em CSV.",
+        "blocked_text": null,
+        "next_text": "Revisar o texto com as sugestões da orientadora.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-09T00:16:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-09T00:16:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000080d",
+          "period_start": "2026-10-05",
+          "period_end": "2026-10-11",
+          "due_date": "2026-10-09"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000010f",
+            "report_id": "f1000000-0000-4000-8000-000000000256",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 52,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000110",
+            "report_id": "f1000000-0000-4000-8000-000000000256",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 67,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000006e",
+            "report_id": "f1000000-0000-4000-8000-000000000256",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-10-11T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000257",
+        "slot_id": "e1000000-0000-4000-8000-00000000080e",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Fiz o levantamento bibliográfico sobre estabilidade de poços em folhelhos e separei 11 referências para a revisão.",
+        "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+        "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-16T22:23:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-16T22:23:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000080e",
+          "period_start": "2026-10-12",
+          "period_end": "2026-10-18",
+          "due_date": "2026-10-16"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000111",
+            "report_id": "f1000000-0000-4000-8000-000000000257",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 56,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000112",
+            "report_id": "f1000000-0000-4000-8000-000000000257",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 71,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-00000000006f",
+            "report_id": "f1000000-0000-4000-8000-000000000257",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-10-18T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000258",
+        "slot_id": "e1000000-0000-4000-8000-00000000080f",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+        "blocked_text": null,
+        "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-22T23:30:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-22T23:30:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-00000000080f",
+          "period_start": "2026-10-19",
+          "period_end": "2026-10-25",
+          "due_date": "2026-10-23"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000113",
+            "report_id": "f1000000-0000-4000-8000-000000000258",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 60,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000114",
+            "report_id": "f1000000-0000-4000-8000-000000000258",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 75,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000070",
+            "report_id": "f1000000-0000-4000-8000-000000000258",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-10-25T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-000000000259",
+        "slot_id": "e1000000-0000-4000-8000-000000000810",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+        "blocked_text": null,
+        "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-10-31T00:37:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-10-31T00:37:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000810",
+          "period_start": "2026-10-26",
+          "period_end": "2026-11-01",
+          "due_date": "2026-10-30"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000115",
+            "report_id": "f1000000-0000-4000-8000-000000000259",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 64,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000116",
+            "report_id": "f1000000-0000-4000-8000-000000000259",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 79,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000071",
+            "report_id": "f1000000-0000-4000-8000-000000000259",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-11-01T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000025a",
+        "slot_id": "e1000000-0000-4000-8000-000000000811",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+        "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+        "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-11-05T22:44:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-11-05T22:44:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000811",
+          "period_start": "2026-11-02",
+          "period_end": "2026-11-08",
+          "due_date": "2026-11-06"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000117",
+            "report_id": "f1000000-0000-4000-8000-00000000025a",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 68,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-000000000118",
+            "report_id": "f1000000-0000-4000-8000-00000000025a",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 83,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000072",
+            "report_id": "f1000000-0000-4000-8000-00000000025a",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-11-08T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000025b",
+        "slot_id": "e1000000-0000-4000-8000-000000000812",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+        "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+        "next_text": "Revisar o texto com as sugestões da orientadora.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-11-13T23:51:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-11-13T23:51:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000812",
+          "period_start": "2026-11-09",
+          "period_end": "2026-11-15",
+          "due_date": "2026-11-13"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-000000000119",
+            "report_id": "f1000000-0000-4000-8000-00000000025b",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 72,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000011a",
+            "report_id": "f1000000-0000-4000-8000-00000000025b",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 87,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000073",
+            "report_id": "f1000000-0000-4000-8000-00000000025b",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-11-15T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000025c",
+        "slot_id": "e1000000-0000-4000-8000-000000000813",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+        "blocked_text": null,
+        "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+        "status": "VALIDATED",
+        "submitted_at": "2026-11-20T00:58:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-11-20T00:58:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000813",
+          "period_start": "2026-11-16",
+          "period_end": "2026-11-22",
+          "due_date": "2026-11-20"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000011b",
+            "report_id": "f1000000-0000-4000-8000-00000000025c",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 76,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000011c",
+            "report_id": "f1000000-0000-4000-8000-00000000025c",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 91,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": [
+          {
+            "id": "91000000-0000-4000-8000-000000000074",
+            "report_id": "f1000000-0000-4000-8000-00000000025c",
+            "reviewer_id": "a1000000-0000-4000-8000-000000000005",
+            "action": "VALIDATE",
+            "comment": null,
+            "created_at": "2026-11-22T12:40:00+00:00",
+            "reviewer": { "full_name": "Marina Assunção Farias" }
+          }
+        ]
+      },
+      {
+        "id": "f1000000-0000-4000-8000-00000000025d",
+        "slot_id": "e1000000-0000-4000-8000-000000000814",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "researcher_id": "a1000000-0000-4000-8000-000000000003",
+        "did_text": "Testei o modelo de Bingham contra o de lei de potência com os dados de reometria do laboratório. O de lei de potência teve erro médio de 6,2%.",
+        "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+        "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+        "status": "SUBMITTED",
+        "submitted_at": "2026-11-27T22:15:00+00:00",
+        "resubmitted_at": null,
+        "updated_at": "2026-11-27T22:15:00+00:00",
+        "slot": {
+          "id": "e1000000-0000-4000-8000-000000000814",
+          "period_start": "2026-11-23",
+          "period_end": "2026-11-29",
+          "due_date": "2026-11-27"
+        },
+        "plan": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional",
+          "start_date": "2026-08-10",
+          "end_date": "2027-07-30",
+          "require_image": false,
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "project": {
+            "code": "PERF-02",
+            "title": "Perfuração direcional em águas profundas",
+            "lab": {
+              "id": "b1000000-0000-4000-8000-000000000001",
+              "name": "Laboratório de Simulação de Poços",
+              "timezone": "America/Belem"
+            }
+          }
+        },
+        "researcher": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" },
+        "activities": [
+          {
+            "id": "ad100000-0000-4000-8000-00000000011d",
+            "report_id": "f1000000-0000-4000-8000-00000000025d",
+            "activity_id": "41000000-0000-4000-8000-000000000133",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 80,
+            "activity": { "title": "Levantamento bibliográfico" }
+          },
+          {
+            "id": "ad100000-0000-4000-8000-00000000011e",
+            "report_id": "f1000000-0000-4000-8000-00000000025d",
+            "activity_id": "41000000-0000-4000-8000-000000000134",
+            "is_out_of_scope": false,
+            "out_of_scope_title": null,
+            "reported_progress": 95,
+            "activity": { "title": "Implementação do modelo hidráulico" }
+          }
+        ],
+        "evidences": [],
+        "reviews": []
+      }
+    ],
+    "scholarships": [
+      {
+        "id": "ae100000-0000-4000-8000-000000000008",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "profile_id": "a1000000-0000-4000-8000-000000000003",
+        "agency": "CNPQ",
+        "agency_detail": null,
+        "modality": "IC_PIBIC",
+        "start_date": "2026-08-01",
+        "end_date": "2027-07-31",
+        "status": "ATIVA",
+        "notes": null
+      }
+    ],
+    "lab_task_labels": [
+      {
+        "id": "b4000000-0000-4000-8000-000000000009",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Bancada",
+        "color": "AZUL"
+      },
+      {
+        "id": "b4000000-0000-4000-8000-00000000000a",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Campo",
+        "color": "AMARELO"
+      },
+      {
+        "id": "b4000000-0000-4000-8000-00000000000b",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Artigo",
+        "color": "MAGENTA"
+      },
+      {
+        "id": "b4000000-0000-4000-8000-00000000000c",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "name": "Equipamento",
+        "color": "PETROLEO"
+      }
+    ],
+    "tasks": [
+      {
+        "id": "b3000000-0000-4000-8000-000000000010",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": null,
+        "bucket_id": "b2000000-0000-4000-8000-00000000000a",
+        "activity_id": null,
+        "title": "Reservar o servidor de simulação para dezembro",
+        "notes": null,
+        "status": "NAO_INICIADA",
+        "priority": "IMPORTANTE",
+        "start_date": "2026-11-28",
+        "due_date": "2026-12-05",
+        "position": 1,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:00:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-00000000000c" }],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": null
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000011",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "bucket_id": "b2000000-0000-4000-8000-00000000000d",
+        "activity_id": null,
+        "title": "Pedir a planilha de sondagem do poço 3-RJS",
+        "notes": null,
+        "status": "NAO_INICIADA",
+        "priority": "URGENTE",
+        "start_date": "2026-11-23",
+        "due_date": "2026-11-30",
+        "position": 1,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:00:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-00000000000a" }],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 2 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000012",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "bucket_id": "b2000000-0000-4000-8000-00000000000d",
+        "activity_id": null,
+        "title": "Revisar a seção de métodos com a orientadora",
+        "notes": null,
+        "status": "NAO_INICIADA",
+        "priority": "MEDIA",
+        "start_date": "2026-12-01",
+        "due_date": "2026-12-08",
+        "position": 2,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:01:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          },
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000005",
+              "full_name": "Marina Assunção Farias"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-00000000000b" }],
+        "task_checklist_items": [{ "done": true }, { "done": false }, { "done": false }],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000013",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "bucket_id": "b2000000-0000-4000-8000-00000000000e",
+        "activity_id": null,
+        "title": "Rodar o caso de teste com malha refinada",
+        "notes": null,
+        "status": "EM_ANDAMENTO",
+        "priority": "IMPORTANTE",
+        "start_date": "2026-11-25",
+        "due_date": "2026-12-02",
+        "position": 3,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:02:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-000000000009" }],
+        "task_checklist_items": [
+          { "done": true },
+          { "done": true },
+          { "done": false },
+          { "done": false }
+        ],
+        "task_attachments": [
+          {
+            "mime_type": "image/png",
+            "storage_path": "b3000000-0000-4000-8000-000000000013/81000000-0000-4000-8000-000000000007.png",
+            "created_at": "2026-11-12T13:00:00+00:00"
+          }
+        ],
+        "task_comments": [{ "count": 1 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000014",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "bucket_id": "b2000000-0000-4000-8000-00000000000e",
+        "activity_id": null,
+        "title": "Calibrar o modelo com os dados de campo",
+        "notes": null,
+        "status": "EM_ANDAMENTO",
+        "priority": "MEDIA",
+        "start_date": "2026-12-07",
+        "due_date": "2026-12-14",
+        "position": 4,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:03:00+00:00",
+        "completed_at": null,
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [
+          { "label_id": "b4000000-0000-4000-8000-000000000009" },
+          { "label_id": "b4000000-0000-4000-8000-00000000000a" }
+        ],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000015",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "bucket_id": "b2000000-0000-4000-8000-00000000000f",
+        "activity_id": null,
+        "title": "Montar a tabela de coeficientes de atrito",
+        "notes": null,
+        "status": "CONCLUIDA",
+        "priority": "BAIXA",
+        "start_date": "2026-11-19",
+        "due_date": "2026-11-26",
+        "position": 5,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:04:00+00:00",
+        "completed_at": "2026-11-30T19:04:00+00:00",
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-00000000000b" }],
+        "task_checklist_items": [{ "done": true }, { "done": true }, { "done": true }],
+        "task_attachments": [
+          {
+            "mime_type": "application/pdf",
+            "storage_path": "b3000000-0000-4000-8000-000000000015/81000000-0000-4000-8000-000000000008.pdf",
+            "created_at": "2026-11-12T13:00:00+00:00"
+          }
+        ],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      },
+      {
+        "id": "b3000000-0000-4000-8000-000000000016",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "plan_id": "d1000000-0000-4000-8000-000000000034",
+        "bucket_id": "b2000000-0000-4000-8000-00000000000f",
+        "activity_id": null,
+        "title": "Instalar o ambiente Python no laboratório",
+        "notes": null,
+        "status": "CONCLUIDA",
+        "priority": "MEDIA",
+        "start_date": null,
+        "due_date": null,
+        "position": 6,
+        "created_by": "a1000000-0000-4000-8000-000000000003",
+        "created_at": "2026-11-10T12:05:00+00:00",
+        "completed_at": "2026-11-30T19:05:00+00:00",
+        "pode_editar": true,
+        "pode_gerenciar": true,
+        "task_assignees": [
+          {
+            "profile": {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "full_name": "Ana Clara Ribeiro Lobato"
+            }
+          }
+        ],
+        "task_label_links": [{ "label_id": "b4000000-0000-4000-8000-00000000000c" }],
+        "task_checklist_items": [],
+        "task_attachments": [],
+        "task_comments": [{ "count": 0 }],
+        "eu.profile_id": "a1000000-0000-4000-8000-000000000003",
+        "projeto": {
+          "id": "c1000000-0000-4000-8000-000000000001",
+          "code": "PERF-02",
+          "title": "Perfuração direcional em águas profundas",
+          "lab_id": "b1000000-0000-4000-8000-000000000001"
+        },
+        "plano": {
+          "id": "d1000000-0000-4000-8000-000000000034",
+          "title": "Simulador didático de perfuração direcional"
+        }
+      }
+    ]
+  },
+  "rpc": {
+    "is_platform_admin": false,
+    "my_memberships": [
+      {
+        "membership_id": "11000000-0000-4000-8000-000000000032",
+        "project_id": "c1000000-0000-4000-8000-000000000001",
+        "project_code": "PERF-02",
+        "project_title": "Perfuração direcional em águas profundas",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "lab_timezone": "America/Belem",
+        "role": "RESEARCHER",
+        "status": "ACTIVE",
+        "mentor_names": ["Marina Assunção Farias"]
+      }
+    ],
+    "my_mentees": [],
+    "supervised_plan_ids": [],
+    "review_queue_page": { "total": 0, "items": [] },
+    "my_plan_permissions": {
+      "__porArg": "p_plan",
+      "valores": {},
+      "padrao": {
+        "can_view": true,
+        "can_edit": true,
+        "can_supervise": false,
+        "is_owner": true,
+        "is_lab_admin": false
+      }
+    },
+    "my_report_slots": {
+      "__porArg": "p_plan",
+      "valores": {
+        "d1000000-0000-4000-8000-000000000034": [
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000805",
+            "period_start": "2026-08-10",
+            "period_end": "2026-08-16",
+            "due_date": "2026-08-14",
+            "report_id": "f1000000-0000-4000-8000-00000000024e",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-08-13T22:10:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000806",
+            "period_start": "2026-08-17",
+            "period_end": "2026-08-23",
+            "due_date": "2026-08-21",
+            "report_id": "f1000000-0000-4000-8000-00000000024f",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-08-21T23:17:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000807",
+            "period_start": "2026-08-24",
+            "period_end": "2026-08-30",
+            "due_date": "2026-08-28",
+            "report_id": "f1000000-0000-4000-8000-000000000250",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-08-28T00:24:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000808",
+            "period_start": "2026-08-31",
+            "period_end": "2026-09-06",
+            "due_date": "2026-09-04",
+            "report_id": "f1000000-0000-4000-8000-000000000251",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-04T22:31:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000809",
+            "period_start": "2026-09-07",
+            "period_end": "2026-09-13",
+            "due_date": "2026-09-11",
+            "report_id": "f1000000-0000-4000-8000-000000000252",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-10T23:38:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000080a",
+            "period_start": "2026-09-14",
+            "period_end": "2026-09-20",
+            "due_date": "2026-09-18",
+            "report_id": "f1000000-0000-4000-8000-000000000253",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-19T00:45:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000080b",
+            "period_start": "2026-09-21",
+            "period_end": "2026-09-27",
+            "due_date": "2026-09-25",
+            "report_id": "f1000000-0000-4000-8000-000000000254",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-09-24T22:52:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000080c",
+            "period_start": "2026-09-28",
+            "period_end": "2026-10-04",
+            "due_date": "2026-10-02",
+            "report_id": "f1000000-0000-4000-8000-000000000255",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-02T23:59:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000080d",
+            "period_start": "2026-10-05",
+            "period_end": "2026-10-11",
+            "due_date": "2026-10-09",
+            "report_id": "f1000000-0000-4000-8000-000000000256",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-09T00:16:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000080e",
+            "period_start": "2026-10-12",
+            "period_end": "2026-10-18",
+            "due_date": "2026-10-16",
+            "report_id": "f1000000-0000-4000-8000-000000000257",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-16T22:23:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000080f",
+            "period_start": "2026-10-19",
+            "period_end": "2026-10-25",
+            "due_date": "2026-10-23",
+            "report_id": "f1000000-0000-4000-8000-000000000258",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-22T23:30:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000810",
+            "period_start": "2026-10-26",
+            "period_end": "2026-11-01",
+            "due_date": "2026-10-30",
+            "report_id": "f1000000-0000-4000-8000-000000000259",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-10-31T00:37:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000811",
+            "period_start": "2026-11-02",
+            "period_end": "2026-11-08",
+            "due_date": "2026-11-06",
+            "report_id": "f1000000-0000-4000-8000-00000000025a",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-11-05T22:44:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000812",
+            "period_start": "2026-11-09",
+            "period_end": "2026-11-15",
+            "due_date": "2026-11-13",
+            "report_id": "f1000000-0000-4000-8000-00000000025b",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-11-13T23:51:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000813",
+            "period_start": "2026-11-16",
+            "period_end": "2026-11-22",
+            "due_date": "2026-11-20",
+            "report_id": "f1000000-0000-4000-8000-00000000025c",
+            "report_status": "VALIDATED",
+            "submitted_at": "2026-11-20T00:58:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000814",
+            "period_start": "2026-11-23",
+            "period_end": "2026-11-29",
+            "due_date": "2026-11-27",
+            "report_id": "f1000000-0000-4000-8000-00000000025d",
+            "report_status": "SUBMITTED",
+            "submitted_at": "2026-11-27T22:15:00+00:00"
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000815",
+            "period_start": "2026-11-30",
+            "period_end": "2026-12-06",
+            "due_date": "2026-12-04",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000816",
+            "period_start": "2026-12-07",
+            "period_end": "2026-12-13",
+            "due_date": "2026-12-11",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000817",
+            "period_start": "2026-12-14",
+            "period_end": "2026-12-20",
+            "due_date": "2026-12-18",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000818",
+            "period_start": "2026-12-21",
+            "period_end": "2026-12-27",
+            "due_date": "2026-12-25",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000819",
+            "period_start": "2026-12-28",
+            "period_end": "2027-01-03",
+            "due_date": "2027-01-01",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000081a",
+            "period_start": "2027-01-04",
+            "period_end": "2027-01-10",
+            "due_date": "2027-01-08",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000081b",
+            "period_start": "2027-01-11",
+            "period_end": "2027-01-17",
+            "due_date": "2027-01-15",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000081c",
+            "period_start": "2027-01-18",
+            "period_end": "2027-01-24",
+            "due_date": "2027-01-22",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000081d",
+            "period_start": "2027-01-25",
+            "period_end": "2027-01-31",
+            "due_date": "2027-01-29",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000081e",
+            "period_start": "2027-02-01",
+            "period_end": "2027-02-07",
+            "due_date": "2027-02-05",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000081f",
+            "period_start": "2027-02-08",
+            "period_end": "2027-02-14",
+            "due_date": "2027-02-12",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000820",
+            "period_start": "2027-02-15",
+            "period_end": "2027-02-21",
+            "due_date": "2027-02-19",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000821",
+            "period_start": "2027-02-22",
+            "period_end": "2027-02-28",
+            "due_date": "2027-02-26",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000822",
+            "period_start": "2027-03-01",
+            "period_end": "2027-03-07",
+            "due_date": "2027-03-05",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000823",
+            "period_start": "2027-03-08",
+            "period_end": "2027-03-14",
+            "due_date": "2027-03-12",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000824",
+            "period_start": "2027-03-15",
+            "period_end": "2027-03-21",
+            "due_date": "2027-03-19",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000825",
+            "period_start": "2027-03-22",
+            "period_end": "2027-03-28",
+            "due_date": "2027-03-26",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000826",
+            "period_start": "2027-03-29",
+            "period_end": "2027-04-04",
+            "due_date": "2027-04-02",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000827",
+            "period_start": "2027-04-05",
+            "period_end": "2027-04-11",
+            "due_date": "2027-04-09",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000828",
+            "period_start": "2027-04-12",
+            "period_end": "2027-04-18",
+            "due_date": "2027-04-16",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000829",
+            "period_start": "2027-04-19",
+            "period_end": "2027-04-25",
+            "due_date": "2027-04-23",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000082a",
+            "period_start": "2027-04-26",
+            "period_end": "2027-05-02",
+            "due_date": "2027-04-30",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000082b",
+            "period_start": "2027-05-03",
+            "period_end": "2027-05-09",
+            "due_date": "2027-05-07",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000082c",
+            "period_start": "2027-05-10",
+            "period_end": "2027-05-16",
+            "due_date": "2027-05-14",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000082d",
+            "period_start": "2027-05-17",
+            "period_end": "2027-05-23",
+            "due_date": "2027-05-21",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000082e",
+            "period_start": "2027-05-24",
+            "period_end": "2027-05-30",
+            "due_date": "2027-05-28",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-00000000082f",
+            "period_start": "2027-05-31",
+            "period_end": "2027-06-06",
+            "due_date": "2027-06-04",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000830",
+            "period_start": "2027-06-07",
+            "period_end": "2027-06-13",
+            "due_date": "2027-06-11",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000831",
+            "period_start": "2027-06-14",
+            "period_end": "2027-06-20",
+            "due_date": "2027-06-18",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000832",
+            "period_start": "2027-06-21",
+            "period_end": "2027-06-27",
+            "due_date": "2027-06-25",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000833",
+            "period_start": "2027-06-28",
+            "period_end": "2027-07-04",
+            "due_date": "2027-07-02",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000834",
+            "period_start": "2027-07-05",
+            "period_end": "2027-07-11",
+            "due_date": "2027-07-09",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000835",
+            "period_start": "2027-07-12",
+            "period_end": "2027-07-18",
+            "due_date": "2027-07-16",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000836",
+            "period_start": "2027-07-19",
+            "period_end": "2027-07-25",
+            "due_date": "2027-07-23",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          },
+          {
+            "slot_id": "e1000000-0000-4000-8000-000000000837",
+            "period_start": "2027-07-26",
+            "period_end": "2027-07-30",
+            "due_date": "2027-07-30",
+            "report_id": null,
+            "report_status": null,
+            "submitted_at": null
+          }
+        ]
+      },
+      "padrao": []
+    },
+    "plan_general_report": {
+      "__porArg": "p_plan",
+      "valores": {
+        "d1000000-0000-4000-8000-000000000034": {
+          "gerado_em": "2026-12-02T13:00:00+00:00",
+          "ate": "2026-12-02",
+          "fuso": "America/Belem",
+          "plano": {
+            "id": "d1000000-0000-4000-8000-000000000034",
+            "title": "Simulador didático de perfuração direcional",
+            "status": "APPROVED",
+            "start_date": "2026-08-10",
+            "end_date": "2027-07-30",
+            "general_objective": "Desenvolver e validar um modelo computacional de apoio ao projeto de poços.",
+            "grant_modality": "IC_PIBIC",
+            "report_frequency": "WEEKLY",
+            "versao_atual": 1,
+            "projeto": {
+              "code": "PERF-02",
+              "title": "Perfuração direcional em águas profundas",
+              "lab": "Laboratório de Simulação de Poços"
+            },
+            "pesquisador": { "full_name": "Ana Clara Ribeiro Lobato", "academic_level": "IC" }
+          },
+          "orientadores": ["Marina Assunção Farias"],
+          "contagem": {
+            "prazos_vencidos": 16,
+            "validados": 15,
+            "pendentes": 1,
+            "em_ajuste": 0,
+            "sem_envio": 0
+          },
+          "atividades": [
+            {
+              "id": "41000000-0000-4000-8000-000000000133",
+              "parent_id": null,
+              "title": "Levantamento bibliográfico",
+              "level": "MACRO",
+              "start_month": 1,
+              "end_month": 3,
+              "start_date": "2026-08-10",
+              "end_date": "2026-10-31",
+              "is_milestone": false,
+              "position": 0,
+              "progresso_validado": 100
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000134",
+              "parent_id": null,
+              "title": "Implementação do modelo hidráulico",
+              "level": "MACRO",
+              "start_month": 3,
+              "end_month": 7,
+              "start_date": "2026-10-01",
+              "end_date": "2027-02-28",
+              "is_milestone": false,
+              "position": 1,
+              "progresso_validado": 64
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000135",
+              "parent_id": null,
+              "title": "Testes com dados de campo",
+              "level": "MACRO",
+              "start_month": 6,
+              "end_month": 9,
+              "start_date": "2027-01-01",
+              "end_date": "2027-04-30",
+              "is_milestone": false,
+              "position": 2,
+              "progresso_validado": 22
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000136",
+              "parent_id": null,
+              "title": "Registro do software no INPI",
+              "level": "MACRO",
+              "start_month": 9,
+              "end_month": 10,
+              "start_date": "2027-04-01",
+              "end_date": "2027-05-31",
+              "is_milestone": false,
+              "position": 3,
+              "progresso_validado": 0
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000137",
+              "parent_id": null,
+              "title": "Resumo para o seminário de IC",
+              "level": "MACRO",
+              "start_month": 10,
+              "end_month": 11,
+              "start_date": "2027-05-01",
+              "end_date": "2027-06-30",
+              "is_milestone": false,
+              "position": 4,
+              "progresso_validado": 0
+            },
+            {
+              "id": "41000000-0000-4000-8000-000000000138",
+              "parent_id": null,
+              "title": "Relatório final",
+              "level": "MACRO",
+              "start_month": 11,
+              "end_month": 12,
+              "start_date": "2027-06-01",
+              "end_date": "2027-07-30",
+              "is_milestone": false,
+              "position": 5,
+              "progresso_validado": 0
+            }
+          ],
+          "bolsa": {
+            "agency": "CNPQ",
+            "agency_detail": null,
+            "modality": "IC_PIBIC",
+            "start_date": "2026-08-01",
+            "end_date": "2027-07-31",
+            "status": "ATIVA",
+            "monthly_amount_cents": null
+          },
+          "silencio_dias": 5,
+          "pct_fora": 0,
+          "relatorios": [
+            {
+              "id": "f1000000-0000-4000-8000-00000000024e",
+              "period_start": "2026-08-10",
+              "period_end": "2026-08-16",
+              "submitted_at": "2026-08-13T22:10:00+00:00",
+              "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+              "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+              "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 20 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 35
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-08-16T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000024f",
+              "period_start": "2026-08-17",
+              "period_end": "2026-08-23",
+              "submitted_at": "2026-08-21T23:17:00+00:00",
+              "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+              "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+              "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 24 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 39
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-08-23T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000250",
+              "period_start": "2026-08-24",
+              "period_end": "2026-08-30",
+              "submitted_at": "2026-08-28T00:24:00+00:00",
+              "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+              "blocked_text": null,
+              "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 28 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 43
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-08-30T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000251",
+              "period_start": "2026-08-31",
+              "period_end": "2026-09-06",
+              "submitted_at": "2026-09-04T22:31:00+00:00",
+              "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+              "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+              "next_text": "Revisar o texto com as sugestões da orientadora.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 32 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 47
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-06T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000252",
+              "period_start": "2026-09-07",
+              "period_end": "2026-09-13",
+              "submitted_at": "2026-09-10T23:38:00+00:00",
+              "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+              "blocked_text": null,
+              "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 36 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 51
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-13T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000253",
+              "period_start": "2026-09-14",
+              "period_end": "2026-09-20",
+              "submitted_at": "2026-09-19T00:45:00+00:00",
+              "did_text": "Testei o modelo de Bingham contra o de lei de potência com os dados de reometria do laboratório. O de lei de potência teve erro médio de 6,2%.",
+              "blocked_text": null,
+              "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 40 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 55
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-20T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000254",
+              "period_start": "2026-09-21",
+              "period_end": "2026-09-27",
+              "submitted_at": "2026-09-24T22:52:00+00:00",
+              "did_text": "Participei da reunião do grupo e apresentei os resultados parciais da trajetória tipo J. Recebi sugestões para incluir o efeito da tortuosidade.",
+              "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+              "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 44 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 59
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-09-27T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000255",
+              "period_start": "2026-09-28",
+              "period_end": "2026-10-04",
+              "submitted_at": "2026-10-02T23:59:00+00:00",
+              "did_text": "Corrigi o cálculo do dogleg severity, que estava em graus por metro em vez de graus por 30 m. Atualizei os testes automatizados.",
+              "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+              "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 48 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 63
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-04T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000256",
+              "period_start": "2026-10-05",
+              "period_end": "2026-10-11",
+              "submitted_at": "2026-10-09T00:16:00+00:00",
+              "did_text": "Comecei a interface do simulador em Python com Streamlit: entrada da trajetória, gráfico 3D do poço e exportação em CSV.",
+              "blocked_text": null,
+              "next_text": "Revisar o texto com as sugestões da orientadora.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 52 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 67
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-11T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000257",
+              "period_start": "2026-10-12",
+              "period_end": "2026-10-18",
+              "submitted_at": "2026-10-16T22:23:00+00:00",
+              "did_text": "Fiz o levantamento bibliográfico sobre estabilidade de poços em folhelhos e separei 11 referências para a revisão.",
+              "blocked_text": "Tive dúvida sobre a condição de contorno no fundo do poço; vou levar para a reunião.",
+              "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 56 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 71
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-18T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000258",
+              "period_start": "2026-10-19",
+              "period_end": "2026-10-25",
+              "submitted_at": "2026-10-22T23:30:00+00:00",
+              "did_text": "Implementei o cálculo da pressão hidrostática por trecho do poço e comparei com a planilha do professor. A diferença ficou abaixo de 0,8% nos três casos de teste.",
+              "blocked_text": null,
+              "next_text": "Validar o modelo com o caso do poço de referência e escrever o resultado.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 60 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 75
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-10-25T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-000000000259",
+              "period_start": "2026-10-26",
+              "period_end": "2026-11-01",
+              "submitted_at": "2026-10-31T00:37:00+00:00",
+              "did_text": "Revisei quatro artigos sobre torque e arraste (Johancsik, 1984; Aadnøy, 2010 e dois do SPE Journal) e montei uma tabela comparando os coeficientes de atrito usados.",
+              "blocked_text": null,
+              "next_text": "Terminar o gráfico de sensibilidade e começar o rascunho do relatório parcial.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 64 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 79
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-01T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000025a",
+              "period_start": "2026-11-02",
+              "period_end": "2026-11-08",
+              "submitted_at": "2026-11-05T22:44:00+00:00",
+              "did_text": "Ajustei a malha do modelo de elementos finitos e rodei a análise de sensibilidade para o peso sobre a broca. Os gráficos estão na pasta compartilhada do projeto.",
+              "blocked_text": "O servidor do laboratório ficou fora do ar na terça e perdi meio dia de simulação.",
+              "next_text": "Rodar os três cenários restantes e comparar com a literatura.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 68 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 83
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-08T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000025b",
+              "period_start": "2026-11-09",
+              "period_end": "2026-11-15",
+              "submitted_at": "2026-11-13T23:51:00+00:00",
+              "did_text": "Organizei os dados de sondagem do poço 7-BRSA e limpei 1.240 linhas com leituras duplicadas. Comecei a análise exploratória da taxa de penetração.",
+              "blocked_text": "Ainda não recebi os dados de perfil do poço 3-RJS; pedi novamente ao técnico.",
+              "next_text": "Revisar o texto com as sugestões da orientadora.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 72 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 87
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-15T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            },
+            {
+              "id": "f1000000-0000-4000-8000-00000000025c",
+              "period_start": "2026-11-16",
+              "period_end": "2026-11-22",
+              "submitted_at": "2026-11-20T00:58:00+00:00",
+              "did_text": "Escrevi a seção de metodologia do resumo para o Seminário de Iniciação Científica e enviei para a orientadora revisar.",
+              "blocked_text": null,
+              "next_text": "Implementar a exportação do relatório em PDF no simulador.",
+              "versao": 1,
+              "atividades": [
+                { "title": "Levantamento bibliográfico", "fora_do_plano": false, "progresso": 76 },
+                {
+                  "title": "Implementação do modelo hidráulico",
+                  "fora_do_plano": false,
+                  "progresso": 91
+                }
+              ],
+              "evidencias": [],
+              "revisoes": [
+                {
+                  "action": "VALIDATE",
+                  "comment": null,
+                  "created_at": "2026-11-22T12:40:00+00:00",
+                  "reviewer": "Marina Assunção Farias"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "padrao": null
+    },
+    "ensure_task_board": {
+      "__porArg": "p_plan",
+      "valores": {
+        "d1000000-0000-4000-8000-000000000034": [
+          {
+            "id": "b2000000-0000-4000-8000-00000000000d",
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "plan_id": "d1000000-0000-4000-8000-000000000034",
+            "name": "A fazer",
+            "position": 1,
+            "created_at": "2026-09-01T12:00:00+00:00"
+          },
+          {
+            "id": "b2000000-0000-4000-8000-00000000000e",
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "plan_id": "d1000000-0000-4000-8000-000000000034",
+            "name": "Fazendo",
+            "position": 2,
+            "created_at": "2026-09-01T12:01:00+00:00"
+          },
+          {
+            "id": "b2000000-0000-4000-8000-00000000000f",
+            "project_id": "c1000000-0000-4000-8000-000000000001",
+            "plan_id": "d1000000-0000-4000-8000-000000000034",
+            "name": "Feito",
+            "position": 3,
+            "created_at": "2026-09-01T12:02:00+00:00"
+          }
+        ]
+      },
+      "padrao": [
+        {
+          "id": "b2000000-0000-4000-8000-00000000000a",
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "plan_id": null,
+          "name": "A fazer",
+          "position": 1,
+          "created_at": "2026-09-01T12:00:00+00:00"
+        },
+        {
+          "id": "b2000000-0000-4000-8000-00000000000b",
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "plan_id": null,
+          "name": "Fazendo",
+          "position": 2,
+          "created_at": "2026-09-01T12:01:00+00:00"
+        },
+        {
+          "id": "b2000000-0000-4000-8000-00000000000c",
+          "project_id": "c1000000-0000-4000-8000-000000000001",
+          "plan_id": null,
+          "name": "Feito",
+          "position": 3,
+          "created_at": "2026-09-01T12:02:00+00:00"
+        }
+      ]
+    },
+    "my_task_board_permissions": {
+      "__porArg": "p_plan",
+      "valores": {},
+      "padrao": {
+        "ver": true,
+        "criar": true,
+        "organizar": true,
+        "comentar": true,
+        "rotulos": false
+      }
+    },
+    "my_notifications": [
+      {
+        "id": "c9000000-0000-4000-8000-000000000001",
+        "kind": "RELATORIO_VENCENDO",
+        "title": "O relatório vence em 2 dia(s)",
+        "body": "Plano: Simulador didático de perfuração direcional. Prazo: 04/12/2026.",
+        "created_at": "2026-12-02T10:17:00+00:00",
+        "read_at": null,
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "link": "/planos/d1000000-0000-4000-8000-000000000034/relatorios"
+      },
+      {
+        "id": "c9000000-0000-4000-8000-000000000002",
+        "kind": "MENCAO",
+        "title": "Marina Assunção Farias mencionou você",
+        "body": "Na tarefa \"Pedir a planilha de sondagem do poço 3-RJS\".",
+        "created_at": "2026-12-01T19:40:00+00:00",
+        "read_at": null,
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "link": "/planos/d1000000-0000-4000-8000-000000000034/tarefas?tarefa=b3000000-0000-4000-8000-000000000011"
+      },
+      {
+        "id": "c9000000-0000-4000-8000-000000000003",
+        "kind": "BOLSA_VENCENDO",
+        "title": "Bolsa termina em 60 dia(s)",
+        "body": "Bolsa de Ana Clara Ribeiro Lobato, até 31/07/2027.",
+        "created_at": "2026-11-28T10:17:00+00:00",
+        "read_at": "2026-11-29T12:00:00+00:00",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "link": "/planos/d1000000-0000-4000-8000-000000000034"
+      }
+    ],
+    "my_unread_notifications_count": 3,
+    "list_my_announcements": [
+      {
+        "id": "c9100000-0000-4000-8000-000000000001",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "lab_timezone": "America/Belem",
+        "project_id": null,
+        "project_code": null,
+        "project_title": null,
+        "created_by": "a1000000-0000-4000-8000-000000000001",
+        "creator_name": "Helena Duarte Vasconcelos",
+        "title": "Seminário do laboratório na sexta",
+        "body": "Cada bolsista apresenta 10 minutos sobre o andamento do plano.",
+        "severity": "IMPORTANT",
+        "reference_date": "2026-12-04",
+        "created_at": "2026-11-30T13:00:00+00:00",
+        "is_read": false
+      }
+    ],
+    "my_unread_messages_count": 1,
+    "my_conversations": [
+      {
+        "id": "c9200000-0000-4000-8000-000000000001",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "outra_id": "a1000000-0000-4000-8000-000000000005",
+        "outra_nome": "Marina Assunção Farias",
+        "quando": "2026-12-02T12:12:00+00:00",
+        "ultima_texto": "Pode mandar o rascunho até amanhã?",
+        "ultima_anexo": null,
+        "ultima_apagada": false,
+        "ultima_minha": false,
+        "nao_lidas": 1,
+        "pode_enviar": true
+      },
+      {
+        "id": "c9200000-0000-4000-8000-000000000002",
+        "lab_id": "b1000000-0000-4000-8000-000000000001",
+        "lab_name": "Laboratório de Simulação de Poços",
+        "outra_id": "a1000000-0000-4000-8000-000000000001",
+        "outra_nome": "Helena Duarte Vasconcelos",
+        "quando": "2026-11-30T18:30:00+00:00",
+        "ultima_texto": "Obrigada, professora!",
+        "ultima_anexo": null,
+        "ultima_apagada": false,
+        "ultima_minha": true,
+        "nao_lidas": 0,
+        "pode_enviar": true
+      }
+    ],
+    "conversation_messages": {
+      "id": "c9200000-0000-4000-8000-000000000001",
+      "lab_id": "b1000000-0000-4000-8000-000000000001",
+      "lab_nome": "Laboratório de Simulação de Poços",
+      "outra_id": "a1000000-0000-4000-8000-000000000005",
+      "outra_nome": "Marina Assunção Farias",
+      "outra_papel": "Orientação e revisão",
+      "outra_leu_em": "2026-12-01T21:05:00+00:00",
+      "pode_enviar": true,
+      "mensagens": [
+        {
+          "id": "c9300000-0000-4000-8000-000000000001",
+          "minha": true,
+          "autor": "Ana Clara Ribeiro Lobato",
+          "texto": "Professora, terminei a revisão da literatura.\nSegue o cronograma atualizado.",
+          "criada_em": "2026-12-01T20:40:00+00:00",
+          "editada_em": null,
+          "apagada": false,
+          "anexo": null
+        },
+        {
+          "id": "c9300000-0000-4000-8000-000000000002",
+          "minha": true,
+          "autor": "Ana Clara Ribeiro Lobato",
+          "texto": "",
+          "criada_em": "2026-12-01T20:41:00+00:00",
+          "editada_em": null,
+          "apagada": false,
+          "anexo": {
+            "caminho": "c9200000-0000-4000-8000-000000000001/a1000000-0000-4000-8000-000000000003/c9400000-0000-4000-8000-000000000001.pdf",
+            "nome": "cronograma-dezembro.pdf",
+            "tipo": "application/pdf",
+            "tamanho": 184320
+          }
+        },
+        {
+          "id": "c9300000-0000-4000-8000-000000000003",
+          "minha": false,
+          "autor": "Marina Assunção Farias",
+          "texto": "Ótimo! Li o cronograma. Pode mandar o rascunho até amanhã?",
+          "criada_em": "2026-12-02T12:12:00+00:00",
+          "editada_em": null,
+          "apagada": false,
+          "anexo": null
+        }
+      ]
+    }
+  },
+  "rotas": {
+    "plano": "/planos/d1000000-0000-4000-8000-000000000034",
+    "prazos": "/planos/d1000000-0000-4000-8000-000000000034/relatorios",
+    "formulario": "/planos/d1000000-0000-4000-8000-000000000034/relatorios/e1000000-0000-4000-8000-000000000815",
+    "relatorioEnviado": "/planos/d1000000-0000-4000-8000-000000000034/relatorios/e1000000-0000-4000-8000-000000000814",
+    "relatorioGeral": "/planos/d1000000-0000-4000-8000-000000000034/relatorio-geral",
+    "tarefasPlano": "/planos/d1000000-0000-4000-8000-000000000034/tarefas",
+    "minhasTarefas": "/tarefas",
+    "notificacoes": "/notificacoes",
+    "mensagens": "/mensagens/c9200000-0000-4000-8000-000000000001"
+  }
+}

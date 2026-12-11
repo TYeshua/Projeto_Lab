@@ -8,7 +8,6 @@ import {
   ErrorState,
   LevelTag,
   Pagina,
-  RadioGroup,
   Section,
   SelectField,
   StatusTag,
@@ -17,7 +16,7 @@ import {
 import { ACADEMIC_LEVELS, ACADEMIC_LEVEL_LABEL } from '../../lib/academicLevel';
 import { ERRO_MATRICULA, ERRO_ORGAO, matriculaValida, orgaoValido } from '../../lib/curriculos';
 import { db, mensagemParaUsuario } from '../../lib/db';
-import { ROTULO_TEMA, useTema, type PreferenciaTema } from '../../lib/tema';
+import { AparenciaSection } from '../aparencia/AparenciaSecoes';
 import type { AcademicLevel, MemberRole, MyMembership } from '../../types/domain';
 import { traduzirErroAuth } from '../auth/authErrors';
 import { useSendFeedback } from '../feedback/feedbackApi';
@@ -84,7 +83,7 @@ export function ProfilePage() {
       <EmailSection />
       <ConexoesSection />
       <AssistentesSection />
-      <Aparencia />
+      <AparenciaSection />
       <MeusVinculos />
       <Conta />
     </Pagina>
@@ -303,25 +302,6 @@ function Senha() {
           </Button>
         </div>
       </form>
-    </Section>
-  );
-}
-
-function Aparencia() {
-  const [tema, setTema] = useTema();
-  return (
-    <Section titulo="Aparência" descricao="Vale para este navegador.">
-      <RadioGroup<PreferenciaTema>
-        nome="perfil-tema"
-        legenda="Tema"
-        horizontal
-        valor={tema}
-        onChange={setTema}
-        opcoes={(['sistema', 'claro', 'escuro'] as const).map((t) => ({
-          valor: t,
-          rotulo: ROTULO_TEMA[t],
-        }))}
-      />
     </Section>
   );
 }

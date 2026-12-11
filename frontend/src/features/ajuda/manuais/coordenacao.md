@@ -100,6 +100,12 @@ O topo da página do laboratório mostra o **banner** com o **logo** no canto in
 
 Só a coordenação e a vice trocam ou removem as imagens. O logo aparece também no seletor de laboratório, na página do convite, no topo do relatório geral e, pequeno, nos e-mails de aviso. As pessoas do laboratório e quem pediu entrada por convite veem as imagens.
 
+### Paleta do laboratório
+
+Em **Paleta do laboratório**, escolha uma das oito paletas prontas, ou toque em **Sugerir paleta a partir do logo** para o app propor uma com as cores do logo (**Usar esta paleta**, **Ajustar** ou **Descartar**). A página muda na hora; toque em **Salvar paleta do laboratório** para guardar.
+
+A paleta do laboratório vale nas páginas do laboratório para quem não escolheu uma paleta pessoal, e aparece como opção **Paleta do laboratório** em **Meu perfil → Aparência**. Cada pessoa continua podendo escolher a própria.
+
 Um projeto sem uso pode ser desativado: ele sai da lista de projetos ativos, mas membros, planos e relatórios continuam guardados, e dá para ativá-lo de novo.
 
 ## 3. Convidar a equipe e aprovar a entrada

@@ -271,12 +271,22 @@ Abra **Meu perfil** pelo seu nome, no canto inferior do menu (no celular, pelo c
 | Banco de egressos     | **Manter meu contato no banco de egressos**: deixa seu e-mail visível para a coordenação depois que você sair do projeto. Desmarque quando quiser. |
 | Currículos            | **Adicionar currículo**: Lattes, ORCID e outros, **Por link** ou **Por arquivo PDF**.                                                              |
 | Senha                 | **Nova senha**, **Confirmar nova senha** e **Alterar senha**.                                                                                      |
-| Aparência             | Tema claro, escuro ou o do sistema.                                                                                                                |
+| Aparência             | Tema (claro, escuro ou o do sistema) e paleta de cores, guardados no perfil: valem em todos os seus aparelhos. Veja abaixo.                         |
 | Vínculos              | Seus projetos. **Sair do projeto** encerra o vínculo; para voltar, é preciso um novo convite.                                                      |
 | Conta                 | **Solicitar exclusão da conta**: a equipe responsável confirma por e-mail antes de encerrar.                                                       |
 
 ![Meu perfil](/manuais/b12-perfil.webp)
 _Tela 17 — Meu perfil._
+
+### Aparência: tema e paleta de cores
+
+Em **Meu perfil → Aparência**, escolha o **Tema** e a **Paleta**. Cada paleta tem uma cor de fundo, uma principal (barra lateral, cabeçalhos e botões) e uma de destaque (o que é "da vez"). As cores de situação (aguardando, ajuste, atrasado) não mudam.
+
+- Ao tocar numa paleta, o app inteiro muda na hora, para você ver antes. Toque em **Salvar paleta** para guardar, ou saia da página para desfazer.
+- **Voltar ao padrão** volta ao petróleo e pêssego.
+- **Paleta do laboratório** aparece quando a coordenação definiu uma.
+- **Sugerir paleta a partir da foto** lê as cores da sua foto de perfil e propõe uma paleta. Escolha **Usar esta paleta**, **Ajustar** (três seletores de cor) ou **Descartar**. Se a foto não tiver cor (tons de cinza), o app indica a paleta pronta mais próxima.
+- O app ajusta a luminosidade das cores para o texto continuar legível nos temas claro e escuro.
 
 ### Verificação em duas etapas (opcional, recomendada)
 

@@ -25,6 +25,7 @@ import type { Laboratory, UmbrellaProject } from '../../types/domain';
 import { useAuth } from '../auth/AuthContext';
 import { AssistenteDoLaboratorio } from '../assistente/AssistenteDoLaboratorio';
 import { BolsasDoLaboratorio } from '../bolsas/BolsasDoLaboratorio';
+import { PaletaDoLaboratorioSection } from '../aparencia/AparenciaSecoes';
 import {
   CabecalhoDoLaboratorio,
   IdentidadeDoLaboratorio,
@@ -139,7 +140,10 @@ export function LabDetailPage() {
       <ViceCoordenacao lab={l} projectIds={lista.map((p) => p.id)} />
       <Configuracoes key={`${l.name}-${l.timezone}`} lab={l} />
       {user && (user.id === l.coordinator_id || user.id === l.vice_coordinator_id) ? (
-        <IdentidadeDoLaboratorio labId={l.id} />
+        <>
+          <IdentidadeDoLaboratorio labId={l.id} />
+          <PaletaDoLaboratorioSection labId={l.id} />
+        </>
       ) : null}
       <AssistenteDoLaboratorio labId={l.id} />
 
