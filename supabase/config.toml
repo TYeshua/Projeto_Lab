@@ -107,5 +107,10 @@ verify_jwt = false
 [functions.enviar-emails]
 verify_jwt = true
 
+# Modo teste: o pg_cron chama a limpeza com um segredo próprio (x-segredo-limpeza); as outras rotas
+# validam o JWT do app por dentro.
+[functions.modo-teste]
+verify_jwt = false
+
 [functions.mcp]
 verify_jwt = false
