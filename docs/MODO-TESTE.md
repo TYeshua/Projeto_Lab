@@ -109,7 +109,7 @@ Depois de alguns segundos, `select status_code, content from net._http_response 
    - A **Fila de revisão** tem um relatório esperando.
 4. Valide o relatório. Troque para **Bolsista de teste** e veja a notificação, as tarefas e a conversa. Responda a mensagem.
 5. Toque em **Voltar para minha conta**: o app volta sem pedir login.
-6. Em **Meu perfil → Modo teste**, toque em **Apagar agora**. O teste some, e as contas de teste não entram mais.
+6. Toque em **Sair do modo teste**, na barra do topo ou em **Meu perfil → Modo teste**. O teste some, e as contas de teste não entram mais. Depois, dá para ligar de novo normalmente.
 
 ---
 
@@ -121,4 +121,4 @@ Depois de alguns segundos, `select status_code, content from net._http_response 
 > 2. Vá em **Meu perfil → Modo teste**, escolha por quantos dias quer manter os dados e toque em **Ligar o modo teste**. A senha do Modo teste é: ********** (eu te passo à parte).
 > 3. No topo da tela, use o seletor **Ver como** para alternar entre **Coordenação de teste** e **Bolsista de teste**. Para voltar à sua conta, toque em **Voltar para minha conta**.
 >
-> Tudo funciona de verdade: o que você fizer fica salvo até o prazo, e os e-mails das contas de teste chegam no seu e-mail, com [Teste] no assunto. No fim do prazo, tudo é apagado sozinho. Se quiser recomeçar, use **Recriar do zero**.
+> Tudo funciona de verdade: o que você fizer fica salvo até o prazo, e os e-mails das contas de teste chegam no seu e-mail, com [Teste] no assunto. No fim do prazo, tudo é apagado sozinho. Para encerrar antes, toque em **Sair do modo teste**, no topo: os dados de teste são apagados, e você pode ligar de novo quando quiser. Para recomeçar do zero sem sair, use **Recriar do zero**.

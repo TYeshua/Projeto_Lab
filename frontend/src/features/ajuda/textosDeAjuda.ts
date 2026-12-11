@@ -332,7 +332,7 @@ export const TEXTOS_DE_AJUDA: Record<string, EntradaDeAjuda> = {
       'Em Meu perfil → Modo teste, escolha o prazo e toque em "Ligar o modo teste" (pede a senha do Modo teste).',
       'No topo, "Ver como" troca entre você, a Coordenação de teste e a Bolsista de teste.',
       'Os e-mails das contas de teste chegam no seu e-mail, com [Teste] no assunto.',
-      '"Voltar para minha conta" não pede login; "Apagar agora" apaga tudo na hora.',
+      '"Voltar para minha conta" não pede login. "Sair do modo teste" apaga os dados de teste na hora; depois dá para ligar de novo normalmente.',
     ],
     manual: { id: 'bolsista', secao: 'Modo teste' },
     coordenacao: { manual: { id: 'coordenacao', secao: 'Modo teste' } },

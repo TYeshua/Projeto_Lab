@@ -1,14 +1,28 @@
 // Modo teste (T3): o seletor "Ver como" e a faixa fixa de quando se está numa persona de teste.
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Aviso, Button, Dialog, TextField, useToast } from '../../components';
+import {
+  Aviso,
+  Button,
+  Confirmacao,
+  Dialog,
+  TextField,
+  useToast,
+  type PedidoDeConfirmacao,
+} from '../../components';
 import { mensagemParaUsuario } from '../../lib/db';
 import { supabase } from '../../lib/supabase';
 import { Ajuda } from '../ajuda/Ajuda';
-import { pedirSessaoDaPersona, useMeuTeste } from './modoTesteApi';
+import {
+  SAIR_DO_MODO_TESTE,
+  pedirSessaoDaPersona,
+  useApagarModoTeste,
+  useMeuTeste,
+} from './modoTesteApi';
 import {
   PrecisaDaSenha,
   ROTULO_QUEM,
+  quemVejo,
   useQuemVejo,
   verComo,
   voltarParaEu,
@@ -124,6 +138,23 @@ export function BarraDoModoTeste() {
   const quem = useQuemVejo();
   const teste = useMeuTeste();
   const { trocar, trocando, janela } = useTrocarDeConta();
+  const apagar = useApagarModoTeste();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [confirmacao, setConfirmacao] = useState<PedidoDeConfirmacao | null>(null);
+
+  // Sair do modo teste: volta para a conta real (só a dona apaga) e apaga o laboratório de teste.
+  const pedirSaida = () =>
+    setConfirmacao({
+      ...SAIR_DO_MODO_TESTE,
+      perigo: true,
+      acao: async () => {
+        if (supabase && quemVejo() !== 'eu') await voltarParaEu(supabase);
+        await apagar.mutateAsync();
+        navigate('/');
+        toast.mostrar(SAIR_DO_MODO_TESTE.aviso);
+      },
+    });
 
   // O teste foi apagado (ou venceu) enquanto se estava numa persona: volta para a conta real.
   const sumiu = quem !== 'eu' && (teste.isError || (teste.isSuccess && !teste.data));
@@ -174,9 +205,13 @@ export function BarraDoModoTeste() {
             Voltar para minha conta
           </Button>
         ) : null}
+        <Button variante="perigo" onClick={pedirSaida}>
+          Sair do modo teste
+        </Button>
         <Ajuda chave="modo-teste" nome="Modo teste" />
       </div>
       {janela}
+      <Confirmacao pedido={confirmacao} onFechar={() => setConfirmacao(null)} />
     </div>
   );
 }

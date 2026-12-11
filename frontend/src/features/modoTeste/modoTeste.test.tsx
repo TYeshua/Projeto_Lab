@@ -175,7 +175,7 @@ describe('Modo teste — telas', () => {
     expect(
       await screen.findByRole('button', { name: 'Entrar como Coordenação de teste' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Apagar agora' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Sair do modo teste' })[0]!).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Recriar do zero' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Manter por mais 7 dias' })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Barra do Modo teste' })).toBeInTheDocument();
@@ -194,6 +194,11 @@ describe('Modo teste — telas', () => {
     expect(await screen.findByText(/Os dados serão apagados em 18\/12/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Voltar para minha conta' })).toBeInTheDocument();
     expect(screen.getByText(/Você está numa conta de teste/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Apagar agora' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Recriar do zero' })).toBeNull();
+    // Numa persona, a barra tem "Sair do modo teste", que avisa que os dados são apagados.
+    fireEvent.click(screen.getByRole('button', { name: 'Sair do modo teste' }));
+    expect(
+      await screen.findByText(/você pode ligar o Modo teste de novo normalmente/),
+    ).toBeInTheDocument();
   });
 });

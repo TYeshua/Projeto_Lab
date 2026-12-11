@@ -551,7 +551,8 @@ Para experimentar o app sem criar contas, ligue o **Modo teste** em **Meu perfil
 1. Escolha o prazo (3, 7, 15 ou 30 dias) e toque em **Ligar o modo teste**. O app pede a **senha do Modo teste**, que a administração do lab-manager passa a quem vai testar.
 2. No topo, **Ver como** troca entre você, a Coordenação de teste e a Bolsista de teste. Na conta de teste aparece uma faixa com a data em que tudo será apagado e o botão **Voltar para minha conta**, que não pede login.
 3. Os e-mails das contas de teste chegam no **seu** e-mail, com `[Teste · como coordenação]` ou `[Teste · como bolsista]` no assunto.
-4. **Manter por mais 7 dias** adia a limpeza (até 60 dias desde a criação). **Recriar do zero** começa de novo, e **Apagar agora** apaga tudo na hora.
+4. **Manter por mais 7 dias** adia a limpeza (até 60 dias desde a criação). **Recriar do zero** começa de novo.
+5. Para encerrar, toque em **Sair do modo teste**, no topo da tela ou em Meu perfil. Os dados de teste são apagados na hora, e você pode ligar o Modo teste de novo normalmente quando quiser: ele começa do zero.
 
 Tudo o que você fizer no laboratório de teste é real e fica salvo até o prazo. Depois, o laboratório, as contas de teste e os arquivos são apagados sozinhos.
 
