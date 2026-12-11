@@ -61,14 +61,16 @@ set local role service_role;
 insert into tmp_v select 'teste', public._sandbox_begin('00000000-0000-0000-0000-000000000004', 7, 'America/Belem');
 select throws_ok($$ select public._sandbox_begin('00000000-0000-0000-0000-000000000004', 7, 'America/Belem') $$,
   '23505', 'Você já tem um laboratório de teste.', 'T-MT-03: um laboratório de teste por pessoa');
-select throws_ok($$ select public._sandbox_begin('5a000000-0000-4000-8000-000000000001', 7, 'America/Belem') $$,
-  '42501', null, 'T-MT-04: só conta real liga o Modo teste');
 insert into tmp_v select 'seed', public._sandbox_seed((select valor from tmp_v where nome = 'teste')::uuid,
   '5a000000-0000-4000-8000-000000000001', '5a000000-0000-4000-8000-000000000002',
   array['5a000000-0000-4000-8000-000000000003', '5a000000-0000-4000-8000-000000000004',
         '5a000000-0000-4000-8000-000000000005', '5a000000-0000-4000-8000-000000000006']::uuid[])::text;
 reset role;
 
+set local role service_role;
+select throws_ok($$ select public._sandbox_begin('5a000000-0000-4000-8000-000000000001', 7, 'America/Belem') $$,
+  '42501', null, 'T-MT-04: só conta real liga o Modo teste');
+reset role;
 insert into tmp_v select 'lab', (select valor from tmp_v where nome = 'seed')::jsonb ->> 'lab_id';
 insert into tmp_v select 'plano', (select wp.id::text from public.work_plans wp
   where wp.researcher_id = '5a000000-0000-4000-8000-000000000002');
@@ -196,7 +198,7 @@ set local role service_role;
 insert into tmp_claim select * from public.email_claim(50);
 reset role;
 select is((select to_email from tmp_claim where subject like '%Nova tarefa para você'),
-  (select email from auth.users where id = '00000000-0000-0000-0000-000000000004'),
+  (select email::text from auth.users where id = '00000000-0000-0000-0000-000000000004'),
   'T-MT-47: o e-mail da Bolsista de teste vai para a dona do teste');
 select ok((select subject like '[Teste · como bolsista] %' and body_text like 'Este aviso vem de um ambiente de teste%'
   from tmp_claim where subject like '%Nova tarefa para você'), 'T-MT-48: com o assunto e a linha de teste');

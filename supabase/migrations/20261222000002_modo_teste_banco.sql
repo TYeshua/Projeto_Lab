@@ -52,31 +52,40 @@ alter table public.sandboxes enable row level security;
 revoke all on public.sandboxes from public, anon, authenticated;
 
 -- As marcações só mudam pelo servidor (senão alguém se marcaria como sintético e escaparia da 2FA).
-create or replace function public._proteger_marcas_de_teste()
+create or replace function public._proteger_marca_sintetica()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
 begin
-  if current_user in ('authenticated', 'anon') then
-    if tg_table_name = 'profiles' and new.is_synthetic is distinct from old.is_synthetic then
-      raise exception 'Esta marcação só muda pelo Modo teste.' using errcode = '42501';
-    end if;
-    if tg_table_name = 'laboratories' and new.is_sandbox is distinct from old.is_sandbox then
-      raise exception 'Esta marcação só muda pelo Modo teste.' using errcode = '42501';
-    end if;
+  if current_user in ('authenticated', 'anon') and new.is_synthetic is distinct from old.is_synthetic then
+    raise exception 'Esta marcação só muda pelo Modo teste.' using errcode = '42501';
   end if;
   return new;
 end;
 $$;
-revoke all on function public._proteger_marcas_de_teste() from public, anon, authenticated;
+revoke all on function public._proteger_marca_sintetica() from public, anon, authenticated;
+
+create or replace function public._proteger_marca_de_laboratorio_de_teste()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if current_user in ('authenticated', 'anon') and new.is_sandbox is distinct from old.is_sandbox then
+    raise exception 'Esta marcação só muda pelo Modo teste.' using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public._proteger_marca_de_laboratorio_de_teste() from public, anon, authenticated;
 
 create trigger trg_profiles_marca_de_teste
   before update on public.profiles
-  for each row execute function public._proteger_marcas_de_teste();
+  for each row execute function public._proteger_marca_sintetica();
 create trigger trg_laboratories_marca_de_teste
   before update on public.laboratories
-  for each row execute function public._proteger_marcas_de_teste();
+  for each row execute function public._proteger_marca_de_laboratorio_de_teste();
 
 -- Persona da conta: 'coordenacao', 'bolsista' ou null.
 create or replace function public._persona_de_teste(p_user uuid)
