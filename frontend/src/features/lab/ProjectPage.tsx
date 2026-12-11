@@ -80,6 +80,7 @@ import {
   useSetMemberRole,
   type SaidaDoMembro,
 } from './labApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const ROLE_LABEL: Record<MemberRole, string> = {
   RESEARCHER: 'Pesquisador(a)',
@@ -872,9 +873,12 @@ function InvitesTab({ projectId }: { projectId: string }) {
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="gerar-convite">
-        <h2 id="gerar-convite" className="text-titulo-secao font-semibold text-tinta">
-          Gerar convite
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 id="gerar-convite" className="text-titulo-secao font-semibold text-tinta">
+            Gerar convite
+          </h2>
+          <Ajuda chave="convites" nome="Convites" />
+        </div>
         <p className="medida mt-1 text-texto-pequeno text-tinta-suave">
           Quem abre o link cria a conta e entra no projeto com o papel escolhido.
         </p>

@@ -16,6 +16,7 @@ import type { AcademicLevel } from '../../types/domain';
 import { LinhaDaFila } from './LinhaDaFila';
 import { useVisiblePlans } from '../plans/planApi';
 import { useReviewQueuePage } from './reportApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const PAGE_SIZE = 50;
 
@@ -79,6 +80,7 @@ export function ReviewQueuePage() {
   return (
     <Pagina
       titulo="Fila de revisão"
+      aoLado={<Ajuda chave="fila-de-revisao" nome="Fila de revisão" sobreFaixa />}
       contexto={
         fila.data ? (
           <>

@@ -28,6 +28,7 @@ import { hojeIsoLocal } from '../reports/reportUtils';
 import { QuadroDeTarefas } from './QuadroDeTarefas';
 import { AtribuirAtividade } from './AtribuirAtividade';
 import { useMinhasTarefas, usePessoasDoLaboratorio, type TarefaMinha } from './tarefasApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 function usePessoasAtivas(projectId: string): Pessoa[] {
   const membros = useProjectMembers(projectId);
@@ -58,6 +59,7 @@ export function TarefasDoPlanoPage() {
   return (
     <Pagina
       titulo="Tarefas"
+      aoLado={<Ajuda chave="quadro-de-tarefas" nome="Quadro de tarefas" sobreFaixa />}
       tituloDaAba={`Tarefas · ${draft.title || 'Plano'}`}
       trilha={[{ rotulo: 'Plano', para: `/planos/${id}` }, { rotulo: 'Tarefas' }]}
       contexto={
@@ -106,6 +108,7 @@ export function TarefasDoProjetoPage() {
   return (
     <Pagina
       titulo="Tarefas"
+      aoLado={<Ajuda chave="quadro-de-tarefas" nome="Quadro de tarefas" sobreFaixa />}
       tituloDaAba={`Tarefas · ${p.code}`}
       trilha={[
         { rotulo: 'Laboratórios', para: '/lab' },
@@ -151,6 +154,7 @@ export function AtividadesDoLaboratorioPage() {
   return (
     <Pagina
       titulo="Atividades do laboratório"
+      aoLado={<Ajuda chave="quadro-de-tarefas" nome="Quadro de tarefas" sobreFaixa />}
       tituloDaAba={`Atividades · ${lab.data.name}`}
       trilha={[{ rotulo: lab.data.name, para: '/' }, { rotulo: 'Atividades do laboratório' }]}
       contexto="Trabalho que não é de um plano nem de um projeto: organização, apoio, eventos."
@@ -202,6 +206,7 @@ export function MinhasTarefasPage() {
   return (
     <Pagina
       titulo="Minhas tarefas"
+      aoLado={<Ajuda chave="quadro-de-tarefas" nome="Quadro de tarefas" sobreFaixa />}
       contexto="Tudo o que está atribuído a você, de todos os projetos, pelo prazo."
     >
       {minhas.isLoading ? (

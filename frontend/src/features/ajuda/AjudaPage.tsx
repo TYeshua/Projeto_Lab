@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Logo, Pagina, Tabs } from '../../components';
 import { classesDeBotao } from '../../components/estilos';
 import { DownloadSimple } from '../../components/icones';
@@ -44,6 +44,13 @@ export function AjudaPage() {
   // Com sessão, espera saber o papel antes de escolher o manual: sem isso, a coordenação via o
   // manual do bolsista por um instante e a página trocava inteira.
   const esperandoPapel = Boolean(user) && !escolhido && papeis.carregando;
+  // Fase 2B (H8): "Ver no manual" chega com #seção; rola até ela quando o manual aparece.
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash || esperandoPapel) return;
+    const alvo = document.getElementById(decodeURIComponent(hash.slice(1)));
+    alvo?.scrollIntoView({ block: 'start' });
+  }, [hash, esperandoPapel, id]);
 
   return (
     <>

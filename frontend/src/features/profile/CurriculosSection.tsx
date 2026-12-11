@@ -29,6 +29,7 @@ import {
   useCurriculos,
   useRemoverCurriculo,
 } from './profileApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const DICA_LINK: Record<CurriculumKind, string> = {
   LATTES: 'Comece com http://lattes.cnpq.br/ ou https://lattes.cnpq.br/.',
@@ -50,6 +51,7 @@ export function CurriculosSection({ userId }: { userId: string }) {
     <Section
       id="curriculos"
       titulo="Currículos"
+      ajuda={<Ajuda chave="perfil-curriculos" nome="Currículos" />}
       descricao="Lattes, ORCID e outros. Vistos por colegas do laboratório, orientação e coordenação."
     >
       {lista.isLoading ? (

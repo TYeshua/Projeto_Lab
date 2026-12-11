@@ -23,6 +23,7 @@ import {
   useNotificacoes,
   type Notificacao,
 } from './notificacoesApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const GRAVIDADE: Record<
   AnnouncementSeverity,
@@ -108,6 +109,7 @@ export function NotificacoesPage() {
   return (
     <Pagina
       titulo="Notificações"
+      aoLado={<Ajuda chave="notificacoes" nome="Notificações" sobreFaixa />}
       contexto="Prazos, revisões, bolsas, tarefas, menções e avisos do laboratório."
     >
       {carregando ? (

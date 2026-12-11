@@ -47,11 +47,22 @@ import {
   TabReferencias,
 } from './PlanTabs';
 import { TABS, type PlanDraft, type ValidationItem } from './planTypes';
+
+/** Fase 2B (H8): a ajuda de cada parte do plano (chaves de textosDeAjuda.ts). */
+const AJUDA_DA_PARTE: Record<number, string> = {
+  1: chaveDeAjuda('plano-dados'),
+  2: chaveDeAjuda('plano-fundamentacao'),
+  3: chaveDeAjuda('plano-escopo'),
+  4: chaveDeAjuda('plano-metodologia'),
+  5: chaveDeAjuda('plano-cronograma'),
+  6: chaveDeAjuda('plano-referencias'),
+};
 import type { FieldComment } from '../../types/domain';
 import { useAutosave, type SaveStatus } from './useAutosave';
 import { useEngineValidation } from './useEngineValidation';
 import { ValidationPanel } from './ValidationPanel';
 import { usePlanRole } from './usePlanRole';
+import { Ajuda, chaveDeAjuda } from '../ajuda/Ajuda';
 
 const TAB_COMPONENTS = {
   1: TabDadosInstitucionais,
@@ -548,9 +559,12 @@ function Editor({
                 aria-labelledby={`aba-${aba}`}
                 className="scroll-mt-12"
               >
-                <h2 className="mb-5 text-titulo-secao font-semibold text-tinta">
-                  {aba}. {tituloAtual}
-                </h2>
+                <div className="mb-5 flex items-center gap-2">
+                  <h2 className="text-titulo-secao font-semibold text-tinta">
+                    {aba}. {tituloAtual}
+                  </h2>
+                  <Ajuda chave={AJUDA_DA_PARTE[aba] ?? 'plano-dados'} nome={tituloAtual} />
+                </div>
                 {gerais.length > 0 ? (
                   <Panel tom="ajuste" as="div" className="mb-5">
                     <p className="mb-2 text-texto-pequeno font-semibold text-ajuste-texto">

@@ -3,6 +3,7 @@ import { Button, LinkButton, TextField, usePageTitle } from '../../components';
 import { ArrowLeft, DownloadSimple } from '../../components/icones';
 import { dataCurta } from '../../lib/relatorioGeral';
 import { estiloDeImpressao } from './impressao';
+import { Ajuda } from '../ajuda/Ajuda';
 
 function DataFinal({
   ate,
@@ -107,6 +108,7 @@ export function MolduraDeImpressao({
           >
             Imprimir ou salvar PDF
           </Button>
+          <Ajuda chave="relatorio-geral" nome="Relatório geral" />
         </div>
       </div>
       <main className="px-pagina mx-auto w-full max-w-4xl py-6 print:max-w-none print:p-0">

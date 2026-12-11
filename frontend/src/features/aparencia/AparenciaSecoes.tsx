@@ -17,6 +17,7 @@ import {
   useSalvarPaletaDoLab,
 } from './aparenciaApi';
 import { EscolherPaleta } from './EscolherPaleta';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const mesma = (a: EscolhaDePaleta | null, b: EscolhaDePaleta | null) =>
   JSON.stringify(a) === JSON.stringify(b);
@@ -61,6 +62,7 @@ export function AparenciaSection() {
   return (
     <Section
       titulo="Aparência"
+      ajuda={<Ajuda chave="perfil-aparencia" nome="Aparência" />}
       descricao="Vale em todos os seus aparelhos. A paleta muda na hora, para você ver antes de salvar."
     >
       <div className="flex flex-col gap-6">

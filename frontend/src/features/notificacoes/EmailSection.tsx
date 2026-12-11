@@ -5,6 +5,7 @@ import { ErrorState, Section, SelectField, useToast } from '../../components';
 import { db, mensagemParaUsuario, unwrap } from '../../lib/db';
 import { useAuth } from '../auth/AuthContext';
 import { ROTULO_TIPO, type TipoNotificacao } from './notificacoesApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 export type ModoEmail = 'NA_HORA' | 'RESUMO_DIARIO' | 'SO_NO_APP';
 
@@ -58,6 +59,7 @@ export function EmailSection() {
     <Section
       id="notificacoes-email"
       titulo="Notificações por e-mail"
+      ajuda={<Ajuda chave="perfil-notificacoes" nome="Notificações por e-mail" />}
       descricao="Além do aviso no app. O resumo diário chega às 7h, no fuso do laboratório, com tudo o que ficou para ele. E-mails nunca levam valor de bolsa nem texto de relatório."
     >
       {prefs.error ? (

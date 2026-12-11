@@ -32,6 +32,7 @@ import { useLab } from '../lab/labApi';
 import { AvatarDaPessoa } from '../profile/AvatarDaPessoa';
 import { abrirPdfDoCurriculo, useCurriculos } from '../profile/profileApi';
 import { useEgressos, useExportarEgressos } from './egressosApi';
+import { Ajuda } from '../ajuda/Ajuda';
 
 const SEM_FILTROS: FiltrosEgressos = { busca: '', ano: '', motivo: '', projeto: '' };
 
@@ -83,6 +84,7 @@ export function EgressosPage() {
   return (
     <Pagina
       titulo="Egressos"
+      aoLado={<Ajuda chave="egressos" nome="Egressos" sobreFaixa />}
       trilha={[
         { rotulo: 'Laboratórios', para: '/lab' },
         { rotulo: lab.data?.name ?? 'Laboratório', para: `/lab/${labId}` },
